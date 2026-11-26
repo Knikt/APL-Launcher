@@ -90,6 +90,13 @@
         watchdog = setTimeout(aerialFailed, 15000);
         next.onplaying = function () {
             clearTimeout(watchdog);
+            // A picture, not only a clock running: a screen that can't show the format can still "play" it
+            // in black. No size or no progress after 4 s: the other source, then another video.
+            var at = next.currentTime;
+            setTimeout(function () {
+                if (!active || vids[vcur] !== next || !next.onerror) return;
+                if (!next.videoWidth || next.currentTime <= at) next.onerror();
+            }, 4000);
             tries = 0;
             next.classList.add("is-on");
             prev.classList.remove("is-on");
@@ -99,8 +106,11 @@
         };
         next.onended = function () { if (active) nextAerial(); };
         // The 4K in HEVC, otherwise the same video in 1080p. The screen decodes only one 4K at a time: during
-        // the crossfade, the old one stops on its last frame while the new one plays.
-        var sources = [a[3], a[4]].filter(Boolean);
+        // the crossfade, the old one stops on its last frame while the new one plays. On Android the 1080p
+        // H.264 first: a Fire TV played the 4K HEVC in black, place name and all (#72), and every Android
+        // box decodes H.264.
+        var android = !!(APL.platform && APL.platform.name === "android");
+        var sources = (android ? [a[4], a[3]] : [a[3], a[4]]).filter(Boolean);
         next.onerror = function () {
             sources.shift();
             if (!sources.length || !active) { aerialFailed(); return; }
