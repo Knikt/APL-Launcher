@@ -1,7 +1,7 @@
 # Changelog
 
 ## Next
-- **The dock's glass stays on while moving along it** (#68). The Top Shelf rotation puts a new picture through the glass every ten seconds, and the glass let go of its oldest panes first: after a minute or two on the Home Screen, the app next door had lost its pane, and the step to it had a new one to make. On a slow screen that took more than a quarter of a second, so the glass went out and came back with the picture. The dock's apps now keep their panes. Measured in the PC preview slowed down twenty times: the step to the app next door after twenty rotated pictures went from 248 ms to 12 to 17 ms.
+- **The dock's glass stays on while moving along it** (#68). The Top Shelf rotation puts a new picture through the glass every ten seconds, and the glass let go of its oldest panes first: after a minute or two on the Home Screen, the app next door had lost its pane, and the step to it had a new one to make. On a slow screen that took more than a quarter of a second, so the glass went out and came back with the picture. The dock's apps now keep their panes. Measured in the PC preview slowed down twenty times: the step to the app next door after twenty rotated pictures went from 248 ms to 12 to 17 ms. On a Samsung M8, from 83 to 100 ms to 2 ms; not tried on a Tizen 6 screen.
 - **Aerial videos on Android** (#72). Android asks for the 1080p H.264 video first, which every box decodes, and a video that plays without a picture after 4 seconds counts as failed, so the next one is tried.
 - **Português (Brasil)** (#73), by tolfo97.
 
