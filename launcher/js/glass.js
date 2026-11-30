@@ -195,7 +195,13 @@
             if (kept[old]) { order.push(old); continue; }
             if (cache[old] !== baked) {
                 delete lums[cache[old]];      // the pane on screen keeps its measure
-                if (!DIRECT && /^blob:/.test(cache[old])) { try { global.URL.revokeObjectURL(cache[old]); } catch (e) {} }
+                /* A blob: pane is a file in the screen's /tmp, which lives in memory: the direct panes were never
+                   given back, two more files every Top Shelf turn (30/11, 490 MB of them on an M8). A pane
+                   already decoded on screen keeps showing when its URL goes. */
+                if (/^blob:/.test(cache[old])) {
+                    try { global.URL.revokeObjectURL(cache[old]); } catch (e) {}
+                    if (quickUrl[cache[old]] === cache[old]) { delete quickUrl[cache[old]]; quickN--; }
+                }
             }
             delete cache[old];
         }
