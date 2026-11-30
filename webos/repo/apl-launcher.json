@@ -1,15 +1,15 @@
 {
   "id": "com.knikt.apllauncher",
-  "version": "1.3.11",
+  "version": "1.3.12",
   "type": "web",
   "title": "APL Launcher",
   "appDescription": "An Apple TV style Home Screen",
   "iconUri": "https://raw.githubusercontent.com/Knikt/APL-Launcher/main/launcher/icon.png",
   "sourceUrl": "https://github.com/Knikt/APL-Launcher",
   "rootRequired": false,
-  "ipkUrl": "https://github.com/Knikt/APL-Launcher/releases/download/v1.3.11/apl-launcher-v1.3.11-lg-webos.ipk",
+  "ipkUrl": "https://github.com/Knikt/APL-Launcher/releases/download/v1.3.12/apl-launcher-v1.3.12-lg-webos.ipk",
   "ipkHash": {
-    "sha256": "e93bf237507bf828db0ee186fbee430ec44f93cdf1aca3b4c8f3f73326716fd7"
+    "sha256": "2279b99d8f66d4435ab2d86afcc552743973b7ece3f7e4431738c097a2eeffc5"
   },
-  "ipkSize": 6698050
+  "ipkSize": 6723134
 }
