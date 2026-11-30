@@ -58,10 +58,20 @@ namespace APL
 
         public Program() : base("", WindowMode.Transparent) { }
 
+        protected override void OnTerminate()
+        {
+            Note("closed by the screen");
+            base.OnTerminate();
+        }
+
         protected override void OnCreate()
         {
             base.OnCreate();
             VetroPort.Log = Note;
+            // Why this app stops, for the log: it was gone after a wake, with nothing said (30/11)
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Note("crash: " + e.ExceptionObject);
+            TaskScheduler.UnobservedTaskException += (s, e) => { Note("lost task: " + e.Exception?.GetBaseException().Message); e.SetObserved(); };
+            AppDomain.CurrentDomain.ProcessExit += (s, e) => Note("exiting");
             Window win = Window.Instance;
             win.BackgroundColor = new Color(0f, 0f, 0f, 0f);
 #if TIZEN6
