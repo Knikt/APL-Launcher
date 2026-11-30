@@ -907,6 +907,7 @@
                 return { id: p.id, writable: true, value: byId[p.id].value, min: p.min, max: p.max, coded: !!p.coded, def: p };
             });
             tvAt = Date.now(); tvPending = null;
+            pictureSeen(tvCache);
             return tvCache;
         }, function (e) { tvPending = null; throw e; });
         return tvPending;
@@ -940,10 +941,53 @@
                             next = next.then(function () { return tvWrite(it, old[it.id].value); });
                         }
                     });
-                    return next.then(function () { tvCache = null; return back; });
+                    return next.then(function () { tvCache = null; setPref("pictureModeKept", back); return back; });
                 });
             });
         });
+    }
+
+    /* The Picture Mode after a power-on (#68). On a Frame 2022 with Start on APL Launcher, every power-on left
+       the screen on Standard, and only opening Samsung's home put the chosen mode back: the screen loads it when
+       its own home starts, which then never runs. The launcher keeps the last mode it saw outside a power-on,
+       and right after one (the launcher's start, or its timers frozen for minutes by the standby) it puts that
+       mode back if the screen came up on Standard. Standard chosen on purpose is kept too, as the mode seen. */
+    var STANDARD = 65537, pictureTick = Date.now(), pictureWokeAt = Date.now();
+    function pictureAfterPowerOn(tries) {
+        if (PREVIEW || P || noVetro) return Promise.resolve("skipped");
+        tries = tries || 0;
+        var kept = pref("pictureModeKept");
+        return tvSettings(true).then(function (list) {
+            var it = null;
+            list.forEach(function (x) { if (x.id === "pictureMode") it = x; });
+            if (!it) return "no picture mode";
+            if (typeof kept !== "number" || kept === STANDARD || it.value !== STANDARD) return "kept " + it.value;
+            // The mode alone, with its own saved backlight and contrast: unlike a choice in Settings, nothing
+            // is taken over from Standard (on an M8 that turned a backlight of 0 into 30)
+            return tvWrite(it, kept).then(function (back) { tvCache = null; return "put back " + back; });
+        }).then(function (what) { try { console.log("[apl] picture mode after power-on: " + what); } catch (e) {} return what; },
+            function (e) {
+                // Vetro can take a while to answer after a power-on: a few more tries
+                if (tries < 5) setTimeout(function () { pictureAfterPowerOn(tries + 1); }, 10000);
+                return "failed: " + (e && e.message);
+            });
+    }
+    function pictureSeen(list) {
+        // A mode read well after a power-on is the one the person uses (Game Mode forces its own: not kept)
+        if (Date.now() - pictureWokeAt < 120000) return;
+        (list || []).forEach(function (x) {
+            if (x.id === "pictureMode" && x.value !== GAME_PICTURE && PICTURE_MODES.some(function (m) { return m[0] === x.value; })
+                && pref("pictureModeKept") !== x.value) setPref("pictureModeKept", x.value);
+        });
+    }
+    if (tz && !P) {
+        setTimeout(function () { pictureAfterPowerOn(0); }, 6000);
+        setInterval(function () {
+            var now = Date.now();
+            // Timers stop while the screen sleeps: a gap of minutes is a wake-up
+            if (now - pictureTick > 180000) { pictureWokeAt = now; setTimeout(function () { pictureAfterPowerOn(0); }, 4000); }
+            pictureTick = now;
+        }, 15000);
     }
 
     /* Game Mode: the screen accepts it once an input (HDMI, USB-C) has been shown since
@@ -1248,7 +1292,7 @@
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, appsInfo: appsInfo, game: game, runningApps: runningApps,
         native: { get: nativeGet, set: nativeSet, reset: nativeReset, info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
-        PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode,
+        PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode, pictureAfterPowerOn: pictureAfterPowerOn,
         tvSettings: tvSettings, tvItem: tvItem, tvAdjust: tvAdjust, tvValue: tvValue,
         version: (global.APL_UPDATE && global.APL_UPDATE.running) || "1.0.0"
     };
