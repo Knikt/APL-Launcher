@@ -207,7 +207,9 @@ namespace APL.Bridge
                 if (aerialListener != null) return true;
                 try
                 {
-                    var root = X509Certificate2.CreateFromPem(AppleRootCa);
+                    // Read by hand: Tizen 6's .NET (Core 3.1) has no CreateFromPem
+                    var pem = AppleRootCa.Replace("-----BEGIN CERTIFICATE-----", "").Replace("-----END CERTIFICATE-----", "").Replace("\n", "").Trim();
+                    var root = new X509Certificate2(Convert.FromBase64String(pem));
                     var handler = new HttpClientHandler
                     {
                         AllowAutoRedirect = false,
@@ -216,13 +218,19 @@ namespace APL.Bridge
                         ServerCertificateCustomValidationCallback = (msg, cert, chain, errors) =>
                         {
                             if (cert == null || (errors & ~SslPolicyErrors.RemoteCertificateChainErrors) != SslPolicyErrors.None) return false;
+                            // Tizen 6's .NET has no custom root store (CustomRootTrust): Apple's root goes in the extra
+                            // store, an unknown authority is allowed, and the chain must then end on exactly that root
                             using (var check = new X509Chain())
                             {
-                                check.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
-                                check.ChainPolicy.CustomTrustStore.Add(root);
+                                check.ChainPolicy.ExtraStore.Add(root);
+                                check.ChainPolicy.VerificationFlags = X509VerificationFlags.AllowUnknownCertificateAuthority;
                                 check.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
                                 if (chain != null) foreach (var el in chain.ChainElements) check.ChainPolicy.ExtraStore.Add(el.Certificate);
-                                return check.Build(new X509Certificate2(cert));
+                                if (!check.Build(new X509Certificate2(cert))) return false;
+                                foreach (var st in check.ChainStatus)
+                                    if (st.Status != X509ChainStatusFlags.NoError && st.Status != X509ChainStatusFlags.UntrustedRoot) return false;
+                                var anchor = check.ChainElements[check.ChainElements.Count - 1].Certificate;
+                                return check.ChainElements.Count > 1 && anchor.RawData.SequenceEqual(root.RawData);
                             }
                         }
                     };
