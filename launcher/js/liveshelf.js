@@ -130,15 +130,17 @@
         jiohotstar: 2336, sonyliv: 237
     };
 
+    /* Family Friendly on or off: each kept apart, so turning it on never shows what was read without it */
+    function cacheKey(k) { return "apl.live." + k + (family() ? ".family" : ""); }
     function cacheGet(k, anyAge, ttl) {
         try {
-            var c = JSON.parse(global.localStorage.getItem("apl.live." + k) || "null");
+            var c = JSON.parse(global.localStorage.getItem(cacheKey(k)) || "null");
             if (c && c.v === CACHE_VERSION && (anyAge || Date.now() - c.t < (ttl || TTL)) && c.items && c.items.length) return c.items;
         } catch (e) {}
         return null;
     }
     function cachePut(k, items) {
-        try { global.localStorage.setItem("apl.live." + k, JSON.stringify({ v: CACHE_VERSION, t: Date.now(), items: items })); } catch (e) {}
+        try { global.localStorage.setItem(cacheKey(k), JSON.stringify({ v: CACHE_VERSION, t: Date.now(), items: items })); } catch (e) {}
     }
 
     /* ---------- the pictures themselves, kept on the screen ---------- */
@@ -349,6 +351,12 @@
        Tous publics, U, G, PG, FSK 0 or 6. Nothing rated -10, -12, PG-13, 12A, FSK 12 and above, nothing with no
        rating. The same rule as APL TV's screen saver (its js/meta.js, allAges). */
     var ALL_AGES = !!(APL.platform && APL.platform.allAges);
+    /* Family Friendly (pref shelfFamily, per profile, on unless turned off): on every screen, What's Popular
+       leaves out what is for adults - films and series rated 16 and above (or not rated), music videos and
+       age-restricted videos on YouTube, explicit videos on Dailymotion. Asked on 2 December: YouTube's
+       trending in France is full of music videos whose thumbnails were not for a living room. LG keeps its
+       stricter rule (all ages, under 10) at all times. */
+    function family() { return ALL_AGES || APL.sys.pref("shelfFamily") !== false; }
     var AGES = { G: 0, U: 0, TP: 0, AL: 0, KT: 0, T: 0, L: 0, APTA: 0, A: 0, "TV-Y": 0, "TV-G": 0, C: 0,
                  PG: 8, "TV-Y7": 7, C8: 8, "TV-PG": 10, "PG-13": 13, "TV-14": 14, "14A": 14, "12A": 12, R: 17, "TV-MA": 17,
                  "NC-17": 18, "18A": 18, R18: 18, X: 18, VM14: 14, VM18: 18 };
@@ -376,12 +384,12 @@
             });
             var worst = -1;
             ["US", "GB", "DE", "FR", REGION].forEach(function (cc) { if (by[cc]) worst = Math.max(worst, minAge(cc, by[cc])); });
-            return worst >= 0 && worst < 10;
+            return worst >= 0 && worst < (ALL_AGES ? 10 : 16);
         }).catch(function () { return false; });
     }
     /* The most popular ones, or on LG the most popular for all audiences (more are looked at: few are) */
     function pick(results, n) {
-        if (!ALL_AGES) return Promise.resolve(top(results, n));
+        if (!family()) return Promise.resolve(top(results, n));
         var many = top(results, 30);
         return Promise.all(many.map(ageOk)).then(function (ok) {
             return many.filter(function (r, i) { return ok[i]; }).slice(0, n || 8);
@@ -442,10 +450,16 @@
 
     /* YouTube: trending videos in the screen's country (cat = category, e.g. "10" for music). */
     function youtube(cat) {
-        var url = "https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=10&regionCode=" +
-                  REGION + (cat ? "&videoCategoryId=" + cat : "") + "&key=" + KEYS.youtube;
+        // Family Friendly: more are read, then the age-restricted ones and the music videos are left out
+        var fam = family();
+        var url = "https://www.googleapis.com/youtube/v3/videos?part=snippet" + (fam ? ",contentDetails" : "") + "&chart=mostPopular&maxResults=" +
+                  (fam ? 30 : 10) + "&regionCode=" + REGION + (cat ? "&videoCategoryId=" + cat : "") + "&key=" + KEYS.youtube;
         return getJson(url).then(function (j) {
-            return (j.items || []).map(function (v) {
+            return (j.items || []).filter(function (v) {
+                if (!fam) return true;
+                var r = v.contentDetails && v.contentDetails.contentRating;
+                return !(r && r.ytRating) && v.snippet && v.snippet.categoryId !== "10";
+            }).slice(0, 10).map(function (v) {
                 var t = v.snippet.thumbnails || {};
                 var best = t.maxres || t.standard || t.high;
                 return best ? { bg: best.url, bgSmall: (t.medium || t.default || best).url, logo: null, title: v.snippet.title, sub: v.snippet.channelTitle } : null;
@@ -664,9 +678,11 @@
 
     /* Dailymotion: trending videos in the screen's country (no key). */
     function dailymotion() {
-        return getJson("https://api.dailymotion.com/videos?fields=title,thumbnail_1080_url,thumbnail_240_url,owner.screenname" +
-                       "&flags=no_live&sort=trending&country=" + REGION.toLowerCase() + "&localization=" + APL.locale.replace("-", "_") + "&limit=10").then(function (j) {
-            return (j.list || []).map(function (v) {
+        var fam = family();
+        return getJson("https://api.dailymotion.com/videos?fields=title,thumbnail_1080_url,thumbnail_240_url,owner.screenname,explicit" +
+                       "&flags=no_live&sort=trending&country=" + REGION.toLowerCase() + "&localization=" + APL.locale.replace("-", "_") + "&limit=10" +
+                       (fam ? "&family_filter=true" : "")).then(function (j) {
+            return (j.list || []).filter(function (v) { return !fam || !v.explicit; }).map(function (v) {
                 return v.thumbnail_1080_url ? { bg: v.thumbnail_1080_url, bgSmall: v.thumbnail_240_url || v.thumbnail_1080_url,
                                                 logo: null, title: v.title || "", sub: v["owner.screenname"] || "Dailymotion" } : null;
             }).filter(Boolean);
@@ -810,7 +826,8 @@
            source (a YouTube key, a website) answers. */
         if (APL.sys.PREVIEW && !KEYS.tmdb && (TMDB_PROVIDERS[app.key] || app.tmdbProvider)) return demoSource(app);
         if (app.live === "youtube") return KEYS.youtube ? { id: "youtube", load: function () { return youtube(); } } : null;
-        if (app.live === "youtube-music") return KEYS.youtube ? { id: "youtube-10", load: function () { return youtube("10"); } }
+        // Family Friendly: the top albums rather than the music videos
+        if (app.live === "youtube-music") return KEYS.youtube && !family() ? { id: "youtube-10", load: function () { return youtube("10"); } }
                                                               : { id: "music-" + REGION, load: appleCharts };
         if (app.live === "games") return { id: "games-steam", load: games };
         if (app.live === "gamepass") return { id: "gamepass", load: gamepass };

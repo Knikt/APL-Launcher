@@ -1,8 +1,8 @@
 {
- "version": "1.3.12",
+ "version": "1.3.13",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "No more old pictures filling the screen's memory, the dock's glass steady while moving, the Picture Mode back after a power-on, Aerial videos on Android, Português (Brasil)",
+ "notes": "Aerial videos play again, Aerial behind the Home Screen, your own wallpaper from a USB stick, Family Friendly, Setup pairs with Vetro",
  "scripts": [
   "js/diag.js",
   "js/webos.js",
