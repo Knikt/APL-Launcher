@@ -6,6 +6,48 @@
    ============================================================ */
 window.APL_CATALOG = [
   {
+    "key": "globoplay",
+    "name": "Globoplay",
+    "eyebrow": "STREAMING",
+    "accent": "#e82e35",
+    "match": [
+      "^globoplay(?: video| web)?$"
+    ],
+    "ids": [
+      "org.tizen.globoplayapp",
+      "LnLzvqrcEY.globo"
+    ],
+    "tile": "images/apps/globoplay-tile.png"
+  },
+  {
+    "key": "recordplus",
+    "name": "Record Plus",
+    "eyebrow": "STREAMING",
+    "accent": "#f20a98",
+    "match": [
+      "^record\\s*\\+?$",
+      "^record\\s*plus$"
+    ],
+    "ids": [
+      "z1MNYaVwYO.PlayPlus"
+    ],
+    "tile": "images/apps/recordplus-tile.png"
+  },
+  {
+    "key": "sbtplus",
+    "name": "+SBT",
+    "eyebrow": "STREAMING",
+    "accent": "#8f57a6",
+    "match": [
+      "^\\+sbt$",
+      "^sbt\\+$"
+    ],
+    "ids": [
+      "pZAXcloxTr.Sbt"
+    ],
+    "tile": "images/apps/sbtplus-tile.png"
+  },
+  {
     "key": "netflix",
     "name": "Netflix",
     "eyebrow": "STREAMING",
