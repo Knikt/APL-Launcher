@@ -1655,7 +1655,7 @@
     function render() {
         var keep = nav && nav.index >= 0 ? apps[nav.index] && apps[nav.index].id : null;
         dropLayers();
-        allApps.forEach(function (a) { if (a.folder && APL.folders.byId(a.folder)) a.tileHtml = APL.folders.tileHtml(APL.folders.byId(a.folder)); });
+        allApps.forEach(function (a) { var f = a.folder && APL.folders.byId(a.folder); if (f) { a.name = f.name; a.tileHtml = APL.folders.tileHtml(f); } });   // renamed, or filled, since
         // The Smart Hub tile starts hidden, once per profile: shown from Settings › Home Screen › Show on Home Screen
         if (!APL.sys.pref("smartHubTileSet")) {
             var hide = APL.sys.pref("hiddenApps").slice();
@@ -1868,8 +1868,8 @@
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : []);              // inputs pinned to the Home Screen
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
-        defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest, APL.folders.all().map(APL.folders.asApp));
-        allApps = applySavedOrder(defaultOrder);
+        defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
+        allApps = withFolders(defaultOrder);
         // Artwork already found automatically (kept on the screen): right away
         if (APL.autoArt) APL.autoArt.applyCached(allApps);
     }
@@ -1897,6 +1897,10 @@
 
     /* ---------- chosen layout (Edit Home Screen) ---------- */
     var defaultOrder = [];
+    /* These apps and this profile's folders, in its order. The folders are read each time: the list made at start
+       knew neither one made since nor another profile's, and Reset Home Screen or a profile change lost them, with
+       the apps they hold. */
+    function withFolders(list) { return applySavedOrder(list.concat(APL.folders.all().map(APL.folders.asApp))); }
     function applySavedOrder(list) {
         var saved = APL.sys.pref("appOrder") || [];
         if (!saved.length) return list.slice();
@@ -2160,7 +2164,7 @@
             if (APL.sound) APL.sound.select();
             return true;
         }
-        var step = { 37: -1, 39: 1, 38: -6, 40: 6 }[code];
+        var step = { 37: -1, 39: 1, 38: -DOCK_SIZE, 40: DOCK_SIZE }[code];      // a row: 5 to 7 apps
         if (!step) return true;                        // other keys ignored while editing
         var i = -1;
         for (var k = 0; k < apps.length; k++) if (apps[k].id === editing) i = k;
@@ -2213,7 +2217,7 @@
     APL.sys.profiles.onChange(function () {
         if (!defaultOrder.length) return;
         var keep = allApps;
-        allApps = applySavedOrder(defaultOrder.filter(function (d) { return keep.indexOf(d) !== -1; }));
+        allApps = withFolders(defaultOrder.filter(function (d) { return keep.indexOf(d) !== -1; }));
         nav.index = 0;
         render();
     });
@@ -2250,7 +2254,7 @@
 
     APL.resetHomeOrder = function () {
         APL.sys.setPref("appOrder", []);
-        allApps = applySavedOrder(defaultOrder.filter(function (d) {
+        allApps = withFolders(defaultOrder.filter(function (d) {
             return allApps.some(function (a) { return a.id === d.id; });
         }));
         render();
@@ -2261,13 +2265,51 @@
         apps.slice(0, DOCK_SIZE).forEach(layerFor);
     }
 
-    /* Appearance: light, dark, or following the sun (sunrise and sunset computed for France). */
+    /* Appearance: light, dark, or following the sun where the screen is: the city chosen for the weather, else the
+       place of the TV's time zone (degrees north and east, roughly the middle of the people who use it), else a guess
+       from its hours. It was Paris's sun on every screen: dark at 16:55 in Warsaw, where it sets at 15:28. */
+    var ZONE_AT = {
+        Europe: "Amsterdam 52 5,Andorra 43 2,Athens 38 23,Belgrade 44 21,Berlin 51 10,Bratislava 48 18,Brussels 51 4,Bucharest 45 26,Budapest 47 19," +
+            "Chisinau 47 29,Copenhagen 56 11,Dublin 53 -7,Helsinki 61 25,Istanbul 40 31,Kiev 49 31,Kyiv 49 31,Lisbon 40 -9,Ljubljana 46 15,London 52 -1," +
+            "Luxembourg 50 6,Madrid 40 -4,Malta 36 14,Minsk 54 28,Monaco 44 7,Moscow 56 38,Oslo 60 10,Paris 48 2,Podgorica 42 19,Prague 50 15,Riga 57 24," +
+            "Rome 43 12,Samara 53 50,Sarajevo 44 18,Skopje 42 21,Sofia 43 24,Stockholm 59 17,Tallinn 59 25,Tirane 41 20,Vaduz 47 10,Vienna 48 15," +
+            "Vilnius 55 25,Warsaw 52 19,Zagreb 46 16,Zurich 47 8",
+        Asia: "Almaty 44 77,Amman 32 36,Baghdad 33 44,Bahrain 26 51,Baku 40 50,Bangkok 14 101,Beirut 34 35,Calcutta 23 78,Colombo 7 80,Damascus 34 37," +
+            "Dhaka 24 90,Dubai 25 55,Ho_Chi_Minh 15 107,Hong_Kong 22 114,Jakarta -6 107,Jerusalem 32 35,Karachi 29 70,Kathmandu 28 85,Katmandu 28 85," +
+            "Kolkata 23 78,Kuala_Lumpur 3 102,Kuwait 29 48,Manila 14 121,Muscat 23 58,Nicosia 35 33,Qatar 25 51,Riyadh 24 45,Saigon 15 107,Seoul 37 127," +
+            "Shanghai 32 114,Singapore 1 104,Taipei 24 121,Tashkent 41 69,Tbilisi 42 45,Tehran 35 52,Tel_Aviv 32 35,Tokyo 36 138,Yekaterinburg 57 61,Yerevan 40 44",
+        Africa: "Abidjan 6 -4,Accra 6 0,Algiers 36 3,Cairo 30 31,Casablanca 33 -7,Dakar 15 -17,Johannesburg -28 27,Lagos 8 6,Nairobi -1 37,Tripoli 33 13,Tunis 36 10",
+        America: "Anchorage 61 -150,Argentina/Buenos_Aires -34 -60,Bahia -13 -39,Bogota 5 -74,Buenos_Aires -34 -60,Caracas 10 -67,Chicago 38 -91,Denver 40 -106," +
+            "Detroit 43 -84,Edmonton 52 -114,Fortaleza -5 -39,Guayaquil -1 -79,Halifax 45 -63,Lima -11 -76,Los_Angeles 36 -119,Manaus -3 -60,Mexico_City 20 -100," +
+            "Monterrey 26 -100,Montevideo -34 -56,New_York 40 -77,Panama 9 -80,Phoenix 33 -112,Puerto_Rico 18 -66,Recife -8 -36,Regina 51 -105,Santiago -34 -71," +
+            "Santo_Domingo 19 -70,Sao_Paulo -21 -47,St_Johns 48 -53,Tijuana 32 -116,Toronto 45 -77,Vancouver 49 -122,Winnipeg 50 -97",
+        Atlantic: "Azores 38 -27,Canary 28 -16,Madeira 33 -17,Reykjavik 64 -21",
+        Australia: "Adelaide -35 139,Brisbane -27 153,Darwin -12 131,Hobart -43 147,Melbourne -38 145,Perth -32 116,Sydney -34 151",
+        Pacific: "Auckland -39 175,Honolulu 21 -158"
+    };
+    function sunPlace() {
+        var city = APL.weather && APL.weather.place ? APL.weather.place() : null, zone = "";
+        if (city) return { lat: city.lat, lon: city.lon };
+        // Samsung's own zone first: some of its TVs give their apps another one (clock.js)
+        try { zone = String((global.tizen && global.tizen.time && global.tizen.time.getLocalTimezone()) || ""); } catch (e) {}
+        try { zone = zone || global.Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+        var cut = zone.indexOf("/"), at = null;
+        if (cut > 0) (ZONE_AT[zone.slice(0, cut)] || "").split(",").forEach(function (x) { var v = x.split(" "); if (v[0] === zone.slice(cut + 1)) at = v; });
+        // the clock moved by hand: the zone is not the screen's, an hour is 15 degrees
+        if (at) return { lat: +at[1], lon: +at[2] + (APL.clock && APL.clock.how() === "hand" ? APL.clock.shift() / 4 : 0) };
+        // A zone not listed: its hours give the longitude, its summer time the hemisphere; without summer time, near the equator
+        var y = new Date().getFullYear(), jan = -new Date(y, 0, 1).getTimezoneOffset(), jul = -new Date(y, 6, 1).getTimezoneOffset();
+        return { lat: jan === jul ? 15 : jan < jul ? 45 : -35, lon: Math.min(jan, jul) / 4 };
+    }
+    /* In UTC, so whatever the clock shows. Sunrise and sunset: the sun's edge on the horizon (-0.83°). */
     function isNight(d) {
-        var day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
-        var lat = 48.85 * Math.PI / 180, decl = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + day) / 365);
-        var half = Math.acos(-Math.tan(lat) * Math.tan(decl)) * 12 / Math.PI;
-        var noon = 12 - d.getTimezoneOffset() / 60 - 2.35 / 15, h = d.getHours() + d.getMinutes() / 60;
-        return h < noon - half || h > noon + half;
+        var at = sunPlace(), R = Math.PI / 180, lat = at.lat * R, t = d.getTime();
+        var b = 2 * Math.PI * (Math.floor((t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000) - 81) / 365, decl = 23.44 * R * Math.sin(b);
+        var c = (Math.sin(-0.83 * R) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl));
+        var half = Math.acos(Math.max(-1, Math.min(1, c))) / R / 15;          // near the poles: no day, or no night
+        var early = (9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b)) / 60;      // the sun against the clock, by the season
+        var h = (t / 3600000 + at.lon / 15 + early) % 24;                       // the sun's own hour: 12 at its highest
+        return h < 12 - half || h > 12 + half;
     }
     function applyTheme() {
         var a = APL.sys.pref("appearance");
