@@ -186,6 +186,7 @@ window.APL_LANG_PL = {
     "Show “{port}”": "Pokaż „{port}”",
     "Input updated": "Zaktualizowano wejście",
     "Orange TV Box": "Dekoder Orange",
+    "Satellite Box": "Dekoder SAT",
     "OK: return to the app · ▲: close it · Back: Home": "OK: wróć do aplikacji · ▲: zamknij ją · Wstecz: ekran główny",
     "No open apps": "Brak otwartych aplikacji",
     "FOLDER": "FOLDER",

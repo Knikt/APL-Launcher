@@ -163,6 +163,7 @@ window.APL_LANG_MS = {
     "Show “{port}”": "Papar “{port}”",
     "Input updated": "Input dikemas kini",
     "Orange TV Box": "Kotak TV Orange",
+    "Satellite Box": "Kotak satelit",
     "OK: return to the app · ▲: close it · Back: Home": "OK: kembali ke aplikasi · ▲: tutupnya · Kembali: Utama",
     "No open apps": "Tiada aplikasi terbuka",
     "FOLDER": "FOLDER",

@@ -492,6 +492,28 @@
       }
     },
     {
+      "key": "satbox",
+      "name": "Satellite Box",
+      "eyebrow": "DEVICE",
+      "accent": "#12a594",
+      "match": [
+        "satellite",
+        "(^| )sat( |$)",
+        "freesat",
+        "polsat",
+        "dreambox"
+      ],
+      "ids": [],
+      "logo": {
+        "src": "file:satellite.svg",
+        "white": true
+      },
+      "tile": {
+        "bg": "linear-gradient(160deg,#17b3a0 0%,#0a5a5e 100%)",
+        "h": 0.6
+      }
+    },
+    {
       "key": "freebox",
       "name": "Freebox",
       "eyebrow": "DEVICE",
