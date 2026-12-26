@@ -307,6 +307,21 @@ window.APL_DEVICES = [
     "tile": "images/devices/chromecast-tile.png"
   },
   {
+    "key": "satbox",
+    "name": "Satellite Box",
+    "eyebrow": "DEVICE",
+    "accent": "#12a594",
+    "match": [
+      "satellite",
+      "(^| )sat( |$)",
+      "freesat",
+      "polsat",
+      "dreambox"
+    ],
+    "ids": [],
+    "tile": "images/devices/satbox-tile.png"
+  },
+  {
     "key": "freebox",
     "name": "Freebox",
     "eyebrow": "DEVICE",

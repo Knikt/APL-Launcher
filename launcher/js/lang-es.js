@@ -190,6 +190,7 @@ window.APL_LANG_ES = {
     "Show “{port}”": "Mostrar “{port}”",
     "Input updated": "Entrada actualizada",
     "Orange TV Box": "Orange TV Box",
+    "Satellite Box": "Receptor de satélite",
     "OK: return to the app · ▲: close it · Back: Home": "OK: volver a la app · ▲: cerrarla · Atrás: Inicio",
     "No open apps": "No hay apps abiertas",
     "FOLDER": "CARPETA",
