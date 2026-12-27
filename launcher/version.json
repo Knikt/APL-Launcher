@@ -3,7 +3,7 @@
  "ref": "v1.4.3",
  "loader": 1,
  "reinstall": "1.0.0",
- "notes": "Add complete Catalan translation",
+ "notes": "Use Casa for Home Assistant navigation",
  "scripts": [
   "js/clock.js",
   "js/diag.js",
@@ -211,7 +211,7 @@
   "js/lang-pt.js": "b77706c0",
   "js/lang-de.js": "0f6c5970",
   "js/lang-es.js": "4dc83991",
-  "js/lang-ca.js": "87a41d69",
+  "js/lang-ca.js": "54fb80e5",
   "js/i18n.js": "024e35df",
   "js/catalog.js": "1417ba65",
   "js/webos-system.js": "d8e922af",
