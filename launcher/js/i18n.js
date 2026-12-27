@@ -3,7 +3,7 @@
 
    The launcher is written in English. Other languages come from a
    table keyed by the English text: js/lang-fr.js for French,
-   js/lang-ms.js for Malay, js/lang-pl.js for Polish, js/lang-tr.js for Turkish, js/lang-pt.js for Brazilian Portuguese, js/lang-de.js for German, js/lang-es.js for Spanish.
+   js/lang-ms.js for Malay, js/lang-pl.js for Polish, js/lang-tr.js for Turkish, js/lang-pt.js for Brazilian Portuguese, js/lang-de.js for German, js/lang-es.js for Spanish, js/lang-ca.js for Catalan.
      APL.t("Settings")                          -> "Réglages" in French
      APL.t("Version {v} available", { v: "2" }) -> placeholders
    Text without a translation stays in English.
@@ -20,9 +20,9 @@
     "use strict";
 
     var APL = global.APL = global.APL || {};
-    var TABLES = { fr: global.APL_LANG_FR || {}, ms: global.APL_LANG_MS || {}, pl: global.APL_LANG_PL || {}, tr: global.APL_LANG_TR || {}, pt: global.APL_LANG_PT || {}, de: global.APL_LANG_DE || {}, es: global.APL_LANG_ES || {} };
+    var TABLES = { fr: global.APL_LANG_FR || {}, ms: global.APL_LANG_MS || {}, pl: global.APL_LANG_PL || {}, tr: global.APL_LANG_TR || {}, pt: global.APL_LANG_PT || {}, de: global.APL_LANG_DE || {}, es: global.APL_LANG_ES || {}, ca: global.APL_LANG_CA || {} };
 
-    /* The choice saved in Settings (screen-wide, not per profile): "auto", "en", "fr", "ms", "pl", "tr", "pt", "de" or "es". */
+    /* The choice saved in Settings (screen-wide, not per profile). */
     function saved() {
         try { return (JSON.parse(global.localStorage.getItem("apl.prefs") || "null") || {}).language; } catch (e) { return null; }
     }
@@ -35,6 +35,7 @@
         if (l.indexOf("pt") === 0) return "pt";
         if (l.indexOf("de") === 0) return "de";
         if (l.indexOf("es") === 0) return "es";
+        if (l.indexOf("ca") === 0) return "ca";
         return "en";
     }
 
@@ -59,8 +60,8 @@
     }
 
     APL.t = t;
-    APL.lang = lang;                                // "en", "fr", "ms", "pl", "tr", "pt", "de" or "es"
-    APL.locale = lang === "fr" ? "fr-FR" : lang === "ms" ? "ms-MY" : lang === "pl" ? "pl-PL" : lang === "tr" ? "tr-TR" : lang === "pt" ? "pt-BR" : lang === "de" ? "de-DE" : lang === "es" ? esLocale() : "en-US"; // for dates, sorting and TMDB
+    APL.lang = lang;
+    APL.locale = lang === "fr" ? "fr-FR" : lang === "ms" ? "ms-MY" : lang === "pl" ? "pl-PL" : lang === "tr" ? "tr-TR" : lang === "pt" ? "pt-BR" : lang === "de" ? "de-DE" : lang === "es" ? esLocale() : lang === "ca" ? "ca-ES" : "en-US"; // for dates, sorting and TMDB
     /* The language of the films' descriptions, logos and trailers (TMDB): the screen's own, even where the interface
        has no translation in it (an Italian screen: Italian summaries, under English menus; #56). A language picked
        in Settings wins. */
