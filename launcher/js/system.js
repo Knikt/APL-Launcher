@@ -78,7 +78,7 @@
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
         vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)
-        language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "de" | "es": read at start-up by i18n.js
+        language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "pt-pt" | "de" | "es": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
        region letters (QE55S95BATXXU, QN65S90FAEXZA, KQ65SD95AFXKR…), and the Odyssey OLED monitors with
