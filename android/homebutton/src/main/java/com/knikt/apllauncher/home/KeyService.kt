@@ -94,10 +94,11 @@ class KeyService : AccessibilityService() {
         front = pkg
         val home = homes.contains(pkg)
         Link.call(this, "front", pkg, Bundle().apply { putBoolean("home", home) })
-        // The device's own home came up by itself (an app closed, the device started): APL Launcher instead
+        // The device's own home came up by itself (an app closed, the device started): APL Launcher instead.
+        // Not told as a Home press: Google TV's home comes up twice on waking, read as Home twice (App Switcher)
         if (home && now > stockUntil) {
             val st = Link.state(this)
-            if (st.ok && st.catchHome && st.homeReturn) h.postDelayed({ if (front == pkg) Link.open(this, true) }, 120)
+            if (st.ok && st.catchHome && st.homeReturn) h.postDelayed({ if (front == pkg) Link.open(this, false) }, 120)
         }
     }
 
