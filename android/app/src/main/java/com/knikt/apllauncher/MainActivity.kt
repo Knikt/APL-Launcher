@@ -94,6 +94,7 @@ class MainActivity : Activity(), Bridge.Host {
         w.requestFocus()
         watchPackages()
         startAppAtPowerOn()
+        watchScreen()
     }
 
     /* At Power-On = APL TV (the launcher's setting, android.js syncNative): the first start of the launcher in the first
@@ -107,12 +108,37 @@ class MainActivity : Activity(), Bridge.Host {
         val boot = System.currentTimeMillis() - up
         if (Math.abs(boot - p.getLong("startAppBoot", 0L)) < 2 * 60_000L) return
         p.edit().putLong("startAppBoot", boot).apply()
+        main.postDelayed(openApltv, 1500)
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val openApltv = Runnable {
+        wokeAt = 0L
         val pm = packageManager
-        val i = pm.getLeanbackLaunchIntentForPackage(APLTV) ?: pm.getLaunchIntentForPackage(APLTV) ?: return
+        val i = pm.getLeanbackLaunchIntentForPackage(APLTV) ?: pm.getLaunchIntentForPackage(APLTV) ?: return@Runnable
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        Handler(Looper.getMainLooper()).postDelayed({
-            try { startActivity(i) } catch (e: Exception) { Log.w(Web.TAG, "APL TV at power-on: $e") }
-        }, 1500)
+        try { startActivity(i) } catch (e: Exception) { Log.w(Web.TAG, "APL TV at power-on: $e") }
+    }
+
+    /* The same on waking from standby. The device's own home comes up once or twice first: APL TV opens once the
+       launcher has stayed in front, and not at all when the device woke for something else (an HDMI input, an app). */
+    private var wokeAt = 0L
+    private var screen: BroadcastReceiver? = null
+    private fun watchScreen() {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (Bridge.prefs(c).getString("startApp", "") != "apltv") return
+                wokeAt = SystemClock.elapsedRealtime()
+                if (resumed) openAfterWake()
+            }
+        }
+        registerReceiver(r, IntentFilter(Intent.ACTION_SCREEN_ON))
+        screen = r
+    }
+    private fun openAfterWake() {
+        if (wokeAt == 0L || SystemClock.elapsedRealtime() - wokeAt > 10_000L) return
+        main.removeCallbacks(openApltv)
+        main.postDelayed(openApltv, 1500)
     }
 
     /* The page, once started, takes what it was opened for (the Control Center over an app asked for Settings…). */
@@ -181,16 +207,19 @@ class MainActivity : Activity(), Bridge.Host {
         resumed = true
         Overlay.hide()
         web?.onResume()
+        openAfterWake()
     }
 
     override fun onPause() {
         super.onPause()
         resumed = false
+        if (wokeAt != 0L) main.removeCallbacks(openApltv)
         web?.onPause()
     }
 
     override fun onDestroy() {
         packages?.let { try { unregisterReceiver(it) } catch (e: Exception) {} }
+        screen?.let { try { unregisterReceiver(it) } catch (e: Exception) {} }
         web?.let { it.removeJavascriptInterface("APLAndroid"); it.destroy() }
         web = null
         if (current === this) current = null
