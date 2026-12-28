@@ -431,6 +431,9 @@ function relay(req, res, path) {
         res.writeHead(r.statusCode || 502, out);
         r.pipe(res);
         r.on("end", function () { done = true; });
+        // Cut in the middle: the player is told, and asks for the rest again. Left open, it waited for it for good
+        r.on("aborted", function () { done = true; res.destroy(); });
+        r.on("error", function () {});
     });
     up.on("error", function () {
         if (!res.headersSent) res.writeHead(502);
@@ -469,15 +472,17 @@ function phoneStart(code, minutes, done) {
     if (!/^[a-z0-9]{8,32}$/.test(code)) { done(false); return; }
     phone.code = code;
     phone.timer = setTimeout(phoneStop, Math.min(30, Math.max(1, parseInt(minutes, 10) || 15)) * 60000);
-    var server = http.createServer(phoneServe);
+    var server = http.createServer(phoneServe), mine = phone;
     (function listen(port) {
         server.once("error", function (e) {
             if (port) { listen(0); return; }                // 8773 taken: any free port
             note("phone page: " + ((e && (e.code || e.message)) || e));
-            phoneStop();
+            if (phone === mine) phoneStop();
             done(false);
         });
         server.listen(port, "0.0.0.0", function () {
+            // Closed, or opened again, before this one was ready: it would stay open on the network with nobody to close it
+            if (phone !== mine) { try { server.close(); } catch (e) {} done(false); return; }
             phone.server = server;
             phone.port = server.address().port;
             note("phone page on port " + phone.port);

@@ -62,6 +62,9 @@ function relay(req, res, path) {
         res.writeHead(r.statusCode || 502, out);
         r.pipe(res);
         r.on("end", function () { done = true; });
+        // Cut in the middle: the player is told, and asks for the rest again. Left open, it waited for it for good
+        r.on("aborted", function () { done = true; res.destroy(); });
+        r.on("error", function () {});
     });
     up.on("error", function () {
         if (!res.headersSent) res.writeHead(502);
