@@ -650,11 +650,13 @@ namespace APL.Bridge
             // before: the first request went to 8099 while the search found 8000 a moment later (#75)
             int vetroPort = await APL.VetroPort.Ready(Hosts, PortSearch);
             TcpClient client;
+            int at;
             try
             {
                 int index;
                 (client, index) = await APL.VetroPort.Reach(hosts, Volatile.Read(ref hostIndex), vetroPort, CancellationToken.None);
                 if (index != Volatile.Read(ref hostIndex)) { Volatile.Write(ref hostIndex, index); Note("Vetro reached on " + hosts[index]); }
+                at = index;
             }
             catch (Exception ex)
             {
@@ -665,7 +667,13 @@ namespace APL.Bridge
             using (client)
             using (var answer = new CancellationTokenSource(timeout))
             {
-                try { return await Exchange(client, method, path, body, answer.Token); }
+                try
+                {
+                    var (status, text) = await Exchange(client, method, path, body, answer.Token);
+                    // Pairing asked for on the screen's network address: not one to stay on, as in overlay/Vetro.cs
+                    if (status == 401 && at != 0) Interlocked.CompareExchange(ref hostIndex, 0, at);
+                    return (status, text);
+                }
                 catch (OperationCanceledException) { return (504, "{\"ok\":false,\"error\":\"Vetro did not answer in time\"}"); }
                 catch (Exception ex) { return (502, "{\"ok\":false,\"error\":\"Vetro unreachable: " + JsonText(ex.Message) + "\"}"); }
             }
