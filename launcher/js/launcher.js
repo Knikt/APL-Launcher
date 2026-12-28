@@ -555,14 +555,6 @@
         if (l._stale) setTimeout(function () { if (l !== bgActive && l.parentNode) l.parentNode.removeChild(l); }, FADE_MS + 50);
     }
 
-    /* The panes of the whole dock are baked as soon as the row is known, one at a
-       time so the Home Screen never stutters: by the time a key moves along the
-       row, the slice for the app being shown is already rendered. That is what
-       makes the change instant - reveal() waits for a bake, and a bake that is
-       already in the cache answers in the same frame as the call, so the picture
-       and the glass swap together with no delay at all. A cold picture (the first
-       visit to an app, before this has run) is the only case that waits. */
-    var warmed = {};
     /* The dock's pictures, kept in the glass's cache whatever the rotation puts through it (#68) */
     function keepDock() {
         if (!APL.glass || !APL.glass.keep || !apps) return;
@@ -570,25 +562,6 @@
         for (i = 0; i < apps.length && i < DOCK_SIZE; i++) list.push(artOf(apps[i]));
         APL.glass.keep(list);
     }
-    function warmDock() {
-        if (!APL.glass || !APL.glass.prefetch || !apps || !apps.length) return;
-        keepDock();
-        var queue = [], i, art;
-        for (i = 0; i < apps.length && i < DOCK_SIZE; i++) {
-            art = artOf(apps[i]);
-            if (art && !warmed[art]) queue.push(art);
-        }
-        (function next() {
-            var src = queue.shift();
-            if (!src) return;
-            warmed[src] = true;
-            APL.glass.prefetch(src);
-            global.setTimeout(next, 70);
-        })();
-    }
-    /* The row arrives with the app list, which can be later than this file runs. */
-    [1200, 3000, 6500, 12000].forEach(function (ms) { global.setTimeout(warmDock, ms); });
-    APL.warmGlass = warmDock;
 
     /* The picture and the glass over it change in the same frame: the pane is
        baked from the very bitmap that is about to be shown, and only then does
@@ -640,6 +613,9 @@
            show back over the new one: the flash that goes new, previous, new. */
         if (!force && apps.length && apps[nav.index] && apps[nav.index] !== app) return;
         backdropToken++;
+        /* A shelf picture still being decoded for the app just left goes nowhere: on a slow screen it landed
+           after this one and stayed, Apple TV's film on the wall with the focus on Settings */
+        liveShown = null;
         if (bgActive.dataset.poster) bgActive._stale = true;      // removed once it has faded out
         stopRotate();
         var image = artOf(app);
@@ -735,15 +711,21 @@
         /* The shelf has not answered yet (or was never started in this mode):
            ask for this app's own titles now, so the first ◀ or ▶ still moves
            within the app instead of leaving it. */
-        if (APL.live && APL.live.hasSource && APL.live.hasSource(app) && APL.live.itemsNow) {
+        if (APL.live && APL.live.hasSource && APL.live.hasSource(app) && APL.live.itemsNow &&
+            !(app._emptyAt && Date.now() - app._emptyAt < 300000)) {
+            var asked = stepAt, empty = function () {
+                app._emptyAt = Date.now();             // nothing (offline, no such service here): not asked again at every press
+                if (apps[nav.index] === app && mode === "full" && APL.topNav() === nav && Date.now() - asked < 1500) nav.move(dir < 0 ? "left" : "right");
+            };
             APL.live.itemsNow(app).then(function (items) {
-                if (!items || !items.length || apps[nav.index] !== app) return;
+                if (!items || !items.length) { empty(); return; }
+                if (apps[nav.index] !== app) return;
                 app._liveItems = items;
                 app._liveN = dir < 0 ? items.length - 1 : 0;
                 warmItems(items, app);
                 setLiveBackdrop(app, items[app._liveN], app._liveN, items, 0);
                 if (APL.trailer) APL.trailer.arm(app, trailerOver, items[app._liveN]);
-            }, function () {});
+            }, empty);
             return true;
         }
         /* An app with no shelf of its own has no other title to show, so the
@@ -1089,6 +1071,10 @@
         next();
     }
 
+    /* The row arrives with the app list, which can be later than this file runs; and a network that is not up yet
+       at the first look is asked again. */
+    [1200, 3000, 6500, 12000].forEach(function (ms) { global.setTimeout(warmDock, ms); });
+
     /* Where the picture the wall is showing sits in the shelf that just answered. */
     function indexOfKept(app, items) {
         var kept = APL.artCache && APL.artCache.first ? APL.artCache.first(app.id) : "";
@@ -1135,14 +1121,20 @@
     }
     function setLiveBackdrop(app, item, n, items, tries) {
         if (item.bad) { if (items && (tries || 0) < items.length) setLiveBackdrop(app, items[(n + 1) % items.length], (n + 1) % items.length, items, (tries || 0) + 1); return; }
-        if (item.ok) { swapLive(app, item, n); return; }
+        if (item.ok || onWall(app, srcOf(item))) { swapLive(app, item, n); return; }
         var im = new Image();
         function shown() { item.ok = true; if (apps[nav.index] === app && mode !== "grid") swapLive(app, item, n); }
         im.onload = function () { if (im.decode) im.decode().then(shown, shown); else shown(); };
         im.onerror = function () { item.bad = true; if (apps[nav.index] === app) setLiveBackdrop(app, item, n, items, tries); };
         im.src = srcOf(item);
     }
-    var liveShown = null;                                 // the Top Shelf item on screen: in full screen, OK opens it if it can
+    /* The Top Shelf item on screen (in full screen, OK opens it if it can), its picture and its layer; up: that
+       layer has been shown. Until then the picture is on its way. */
+    var liveShown = null;
+    function onWall(app, src) {
+        var on = liveShown;
+        return !!on && on.app === app && on.src === src && (on.layer === bgActive || !on.up);
+    }
     function openable(app) {
         var shown = mode === "full" && liveShown && liveShown.app === app && bgActive.dataset.app === liveShown.tag ? liveShown.item : null;
         return shown && ((shown.link && APL.launchDeepLink) || (shown.cw && APL.widgets)) ? shown : null;
@@ -1152,11 +1144,24 @@
         dom.shelfInfo.classList.toggle("can-open", !!openable(apps[nav.index]));
     }
     function swapLive(app, item, n) {
-        var tag = app.id + "#" + n;
-        liveShown = { app: app, item: item, tag: tag };
+        var tag = app.id + "#" + n, src = srcOf(item);
         lastPicks[app.id] = item;
-        if (bgActive.dataset.app === tag) return;
+        /* The same picture, on the wall already or on its way there: the one kept for an app goes up with the
+           focus, and the shelf answers a moment later with the title it belongs to. Only the words change. It
+           was put up a second time: at every step along the dock, two more full-screen pictures faded over each
+           other in the middle of the first fade, the old picture blanked under them. */
+        if (onWall(app, src)) {
+            liveShown.item = item;
+            liveShown.n = n;
+            liveShown.tag = liveShown.layer.dataset.app = tag;
+            if (liveShown.layer === bgActive) {
+                document.body.setAttribute("data-bg-app", tag);
+                shelfInfo(item);
+            }
+            return;
+        }
         var next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
+        var mine = liveShown = { app: app, item: item, n: n, tag: tag, src: src, layer: next, up: false };
         next.innerHTML = "";
         next.dataset.app = tag;
         motion(next);
@@ -1176,11 +1181,11 @@
            picture - and the drawer's blur was drawn from the artwork, because the
            picture was not on its element yet when the blur was baked. */
         var place = item.ok ? "" : (artOf(app) || item.bgSmall || "");
-        showPicture(next, srcOf(item), function (pic) {
+        showPicture(next, src, function (pic) {
             /* Two quick ◀ presses reuse the same layer: an answer for the title
                before this one must not fade it in, or its picture lands under
                the new title. */
-            if (!liveShown || liveShown.tag !== tag) return;
+            if (liveShown !== mine) return;
             /* Drawn here, before anything can return: the drawer's background must
                be ready by the time the user opens it, whatever the wall did. */
             flushBlur(pic);
@@ -1188,8 +1193,9 @@
                including when that picture was already there: leaving this to the
                branch below left the title empty until the focus moved away and
                back (a panel, or full screen and back, was what brought it). */
-            shelfInfo(item);
-            retryIfBlank(next, app, item, n, tag);
+            shelfInfo(mine.item);
+            retryIfBlank(mine);
+            mine.up = true;
             if (bgActive === next) return;                 // already on screen
             /* The pane is ready before the picture is faded in, so the dock,
                the pill and the Control Center change with the backdrop instead
@@ -1197,21 +1203,16 @@
                one. A pane that cannot be made answers at once, so nothing is
                ever held back by glass. */
             var fast = (Date.now() - stepAt) < 1500;      // stepping: the arrows are still moving
-            var go = function () {
-                if (!liveShown || liveShown.tag !== tag) return;
-                if (bgActive === next) return;
-                fadeTo(next, fast);
-                if (fast) glassSoon(); else refreshGlass();
-                shelfInfo(item);
-            };
             /* The picture goes up at once and the frosted pane catches up
                behind it: waiting for the lens is what made a ◀ ▶ press feel
                slow, one baked pane per title. */
             /* Stepping: no pane per title, one refresh once the arrows rest. */
-            go();
+            fadeTo(next, fast);
+            if (fast) glassSoon(); else refreshGlass();
+            openHint();                                    // the words are up already: only "OK to Open" waited for the layer
             if (!fast && APL.glass && APL.glass.prepare) {
                 APL.glass.prepare(item.bg, function () {
-                    if (!liveShown || liveShown.tag !== tag) return;
+                    if (liveShown !== mine) return;
                     refreshGlass();
                 }, pic);
             }
@@ -1223,9 +1224,10 @@
        stayed blank until the focus moved away and came back, which asked for the
        picture again. It asks again by itself, twice, then lets the app's own
        artwork take over. */
-    function retryIfBlank(layer, app, item, n, tag) {
+    function retryIfBlank(shown) {
         global.setTimeout(function () {
-            if (!liveShown || liveShown.tag !== tag) return;
+            if (liveShown !== shown) return;
+            var layer = shown.layer, app = shown.app, item = shown.item, n = shown.n;
             var im = layer.querySelector("img:not(.brandcard__icon)");
             if (im && im.complete && im.naturalWidth) return;
             item._tries = (item._tries || 0) + 1;
@@ -1236,6 +1238,7 @@
                told the next attempt it was already there. It is cleared so the
                picture is asked for again. */
             layer.dataset.app = "";
+            liveShown = null;
             setLiveBackdrop(app, item, n, (app._liveItems && app._liveItems.length) ? app._liveItems : [item], 0);
         }, 1600);
     }
@@ -1294,9 +1297,12 @@
 
     /* A new full-screen image costs 100 ms: as rarely as possible, and never while navigating. */
     var LIVE_ROTATE_MS = 20000;
+    var liveApp = null, liveAsk = 0;        // whose shelf is asked for or turning, and which request
     function stopLive() {
         clearTimeout(liveTimer); clearInterval(liveRotate);
         liveTimer = liveRotate = null;
+        liveApp = null;
+        liveAsk++;                          // an answer still on its way is for nobody
     }
 
     /* New sources found (Smart Hub rows read late): the app in the dock starts over with them. */
@@ -1326,10 +1332,19 @@
     function startLive(app) {
         stopLive();
         if (!APL.live || !APL.live.hasSource(app)) return;
+        var ask = liveAsk;
+        liveApp = app;
         liveTimer = setTimeout(function () {
             APL.live.itemsNow(app).then(function (items) {
-                if (!items || apps[nav.index] !== app) return;
-                if (APL.widgets && APL.widgets.isShowing()) return;   // hidden by the cards: nothing to draw
+                /* Left and come back to while the shelf was slow to answer: only the last request counts. Each
+                   answer started a rotation of its own, and the ones nothing stopped any more turned off, every
+                   twenty seconds, the rotation of whatever app had the focus. */
+                if (ask !== liveAsk) return;
+                if (!items || apps[nav.index] !== app ||
+                    (APL.widgets && APL.widgets.isShowing())) {       // hidden by the cards: nothing to draw
+                    liveApp = null;
+                    return;
+                }
                 /* The wall is already showing this app's kept picture: the shelf
                    starts on that same title, or the picture would change back to
                    the first one a moment after it was drawn. */
@@ -1383,7 +1398,12 @@
         if (APL.platform && APL.platform.lightGpu) { clearTimeout(onFocus._warm); onFocus._warm = setTimeout(function () { warmNear(i); }, 400); }
         else warmNear(i);
         clearTimeout(bgTimer);                         // a picture still waiting for an app the focus has left
-        if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
+        if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) {         // already shown
+            /* Back from the grid before the shelf had answered: its answer was dropped, so it is asked for again,
+               or the picture stayed without its title and never changed */
+            if (liveApp !== app) startLive(app);
+            return;
+        }
         /* Its own artwork is already the layer on screen (after a change of the
            Dynamic Backdrops setting, for one). The shelf picture still has to
            start, or the shelf stays empty until the focus leaves and returns. */
@@ -1680,8 +1700,9 @@
         var want = nav && nav.index >= 0 ? Math.min(nav.index, apps.length - 1) : 0;
         for (var i = 0; i < apps.length; i++) if (apps[i].id === keep) want = i;
         bgActive.dataset.app = "";
-        nav.setTiles(tiles);
-        nav.focus(want);
+        nav.index = want;
+        nav.setTiles(tiles, true);                     // straight to it: the first tile's picture is not drawn on the way
+        if (editing) markMoving();
         /* The row may have just been rearranged, with apps in it that were never
            on the screen before: they are warmed here, not only at start-up. */
         global.setTimeout(warmDock, 900);
@@ -1884,10 +1905,9 @@
             clearTimeout(pkgTimer);
             pkgTimer = setTimeout(function () {
                 APL.loadApps(true).then(function (list) {
-                    var focused = apps[nav.index] && apps[nav.index].id;
+                    if (editing) saveOrder();              // the list is read again from the saved order
                     buildList(list);
                     render();
-                    for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
                     if (APL.autoArt) setTimeout(function () { APL.autoArt.run(allApps, render); }, 1500);
                 });
             }, 1500);
@@ -2176,7 +2196,6 @@
         var hidden = allApps.filter(function (a) { return visible.indexOf(a) === -1; });
         allApps = visible.concat(hidden);
         render();
-        markMoving();
         if (APL.sound) APL.sound.tick();
         return true;
     }
@@ -2200,6 +2219,8 @@
         if (APL.settings && APL.settings.isOpen()) { APL.settings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
         if (APL.widgets && APL.widgets.leaveCards()) closed = true;
+        /* Whatever still has the remote (a folder, the choice of an icon, an avatar or a city): its own Back */
+        for (var n = 0, over; n < 5 && nav && (over = APL.topNav()) && over !== nav; n++) { over.onBack(); closed = true; }
         if (editing) { endEdit(); closed = true; }
         if (mode === "full") { setMode("shelf"); closed = true; }
         if (nav && nav.index > 0) { nav.focus(0); closed = true; }
@@ -2218,17 +2239,16 @@
         if (!defaultOrder.length) return;
         var keep = allApps;
         allApps = withFolders(defaultOrder.filter(function (d) { return keep.indexOf(d) !== -1; }));
-        nav.index = 0;
+        nav.index = -1;                                // on this profile's first app: render() follows an app otherwise
         render();
     });
 
     /* The list again, the focus kept: an input pinned or unpinned in Sources. */
     APL.refreshHome = function () {
         APL.loadApps(true).then(function (list) {
-            var focused = apps[nav.index] && apps[nav.index].id;
+            if (editing) saveOrder();
             buildList(list);
             render();
-            for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
         });
     };
 

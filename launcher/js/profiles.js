@@ -193,8 +193,9 @@
             if (then) then();
         }
         input.addEventListener("keydown", function (e) {
-            if (e.keyCode === 13) { e.preventDefault(); e.stopPropagation(); finish(true); }
-            else if (e.keyCode === 27 || e.keyCode === 10009) { e.preventDefault(); e.stopPropagation(); finish(false); }
+            // 65376 and 65385: Done and Cancel on Samsung's keyboard (as in search.js)
+            if (e.keyCode === 13 || e.keyCode === 65376) { e.preventDefault(); e.stopPropagation(); finish(true); }
+            else if (e.keyCode === 27 || e.keyCode === 10009 || e.keyCode === 65385) { e.preventDefault(); e.stopPropagation(); finish(false); }
         });
         input.addEventListener("blur", function () { setTimeout(function () { finish(true); }, 0); });
         setTimeout(function () { input.focus(); try { input.select(); } catch (e) {} }, 50);

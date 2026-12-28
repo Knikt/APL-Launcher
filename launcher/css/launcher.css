@@ -1188,6 +1188,8 @@ html, body {
     display: grid; grid-template-columns: repeat(var(--cols), var(--tile-w)); column-gap: var(--gap-x); row-gap: 90px;
 }
 .folder .tile.is-focused .tile__label { opacity: 1; }
+/* A page taller than the screen slides up with the focus (navigation.js slidePage) */
+.folder__title, .folder__grid, .search__results, .search__empty { transition: transform 300ms var(--ease); }
 
 /* ===================== APP SWITCHER ===================== */
 .sw {

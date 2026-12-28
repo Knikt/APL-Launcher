@@ -286,12 +286,26 @@
 
     Nav.prototype.attach = function () { pushNav(this); };
 
+    /* A page of tiles taller than the screen (Search, a folder): its parts slide up together to keep the tile in
+       focus whole, and are back in place on the first rows. grid: the part that holds the tiles. */
+    function slidePage(parts, grid, tile) {
+        var y = 0, i;
+        if (tile && tile.parentNode === grid && tile.offsetTop > 0) {
+            var top = grid.offsetTop + tile.offsetTop, end = top + tile.offsetHeight;
+            y = Math.max(0, Math.min(Math.max(grid._slid || 0, end + 90 - grid.offsetParent.offsetHeight), top - 130));
+        }
+        if (y === (grid._slid || 0)) return;
+        grid._slid = y;
+        for (i = 0; i < parts.length; i++) parts[i].style.transform = y ? "translateY(" + -y + "px)" : "";
+    }
+
     global.APL = global.APL || {};
     global.APL.Nav = Nav;
     global.APL.KEY = KEY;
     global.APL.pushNav = pushNav;
     global.APL.popNav = popNav;
     global.APL.topNav = top;
+    global.APL.slidePage = slidePage;
     global.APL.addHotkey = function (fn) { hotkeys.push(fn); };
 
 })(window);
