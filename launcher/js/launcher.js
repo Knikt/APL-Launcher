@@ -1759,7 +1759,7 @@
               run: function () { showVeil(); launchTube(null); } },
             // Home Assistant's dashboard, on the TV (homeassistant.js). Its address is a
             // private one, kept in js/keys.local.js: without it, the tile is not there at all.
-            { id: "apl.homeassistant", name: APL.ha ? APL.ha.name() : "Home", virtual: true, accent: "#f5a623", eyebrow: "HOME",
+            { id: "apl.homeassistant", name: APL.ha ? APL.ha.name() : APL.t("Home"), virtual: true, accent: "#f5a623", eyebrow: "HOME",
               tileHtml: '<div class="vtile vtile--ha-mark">' + HA_MARK + '</div>',
               when: function () { return !!(APL.ha && APL.ha.available()); },
               run: function () { APL.ha.open(); } },
