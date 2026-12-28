@@ -28,9 +28,17 @@
     var busy = false;
     var retries = {};                       // version -> tries after files that did not match
 
+    /* A request with no end: a connection cut in the middle (the screen put to sleep during the download) never
+       answers nor fails, and "busy" then stayed on: no update any more, not even with Check for Update. */
+    var WAIT = 120000;
     function getText(url) {
-        return global.fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
-            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        return new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () { reject(new Error(APL.t("no network"))); }, WAIT);
+            global.fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+                .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+                .then(function (text) { clearTimeout(timer); resolve(text); },
+                      function (e) { clearTimeout(timer); reject(e); });
+        });
     }
 
     /* Fingerprint of a file: FNV-1a over its text, CRLF as LF. The same as fingerprint() in
