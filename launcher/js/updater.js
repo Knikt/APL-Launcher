@@ -149,13 +149,7 @@
 
     /* Restarts only on the Home Screen, with nothing open, after a few seconds. */
     function restartWhenIdle() {
-        setTimeout(function wait() {
-            var open = (APL.settings && APL.settings.isOpen()) || (APL.controlCenter && APL.controlCenter.isOpen()) ||
-                       (APL.contextMenu && APL.contextMenu.isOpen()) || (APL.sources && APL.sources.isOpen()) || (APL.search && APL.search.isOpen()) || (APL.screensaver && APL.screensaver.isActive()) ||
-                       document.hidden;
-            if (open) { setTimeout(wait, 20000); return; }
-            global.location.reload();
-        }, 4000);
+        setTimeout(function () { whenIdle(function () { global.location.reload(); }, false); }, 4000);
     }
 
     /* Go back to the version installed by APL Launcher Setup */
@@ -186,11 +180,15 @@
             if (manual) APL.toast(APL.t("Update failed: {error}. Try again later.", { error: e.message || APL.t("no network") }));
         }).then(function () { busy = false; });
     }
+    /* Nothing over the Home Screen and nobody busy on it: the page would go from under the code to scan of From Your
+       Phone, a question, the Home app, the open apps, an app being moved or a trailer. */
     function idle() {
-        return !((APL.settings && APL.settings.isOpen()) || (APL.controlCenter && APL.controlCenter.isOpen()) ||
-                 (APL.contextMenu && APL.contextMenu.isOpen()) || (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) ||
-                 (APL.sources && APL.sources.isOpen()) || (APL.search && APL.search.isOpen()) ||
-                 (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) || document.hidden);
+        var over = [APL.settings, APL.controlCenter, APL.contextMenu, APL.alert, APL.sources, APL.search, APL.profilesUI,
+                    APL.folders, APL.switcher, global.CleanFrameHomeApp];
+        return !document.hidden && !over.some(function (p) { return p && p.isOpen && p.isOpen(); }) &&
+               !(APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) &&
+               !(APL.trailer && APL.trailer.playing && APL.trailer.playing()) &&
+               !(document.body && document.body.classList.contains("is-editing"));
     }
     function whenIdle(fn, now) {
         if (now || idle()) { fn(); return; }
