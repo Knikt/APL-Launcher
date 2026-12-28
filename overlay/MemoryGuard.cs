@@ -11,11 +11,13 @@ namespace APL
     /// nothing on these screens (the kernel keeps resourced's value), and resourced's lists are in the read-only
     /// /etc. resourced's own ProcExclude "exclude" leaves a process out of its low-memory killer: through Vetro
     /// (root), the launcher and this overlay get it, once per process (a restart gets it again, /tmp keeps which
-    /// pids have it until the screen restarts). Checked every minute and just after each change of the app in front.
+    /// pids have it until the screen restarts). Checked just after each change of the app in front, and every 5 minutes
+    /// besides (every minute until Vetro has answered).
     /// </summary>
     internal sealed class MemoryGuard
     {
         private const uint EveryMs = 60000;
+        private const int Rest = 5;                    // beats of the timer from a check that worked to the next one
         private const uint AfterChangeMs = 3000;
         private static readonly string[] Ours = { "APLauncher.Home", "APLauncher.Overlay", "apl.launcher.overlay" };
         /// <summary>(1.3.16) Keep APL TV Open (#88): APL TV gets the same exclusion, so it is not among the first apps
@@ -26,11 +28,12 @@ namespace APL
 
         private Timer timer, soon;
         private bool busy;
+        private int beats;
 
         public void Start()
         {
             timer = new Timer(EveryMs);
-            timer.Tick += delegate { Apply(); return true; };
+            timer.Tick += delegate { if (--beats <= 0) Apply(); return true; };
             timer.Start();
             Apply();
         }
@@ -60,7 +63,8 @@ namespace APL
                     "dbus-send --system --print-reply --dest=org.tizen.resourced /Org/Tizen/ResourceD/Process " +
                     "org.tizen.resourced.process.ProcExclude string:exclude int32:$p >/dev/null 2>&1 && echo \"$a $p\" >> " + Done +
                     " && echo \"$a $p\"; done; true";
-                string done = (await Vetro.Exec(cmd)).Trim();
+                string done = (await Vetro.ExecWhenReady(cmd)).Trim();
+                beats = Rest;
                 if (done.Length > 0) Program.Note("memory: kept by the screen's memory manager: " + done.Replace("\n", ", "));
             }
             catch (Exception ex) { Program.Note("memory: " + ex.Message); }

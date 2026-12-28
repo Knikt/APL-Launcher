@@ -320,14 +320,18 @@ namespace APL
         /// Vetro launches this app on each press of its keys and on each repeat of a held one, one
         /// after the other: a repeat can arrive seconds late. So a press is known by its time on the
         /// remote, and only one is handled at a time.
+        /// Every other press waits for it, so a command sent for a key has a short limit: after a wake Vetro can tell the
+        /// keys and run nothing yet, and at 45 s per command Home did nothing for as long. Past its limit such a command
+        /// must not run any more (Vetro.InTime): something else was done instead.
         /// </summary>
+        private const int KeyLimitMs = 7000, InputLimitMs = 8000, AppLimitMs = 10000;
         private async void KeyPressed()
         {
             if (deciding) return;
             deciding = true;
             try
             {
-                List<Vetro.KeyEvent> events = await Vetro.KeyEvents();
+                List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
                 int at = RemoteKeys.Latest(events);
                 if (at < 0)
                 {
@@ -336,6 +340,8 @@ namespace APL
                 }
                 Vetro.KeyEvent key = events[RemoteKeys.BurstStart(events, at)];
                 DateTime latest = events[at].Time;
+                // The screen's clock was set back since (network time after a start-up): that press was never "later"
+                if (handled > DateTime.UtcNow.AddSeconds(2)) handled = DateTime.MinValue;
                 bool isNew = key.Time > handled;
                 if (latest > handled) handled = latest;
                 if (!isNew) return;
@@ -450,8 +456,8 @@ namespace APL
             {
                 // The screen's own description says "Smart Monitor" (M8: "32&quot; Smart Monitor M8")
                 string output = await Vetro.ExecWhenReady("if curl -s -m 2 http://127.0.0.1:8001/api/v2/ 2>/dev/null | grep -q 'Smart Monitor'; then " +
-                                                          "/usr/bin/app_launcher -s " + SourceViewer + " change_source '0' sourceType '0' sourceName 'TV' " +
-                                                          "__K_EX_LAUNCH_REQUESTOR user >/dev/null 2>&1; echo left; fi");
+                                                          Vetro.InTime("/usr/bin/app_launcher -s " + SourceViewer + " change_source '0' sourceType '0' sourceName 'TV' " +
+                                                          "__K_EX_LAUNCH_REQUESTOR user >/dev/null 2>&1; echo left", InputLimitMs) + "; fi", InputLimitMs);
                 if (!output.Contains("left")) { Note("Home from an input: not a Smart Monitor, the input stays"); return; }
                 Note("Home from an input: back to the TV source, its picture settings stay with it");
                 await Task.Delay(1500);
@@ -461,10 +467,10 @@ namespace APL
 
         private async Task<Press> Classify(DateTime start)
         {
-            DateTime limit = DateTime.UtcNow.AddMilliseconds(WaitLimitMs);
-            while (DateTime.UtcNow < limit)
+            var waited = System.Diagnostics.Stopwatch.StartNew();      // not the clock, which can be set back meanwhile
+            while (waited.ElapsedMilliseconds < WaitLimitMs)
             {
-                List<Vetro.KeyEvent> events = await Vetro.KeyEvents();
+                List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
                 foreach (Vetro.KeyEvent e in events)
                 {
                     if (e.Code == RemoteKeys.Home && e.Down && e.Time > handled) handled = e.Time;
@@ -488,10 +494,12 @@ namespace APL
         /// key, so the same key is sent again as an injected one, which Vetro lets through (it filters the
         /// remote's device only). The Control Center stays on Home held and the red key there.
         /// </summary>
-        private Task PlayPause(Vetro.KeyEvent key)
+        private async Task PlayPause(Vetro.KeyEvent key)
         {
             Note("⏯ to " + key.Foreground);
-            return Vetro.Exec("/usr/bin/input_keyevent XF86PlayBack >/dev/null 2>&1");
+            // Not sent: the app stays as it is (it was left for the launcher, 45 s after the press)
+            try { await Vetro.Exec(Vetro.InTime("/usr/bin/input_keyevent XF86PlayBack >/dev/null 2>&1", KeyLimitMs), KeyLimitMs); }
+            catch (Exception ex) { Note("⏯: " + ex.Message); }
         }
 
         /// <summary>
@@ -504,7 +512,7 @@ namespace APL
         private const string Red = "XF86Red", Green = "XF86Green", Blue = "XF86Blue";
         private static async Task LauncherKey(string name)
         {
-            try { await Vetro.ExecWhenReady("/usr/bin/input_keyevent " + name + " >/dev/null 2>&1"); }
+            try { await Vetro.ExecWhenReady(Vetro.InTime("/usr/bin/input_keyevent " + name + " >/dev/null 2>&1", KeyLimitMs), KeyLimitMs); }
             catch (Exception ex)
             {
                 Note("launcher key: " + ex.Message + ", opening it instead");
@@ -515,7 +523,7 @@ namespace APL
         /// <summary>SkipReload: an app already open comes back as it was, video included, as in launcher/js/apps.js.</summary>
         private static Task ResumeApp(string app)
         {
-            return Vetro.Exec("/usr/bin/app_launcher -s " + app + " SkipReload Yes >/dev/null 2>&1");
+            return Vetro.Exec(Vetro.InTime("/usr/bin/app_launcher -s " + app + " SkipReload Yes >/dev/null 2>&1", AppLimitMs), AppLimitMs);
         }
 
         /// <summary>
@@ -525,7 +533,7 @@ namespace APL
         private static async Task OpenTizenTube()
         {
             string seen = await Vetro.Exec("ls -d /opt/usr/apps/" + TubePackage + " 2>/dev/null; " +
-                                           "ps -eo args | grep -o -E 'bin/(" + TubeApp + "|" + TizenBrew + ") ' | sort -u; true");
+                                           "ps -eo args | grep -o -E 'bin/(" + TubeApp + "|" + TizenBrew + ") ' | sort -u; true", AppLimitMs);
             string app = seen.Contains("/opt/usr/apps/" + TubePackage) ? TubeApp : TizenBrew;
             if (seen.Contains("bin/" + app + " ")) await ResumeApp(app);
             else OpenLauncher("open:apl.tizentube");

@@ -366,6 +366,7 @@ namespace APL
         // ---------- what the screen says ----------
         private async Task ReadState()
         {
+            int shown = backlight, saved = written;
             string answer = await Vetro.Exec(
                 "echo bl $(" + Avoc + "GetBacklight i 0 2>/dev/null); " +
                 "echo pm $(" + Avoc + "GetPictureMode i 0 2>/dev/null); " +
@@ -381,7 +382,11 @@ namespace APL
                 if (space < 0) continue;
                 string key = line.Substring(0, space), value = line.Substring(space + 1).Trim();
                 string[] words = value.Split(' ');
-                if (key == "bl" && words.Length >= 3 && words[2] == "0") { int.TryParse(words[1], out backlight); written = backlight; }
+                if (key == "bl" && words.Length >= 3 && words[2] == "0")
+                {
+                    // Changed with the arrows since the question: this answer is the value before, the change would be lost
+                    if (!writing && backlight == shown && written == saved) { int.TryParse(words[1], out backlight); written = backlight; }
+                }
                 else if (key == "pm" && words.Length >= 2) int.TryParse(words[1], out pictureMode);
                 else if (key == "gc") gameAvailable = words.Length >= 2 && words[1] == "1";
                 else if (key == "gm") gameOn = gameAvailable && words.Length >= 2 && words[1] == "1";
@@ -815,15 +820,19 @@ namespace APL
             if (backlight < 0 || backlight == written || writing) return;
             writing = true;
             int value = backlight;
+            bool done = false;
             try
             {
                 // Type 1 saves the value; with 0 the screen forgets it within a second
                 await Vetro.Exec(Avoc + "SetBacklight ii " + value + " 1 2>&1");
                 written = value;
+                done = true;
             }
             catch (Exception ex) { Program.Note("backlight: " + ex.Message); }
             writing = false;
-            if (backlight != written) FlushBacklight();
+            // Changed meanwhile: that value too. Not after a failure: Vetro restarting refuses at once, and asking
+            // again without a pause kept the processor busy until it was back. The next press or closing asks again.
+            if (done && backlight != written) FlushBacklight();
         }
 
         private string TimerText()

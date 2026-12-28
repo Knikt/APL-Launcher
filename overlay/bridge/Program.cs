@@ -40,7 +40,6 @@ namespace APL.Bridge
         private static readonly string[] OverlayIds = { "APLauncher.Overlay", "apl.launcher.overlay" };
         private const int Chunk = 4000;                       // characters per message, as service.js
         private static readonly TimeSpan IdleAfter = TimeSpan.FromMinutes(15);
-        private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan RelayTimeout = TimeSpan.FromSeconds(150), ShellTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan PortSearch = TimeSpan.FromSeconds(12);   // (1.3.16) the longest a request waits for Vetro's port
         private static readonly Regex Allowed = new Regex(@"^/(status|screen|tv-settings|tv-menu|exec|components/action|control|apps|remap|quick)(/|\?|$)");
@@ -292,20 +291,34 @@ namespace APL.Bridge
             {
                 TcpClient client;
                 try { client = await listener.AcceptTcpClientAsync(); }
-                catch (Exception) { return; }
+                catch (Exception ex)
+                {
+                    // Nobody listens any more: opened again the next time the launcher asks
+                    Note("aerial relay stopped: " + ex.Message);
+                    lock (aerialLock) if (aerialListener == listener) aerialListener = null;
+                    try { listener.Stop(); } catch (Exception) { }
+                    return;
+                }
                 _ = Task.Run(() => ServeAerial(client));
             }
         }
 
-        /// <summary>One request from the screen's player: Apple's answer passed on as it comes, then the connection closed.</summary>
+        private static readonly TimeSpan AerialAsk = TimeSpan.FromSeconds(20), AerialSilence = TimeSpan.FromSeconds(30);
+
+        /// <summary>One request from the screen's player: Apple's answer passed on as it comes, then the connection closed.
+        /// Closed too when Apple goes silent (the Wi-Fi lost): the player then goes on to something else, and nothing
+        /// stays behind. The player itself may take its time, it stops reading while its video is paused.</summary>
         internal static async Task ServeAerial(TcpClient client)
         {
             using (client)
+            using (var wait = new CancellationTokenSource())
             {
                 try
                 {
                     var stream = client.GetStream();
-                    string head = await ReadHead(stream);
+                    string head;
+                    using (var ask = new CancellationTokenSource(AerialAsk))
+                    using (ask.Token.Register(() => client.Dispose())) head = await ReadHead(stream);
                     if (head == null) return;
                     var lines = head.Split("\r\n");
                     var first = lines[0].Split(' ');
@@ -321,8 +334,10 @@ namespace APL.Bridge
                     using (var req = new HttpRequestMessage(method == "HEAD" ? HttpMethod.Head : HttpMethod.Get, "https://sylvan.apple.com/" + m.Groups[1].Value))
                     {
                         if (!string.IsNullOrEmpty(range)) req.Headers.TryAddWithoutValidation("Range", range);
-                        using (var resp = await aerialClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead))
+                        wait.CancelAfter(AerialAsk);
+                        using (var resp = await aerialClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, wait.Token))
                         {
+                            wait.CancelAfter(Timeout.InfiniteTimeSpan);
                             var h = new StringBuilder();
                             h.Append("HTTP/1.1 ").Append((int)resp.StatusCode).Append(' ').Append(resp.ReasonPhrase ?? "OK").Append("\r\n");
                             var c = resp.Content.Headers;
@@ -332,7 +347,18 @@ namespace APL.Bridge
                             h.Append("Accept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
                             await WriteAscii(stream, h.ToString());
                             if (method == "GET")
-                                using (var body = await resp.Content.ReadAsStreamAsync()) await body.CopyToAsync(stream);
+                                using (var body = await resp.Content.ReadAsStreamAsync())
+                                {
+                                    var buf = new byte[81920];
+                                    while (true)
+                                    {
+                                        wait.CancelAfter(AerialSilence);
+                                        int n = await body.ReadAsync(buf, 0, buf.Length, wait.Token);
+                                        wait.CancelAfter(Timeout.InfiniteTimeSpan);
+                                        if (n <= 0) break;
+                                        await stream.WriteAsync(buf, 0, n);
+                                    }
+                                }
                         }
                     }
                 }
@@ -612,23 +638,10 @@ namespace APL.Bridge
             return hosts.Distinct().ToList();
         }
 
-#if TIZEN6
-        /// <summary>The Tizen 6 build (.NET Core 3.1) has no ConnectAsync that takes a token: the token closes the socket instead.</summary>
-        private static async Task ConnectWithin(TcpClient client, string host, int port, CancellationToken token)
-        {
-            using (token.Register(() => client.Dispose()))
-            {
-                try { await client.ConnectAsync(host, port); }
-                catch (Exception) when (token.IsCancellationRequested) { throw new OperationCanceledException(token); }
-            }
-        }
-#endif
-
         /// <summary>
-        /// A request to Vetro: status and body. Starts with the address that worked last; one that does not let us
-        /// connect within 5 s moves on to the next. Once connected, a slow answer is only a timeout. Only a
-        /// successful connection is remembered, so requests failing at the same time cannot push each other off
-        /// an address that works.
+        /// A request to Vetro: status and body. Starts with the address that worked last (VetroPort.Reach). Once
+        /// connected, a slow answer is only a timeout. Only a successful connection is remembered, so requests failing
+        /// at the same time cannot push each other off an address that works.
         /// </summary>
         private static async Task<(int, string)> Vetro(string method, string path, string body, TimeSpan timeout)
         {
@@ -636,42 +649,34 @@ namespace APL.Bridge
             // 8099, or the port Vetro was built with (overlay/VetroPort.cs); (1.3.16) once the search is over, not
             // before: the first request went to 8099 while the search found 8000 a moment later (#75)
             int vetroPort = await APL.VetroPort.Ready(Hosts, PortSearch);
-            int start = Volatile.Read(ref hostIndex);
-            string lastError = "";
-            for (int tries = 0; tries < hosts.Count; tries++)
+            TcpClient client;
+            int at;
+            try
             {
-                int index = (start + tries) % hosts.Count;
-                string host = hosts[index];
-                var client = new TcpClient(host.Contains(':') ? AddressFamily.InterNetworkV6 : AddressFamily.InterNetwork);
+                int index;
+                (client, index) = await APL.VetroPort.Reach(hosts, Volatile.Read(ref hostIndex), vetroPort, CancellationToken.None);
+                if (index != Volatile.Read(ref hostIndex)) { Volatile.Write(ref hostIndex, index); Note("Vetro reached on " + hosts[index]); }
+                at = index;
+            }
+            catch (Exception ex)
+            {
+                ForgetHosts();                     // every address failed: the network may have changed
+                APL.VetroPort.Recheck();           // or Vetro moved to another port
+                return (502, "{\"ok\":false,\"error\":\"Vetro unreachable on port " + vetroPort + ": " + JsonText(ex.Message) + "\"}");
+            }
+            using (client)
+            using (var answer = new CancellationTokenSource(timeout))
+            {
                 try
                 {
-                    using (var connect = new CancellationTokenSource(ConnectTimeout))
-                    {
-#if TIZEN6
-                        try { await ConnectWithin(client, host, vetroPort, connect.Token); }
-#else
-                        try { await client.ConnectAsync(host, vetroPort, connect.Token); }
-#endif
-                        catch (Exception ex)
-                        {
-                            lastError = host + ": " + (ex is OperationCanceledException ? "no answer" : ex.Message);
-                            if (tries + 1 < hosts.Count) Note("Vetro " + lastError + ", trying " + hosts[(index + 1) % hosts.Count]);
-                            continue;
-                        }
-                        if (index != Volatile.Read(ref hostIndex)) { Volatile.Write(ref hostIndex, index); Note("Vetro reached on " + host); }
-                    }
-                    using (var answer = new CancellationTokenSource(timeout))
-                    {
-                        try { return await Exchange(client, method, path, body, answer.Token); }
-                        catch (OperationCanceledException) { return (504, "{\"ok\":false,\"error\":\"Vetro did not answer in time\"}"); }
-                        catch (Exception ex) { return (502, "{\"ok\":false,\"error\":\"Vetro unreachable: " + JsonText(ex.Message) + "\"}"); }
-                    }
+                    var (status, text) = await Exchange(client, method, path, body, answer.Token);
+                    // Pairing asked for on the screen's network address: not one to stay on, as in overlay/Vetro.cs
+                    if (status == 401 && at != 0) Interlocked.CompareExchange(ref hostIndex, 0, at);
+                    return (status, text);
                 }
-                finally { client.Dispose(); }
+                catch (OperationCanceledException) { return (504, "{\"ok\":false,\"error\":\"Vetro did not answer in time\"}"); }
+                catch (Exception ex) { return (502, "{\"ok\":false,\"error\":\"Vetro unreachable: " + JsonText(ex.Message) + "\"}"); }
             }
-            ForgetHosts();                     // every address failed: the network may have changed
-            APL.VetroPort.Recheck();           // or Vetro moved to another port
-            return (502, "{\"ok\":false,\"error\":\"Vetro unreachable on port " + vetroPort + ": " + JsonText(lastError) + "\"}");
         }
 
         /// <summary>Plain HTTP/1.0, as the Overlay does (overlay/Vetro.cs).</summary>

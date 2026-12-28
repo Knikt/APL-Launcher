@@ -13,6 +13,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+# Anything not expected below: said to APL Launcher Setup in one sentence (as install.ps1)
+trap { if ($Unattended) { Send-Gui ("APL-RESULT fail " + ($_.Exception.Message -replace '\s*\r?\n\s*', ' ')); exit 1 }; break }
 
 if (-not $Unattended) { Clear-Host }
 Write-Host ""
@@ -80,42 +82,70 @@ if ($ans -match '^[oOyY]') {
 }
 
 # ---------- 2b. undo the optimization ----------
-$last = Get-ChildItem (Join-Path $env:APPDATA "APL-Launcher") -Filter "optimisation-*.json" -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if ($last) {
+# Each run of Optimize saves what it finds, and a second one finds what the first already turned off: with the latest
+# file alone, nothing came back. So all of them, oldest first, for this screen (its address may have changed since:
+# then those of the screen optimized last), except the ones already restored.
+$saved = @(Get-ChildItem (Join-Path $env:APPDATA "APL-Launcher") -Filter "optimisation-*.json" -ErrorAction SilentlyContinue |
+           Sort-Object Name | ForEach-Object {
+               try { $b = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json; if ($b) { [pscustomobject]@{ File = $_; Data = $b } } } catch {}
+           })
+if ($saved.Count) {
+    $of = if (@($saved | Where-Object { $_.Data.tv -eq $TvIp }).Count) { $TvIp } else { $saved[-1].Data.tv }
+    $saved = @($saved | Where-Object { $_.Data.tv -eq $of -and -not $_.Data.restored })
+}
+if ($saved.Count) {
+    $last = $saved[-1].File
     Write-Host ""
     $ans2 = if ($Unattended) { 'y' } else { Read-Host (Tr "  Also turn back on the Samsung components that Optimize turned off ($($last.Name))? (y/N)" "  Remettre aussi les composants Samsung coupés par Optimiser ($($last.Name)) ? (o/N)") }
     if ($ans2 -match '^[oOyY]') {
         if (-not (Test-Vetro $TvIp)) {
             Write-Host (Tr "        Vetro is not responding: open Vetro on the screen then run Restore again." "        Vetro ne répond pas : ouvre Vetro sur l'écran puis relance Restaurer.") -ForegroundColor DarkYellow
         } else {
-            $bk = Get-Content $last.FullName -Raw | ConvertFrom-Json
-            $done2 = 0
-            foreach ($c in @($bk.silenced)) {
+            $bk = @{ silenced = @(); uninstalled = @(); youtubeRemoved = @(); autorunWas = $null; dnsWas = $null }
+            $seen = @{}
+            $optimizeHosts = @('rtb-config.samsungads.com', 'regi.bigdata.samsung.com', 'log-ingestion.samsungacr.com', 'acr0.samsungcloudsolution.com')   # in optimize.ps1's list
+            foreach ($b in $saved) {
+                foreach ($k in @('silenced', 'uninstalled', 'youtubeRemoved')) { $bk[$k] += @($b.Data.$k | Where-Object { $_ }) }
+                # The newest value that Optimize did not set itself: with the oldest one, an ad filter chosen between two
+                # runs was replaced by the one from before the first. Autorun off can be Optimize's own: on, seen once, wins.
+                if ("$($b.Data.autorunWas)" -eq '1' -or $null -eq $bk.autorunWas) { $bk.autorunWas = $b.Data.autorunWas }
+                $dns = $b.Data.dnsWas
+                $own = $dns -and $dns.enabled -and -not @($optimizeHosts | Where-Object { @($dns.domains) -notcontains $_ }).Count
+                if ($dns -and (-not $own -or $null -eq $bk.dnsWas)) { $bk.dnsWas = $dns }
+            }
+            $done2 = 0; $refused = 0
+            foreach ($c in $bk.silenced) {
                 foreach ($f in @('onboot', 'autorestart')) {
-                    if ($c.$f) {
+                    if ($c.$f -and -not $seen["$($c.appId) $f"]) {
+                        $seen["$($c.appId) $f"] = $true
                         try {
-                            Invoke-RestMethod -Uri "$vetro/components/action" -Method Post -ContentType 'application/json' `
-                                -Body (@{ appId = $c.appId; action = 'flags'; flag = $f; enabled = $true } | ConvertTo-Json -Compress) -TimeoutSec 90 | Out-Null
-                            $done2++
-                        } catch {}
+                            $r = Invoke-RestMethod -Uri "$vetro/components/action" -Method Post -ContentType 'application/json' `
+                                -Body (@{ appId = $c.appId; action = 'flags'; flag = $f; enabled = $true } | ConvertTo-Json -Compress) -TimeoutSec 90
+                            if ($r.ok) { $done2++ } else { $refused++ }      # Vetro also says "not confirmed" with a normal answer
+                        } catch { $refused++ }
                     }
                 }
             }
             Write-Host (Tr "        $done2 startup setting(s) restored. Restart the screen." "        $done2 réglage(s) de démarrage remis. Redémarre l'écran.") -ForegroundColor Green
             if ($bk.autorunWas -eq '1') {
-                try { Invoke-VetroExec $vetro "vconftool set -f -t int db/menu/smart_hub/ontvsetting/auto_start 1" | Out-Null; Write-Host (Tr "        Smart Hub at startup: restored." "        Smart Hub au démarrage : remis.") -ForegroundColor Green } catch {}
+                try { Invoke-VetroExec $vetro "vconftool set -f -t int db/menu/smart_hub/ontvsetting/auto_start 1" | Out-Null; Write-Host (Tr "        Smart Hub at startup: restored." "        Smart Hub au démarrage : remis.") -ForegroundColor Green } catch { $refused++ }
             }
             if ($bk.dnsWas) {
                 try {
                     $body = @{ action = 'apply'; enabled = [bool]$bk.dnsWas.enabled; domains = @($bk.dnsWas.domains | Where-Object { $_ }) } | ConvertTo-Json -Compress -Depth 4
                     Invoke-RestMethod -Uri "$vetro/dns" -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 60 | Out-Null
                     Write-Host (Tr "        Ad filter: back as before." "        Filtre anti-pub : remis comme avant.") -ForegroundColor Green
-                } catch {}
+                } catch { $refused++ }
             }
             try { Invoke-RestMethod -Uri "$vetro/quick" -Method Post -ContentType 'application/json' -Body '{"id":"tracking-all","off":false}' -TimeoutSec 120 | Out-Null } catch {}
             try { Invoke-RestMethod -Uri "$vetro/quick" -Method Post -ContentType 'application/json' -Body '{"id":"voice-all","off":false}' -TimeoutSec 120 | Out-Null } catch {}
-            $gone = @($bk.uninstalled) + @($bk.youtubeRemoved | Where-Object { $_ })
+            # Done with, if everything went through: else Restore can be run again. Another screen's files stay as they are.
+            if (-not $refused -and $of -eq $TvIp) {
+                foreach ($b in $saved) {
+                    try { $b.Data | Add-Member -NotePropertyName restored -NotePropertyValue (Get-Date).ToString('s') -Force; ($b.Data | ConvertTo-Json -Depth 5) | Set-Content -LiteralPath $b.File.FullName -Encoding UTF8 } catch {}
+                }
+            }
+            $gone = @(@($bk.uninstalled) + @($bk.youtubeRemoved) | Sort-Object { $_.appId } -Unique)
             if ($gone.Count) {
                 Write-Host (Tr "        Uninstalled apps (reinstall from the Store if you want one back):" "        Apps désinstallées (à réinstaller depuis le Store si tu en veux une) :")
                 $gone | ForEach-Object { Write-Host "          - $($_.name) [$($_.appId)]" }

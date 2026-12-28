@@ -1,5 +1,6 @@
 package com.knikt.apllauncher
 
+import android.os.SystemClock
 import android.util.Log
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
@@ -9,6 +10,7 @@ import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -45,8 +47,9 @@ object PhoneServer {
                 s.bind(InetSocketAddress(port))
                 server = s
                 code = newCode
-                until = System.currentTimeMillis() + minutes.coerceIn(1, 30) * 60000L
-                Thread({ accept(s) }, "phone-page").apply { isDaemon = true; start() }
+                val end = SystemClock.elapsedRealtime() + minutes.coerceIn(1, 30) * 60000L
+                until = end
+                Thread({ accept(s, end) }, "phone-page").apply { isDaemon = true; start() }
                 Log.i(TAG, "phone page on port ${s.localPort}")
                 return JSONObject().put("port", s.localPort).put("ips", JSONArray(addresses())).toString()
             } catch (e: Exception) {
@@ -60,7 +63,7 @@ object PhoneServer {
 
     /** What the phone sent since the last call: { open, msgs: [JSON text, ...] }. */
     @Synchronized fun poll(): String {
-        if (server != null && System.currentTimeMillis() > until) stop()
+        if (server != null && SystemClock.elapsedRealtime() > until) stop()
         val msgs = inbox
         inbox = ArrayList()
         return JSONObject().put("open", server != null).put("msgs", JSONArray(msgs)).toString()
@@ -83,9 +86,13 @@ object PhoneServer {
             .filter { it.isNotEmpty() }
     } catch (e: Exception) { emptyList() }
 
-    private fun accept(s: ServerSocket) {
+    /** Ends with stop(), or by itself at the time limit: the launcher's page, which asks poll(), may be gone by then
+     *  (an app in front, the page started again) and the port would stay open on the network. */
+    private fun accept(s: ServerSocket, end: Long) {
         while (true) {
-            val c = try { s.accept() } catch (e: Exception) { return }
+            val left = end - SystemClock.elapsedRealtime()
+            if (left <= 0) { synchronized(this) { if (server === s) stop() }; return }
+            val c = try { s.soTimeout = left.toInt(); s.accept() } catch (e: SocketTimeoutException) { continue } catch (e: Exception) { return }
             Thread({ serve(c) }, "phone-request").apply { isDaemon = true; start() }
         }
     }

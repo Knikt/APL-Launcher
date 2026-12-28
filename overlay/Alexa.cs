@@ -33,6 +33,8 @@ namespace APL
         private List<TcpListener> listeners = new List<TcpListener>();
         private string address = "";
         private bool running;
+        private const int RetryMs = 20000, RequestMs = 10000;
+        private int started;                            // each Start and Stop: an older wait then gives up
 
         public Alexa(Action<Device, bool> command) { onCommand = command; }
 
@@ -50,16 +52,30 @@ namespace APL
                 int eq = entry.IndexOf('=');
                 if (eq > 0) Add(entry.Substring(0, eq), entry.Substring(eq + 1));
             }
-            address = LocalAddress();
-            if (string.IsNullOrEmpty(address)) { Program.Note("alexa: no address"); return; }
             running = true;
+            Open(started);
+        }
+
+        /// <summary>After a full start this app can be up before the network: tried again until there is an address. The
+        /// launcher sends the same list each time, which starts nothing again.</summary>
+        private async void Open(int mine)
+        {
+            for (bool said = false; mine == started; said = true)
+            {
+                address = LocalAddress(!said);
+                if (!string.IsNullOrEmpty(address)) break;
+                if (!said) Program.Note("alexa: no address yet");
+                await Task.Delay(RetryMs);
+            }
+            if (mine != started) return;
             foreach (Device d in devices) Serve(d);
-            ListenDiscovery();
+            ListenDiscovery(mine);
         }
 
         public void Stop()
         {
             running = false;
+            started++;
             List<TcpListener> old;
             lock (sync) { old = listeners; listeners = new List<TcpListener>(); }
             foreach (TcpListener l in old) { try { l.Stop(); } catch (Exception) { } }
@@ -79,7 +95,7 @@ namespace APL
             devices.Add(d);
         }
 
-        private static string LocalAddress()
+        private static string LocalAddress(bool log)
         {
             try
             {
@@ -89,15 +105,29 @@ namespace APL
                     return ((IPEndPoint)s.LocalEndPoint).Address.ToString();
                 }
             }
-            catch (Exception ex) { Program.Note("alexa address: " + ex.Message); return ""; }
+            catch (Exception ex) { if (log) Program.Note("alexa address: " + ex.Message); return ""; }
         }
 
         // ---------- discovery ----------
-        private async void ListenDiscovery()
+        private async void ListenDiscovery(int mine)
+        {
+            for (string last = ""; mine == started;)
+            {
+                string problem = await Discovery();
+                if (mine != started) return;                 // closed by Stop(): the list changed or the bridge was turned off
+                if (problem != last) Program.Note("alexa discovery: " + problem);
+                last = problem;
+                await Task.Delay(RetryMs);                   // the network went away: the Echo finds the plugs again once it is back
+            }
+        }
+
+        private async Task<string> Discovery()
         {
             UdpClient socket = null;
             try
             {
+                string now = LocalAddress(false);            // another address since (a new lease, Wi-Fi instead of cable)
+                if (now.Length > 0) address = now;
                 socket = ssdp = new UdpClient();
                 socket.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
                 socket.Client.Bind(new IPEndPoint(IPAddress.Any, 1900));
@@ -112,11 +142,12 @@ namespace APL
                         Answer(r.RemoteEndPoint);
                     }
                 }
+                return "";
             }
             catch (Exception ex)
             {
-                // Closed by Stop(): the list changed or the bridge was turned off
-                if (socket == ssdp && running) Program.Note("alexa discovery: " + ex.Message);
+                try { socket?.Close(); } catch (Exception) { }
+                return ex.Message;
             }
         }
 
@@ -124,6 +155,8 @@ namespace APL
         {
             try
             {
+                string now = LocalAddress(false);
+                if (now.Length > 0) address = now;
                 foreach (Device d in devices)
                 {
                     string reply = "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=86400\r\nDATE: " + DateTime.UtcNow.ToString("r") + "\r\nEXT:\r\n" +
@@ -166,10 +199,12 @@ namespace APL
         {
             try
             {
+                // The time limit closes the connection (ReadTimeout does nothing for ReadAsync): one that went silent stayed for ever
                 using (client)
+                using (var limit = new System.Threading.CancellationTokenSource(RequestMs))
+                using (limit.Token.Register(() => client.Dispose()))
                 {
                     NetworkStream stream = client.GetStream();
-                    stream.ReadTimeout = 4000;
                     StringBuilder text = new StringBuilder();
                     byte[] buffer = new byte[4096];
                     int contentLength = -1, bodyAt = -1;

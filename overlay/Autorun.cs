@@ -98,15 +98,18 @@ namespace APL
             {
                 File.WriteAllText(offFlag, DateTime.Now.ToString("s"));          // first: the apps may freeze any moment
                 string output = await Vetro.ExecWhenReady("if " + IsHome + " && [ \"$(vconftool get " + Key + " 2>/dev/null | awk '{print $4}')\" = 1 ]; " +
-                                                          "then vconftool set -f -t int " + Key + " 0 && echo turned-off; fi");
+                                                          "then vconftool set -f -t int " + Key + " 0 && echo turned-off; else rm -f '" + offFlag + "'; fi");
                 if (output.Contains("turned-off")) Program.Note("autorun: Autorun Smart Hub off for the standby");
                 else File.Delete(offFlag);                                       // not ours to change
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)                                 // it did not run
             {
                 Program.Note("autorun off: " + ex.Message);
                 try { File.Delete(offFlag); } catch (Exception) { }
             }
+            // No answer: it may have run, and without the flag Autorun stayed off for good. The command itself
+            // deletes the flag when it changes nothing.
+            catch (Exception ex) { Program.Note("autorun off: " + ex.Message + ", looked at again at the wake"); }
         }
 
         /// <summary>Awake: on again, as soon as Vetro runs commands. Waits for the next wake if the screen sleeps again.</summary>

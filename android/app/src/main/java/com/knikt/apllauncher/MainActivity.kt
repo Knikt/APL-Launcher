@@ -44,6 +44,9 @@ class MainActivity : Activity(), Bridge.Host {
     }
 
     private var web: WebView? = null
+    private var stage: FrameLayout? = null
+    private var madeAt = 0L
+    private val again = Handler(Looper.getMainLooper())
     @Volatile private var editing = false
     @Volatile private var pendingAction: String? = null
     private var packages: BroadcastReceiver? = null
@@ -81,7 +84,17 @@ class MainActivity : Activity(), Bridge.Host {
             stage.post { stage.layoutParams = p }
         }
         pendingAction = intent?.getStringExtra(EXTRA_ACTION)
-        val w = Web.create(this, "file:///android_asset/app/index.html", Bridge(this, this))
+        this.stage = stage
+        setContentView(root)
+        makePage()
+        watchPackages()
+        startAppAtPowerOn()
+    }
+
+    private fun makePage() {
+        val stage = stage ?: return
+        madeAt = SystemClock.elapsedRealtime()
+        val w = Web.create(this, "file:///android_asset/app/index.html", Bridge(this, this)) { pageGone(it) }
         web = w
         // The Home Screen's page covers the whole stage: drawn straight into the window, opaque. The
         // hardware layer of Web.create (kept for the see-through pages over the apps) cost one more
@@ -90,10 +103,19 @@ class MainActivity : Activity(), Bridge.Host {
         w.setLayerType(android.view.View.LAYER_TYPE_NONE, null)
         w.setBackgroundColor(Color.BLACK)
         stage.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        setContentView(root)
         w.requestFocus()
-        watchPackages()
-        startAppAtPowerOn()
+    }
+
+    /* The page was closed by Android (Web.kt, onRenderProcessGone): a new one now if the launcher is in front, else when
+       it comes back, so the memory stays with the app in front. One that stops again at once waits 5 s. */
+    private fun pageGone(w: WebView) {
+        if (web === w) {
+            web = null
+            editing = false
+            stage?.removeView(w)
+            if (resumed) again.postDelayed({ if (resumed && web == null) makePage() }, if (SystemClock.elapsedRealtime() - madeAt < 10_000L) 5000L else 0L)
+        }
+        w.destroy()
     }
 
     /* At Power-On = APL TV (the launcher's setting, android.js syncNative): the first start of the launcher in the first
@@ -127,7 +149,9 @@ class MainActivity : Activity(), Bridge.Host {
         setIntent(intent)
         Overlay.hide()
         val action = intent.getStringExtra(EXTRA_ACTION)
-        if (action != null) {
+        if (web == null) {
+            pendingAction = action        // the new page takes it when it starts
+        } else if (action != null) {
             Web.event(web, "action", JSONObject.quote(action))
         } else if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.getBooleanExtra(EXTRA_HOME, false)) {
             Web.event(web, "home", null)
@@ -180,6 +204,7 @@ class MainActivity : Activity(), Bridge.Host {
         super.onResume()
         resumed = true
         Overlay.hide()
+        if (web == null) makePage()
         web?.onResume()
     }
 
@@ -190,9 +215,10 @@ class MainActivity : Activity(), Bridge.Host {
     }
 
     override fun onDestroy() {
+        again.removeCallbacksAndMessages(null)
         packages?.let { try { unregisterReceiver(it) } catch (e: Exception) {} }
         web?.let { it.removeJavascriptInterface("APLAndroid"); it.destroy() }
-        web = null
+        web = null; stage = null
         if (current === this) current = null
         super.onDestroy()
     }

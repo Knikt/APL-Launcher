@@ -19,21 +19,30 @@ namespace APL
         private const string Folder = "/tmp", Flag = "apl-mic-down";
         private const string Script = "/tmp/apl-mic.sh", PidFile = "/tmp/apl-mic.pid";
 
-        // 32-bit kernel: an event is 16 bytes, the time then type 1 (key), code 216 and the value
+        // 32-bit kernel: an event is 16 bytes, the time then type 1 (key), code 216 and the value. This runs at every
+        // key of the remote, so with as few processes as possible: a key and what comes with it are read at once (64
+        // bytes, 4 events), and the pid file with the shell's own read. Without a forwarded remote it looks for one
+        // every 2 s for a minute (Vetro's helper restarts), then every 20 s.
         private const string Reader =
             "echo $$ > " + PidFile + "\n" +
-            "mine() { [ \"$(cat " + PidFile + " 2>/dev/null)\" = \"$$\" ]; }\n" +
+            "mine() { p=; read p < " + PidFile + "; [ \"$p\" = \"$$\" ]; } 2>/dev/null\n" +
+            "n=0\n" +
             "while mine; do\n" +
             "  node=$(grep -A5 'Name=\"vetro-forwarded-remote\"' /proc/bus/input/devices | grep -o 'event[0-9]*' | head -1)\n" +
-            "  if [ -z \"$node\" ] || [ ! -r /dev/input/$node ]; then sleep 2; continue; fi\n" +
+            "  if [ -z \"$node\" ] || [ ! -r /dev/input/$node ]; then n=$((n+1)); if [ $n -le 30 ]; then sleep 2; else sleep 20; fi; continue; fi\n" +
+            "  n=0\n" +
             "  exec 3< /dev/input/$node\n" +
             "  while mine; do\n" +
-            "    e=$(dd bs=16 count=1 <&3 2>/dev/null | od -An -v -tx1 | tr -d ' \\n')\n" +
-            "    [ ${#e} -eq 32 ] || break\n" +
-            "    case \"$e\" in\n" +
-            "      ????????????????0100d80001000000) touch " + Folder + "/" + Flag + " ;;\n" +
-            "      ????????????????0100d80000000000) rm -f " + Folder + "/" + Flag + " ;;\n" +
-            "    esac\n" +
+            "    e=$(dd bs=64 count=1 <&3 2>/dev/null | od -An -v -tx1 | tr -d ' \\n')\n" +
+            "    [ ${#e} -ge 32 ] || break\n" +
+            "    while [ ${#e} -ge 32 ]; do\n" +
+            "      r=${e#????????????????????????????????}\n" +
+            "      case \"${e%\"$r\"}\" in\n" +
+            "        ????????????????0100d80001000000) touch " + Folder + "/" + Flag + " ;;\n" +
+            "        ????????????????0100d80000000000) rm -f " + Folder + "/" + Flag + " ;;\n" +
+            "      esac\n" +
+            "      e=$r\n" +
+            "    done\n" +
             "  done\n" +
             "  exec 3<&-\n" +
             "  rm -f " + Folder + "/" + Flag + "\n" +

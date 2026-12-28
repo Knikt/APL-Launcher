@@ -415,9 +415,21 @@ class Bridge(private val ctx: Context, private val host: Host) {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (start(details)) return true
         }
+        if (action == Settings.ACTION_SETTINGS && startFireSettings()) return true
         if (start(i)) return true
         // A TV without that screen: Settings itself
-        return which != "settings" && start(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return which != "settings" && (startFireSettings() || start(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
+    }
+
+    /* Fire OS (Amazon's sticks, and the TVs of other makers that run it): ACTION_SETTINGS opens Amazon's Home, which
+       another launcher then replaces, so the person saw a black screen or came back here (#96). Its settings page is
+       opened itself. It is in the package of Amazon's Home: APL Launcher Home Button is told to leave it on screen. */
+    private fun startFireSettings(): Boolean {
+        if (!Build.MANUFACTURER.equals("Amazon", ignoreCase = true) && !app.packageManager.hasSystemFeature("amazon.hardware.fire_tv")) return false
+        HomeButton.send(app, "allowStock:" + 10 * 60 * 1000L)
+        return start(Intent("amazon.intent.action.MAINSETTINGS").addCategory("android.intent.category.MAINSETTINGS")
+            .setComponent(ComponentName("com.amazon.tv.launcher", "com.amazon.tv.launcher.ui.MainSettingsActivity"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /* Make APL Launcher the Home app: Android's own question (Android 10+), else its Home settings.

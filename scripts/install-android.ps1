@@ -32,6 +32,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+$ProgressPreference = 'SilentlyContinue'   # Windows PowerShell's progress bar slows a download down to about 2 MB/s
 $Root = Split-Path $PSScriptRoot -Parent
 $Quiet = $Unattended -or $CheckOnly
 $AppId = "com.knikt.apllauncher"
@@ -51,6 +52,9 @@ function Fail([string]$msg) {
     if ($Quiet) { Send-Gui ("APL-RESULT fail " + ($msg -replace '\s*\r?\n\s*', ' ')) }
     exit 1
 }
+# Anything not expected above: said to APL Launcher Setup in one sentence. It showed the last line Windows PowerShell
+# writes for an error, "+ FullyQualifiedErrorId : ...".
+trap { Fail $_.Exception.Message }
 
 $tools = Join-Path $env:LOCALAPPDATA "APL-Launcher\platform-tools"
 function Find-Adb {

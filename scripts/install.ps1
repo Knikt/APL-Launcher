@@ -19,6 +19,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+$ProgressPreference = 'SilentlyContinue'   # Windows PowerShell's progress bar slows a download down to about 2 MB/s
 $Root = Split-Path $PSScriptRoot -Parent
 $Quiet = $Unattended -or $CheckOnly
 
@@ -41,6 +42,9 @@ function Fail([string]$msg) {
     Read-Host (Tr "  Press Enter to close" "  Appuie sur Entrée pour fermer")
     exit 1
 }
+# Anything not expected above: said to APL Launcher Setup in one sentence. It showed the last line Windows PowerShell
+# writes for an error, "+ FullyQualifiedErrorId : ...".
+trap { Fail $_.Exception.Message }
 
 if (-not $Quiet) { Clear-Host }
 Write-Host ""

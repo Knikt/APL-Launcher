@@ -35,6 +35,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+$ProgressPreference = 'SilentlyContinue'   # Windows PowerShell's progress bar slows a download down to about 2 MB/s
 $Root = Split-Path $PSScriptRoot -Parent
 $Quiet = $Unattended -or $CheckOnly
 $AppId = "com.knikt.apllauncher"
@@ -54,6 +55,9 @@ function Fail([string]$msg) {
     if ($Quiet) { Send-Gui ("APL-RESULT fail " + ($msg -replace '\s*\r?\n\s*', ' ')); exit 1 }
     exit 1
 }
+# Anything not expected above: said to APL Launcher Setup in one sentence. It showed the last line Windows PowerShell
+# writes for an error, "+ FullyQualifiedErrorId : ...".
+trap { Fail $_.Exception.Message }
 
 # ---------- tar, ar and Developer Mode's key, in C# (compiled by Windows' own .NET) ----------
 if (-not ('AplWebos' -as [type])) {
@@ -571,7 +575,11 @@ kill `$PID 2>/dev/null; cat `$LOG; rm -f `$IPK; echo APL-INSTALL-TIMEOUT; exit 1
 "@
     $r = Invoke-TvSsh -Command 'sh -s' -Script $installScript -TimeoutSec 300
     if ($r.Out -notmatch 'APL-INSTALL-OK') {
-        return (($r.Out -split "`n" | Where-Object { $_ -match 'errorText|failed|reason' } | Select-Object -First 2) -join ' ')
+        $said = (($r.Out -split "`n" | Where-Object { $_ -match 'errorText|failed|reason' } | Select-Object -First 2) -join ' ').Trim()
+        if ($said) { return $said }
+        # Nothing said is not a success: the installer never finished, or the connection was cut
+        if ($r.Out -match 'APL-INSTALL-TIMEOUT') { return (Tr "its installer did not finish in 4 minutes. Restart the TV, then try again." "son installateur n'a pas fini en 4 minutes. Redémarre la TV, puis réessaie.") }
+        return (Tr "no answer from the TV. $($r.Err.Trim())" "pas de réponse de la TV. $($r.Err.Trim())").Trim()
     }
     return ""
 }

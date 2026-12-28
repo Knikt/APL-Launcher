@@ -1229,6 +1229,13 @@
             } catch (e) { return ""; }
         }
         var seen = snapshot();
+        /* Its own changes (Do Not Disturb, Sleep Timer) are known here: no need to load the page again for them */
+        var setPref = sys.setPref;
+        sys.setPref = function (k, v) {
+            var known = snapshot() === seen;
+            setPref(k, v);
+            if (known) seen = snapshot();
+        };
         global.__aplCcOpen = function () {
             if (snapshot() !== seen) { global.location.reload(); return; }    // opens again by itself once loaded
             theme();
