@@ -46,7 +46,7 @@ namespace APL.Boot
         private DateTime started;
         private int launches, inFront, elsewhere;
         private string lastSeen = null;
-        private int done;
+        private int done, ticking;
         private bool startApltv, apltvAsked;
         private int sinceAsked;
 
@@ -64,7 +64,9 @@ namespace APL.Boot
 
         private void Tick(object state)
         {
-            if (done != 0) return;
+            // A launch request can take several seconds while the screen starts, and the timer goes on: one at a time,
+            // the launcher was asked for again by each beat meanwhile
+            if (done != 0 || Interlocked.Exchange(ref ticking, 1) != 0) return;
             try
             {
                 string fg = Foreground();
@@ -106,6 +108,7 @@ namespace APL.Boot
                 }
             }
             catch (Exception ex) { Note("tick: " + ex.Message); }
+            finally { Volatile.Write(ref ticking, 0); }
         }
 
         private void OpenApltv()
