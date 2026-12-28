@@ -73,11 +73,11 @@ namespace APL
                 Volatile.Write(ref hostIndex, reached.Item2);
                 return reached;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 ForgetHosts();                     // every address failed: the network may have changed
                 VetroPort.Recheck();               // or Vetro moved to another port
-                throw;
+                throw new InvalidOperationException(ex.Message, ex);      // nothing was sent: a command did not run
             }
         }
 
@@ -142,7 +142,7 @@ namespace APL
         /// <summary>
         /// Like Exec, but fails when Vetro did not run the command at all: in the minute after a full start its
         /// root agent is not connected yet, and it answers { "ok": false } with no exit code (a command that ran
-        /// and failed has one).
+        /// and failed has one). InvalidOperationException: it did not run. Any other: the answer was lost, it may have.
         /// </summary>
         public static Task<string> ExecWhenReady(string command, int limitMs = 45000) { return Run(command, true, limitMs); }
 
