@@ -2256,7 +2256,7 @@
         if (!defaultOrder.length) return;
         var keep = allApps;
         allApps = withFolders(defaultOrder.filter(function (d) { return keep.indexOf(d) !== -1; }));
-        nav.index = 0;
+        nav.index = -1;                                // on this profile's first app: render() follows an app otherwise
         render();
     });
 
