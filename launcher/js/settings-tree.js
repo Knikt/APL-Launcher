@@ -27,22 +27,27 @@
     function menu(label, icon, children, desc) { return { type: "menu", label: label, icon: icon, children: children.filter(Boolean), desc: desc }; }   // null: not on this screen
     function info(label, get, desc) { return { type: "info", label: label, get: get, desc: desc }; }
     function toggle(label, key, desc) { return { type: "toggle", label: label, key: key, desc: desc }; }
-    function choice(label, key, options, desc, apply) { return { type: "choice", label: label, key: key, options: options, desc: desc, apply: apply }; }
+    /* asks: apply() saves the value itself, and may refuse it (settings.js) */
+    function choice(label, key, options, desc, apply, asks) { return { type: "choice", label: label, key: key, options: options, desc: desc, apply: apply, asks: asks }; }
     function action(label, run, desc, icon) { return { type: "action", label: label, run: run, desc: desc, icon: icon }; }
     /* A page whose rows are read when it opens (settings.js "dynamic") */
     function dynamic(label, load, desc) { return { type: "dynamic", label: label, load: load, desc: desc }; }
-    /* The pictures of the USB stick, each one a row: OK makes it the wallpaper (genart.js APL.wallpapers) */
+    /* The pictures of the USB stick, each one a row: OK adds it to My Photos (photos.js) */
     function usbPictures() {
         return APL.wallpapers.usbList().then(function (files) {
-            return files.map(function (f) {
-                return action(f.name, function (done) {
-                    APL.toast(APL.t("Adding {name}…", { name: f.name }));
-                    APL.wallpapers.importPicture(f).then(function (name) {
-                        APL.toast(APL.t("Wallpaper: {name}", { name: name }), true);
-                        if (done) done();
-                    }, function (e) { APL.toast((e && e.message) || APL.t("The picture could not be read.")); });
-                }, f.folder);
-            });
+            var busy = false;
+            function add(list, done) {
+                if (busy) return;
+                busy = true;
+                APL.photos.allFromUsb(list, function (n, of) { APL.toast(list.length === 1 ? APL.t("Adding {name}…", { name: list[0].name }) : APL.t("Photo {n} of {total}…", { n: n, total: of })); }).then(function (r) {
+                    busy = false;
+                    APL.toast((r.got ? (r.got === 1 ? APL.t("1 photo added.") : APL.t("{n} photos added.", { n: r.got })) : "") + (r.why ? " " + r.why : ""));
+                    if (done) done();
+                });
+            }
+            var rows = files.map(function (f) { return action(f.name, function (done) { add([f], done); }, f.folder); });
+            if (files.length > 1) rows.unshift(action(APL.t("Add Them All"), function (done) { add(files, done); }, APL.t("{n} pictures on the USB stick.", { n: files.length }), "plus"));
+            return rows;
         });
     }
     /* A row that only works through Vetro: without it on the screen, it says so (settings.js, needsVetro). */
@@ -125,11 +130,11 @@
                        Otherwise to Wallpaper */
                     choice(APL.t("Wallpaper"), "shelfWall",
                         function () { return (APL.wallpapers ? APL.wallpapers.list() : []).map(function (w) { return [w.id, w.name]; }); },
-                        APL.t("Behind every app, instead of their pictures: your own pictures, Apple's Aerial videos, a drawn backdrop or a colour gradient."),
-                        function () { APL.sys.setPref("shelfArt", "wall"); if (APL.restyleArt) APL.restyleArt(); }),
-                    APL.wallpapers && APL.wallpapers.canImport() ?
-                        dynamic(APL.t("Add a Picture From a USB Stick"), usbPictures,
-                            APL.t("The pictures of the USB stick plugged into the screen: OK on one makes it the wallpaper, the size of the screen. Twelve are kept.")) : null,
+                        APL.t("Behind every app, instead of their pictures: your photos, a sky that follows the time and the weather outside, Apple's Aerial videos, a drawn backdrop or a colour gradient."),
+                        function (v) { APL.wallChange.choose(v); }, true),
+                    choice(APL.t("Change the Wallpaper"), "wallChange",
+                        [["off", APL.t("Never")], ["show", APL.t("Each time the Home Screen shows")], ["hour", APL.t("Every hour")], ["day", APL.t("Every day")]],
+                        APL.t("Your photos, or the launcher's own wallpapers, take turns."), function () { APL.wallChange.moded(); }),
                     menu(APL.t("Online Services"), "globe", [
                         // (1.4.2) without one, What's Popular comes through APL Suite's data server (liveshelf.js)
                         info(APL.t("TMDB Key"), function () {
@@ -146,6 +151,14 @@
                             APL.t("Shows a code: scan it with your phone and type the keys there."), "phone")
                     ], APL.t("The keys are set in APL Launcher Setup on the PC, or typed on your phone."))
                 ], APL.t("The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.")),
+                // 2.0: photos.js, the wallpaper and the screen saver of the household's own pictures
+                menu(APL.t("My Photos"), "photo", [
+                    action(APL.t("See My Photos"), function () { APL.photos.open(); }, APL.t("All the photos kept on this screen. OK on one makes it the wallpaper or deletes it."), "photo"),
+                    APL.phone && APL.phone.can() ? action(APL.t("Add From Your Phone"), function () { APL.phone.open("photos"); },
+                        APL.t("Shows a code: scan it with your phone and choose as many photos as you want."), "phone") : null,
+                    APL.wallpapers && APL.wallpapers.canImport() ? dynamic(APL.t("Add From a USB Stick"), usbPictures,
+                        APL.t("The pictures of the USB stick plugged into the screen: all of them, or one by one.")) : null
+                ], APL.t("Your own pictures, for the wallpaper and the screen saver. {n} are kept at most, on this screen only.", { n: APL.photos.MAX })),
                 toggle(APL.t("Visual Effects"), "visualEffects", APL.t("Blur and glass. Prettier but slower: off by default so the screen stays smooth.")),
                 toggle(APL.t("Trailers in Full Screen"), "trailers",
                     APL.t("A muted trailer of the title on the wall, two seconds after ▲, in full screen. Needs a TMDB key. Nothing is fetched while you browse.")),
@@ -271,8 +284,13 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]],
-                    APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.")),
+                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]],
+                    APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.") + " " +
+                    APL.t("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."),
+                    function (v) {
+                        if (v === "photos" && !APL.photos.list().length) APL.photos.askForSome();
+                        if (v === "sky") APL.sky.chosen();
+                    }),
                 choice(APL.t("Move the Clock"), "screensaverClockMove",
                     [[0, APL.t("Off")], [1, APL.t("Every minute")], [2, APL.t("Every 2 minutes")], [3, APL.t("Every 3 minutes")], [4, APL.t("Every 4 minutes")], [5, APL.t("Every 5 minutes")]],
                     APL.t("For OLED screens: the clock goes round the four corners, a few pixels off each time, so no spot stays lit for hours.") +

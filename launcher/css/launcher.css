@@ -1631,3 +1631,50 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .is-litegpu .mode-grid .scrim-top, .is-litegpu.is-cc-overlay .scrim-top { opacity: 0; }
 .is-litegpu .cc.is-gone, .is-litegpu .sources.is-gone { display: none; }
 .is-litegpu .mode-grid .scrim-top { opacity: 0.6; }   /* the grid keeps its whole scrim (LG draws it into the grid's picture) */
+
+/* ===================== 2.0: MY PHOTOS (photos.js, photosaver.js), LIVING SKY (skysaver.js) ===================== */
+.photos { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 31; display: none; background: linear-gradient(160deg, #232936 0%, #12151c 100%); color: #fff; }
+.photos.is-open { display: block; }
+.photos__title { position: absolute; top: 78px; left: 0; right: 0; margin: 0; text-align: center; font-size: 56px; font-weight: 700; letter-spacing: -0.5px; }
+.photos__count { position: absolute; top: 154px; left: 0; right: 0; margin: 0; text-align: center; font-size: 26px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.photos__grid { position: absolute; top: 236px; left: 100px; display: grid; grid-template-columns: repeat(5, 312px); column-gap: 40px; row-gap: 42px; }
+.photos__title, .photos__count, .photos__grid { transition: transform 300ms var(--ease); }
+.photos__empty { position: absolute; top: 500px; left: 100px; width: 1000px; margin: 0; font-size: 30px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); }
+.photo { position: relative; width: 312px; height: 176px; transition: transform 150ms var(--spring); }
+.photo__pic { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+.photo.is-focused { transform: scale(1.12); z-index: 3; }
+.photo.is-focused .photo__pic { box-shadow: 0 0 0 4px #fff, 0 20px 34px rgba(0, 0, 0, 0.5); }
+.photo__img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 200ms ease; }
+.photo__img.is-in { opacity: 1; }
+.photo--add .photo__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.12); color: #fff; }
+.photo--add.is-focused .photo__pic { background: #fff; color: #1d1d1f; }
+.photo__label { margin-top: 12px; padding: 0 16px; font-size: 22px; font-weight: 600; line-height: 1.2; text-align: center; }
+.theme-light .photos { background: linear-gradient(160deg, #eef0f5 0%, #d6d9e2 100%); color: #1d1d1f; }
+.theme-light .photos__count, .theme-light .photos__empty { color: #55555b; }
+.theme-light .photo__pic { background: rgba(0, 0, 0, 0.08); }
+.theme-light .photo--add .photo__pic { background: rgba(255, 255, 255, 0.7); color: #1d1d1f; }
+.theme-light .photo--add.is-focused .photo__pic { background: #fff; }
+
+.saver__stage, .sphoto, .sphoto__move, .ssky, .ssky__move { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.sphoto, .ssky { opacity: 0; transition: opacity 1800ms ease; will-change: opacity; background: #000; }
+.ssky { transition-duration: 4000ms; }
+.sphoto.is-on, .ssky.is-on { opacity: 1; }
+.sphoto__move { display: flex; align-items: center; justify-content: center; will-change: transform; overflow: visible; }
+.sphoto__back { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
+.sphoto__img { display: block; margin: 0 20px; border-radius: 26px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
+.sphoto__img.is-full { width: 1920px; height: 1080px; margin: 0; border-radius: 0; box-shadow: none; object-fit: cover; }
+.ssky__move { will-change: transform; overflow: visible; }
+.ssky__layer { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
+.ssky__twinkle { will-change: opacity; animation: skyTwinkle 5s ease-in-out infinite alternate; }
+.ssky__clouds { will-change: transform; animation: skyDrift 330s linear forwards; }
+.ssky__fall { height: 2160px; will-change: transform; animation: skyFall 1s linear infinite; }
+.ssky__lean { position: absolute; top: -160px; right: -160px; bottom: -160px; left: -160px; transform: rotate(7deg) scale(1.16); }
+.ssky__sway { position: absolute; top: 0; right: 0; bottom: 0; left: 0; will-change: transform; animation: skySway 9s ease-in-out infinite alternate; }
+.ssky__flash { position: absolute; top: 60px; left: 420px; width: 1200px; height: 700px; opacity: 0; will-change: opacity; animation: skyFlash 19s linear infinite;
+    background: radial-gradient(closest-side, rgba(196, 200, 255, 0.55), rgba(150, 156, 235, 0.2) 45%, rgba(130, 140, 230, 0)); }
+@keyframes skyTwinkle { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes skyDrift { from { transform: translateX(0); } to { transform: translateX(-900px); } }
+@keyframes skyFall { from { transform: translateY(-1080px); } to { transform: translateY(0); } }
+@keyframes skySway { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+/* Two soft glows behind the clouds, far apart: never a flicker */
+@keyframes skyFlash { 0%, 31% { opacity: 0; } 32.5% { opacity: 1; } 37%, 78% { opacity: 0; } 79.5% { opacity: 0.6; } 84%, 100% { opacity: 0; } }

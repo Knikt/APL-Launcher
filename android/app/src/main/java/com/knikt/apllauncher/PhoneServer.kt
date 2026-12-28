@@ -28,6 +28,10 @@ object PhoneServer {
     private const val PORT = 8773
     private const val MAX = 1048576
     private const val INBOX = 20
+    /* 2.0, photos: 4 MB waiting for the launcher at most, and half a megabyte handed over at a time ("more": the rest
+       at once after), so an answer to the page never gets huge */
+    private const val HELD = 4194304L
+    private const val TAKE = 524288
     private val TARGET = Regex("^/([a-z0-9]{8,32})(/send)?/?$")
 
     private var server: ServerSocket? = null
@@ -64,9 +68,12 @@ object PhoneServer {
     /** What the phone sent since the last call: { open, msgs: [JSON text, ...] }. */
     @Synchronized fun poll(): String {
         if (server != null && SystemClock.elapsedRealtime() > until) stop()
-        val msgs = inbox
-        inbox = ArrayList()
-        return JSONObject().put("open", server != null).put("msgs", JSONArray(msgs)).toString()
+        var count = 0
+        var taken = 0
+        while (count < inbox.size && (count == 0 || taken + inbox[count].length <= TAKE)) taken += inbox[count++].length
+        val msgs = ArrayList(inbox.subList(0, count))
+        inbox = ArrayList(inbox.subList(count, inbox.size))
+        return JSONObject().put("open", server != null).put("msgs", JSONArray(msgs)).put("more", inbox.isNotEmpty()).toString()
     }
 
     @Synchronized fun stop() {
@@ -138,7 +145,7 @@ object PhoneServer {
                 val text = String(buf, Charsets.UTF_8)
                 try { if (text.trimStart().startsWith("[")) JSONArray(text) else JSONObject(text) } catch (e: Exception) { answer(400, "application/json", "{\"ok\":false}"); return }
                 val kept = synchronized(this) {
-                    if (code == now && inbox.size < INBOX) { inbox.add(text); true } else false
+                    if (code == now && inbox.size < INBOX && (inbox.isEmpty() || inbox.sumOf { m -> m.length.toLong() } + text.length <= HELD)) { inbox.add(text); true } else false
                 }
                 answer(if (kept) 200 else 429, "application/json", if (kept) "{\"ok\":true}" else "{\"ok\":false}")
             } catch (e: Exception) { }

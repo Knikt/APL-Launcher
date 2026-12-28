@@ -474,8 +474,11 @@
         /* (1.3.16) Reduce Animations: the new picture in place at once, the old one gone in the same frame. The CSS
            fade was already 0 ms, but both full-screen layers stayed up for the fade's length (a TCL: a slow frame) */
         if (reduceMotion()) { fadeTo(next, true, true); return; }
-        fadeTo(next);
+        var still = wallStill;                                       // 2.0: a wallpaper that changes on its own fades in place, no slide
+        wallStill = false;
+        fadeTo(next, still);
     }
+    var wallStill = false;
     function reduceMotion() { return dom.body.classList.contains("reduce-motion"); }
     function layerPic(l) {
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
@@ -2271,6 +2274,28 @@
         if (style !== artStyleNow && APL.autoArt) { artStyleNow = style; APL.autoArt.restyle(allApps, render); }
         render();
     };
+
+    /* 2.0: the wallpaper changed on its own (wallchange.js): the same tiles, another picture behind them; restyleArt()
+       makes every tile again. False: not now, something covers it. */
+    APL.repaintWall = function () {
+        var app = nav && apps[nav.index];
+        if (!app || document.hidden || mode === "full" || overlayOpen()) return false;
+        var film = !!bgActive.dataset.poster;                        // a film is on the wall: only the next pictures change
+        dropLayers();
+        keepDock();
+        if (film) return true;
+        bgActive.dataset.app = "";
+        wallStill = true;
+        setBackdrop(app);
+        return true;
+    };
+    /* Settings closes: a wallpaper or a Top Shelf style chosen there is drawn now. setBackdrop() leaves the picture alone
+       under Settings, and nothing drew the new one before the next arrow. */
+    APL.backdropBack = function () {
+        var app = nav && apps[nav.index];
+        if (app && !bgActive.dataset.app && !overlayOpen()) setBackdrop(app);
+    };
+    APL.sunPlace = sunPlace;                                         // for Living Sky (sky.js)
 
     APL.resetHomeOrder = function () {
         APL.sys.setPref("appOrder", []);
