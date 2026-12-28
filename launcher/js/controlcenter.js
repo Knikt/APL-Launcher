@@ -342,7 +342,9 @@
 
     /* ---------- views ---------- */
     function mainItems() {
-        var list = samsungItems();
+        var list = samsungItems(), pm = APL.phoneMusic, tile = pm && pm.ccTile ? pm.ccTile(function () { show("music"); }) : null;
+        // (2.0) Phone Music: what plays on the phone, a full row under Audio and Sleep Timer (nowplaying.js)
+        if (tile) list.splice(5, 0, tile);
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
         return APL.platform && APL.platform.ccItems ? APL.platform.ccItems(list) : list;
     }
@@ -493,6 +495,12 @@
         if (it.tint) t.style.setProperty("--tint", it.tint);
         if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         if (it.cls === "round") { fill(t, APL.icon(it.icon, 44, 1.9)); return; }
+        if (it.cls === "music") {
+            fill(t, (it.art() ? '<img class="cc__art" alt="" src="' + it.art() + '">' : '<span class="cc__ico">' + APL.icon("music", 38, 2) + '</span>') +
+                '<span class="cc__txt"><span class="cc__title">' + plain(it.title) + '</span><span class="cc__sub">' + plain(it.sub()) + '</span></span>' +
+                '<span class="cc__check">' + APL.icon(it.icon, 34, 2) + '</span>');
+            return;
+        }
         if (it.cls === "big") {
             fill(t, '<span class="cc__bigico">' + APL.icon(it.icon, 92, 1.7) + '</span><span class="cc__title">' + plain(it.title) + '</span>');
             return;
@@ -513,7 +521,7 @@
     var renderedKey = "";
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
         /* The same tiles as last time (opening the Control Center again): they are kept and only redrawn.
            Built again, each new tile got a new glass pane to paint, about 100 ms then 2 heavy frames on an LG
            drawing in 4K. */
@@ -526,6 +534,13 @@
         body.style.transform = "translateY(0)";
         var focusables = [], rounds = null;
         captionEl = null;
+        function endRounds() {
+            if (!rounds) return;
+            captionEl = el("div", "cc__caption");
+            captionEl.__group = rounds;                     // the circles this label names
+            body.appendChild(captionEl);
+            rounds = null;
+        }
         items.forEach(function (it) {
             if (it.cls === "head") {
                 var h = el("div", "cc__sheethead", APL.icon("chevron", 30, 2.6) + "<span></span>");
@@ -534,11 +549,13 @@
                 return;
             }
             if (it.cls === "section") {
+                endRounds();
                 var s = el("div", "cc__section");
                 s.textContent = it.title;
                 body.appendChild(s);
                 return;
             }
+            if (it.cls === "node") { body.appendChild(it.node); return; }       // Now Playing's cover and title: read, not chosen
             var t = el("div", "cc__t cc__t--" + it.cls);
             t._item = it;
             draw(it, t);
@@ -547,12 +564,7 @@
                 if (it.start) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
                 rounds.appendChild(t);
             } else {
-                if (rounds && it.cls !== "round") {
-                    captionEl = el("div", "cc__caption");
-                    captionEl.__group = rounds;             // the circles this label names
-                    body.appendChild(captionEl);
-                    rounds = null;
-                }
+                endRounds();
                 body.appendChild(t);
             }
             focusables.push(t);
@@ -564,11 +576,7 @@
         });
         /* A round row can be the last group (Search sits on its own): it needs
            its caption all the same, since the circles carry no label. */
-        if (rounds) {
-            captionEl = el("div", "cc__caption");
-            captionEl.__group = rounds;
-            body.appendChild(captionEl);
-        }
+        endRounds();
         focusables.forEach(function (t) {
             if (t._item.type === "backlight") {
                 sys.tvItem(SLIDER.id).then(function (m) {
@@ -586,6 +594,7 @@
         var start = view === "main" ? Math.min(lastMainIndex, focusables.length - 1) : 0;
         // Audio sub-panel: the connected device first, as on tvOS
         if (view === "audio" && !keepFocus) focusables.forEach(function (t, i) { if (t._item.check && t._item.check() && !start) start = i; });
+        if (view === "music") start = 1;                                        // play and pause, between the two songs
         if (view === "pair" || keepFocus) start = Math.min(keep || 0, focusables.length - 1);
         nav.focus(start);
         paintCaption(nav.current());
@@ -616,6 +625,21 @@
         nav.focus(Math.min(lastMainIndex, focusables.length - 1));
         paintCaption(nav.current());
         if (APL.glass && APL.glass.paint) APL.glass.paint(true);
+    }
+
+    /* (2.0) Another song, a pause, or nothing any more on the phone: its tile comes, changes or goes, and the
+       selection stays where it was */
+    function musicChanged() {
+        if (!isOpen || (view !== "main" && view !== "music")) return;
+        var plays = !!APL.phoneMusic.playing(), had = items.some(function (it) { return it.cls === "music"; });
+        if (view === "music") {
+            if (plays) { APL.phoneMusic.ccUpdate(items); refresh(); } else { view = "main"; render(); }
+            return;
+        }
+        if (plays === had && plays) { items.forEach(function (it) { if (it.cls === "music") APL.phoneMusic.ccUpdate([it]); }); refresh(); return; }
+        if (plays === had) return;
+        lastMainIndex = nav.index > 5 ? nav.index + (plays ? 1 : -1) : nav.index;     // the avatar and five tiles come before it
+        render();
     }
 
     function captionOf(it) {
@@ -758,6 +782,7 @@
         document.body.classList.add("has-cc");
         APL.pushNav(nav);
         isOpen = true;
+        if (APL.phoneMusic) APL.phoneMusic.onChange(musicChanged);
         btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
         gameRefresh();
         if (!P) adaptRefresh();

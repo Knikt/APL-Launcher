@@ -60,6 +60,13 @@
         folder:     '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
         mouse:      '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 3v6"/>',
         music:      '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+        // (2.0) Phone Music (nowplaying.js): filled, as SF Symbols' play.fill
+        play:       '<path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.4-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z" fill="currentColor"/>',
+        pause:      '<rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>',
+        next:       '<path d="M3 6.2v11.6L10.5 12zM10.5 6.2v11.6L18 12z" fill="currentColor"/><path d="M20 6v12"/>',
+        prev:       '<path d="M21 6.2v11.6L13.5 12zM13.5 6.2v11.6L6 12z" fill="currentColor"/><path d="M4 6v12"/>',
+        volumeUp:   '<path d="M3.5 9.5h3.6L11.5 6v12l-4.4-3.5H3.5z"/><path d="M15 12h6M18 9v6"/>',
+        volumeDown: '<path d="M3.5 9.5h3.6L11.5 6v12l-4.4-3.5H3.5z"/><path d="M15 12h6"/>',
         help:       '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/>',
         chevron:    '<path d="M9 5l7 7-7 7"/>',
         external:   '<path d="M9 5h10v10"/><path d="M19 5 7.5 16.5"/><path d="M5 9v10h10"/>',

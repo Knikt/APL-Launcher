@@ -197,7 +197,9 @@
                 vetro(action(APL.t("Alexa on the Microphone Button"), function () { APL.settings.close(); APL.services.alexaMic(); },
                     APL.t("Do this once: in the Voice menu, choose Amazon Alexa and sign in to your Amazon account. Then hold the microphone button on the remote and talk to Alexa."), "mic")),
                 toggle("Alexa (Echo Dot)", "alexaBridge", APL.t("Say “Alexa, discover my devices” once. Then: “Alexa, turn on TizenTube”, “Alexa, turn off the screen”, “Alexa, turn on the AirPods”, “Alexa, turn on game mode”.")),
-                action("Bluetooth", openAudio, APL.t("Connect or pair AirPods, headphones or a speaker."), "bluetooth")
+                action("Bluetooth", openAudio, APL.t("Connect or pair AirPods, headphones or a speaker."), "bluetooth"),
+                // (2.0) what plays on the phone, at the top of the screen (nowplaying.js)
+                APL.phoneMusic && APL.phoneMusic.available() ? APL.phoneMusic.page(dynamic) : null
             ], APL.t("The remote's buttons, Alexa, Bluetooth.")),
 
             /* -------- Account -------- */

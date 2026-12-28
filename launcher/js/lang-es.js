@@ -951,5 +951,30 @@ window.APL_LANG_ES = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Precargar APL TV al encender",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Tras un encendido completo de la TV, APL TV se carga oculto detrás del launcher medio minuto después, así se abre al instante la primera vez. No se ve nada y no suena nada. Requiere Mantener APL TV abierto; no en una TV con poca memoria."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Tras un encendido completo de la TV, APL TV se carga oculto detrás del launcher medio minuto después, así se abre al instante la primera vez. No se ve nada y no suena nada. Requiere Mantener APL TV abierto; no en una TV con poca memoria.",
+    /* 2.0: Phone Music */
+    "Phone Music": "Música del teléfono",
+    "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "Lo que suena en tu teléfono (Spotify, Apple Music, YouTube Music, cualquier app) arriba en la pantalla, y sus botones en el Centro de control. Con la app APL Remote, solo por la red de tu casa.",
+    "Shows what plays on your phone, and gives the Control Center its buttons. Nothing leaves your home network, and nothing runs while this is off.": "Muestra lo que suena en tu teléfono, con sus botones en el Centro de control. Nada sale de tu red, y nada funciona mientras está desactivado.",
+    "Add a Phone": "Añadir un teléfono",
+    "Shows a code for APL Remote, the phone app. It works for 5 minutes at most, only while it is on screen.": "Muestra un código para APL Remote, la app del teléfono. Vale 5 minutos como máximo, solo mientras está en pantalla.",
+    "Open APL Remote on your phone, on the same Wi-Fi as this screen. Scan this code with the phone's camera, or choose this screen in the app.": "Abre APL Remote en tu teléfono, en la misma Wi-Fi que esta pantalla. Escanea este código con la cámara, o elige esta pantalla en la app.",
+    "Connect this screen to the network first.": "Conecta primero esta pantalla a la red.",
+    "Type this code in APL Remote on {phone}": "Escribe este código en APL Remote en {phone}",
+    "Type this code in APL Remote": "Escribe este código en APL Remote",
+    "{phone} is paired with this screen": "{phone} está enlazado con esta pantalla",
+    "Show Over Apps": "Mostrar sobre las apps",
+    "A new song also shows for a few seconds over the app in front.": "Una canción nueva también aparece unos segundos sobre la app abierta.",
+    "Phones": "Teléfonos",
+    "Press OK to forget this phone.": "Pulsa OK para olvidar este teléfono.",
+    "This phone can't show its music here any more, until it is added again.": "Este teléfono ya no podrá mostrar aquí su música, hasta que lo añadas de nuevo.",
+    "Phone Music could not start: another app uses its port on this screen.": "Música del teléfono no pudo iniciarse: otra app usa su puerto en esta pantalla.",
+    "APL Overlay on this screen is too old for this. Run APL Launcher Setup again.": "El APL Overlay de esta pantalla es demasiado antiguo para esto. Vuelve a ejecutar APL Launcher Setup.",
+    "Play": "Reproducir",
+    "Pause": "Pausa",
+    "Next Song": "Canción siguiente",
+    "Previous Song": "Canción anterior",
+    "Phone Volume": "Volumen del teléfono",
+    "Volume Up": "Subir el volumen",
+    "Volume Down": "Bajar el volumen"
 }; };

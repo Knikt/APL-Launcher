@@ -367,7 +367,7 @@
                 item.load().then(function (children) {
                     if (slot) slot.textContent = "";
                     if (!asked()) return;
-                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children }, index: 0 });
+                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children, id: item.id, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
                     if (slot) slot.textContent = "";
@@ -501,5 +501,19 @@
         if (!isOpen || !listEl) return;
         [].forEach.call(listEl.querySelectorAll(".srow"), function (row) { if (row._item) refreshRow(row); });
     }
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll };
+    /* (2.0) A "dynamic" page with an id, read again while it is open (Phone Music: a phone was added or forgotten).
+       The same rows: only their values change. */
+    function reload(id) {
+        var node = isOpen && levels.length ? cur().node : null;
+        if (!node || !node.load || node.id !== id) return;
+        node.load().then(function (children) {
+            if (!isOpen || cur().node !== node) return;
+            function names(list) { return list.map(function (c) { return c.type + c.label; }).join("|"); }
+            var same = names(children) === names(node.children);
+            node.children = children;
+            if (same) { [].forEach.call(listEl.querySelectorAll(".srow"), function (row, i) { row._item = children.filter(function (c) { return c.type !== "section"; })[i]; }); refreshAll(); }
+            else render();
+        }, function () {});
+    }
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, reload: reload };
 })(window);
