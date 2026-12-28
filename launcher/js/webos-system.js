@@ -220,8 +220,9 @@
         });
     };
     /* Samsung's numbers, as sources.js gives them: TV 0, HDMI 1 to 4 = 13 to 16. On LG each input is an app. */
+    function inputApp(type) { return type === 0 ? "com.webos.app.livetv" : type >= 13 && type <= 16 ? "com.webos.app.hdmi" + (type - 12) : ""; }
     function switchSource(type) {
-        var id = type === 0 ? "com.webos.app.livetv" : type >= 13 && type <= 16 ? "com.webos.app.hdmi" + (type - 12) : "";
+        var id = inputApp(type);
         if (!id) return Promise.reject(new Error(t("This input isn't supported on this screen")));
         return P.launch(id);
     }
@@ -229,7 +230,7 @@
     P.readPorts = function () {
         return P.ssap("ssap://tv/getExternalInputList", {}, 10000).then(function (p) {
             var ports = (p.devices || []).filter(function (d) { return /^HDMI_\d$/.test(d.id || ""); }).map(function (d) {
-                return { type: "HDMI", number: d.port || parseInt(String(d.id).slice(5), 10), label: d.modified && d.label ? String(d.label) : "" };
+                return { type: "HDMI", number: d.port || parseInt(String(d.id).slice(5), 10), label: d.modified && d.label ? String(d.label) : "", own: !!(d.modified && d.label) };
             });
             if (!ports.length) return null;
             ports.unshift({ type: "TV", number: 1 });
@@ -431,8 +432,28 @@
         P.onRoot(function (on) { if (on) P.service("apltvHome", { on: sys.pref("apltvHome") !== false }).catch(function () {}); });
         sys.onPref("apltvHome", function (v) { if (P.rooted) P.service("apltvHome", { on: v !== false }).catch(function () {}); });
         // At Power-On: kept by the service for LG's Home page at the next start-up
-        P.onRoot(function (on) { if (on) P.service("startApp", { app: sys.pref("startApp") === "apltv" ? "apltv" : "launcher" }).catch(function () {}); });
-        sys.onPref("startApp", function (v) { if (P.rooted) P.service("startApp", { app: v === "apltv" ? "apltv" : "launcher" }).catch(function () {}); });
+        // (2.0) an app or an input too, as the app id the service opens; the Guide button's action with it
+        function appFor(value) {
+            var v = String(value || ""), i;
+            if (v.indexOf("source:") === 0) {
+                i = (APL.sources ? APL.sources.list() : []).filter(function (x) { return "source:" + x.id === v; })[0];
+                return i && inputApp(i.sourceType) ? "app:" + inputApp(i.sourceType) : "";
+            }
+            if (v.indexOf("app:") !== 0) return v;
+            return /^app:apl\./.test(v) ? "open:" + v.substr(4) : "app:" + P.launchId(v.substr(4));
+        }
+        function tellStart() {
+            if (P.rooted) P.service("startApp", { app: appFor(sys.pref("startApp")) || "launcher" }).catch(function () {});
+        }
+        function tellGuide() {
+            if (!P.rooted) return;
+            var g = (sys.pref("remoteButtons") || {}).guide || {};
+            P.service("guideButton", { action: appFor(g.s) || "controlcenter", texts: { on: t("Sleep Timer") + " · {n} min", off: t("Sleep Timer") + " · " + t("Off"), refused: t("This screen refused to turn its picture off.") } }).catch(function () {});
+        }
+        P.onRoot(function (on) { if (on) setTimeout(function () { tellStart(); tellGuide(); }, 0); });      // after buttons.js and sources.js
+        sys.onPref("startApp", tellStart);
+        sys.onPref("remoteButtons", tellGuide);
+        P.buttons = { ready: function () { return true; } };
         /* (1.3.17) Prestart APL TV at Power-On (#88), off by default: asked once the Home Screen is up (launcher.js), with
            APL TV installed, Keep APL TV Open on and At Power-On on the launcher. The service decides the rest (a full start
            of the TV, once, its memory, the launcher in front) and opens APL TV hidden half a minute later, on the

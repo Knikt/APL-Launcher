@@ -22,6 +22,8 @@
      luna      {uri, payload}    -> {payload}           on a rooted TV only, a short list of LG's own calls
      memory    {}                -> {kb}                memory available, swap included
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
+     guideButton {action, texts} -> what the Guide button does (rooted TV, 2.0)
+     screen    {off}             -> the picture off with the sound on, or back (rooted TV, 2.0)
    and the apps' icons and backgrounds on http://127.0.0.1:8767 (below).
    ============================================================ */
 "use strict";
@@ -32,6 +34,7 @@ var fs = require("fs");
 var http = require("http");
 var https = require("https");
 var ssap = require("./ssap.js");
+var choices = require("./choices.js");      // (2.0) the Guide button's action, what shows at power-on
 var pkg = require("./package.json");
 
 var ID = "com.knikt.apllauncher.service", APP = "com.knikt.apllauncher";
@@ -174,7 +177,11 @@ service.register("button", guard(function (message) {
 
 /* ---------- sleep timer: the launcher is in the background when it is needed ---------- */
 service.register("sleep", guard(function (message) {
-    var min = Math.max(0, Math.min(600, parseInt((message.payload || {}).minutes, 10) || 0));
+    setSleep(parseInt((message.payload || {}).minutes, 10) || 0);
+    message.respond({ returnValue: true, at: sleepAt });
+}));
+function setSleep(minutes) {
+    var min = Math.max(0, Math.min(600, minutes));
     if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
     sleepAt = min ? Date.now() + min * 60000 : 0;
     if (min) {
@@ -187,8 +194,7 @@ service.register("sleep", guard(function (message) {
     } else {
         maybeSleep();
     }
-    message.respond({ returnValue: true, at: sleepAt });
-}));
+}
 
 service.register("status", guard(function (message) {
     var c = tv();
@@ -305,19 +311,74 @@ function onLife(p) {
     if (id === GUIDE && (ev === "splash" || ev === "launch" || ev === "foreground") && Date.now() - guideAt > 4000) {
         guideAt = Date.now();
         service.call("luna://com.webos.applicationManager/closeByAppId", { id: GUIDE }, function () {});
-        frontNow(function (front) {
-            // Over the launcher itself: its own Control Center, with its glass
-            if (!front) { ccLauncher(""); return; }
-            ccHostReady(function (ready) {
-                if (!ready) { ccLauncher(front); return; }
-                ssap.note("Guide: Control Center drawn over " + front);
-                service.call("luna://com.webos.applicationManager/launch", { id: CC_HOST, params: { apl: "cc" } }, function (m) {
-                    if (m && m.payload && m.payload.returnValue === false) ccLauncher(front);
-                });
-            });
-        });
+        if (guideDoes !== "controlcenter") { guideRun(guideDoes); return; }
+        guideControlCenter();
     }
 }
+function guideControlCenter() {
+    frontNow(function (front) {
+        // Over the launcher itself: its own Control Center, with its glass
+        if (!front) { ccLauncher(""); return; }
+        ccHostReady(function (ready) {
+            if (!ready) { ccLauncher(front); return; }
+            ssap.note("Guide: Control Center drawn over " + front);
+            service.call("luna://com.webos.applicationManager/launch", { id: CC_HOST, params: { apl: "cc" } }, function (m) {
+                if (m && m.payload && m.payload.returnValue === false) ccLauncher(front);
+            });
+        });
+    });
+}
+/* ---------- (2.0) another use for the Guide button (Settings › Remote and Devices › Remote Buttons) ----------
+   Kept in the root folder: the button works before the launcher has said anything. An app that can't be opened (deleted
+   since) opens the Control Center, so the button is never dead. */
+var GUIDE_FILE = "/media/developer/apl-debloat/guide-button.json", guideDoes = "controlcenter", guideTexts = {};
+try { var gw = JSON.parse(fs.readFileSync(GUIDE_FILE, "utf8")); guideDoes = choices.guide(gw.action); guideTexts = gw.texts || {}; } catch (e) {}
+service.register("guideButton", guard(function (message) {
+    var p = message.payload || {}, t = p.texts || {};
+    if (!ROOT) { message.respond({ returnValue: false, errorText: "not rooted", notRooted: true }); return; }
+    guideDoes = choices.guide(p.action);
+    guideTexts = { on: String(t.on || "").slice(0, 80), off: String(t.off || "").slice(0, 80), refused: String(t.refused || "").slice(0, 120) };
+    try {
+        var now = JSON.stringify({ action: guideDoes, texts: guideTexts });
+        if (guideDoes === "controlcenter") { if (fs.existsSync(GUIDE_FILE)) fs.unlinkSync(GUIDE_FILE); }
+        else if (!fs.existsSync(GUIDE_FILE) || fs.readFileSync(GUIDE_FILE, "utf8") !== now) fs.writeFileSync(GUIDE_FILE, now);
+    } catch (e) { message.respond({ returnValue: false, errorText: e.code || String(e) }); return; }
+    message.respond({ returnValue: true, action: guideDoes });
+}));
+function guideRun(action) {
+    ssap.note("Guide: " + action);
+    if (action === "none") return;
+    if (action === "screenoff") { screenOff(true, function (ok) { if (!ok) toast(guideTexts.refused); }); return; }
+    if (action === "sleeptimer") {
+        var left = sleepAt > Date.now() ? (sleepAt - Date.now()) / 60000 : 0, min = choices.nextTimer(left);
+        setSleep(min);
+        toast(min ? String(guideTexts.on || "").replace("{n}", min) : guideTexts.off);
+        return;
+    }
+    var params = choices.launcherParams(action), id = params ? APP : choices.appOf(action);
+    service.call("luna://com.webos.applicationManager/launch", params ? { id: APP, params: params } : { id: id }, function (m) {
+        if (m && m.payload && m.payload.returnValue === false) { ssap.note("Guide: " + id + " refused, the Control Center instead"); guideControlCenter(); }
+    });
+}
+// LG's own small message over the app in front
+function toast(text) { if (text) service.call("luna://com.webos.notification/createToast", { sourceId: APP, message: String(text) }, function () {}); }
+
+/* The picture off, the sound on. The TV lights its panel again at any button; after 12 hours, here too. */
+var SCREEN_LIMIT = 12 * 3600 * 1000, screenBack = null;
+function screenOff(dark, done) {
+    var answered = false;
+    function end(ok) { if (answered) return; answered = true; clearTimeout(late); done(ok); }
+    var late = setTimeout(function () { end(false); }, 8000);
+    clearTimeout(screenBack); screenBack = null;
+    if (dark) screenBack = setTimeout(function () { screenOff(false, function () {}); }, SCREEN_LIMIT);
+    service.call("luna://com.webos.service.tvpower/power/" + (dark ? "turnOffScreen" : "turnOnScreen"), { standbyMode: "active" }, function (m) {
+        end(!!(m && m.payload && m.payload.returnValue));
+    });
+}
+service.register("screen", guard(function (message) {
+    if (!ROOT) { message.respond({ returnValue: false, errorText: "not rooted", notRooted: true }); return; }
+    screenOff((message.payload || {}).off === true, function (ok) { message.respond(ok ? { returnValue: true } : { returnValue: false, errorText: "refused" }); });
+}));
 /* The launcher in front with its Control Center open, the app it was opened over coming back with Back: over the
    launcher, and until the TV restarts once with the app info of webos/root/cchost (it reads it at its start) */
 function ccLauncher(front) {
@@ -438,7 +499,7 @@ function idleTick() {
    the last app in front other than LG's Home page and panels; the launcher in front, or that app closed, clears it. */
 var homeFrom = "", apltvHome = true;
 function homeLife(id, ev) {
-    if (ev === "foreground") { if (id === APP) homeFrom = ""; else if (!NOT_AN_APP.test(id)) homeFrom = id; }
+    if (ev === "foreground") { if (id === APP) homeFrom = ""; else if (!NOT_AN_APP.test(id)) homeFrom = id; keepLast(id); }
     else if ((ev === "close" || ev === "stop") && id === homeFrom) homeFrom = "";
 }
 service.register("apltvHome", guard(function (message) {
@@ -447,16 +508,41 @@ service.register("apltvHome", guard(function (message) {
     message.respond({ returnValue: true, on: apltvHome });
 }));
 /* At Power-On (the launcher's setting): a mark in the root folder, read by LG's Home page at the next start-up
-   ("homeKey" with start: true), long before the launcher has said anything */
-var START_APLTV = ROOT_DIR + "/START-apltv";
+   ("homeKey" with start: true), long before the launcher has said anything. START-apltv: the mark from before 2.0,
+   still written for APL TV. START-app (2.0): "last" or "app:<id>", an app or an input. */
+var START_APLTV = ROOT_DIR + "/START-apltv", START_APP = ROOT_DIR + "/START-app", LAST_APP = ROOT_DIR + "/last-app";
+function startChoice() {
+    try { return choices.start(fs.readFileSync(START_APP, "utf8").trim()); } catch (e) {}
+    try { return fs.existsSync(START_APLTV) ? "app:" + APLTV : "launcher"; } catch (e) { return "launcher"; }
+}
 service.register("startApp", guard(function (message) {
-    var p = message.payload || {};
+    var v = choices.start((message.payload || {}).app);
     try {
-        if (p.app === "apltv") fs.writeFileSync(START_APLTV, "");
-        else if (p.app === "launcher" && fs.existsSync(START_APLTV)) fs.unlinkSync(START_APLTV);
+        if (v === "app:" + APLTV) { if (!fs.existsSync(START_APLTV)) fs.writeFileSync(START_APLTV, ""); }
+        else if (fs.existsSync(START_APLTV)) fs.unlinkSync(START_APLTV);
+        if (v !== "launcher" && v !== "app:" + APLTV) { if (startChoice() !== v) fs.writeFileSync(START_APP, v); }
+        else if (fs.existsSync(START_APP)) fs.unlinkSync(START_APP);
+        if (v !== "last" && fs.existsSync(LAST_APP)) fs.unlinkSync(LAST_APP);
     } catch (e) { message.respond({ returnValue: false, errorText: e.code || String(e) }); return; }
-    message.respond({ returnValue: true, app: fs.existsSync(START_APLTV) ? "apltv" : "launcher" });
+    message.respond({ returnValue: true, app: startChoice() });
 }));
+/* The Last App: the app or the input in front for 20 seconds, only while At Power-On asks for it. Not in the first
+   three minutes after a start, where the TV opens things by itself. */
+var lastTimer = null;
+function keepLast(id) {
+    var home = id === APP || id === "com.webos.app.home";
+    if (!home && NOT_AN_APP.test(id)) return;                // the volume or a panel over the app: still the same app
+    clearTimeout(lastTimer); lastTimer = null;
+    if (home || startChoice() !== "last") return;
+    lastTimer = setTimeout(function () {
+        lastTimer = null;
+        if (uptimeS() < 180) return;
+        try {
+            var was = ""; try { was = fs.readFileSync(LAST_APP, "utf8"); } catch (e) {}
+            if (was !== id) fs.writeFileSync(LAST_APP, id);
+        } catch (e) {}
+    }, 20000);
+}
 // Asked by LG's Home page (com.webos.app.home, ours on a rooted TV): only which way Home goes, nothing else
 service.register("homeKey", function (message) {
     var s = caller(message);
@@ -464,15 +550,18 @@ service.register("homeKey", function (message) {
         message.respond({ returnValue: false, errorText: "not allowed" });
         return;
     }
-    var p = message.payload || {}, start = false;
-    try { start = fs.existsSync(START_APLTV); } catch (e) {}
+    var p = message.payload || {}, start = "";
     // start: the Home page's first opening at a start-up, which way it goes then
     // once per start-up of the TV (/tmp goes with it): the Home page opened again later (the app manager restarted)
     // doesn't open APL TV again
     if (p.start) {
         var mark = "/tmp/apl-start-app-done";
-        try { if (start && fs.existsSync(mark)) start = false; else if (start) fs.writeFileSync(mark, ""); } catch (e) { start = false; }
-        message.respond({ returnValue: true, to: start ? APLTV : "", back: APP });
+        try {
+            var last = ""; try { last = fs.readFileSync(LAST_APP, "utf8").trim(); } catch (e) {}
+            start = choices.startTarget(startChoice(), last, APP);
+            if (start && fs.existsSync(mark)) start = ""; else if (start) fs.writeFileSync(mark, "");
+        } catch (e) { start = ""; }
+        message.respond({ returnValue: true, to: start, back: APP });
         return;
     }
     message.respond({ returnValue: true, to: apltvHome && homeFrom === APLTV ? APLTV : "", back: APP });

@@ -67,7 +67,6 @@
     function can(action) {
         var m = mode();
         if (m === "vetro" && !vetro.full) return /^(launcher|screenoff|none)$/.test(action);
-        if (m === "webos") return action !== "sleeptimer";                   // LG's own timer: its service has none
         if (action === "sources") return inputs().length > 0;
         return true;
     }
@@ -247,7 +246,7 @@
             if (mode() !== "webos") rows.push(row(APL.t("Press the Button to Change"), "remote", listen,
                 { desc: APL.t("Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.") }));
             var list = codes();
-            if (list.length) rows.push({ type: "section", label: APL.t("Buttons") });
+            if (list.length > 1) rows.push({ type: "section", label: APL.t("Buttons") });
             list.forEach(function (code) {
                 rows.push(row(nameOf(code), "remote", function () { APL.settings.push(buttonPage(code)); },
                     { next: true, get: function () { return describe(code); }, desc: APL.t("What this button does, pressed or held. A button your remote doesn't have changes nothing.") }));
@@ -342,6 +341,7 @@
     function open(done) {
         var m = mode(), here = APL.settings.here();
         function show() { if (done) done(); if (here()) APL.settings.push(mainPage()); }
+        if (APL.sources && APL.sources.refresh) APL.sources.refresh();       // the inputs' list and names as they are now
         if (m === "vetro") {
             if (sys.noVetro()) { APL.toast(APL.t("This needs Vetro, which isn't on this screen.")); return; }
             // Said only when the screen is slow to answer

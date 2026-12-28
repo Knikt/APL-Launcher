@@ -101,7 +101,8 @@
             var port = LABEL[s.type] + (hdmi && hdmiCount > 1 ? " " + s.number : "");
             var dev = tv || chosen[id] === "none" ? null : (deviceByKey(chosen[id]) || guess(s.label));
             // (2.0) The name given to this input comes first; the device and the port stay readable under it
-            var auto = dev ? APL.t(dev.name) : port, own = typeof named[id] === "string" ? named[id] : "";
+            // (LG: the one given in the TV's own list of inputs when there is none here)
+            var auto = dev ? APL.t(dev.name) : port, own = typeof named[id] === "string" && named[id] ? named[id] : s.own ? String(s.label || "").slice(0, NAME_MAX) : "";
             return {
                 id: id, type: s.type, port: port, device: dev, auto: auto,
                 name: own || auto,
@@ -346,5 +347,5 @@
     var goneAt = 0;
 
     APL.sources = { open: open, close: close, isOpen: function () { return isOpen; }, homeTiles: homeTiles,
-                    list: inputs, switchTo: switchTo, askText: askText };       // (2.0) the overlay's Sources, At Power-On and the remote's buttons
+                    list: inputs, switchTo: switchTo, askText: askText, refresh: refreshPorts };       // (2.0) the overlay's Sources, At Power-On and the remote's buttons
 })(window);
