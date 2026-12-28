@@ -82,25 +82,41 @@ if ($ans -match '^[oOyY]') {
 }
 
 # ---------- 2b. undo the optimization ----------
-$last = Get-ChildItem (Join-Path $env:APPDATA "APL-Launcher") -Filter "optimisation-*.json" -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if ($last) {
+# Each run of Optimize saves what it finds, and a second one finds what the first already turned off: with the latest
+# file alone, nothing came back. So all of them, oldest first, for this screen (its address may have changed since:
+# then those of the screen optimized last), except the ones already restored.
+$saved = @(Get-ChildItem (Join-Path $env:APPDATA "APL-Launcher") -Filter "optimisation-*.json" -ErrorAction SilentlyContinue |
+           Sort-Object Name | ForEach-Object {
+               try { $b = Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json; if ($b) { [pscustomobject]@{ File = $_; Data = $b } } } catch {}
+           })
+if ($saved.Count) {
+    $of = if (@($saved | Where-Object { $_.Data.tv -eq $TvIp }).Count) { $TvIp } else { $saved[-1].Data.tv }
+    $saved = @($saved | Where-Object { $_.Data.tv -eq $of -and -not $_.Data.restored })
+}
+if ($saved.Count) {
+    $last = $saved[-1].File
     Write-Host ""
     $ans2 = if ($Unattended) { 'y' } else { Read-Host (Tr "  Also turn back on the Samsung components that Optimize turned off ($($last.Name))? (y/N)" "  Remettre aussi les composants Samsung coupés par Optimiser ($($last.Name)) ? (o/N)") }
     if ($ans2 -match '^[oOyY]') {
         if (-not (Test-Vetro $TvIp)) {
             Write-Host (Tr "        Vetro is not responding: open Vetro on the screen then run Restore again." "        Vetro ne répond pas : ouvre Vetro sur l'écran puis relance Restaurer.") -ForegroundColor DarkYellow
         } else {
-            $bk = Get-Content $last.FullName -Raw | ConvertFrom-Json
-            $done2 = 0
-            foreach ($c in @($bk.silenced)) {
+            $bk = @{ silenced = @(); uninstalled = @(); youtubeRemoved = @(); autorunWas = $null; dnsWas = $null }
+            $seen = @{}
+            foreach ($b in $saved) {
+                foreach ($k in @('silenced', 'uninstalled', 'youtubeRemoved')) { $bk[$k] += @($b.Data.$k | Where-Object { $_ }) }
+                foreach ($k in @('autorunWas', 'dnsWas')) { if ($null -eq $bk[$k]) { $bk[$k] = $b.Data.$k } }
+            }
+            $done2 = 0; $refused = 0
+            foreach ($c in $bk.silenced) {
                 foreach ($f in @('onboot', 'autorestart')) {
-                    if ($c.$f) {
+                    if ($c.$f -and -not $seen["$($c.appId) $f"]) {
+                        $seen["$($c.appId) $f"] = $true
                         try {
                             Invoke-RestMethod -Uri "$vetro/components/action" -Method Post -ContentType 'application/json' `
                                 -Body (@{ appId = $c.appId; action = 'flags'; flag = $f; enabled = $true } | ConvertTo-Json -Compress) -TimeoutSec 90 | Out-Null
                             $done2++
-                        } catch {}
+                        } catch { $refused++ }
                     }
                 }
             }
@@ -117,7 +133,12 @@ if ($last) {
             }
             try { Invoke-RestMethod -Uri "$vetro/quick" -Method Post -ContentType 'application/json' -Body '{"id":"tracking-all","off":false}' -TimeoutSec 120 | Out-Null } catch {}
             try { Invoke-RestMethod -Uri "$vetro/quick" -Method Post -ContentType 'application/json' -Body '{"id":"voice-all","off":false}' -TimeoutSec 120 | Out-Null } catch {}
-            $gone = @($bk.uninstalled) + @($bk.youtubeRemoved | Where-Object { $_ })
+            if (-not $refused) {
+                foreach ($b in $saved) {
+                    try { $b.Data | Add-Member -NotePropertyName restored -NotePropertyValue (Get-Date).ToString('s') -Force; ($b.Data | ConvertTo-Json -Depth 5) | Set-Content -LiteralPath $b.File.FullName -Encoding UTF8 } catch {}
+                }
+            }
+            $gone = @(@($bk.uninstalled) + @($bk.youtubeRemoved) | Sort-Object { $_.appId } -Unique)
             if ($gone.Count) {
                 Write-Host (Tr "        Uninstalled apps (reinstall from the Store if you want one back):" "        Apps désinstallées (à réinstaller depuis le Store si tu en veux une) :")
                 $gone | ForEach-Object { Write-Host "          - $($_.name) [$($_.appId)]" }
