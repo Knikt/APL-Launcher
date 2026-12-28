@@ -14,6 +14,10 @@ A full review of the launcher, its helpers on the TV, the Android app and APL La
 - **The apps stay** when the TV fails to give its list after an installation. The preview's demo apps replaced them.
 - **Sources:** a satellite box, a list of devices that scrolls (klaganowski, #91), and Back returns to the input the list was opened on.
 
+**Speed (measured on a Smart Monitor M8)**
+- **Control Center** shows 0.18 s after the key instead of 0.38, and holds the launcher up for 0.13 s instead of 0.5. It asked the TV for its network 14 times per opening, wrote settings that had not changed, and its fade made the screen paint the whole Home Screen again.
+- **Moving along the dock** takes 60 % less drawing. The dock painted, at each step, a picture hidden under its glass.
+
 **Pictures, trailers and screen saver**
 - **Less memory over days.** The pictures of the Top Shelf were never given back while the launcher ran: 180 held after 20 simulated days, now 3.
 - **Trailers stop at once** when a panel or the screen saver opens (#68). YouTube's "Video unavailable" and end screen no longer stay on the wall.
