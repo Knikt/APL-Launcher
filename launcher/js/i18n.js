@@ -20,7 +20,20 @@
     "use strict";
 
     var APL = global.APL = global.APL || {};
-    var TABLES = { fr: global.APL_LANG_FR || {}, ms: global.APL_LANG_MS || {}, pl: global.APL_LANG_PL || {}, tr: global.APL_LANG_TR || {}, pt: global.APL_LANG_PT || {}, de: global.APL_LANG_DE || {}, es: global.APL_LANG_ES || {} };
+    var CODES = ["fr", "ms", "pl", "tr", "pt", "de", "es"];      // the tables, window.APL_LANG_FR and so on
+
+    /* A table is a function that makes it: only the one in use is built, the others cost their reading and nothing
+       else (seven tables of 900 texts at every start for one). A plain object is taken as it is. The table in use
+       goes back in its place, where the Android layer adds its own texts (android/web/android.js); the others leave. */
+    function use(code) {
+        var table = {};
+        CODES.forEach(function (c) {
+            var name = "APL_LANG_" + c.toUpperCase(), v = global[name];
+            if (c === code && v) { table = typeof v === "function" ? v() : v; global[name] = table; }
+            else global[name] = null;
+        });
+        return table;
+    }
 
     /* The choice saved in Settings (screen-wide, not per profile): "auto", "en", "fr", "ms", "pl", "tr", "pt", "de" or "es". */
     function saved() {
@@ -45,8 +58,8 @@
     }
 
     var choice = saved();
-    var lang = choice === "en" || TABLES[choice] ? choice : screenLanguage();
-    var table = TABLES[lang] || {};
+    var lang = choice === "en" || CODES.indexOf(choice) > -1 ? choice : screenLanguage();
+    var table = use(lang);
 
     function t(text, vars) {
         var s = Object.prototype.hasOwnProperty.call(table, text) ? table[text] : String(text).replace(/^[a-z]+\|/, "");

@@ -295,16 +295,26 @@ function replyRoutes(attached) {
     ];
     return all.filter(function (r) { return r[0] === route; }).concat(all.filter(function (r) { return r[0] !== route; }));
 }
+/* An emoji (a folder's name in a settings copy) is two characters: never cut in half, both ends would be lost */
+function pieces(text) {
+    var list = [], from = 0;
+    do {
+        var to = Math.min(text.length, from + CHUNK), last = text.charCodeAt(to - 1);
+        if (to < text.length && last >= 0xD800 && last < 0xDC00) to--;
+        list.push(text.slice(from, to));
+        from = to;
+    } while (from < text.length);
+    return list;
+}
 function answer(id, status, body, attached) {
-    body = String(body || "");
-    var parts = Math.max(1, Math.ceil(body.length / CHUNK)), routes = replyRoutes(attached), errors = [];
+    var list = pieces(String(body || "")), parts = list.length, routes = replyRoutes(attached), errors = [];
     for (var r = 0; r < routes.length; r++) {
         try {
             var back = routes[r][1]();
             for (var i = 0; i < parts; i++) {
                 back.sendMessage([{ key: "id", value: id }, { key: "status", value: String(status) },
                                   { key: "part", value: String(i) }, { key: "parts", value: String(parts) },
-                                  { key: "body", value: body.substr(i * CHUNK, CHUNK) }]);
+                                  { key: "body", value: list[i] }]);
             }
             if (route !== routes[r][0]) {
                 note("answers go through the " + routes[r][0] + " port" + (errors.length ? " (" + errors.join("; ") + ")" : ""));
@@ -431,6 +441,9 @@ function relay(req, res, path) {
         res.writeHead(r.statusCode || 502, out);
         r.pipe(res);
         r.on("end", function () { done = true; });
+        // Cut in the middle: the player is told, and asks for the rest again. Left open, it waited for it for good
+        r.on("aborted", function () { done = true; res.destroy(); });
+        r.on("error", function () {});
     });
     up.on("error", function () {
         if (!res.headersSent) res.writeHead(502);
@@ -469,15 +482,17 @@ function phoneStart(code, minutes, done) {
     if (!/^[a-z0-9]{8,32}$/.test(code)) { done(false); return; }
     phone.code = code;
     phone.timer = setTimeout(phoneStop, Math.min(30, Math.max(1, parseInt(minutes, 10) || 15)) * 60000);
-    var server = http.createServer(phoneServe);
+    var server = http.createServer(phoneServe), mine = phone;
     (function listen(port) {
         server.once("error", function (e) {
             if (port) { listen(0); return; }                // 8773 taken: any free port
             note("phone page: " + ((e && (e.code || e.message)) || e));
-            phoneStop();
+            if (phone === mine) phoneStop();
             done(false);
         });
         server.listen(port, "0.0.0.0", function () {
+            // Closed, or opened again, before this one was ready: it would stay open on the network with nobody to close it
+            if (phone !== mine) { try { server.close(); } catch (e) {} done(false); return; }
             phone.server = server;
             phone.port = server.address().port;
             note("phone page on port " + phone.port);

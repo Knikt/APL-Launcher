@@ -37,9 +37,11 @@
 
     function saved() { return sys.pref(CUT_KEY) || {}; }
 
+    /* Blocked as soon as one of its services is: the ones this screen doesn't have, or Vetro protects, are never
+       in the list. With "all of them", such a group said "Active" for good and OK could not bring it back. */
     function isCut(group) {
         var s = saved();
-        return group.ids.every(function (id) { return id in s; });
+        return group.ids.some(function (id) { return id in s; });
     }
 
     function act(body) {

@@ -65,11 +65,17 @@
     }
     /* A message to the service is small on Samsung (a message port): the page goes in pieces, one after the other */
     function pieces(text, send) {
-        var parts = Math.max(1, Math.ceil(text.length / PART)), i = 0;
+        var list = [], from = 0, i = 0;
+        do {
+            var to = Math.min(text.length, from + PART), last = text.charCodeAt(to - 1);
+            if (to < text.length && last >= 0xD800 && last < 0xDC00) to--;      // an emoji is two characters: never cut in half
+            list.push(text.slice(from, to));
+            from = to;
+        } while (from < text.length);
         return (function next() {
-            if (i >= parts) return Promise.resolve();
+            if (i >= list.length) return Promise.resolve();
             var at = i++;
-            return send(at, parts, text.substr(at * PART, PART)).then(next);
+            return send(at, list.length, list[at]).then(next);
         })();
     }
 

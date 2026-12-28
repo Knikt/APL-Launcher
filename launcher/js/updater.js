@@ -25,12 +25,20 @@
     var APL = global.APL, sys = APL.sys, U = global.APL_UPDATE;
     if (!U) return;
 
-    var busy = false;
+    var busy = false, waiting = null;       // waiting: the version installed, not running yet
     var retries = {};                       // version -> tries after files that did not match
 
+    /* A request with no end: a connection cut in the middle (the screen put to sleep during the download) never
+       answers nor fails, and "busy" then stayed on: no update any more, not even with Check for Update. */
+    var WAIT = 120000;
     function getText(url) {
-        return global.fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
-            .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        return new Promise(function (resolve, reject) {
+            var timer = setTimeout(function () { reject(new Error(APL.t("no network"))); }, WAIT);
+            global.fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+                .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+                .then(function (text) { clearTimeout(timer); resolve(text); },
+                      function (e) { clearTimeout(timer); reject(e); });
+        });
     }
 
     /* Fingerprint of a file: FNV-1a over its text, CRLF as LF. The same as fingerprint() in
@@ -64,19 +72,10 @@
     }
 
     function save(bundle) {
-        var text = JSON.stringify(bundle);
-        try { global.localStorage.setItem("apl.bundle", text); return; } catch (e) {}
-        // Not enough space: clear the caches (Top Shelf, artwork) then try again
-        try {
-            var del = [];
-            for (var i = 0; i < global.localStorage.length; i++) {
-                var k = global.localStorage.key(i);
-                if (/^apl\.(live|art)\./.test(k)) del.push(k);
-            }
-            del.forEach(function (k) { global.localStorage.removeItem(k); });
-            global.localStorage.removeItem("apl.bundle");
-            global.localStorage.setItem("apl.bundle", text);
-        } catch (e2) { throw new Error(APL.t("not enough space on the screen")); }
+        // Not enough space: what the launcher makes or fetches again leaves, as much as needed (system.js keep). The
+        // version in use stays until the new one has taken its place: taken out first, the screen went back to the
+        // installed one
+        if (!sys.keep("apl.bundle", JSON.stringify(bundle))) throw new Error(APL.t("not enough space on the screen"));
     }
 
     /* manual: true when requested from Settings (visible messages) */
@@ -102,6 +101,8 @@
             var prev = null;
             try { prev = JSON.parse(global.localStorage.getItem("apl.bundle") || "null"); } catch (e) {}
             if (prev && prev.bad && prev.version === v.version && !manual) return;
+            // Already on the screen, waiting for the Home Screen to restart: not 1.8 MB again every 6 hours of TV
+            if (waiting === v.version && !manual) return;
             if ((v.loader || 1) > U.LOADER || (v.reinstall && U.cmp(v.reinstall, U.installed) > 0)) {
                 if (manual || sys.pref("updateNotified") !== v.version) {
                     sys.setPref("updateNotified", v.version);
@@ -122,6 +123,7 @@
                     save({ version: v.version, ref: m.base === U.RAW ? null : v.ref, loader: v.loader || 1, scripts: v.scripts,
                            styles: v.styles, body: v.body || null, files: files, at: Date.now() });
                     APL.toast(APL.t("Update {v} installed — {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
+                    waiting = v.version;
                     restartWhenIdle();
                 });
             });
@@ -141,13 +143,7 @@
 
     /* Restarts only on the Home Screen, with nothing open, after a few seconds. */
     function restartWhenIdle() {
-        setTimeout(function wait() {
-            var open = (APL.settings && APL.settings.isOpen()) || (APL.controlCenter && APL.controlCenter.isOpen()) ||
-                       (APL.contextMenu && APL.contextMenu.isOpen()) || (APL.sources && APL.sources.isOpen()) || (APL.search && APL.search.isOpen()) || (APL.screensaver && APL.screensaver.isActive()) ||
-                       document.hidden;
-            if (open) { setTimeout(wait, 20000); return; }
-            global.location.reload();
-        }, 4000);
+        setTimeout(function () { whenIdle(function () { global.location.reload(); }, false); }, 4000);
     }
 
     /* Go back to the version installed by APL Launcher Setup */
@@ -178,11 +174,15 @@
             if (manual) APL.toast(APL.t("Update failed: {error}. Try again later.", { error: e.message || APL.t("no network") }));
         }).then(function () { busy = false; });
     }
+    /* Nothing over the Home Screen and nobody busy on it: the page would go from under the code to scan of From Your
+       Phone, a question, the Home app, the open apps, an app being moved or a trailer. */
     function idle() {
-        return !((APL.settings && APL.settings.isOpen()) || (APL.controlCenter && APL.controlCenter.isOpen()) ||
-                 (APL.contextMenu && APL.contextMenu.isOpen()) || (APL.alert && APL.alert.isOpen && APL.alert.isOpen()) ||
-                 (APL.sources && APL.sources.isOpen()) || (APL.search && APL.search.isOpen()) ||
-                 (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) || document.hidden);
+        var over = [APL.settings, APL.controlCenter, APL.contextMenu, APL.alert, APL.sources, APL.search, APL.profilesUI,
+                    APL.folders, APL.switcher, global.CleanFrameHomeApp];
+        return !document.hidden && !over.some(function (p) { return p && p.isOpen && p.isOpen(); }) &&
+               !(APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) &&
+               !(APL.trailer && APL.trailer.playing && APL.trailer.playing()) &&
+               !(document.body && document.body.classList.contains("is-editing"));
     }
     function whenIdle(fn, now) {
         if (now || idle()) { fn(); return; }
@@ -193,7 +193,20 @@
         if (APL.platform && !APL.platform.updates) { if (APL.platform.updateNotice) check(false); return; }
         if (sys.pref("autoUpdate")) check(false);
     }
+    /* A downloaded version that does not run any more, older than the one APL Launcher Setup installed since or set
+       aside, stayed on the screen: a third of its storage, read whole by boot.js at every start for nothing. */
+    function tidy() {
+        try {
+            var text = global.localStorage.getItem("apl.bundle");
+            if (!text || text.length < 2000 || U.fromBundle) return;
+            var b = JSON.parse(text) || {};
+            if (U.cmp(b.version, U.installed) <= 0) global.localStorage.removeItem("apl.bundle");
+            // Its number stays: this version must not be downloaded again on its own
+            else if (b.bad) global.localStorage.setItem("apl.bundle", JSON.stringify({ version: b.version, bad: true }));
+        } catch (e) {}
+    }
     if (!APL.ccOverlay) {                   // not from the Control Center over the apps (LG, webos.js)
+        setTimeout(tidy, 20000);
         setTimeout(auto, 30000);
         setInterval(auto, 6 * 3600 * 1000);
     }

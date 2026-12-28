@@ -189,6 +189,9 @@ Client.prototype.attempt = function (n) {
     return new Promise(function (resolve, reject) {
         var ws = self.ws = new Socket(way.host, self.port, "/", way.origin);
         var regId = "register_" + (++self.seq), settled = false, answered = false;
+        /* Connected but silent (the TV waking up, its service stuck): the next way, as for a refusal. Without this
+           every request waited for that one connection, and nothing worked until the TV was restarted. */
+        var quiet = setTimeout(function () { if (!answered) ws.fail(new Error("no answer from the TV")); }, 15000);
         function settle(err) {
             if (settled) return;
             settled = true;
@@ -243,6 +246,7 @@ Client.prototype.attempt = function (n) {
             w.resolve(m.payload || {});
         });
         ws.on("close", function (e) {
+            clearTimeout(quiet);
             if (self.ws === ws) self.ws = null;
             var w = self.waiting; self.waiting = {};
             Object.keys(w).forEach(function (id) { w[id].reject(new Error("connection closed")); if (w[id].sub && w[id].onClose) w[id].onClose(); });

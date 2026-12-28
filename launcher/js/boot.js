@@ -94,7 +94,8 @@
     var list = useBundle ? bundle.scripts : BUILD.scripts;
     var i = 0;
     (function next() {
-        if (i >= list.length) return;
+        // All running: the text of the version is let go (3 MB of memory kept for nothing); markBad only needs its number
+        if (i >= list.length) { if (useBundle) bundle.files = null; return; }
         var path = list[i++], s = document.createElement("script");
         if (useBundle && bundle.files[path] !== undefined) {
             s.text = bundle.files[path] + "\n//# sourceURL=" + path;

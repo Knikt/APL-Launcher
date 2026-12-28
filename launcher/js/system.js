@@ -99,9 +99,31 @@
     function load(k, fallback) {
         try { var v = JSON.parse(global.localStorage.getItem(k) || "null"); return v || fallback; } catch (e) { return fallback; }
     }
+    /* Storage full (5 MB: the downloaded launcher, the drawn artwork, the Top Shelf's lists): a setting was then
+       dropped without a word and gone at the next start. What the launcher makes or fetches again by itself leaves
+       first, in this order and only as much as needed (all the drawn artwork gone, every app was painted again at
+       the next start): the Top Shelf's lists, the addresses of pictures, the drawn artwork, then small facts about
+       titles. Never here: anything somebody chose, nor the kept app list, which the Home Screen starts from. */
+    var REMADE = [/^apl\.live\./, /^apl\.art\./, /^apl\.gen\./, /^apl\.(facts$|trailer\.|wdg\.)/];
+    function remade(k) { return REMADE.some(function (re) { return re.test(k); }); }
+    function keep(k, text) {
+        function put() { try { global.localStorage.setItem(k, text); return true; } catch (e) { return false; } }
+        if (put()) return true;
+        for (var i = 0; i < REMADE.length; i++) {
+            var names = [], j;
+            try { for (j = 0; j < global.localStorage.length; j++) names.push(global.localStorage.key(j)); } catch (e) {}
+            for (j = 0; j < names.length; j++) {
+                if (names[j] === k || !REMADE[i].test(names[j])) continue;
+                try { global.localStorage.removeItem(names[j]); } catch (e) {}
+                if (put()) return true;
+            }
+        }
+        return false;
+    }
     function save(k, v) {
+        if (frozen) return;                         // other settings were just put back: this page has the old ones
         var text = JSON.stringify(v);
-        try { global.localStorage.setItem(k, text); } catch (e) {}
+        keep(k, text);
         if (!COPY_KEYS.test(k) || COPY_SKIP.test(k)) return;
         copyPending[k] = text;
         /* Stamped, so the copy can be told apart from local storage when a
@@ -149,17 +171,27 @@
        (apl.*), each one JSON as it was written; the rest of the file is ignored. Answers how many were put back. */
     function restoreSettings(map) {
         var n = 0;
+        /* A file changed by hand or cut short: preferences that are not a list of settings, or a household with
+           nobody in it, would stop the launcher at every start from then on. */
+        function sound(k, v) {
+            if (k === "apl.profiles") return !!v && Array.isArray(v.list) && v.list.length > 0 &&
+                v.list.every(function (p) { return !!p && typeof p.id === "string"; });
+            return !/^apl\.prefs(\.|$)/.test(k) || (!!v && typeof v === "object" && !Array.isArray(v));
+        }
         Object.keys(map || {}).forEach(function (k) {
             if (!COPY_KEYS.test(k) || COPY_SKIP.test(k) || EXPORT_SKIP.test(k) || typeof map[k] !== "string" || map[k].length > COPY_MAX) return;
             var v;
             try { v = JSON.parse(map[k]); } catch (e) { return; }
+            if (!sound(k, v)) return;
             save(k, v);
             n++;
         });
+        frozen = n > 0;                // the page loads again in a moment: an app opened before that would save the old ones
         return n;
     }
     var COPY_REV = "apl.rev";                  // when the settings were last written, in both stores
     var copyDb = null, copyPending = {}, copySeen = {}, copyTimer = null, copyHold = false, copySweepTimer = 0;
+    var frozen = false;                        // settings were put back and the page is about to load again with them
 
     /* The connection is reopened whenever the browser closes it under us (a screen
        that clears its storage, a browser that restarts it): with a cached closed
@@ -264,12 +296,12 @@
     }
     function copyStored() {
         return copyOpen().then(function (db) {
-            return new Promise(function (resolve) {
+            return new Promise(function (resolve, reject) {      // an error is not an empty copy
                 var out = {}, rq;
                 try { rq = db.transaction("kv", "readonly").objectStore("kv").openCursor(); }
-                catch (e) { resolve(out); return; }
+                catch (e) { reject(e); return; }
                 rq.onsuccess = function () { var c = rq.result; if (c) { out[c.key] = c.value; c["continue"](); } else resolve(out); };
-                rq.onerror = function () { resolve(out); };
+                rq.onerror = function () { reject(rq.error || new Error("read")); };
             });
         });
     }
@@ -283,40 +315,37 @@
        the copy is put back and the page loads once more with it. */
     function copyCheck() {
         copyHold = true;
-        var answered = false;
-        function release() {
-            if (answered) return;
-            answered = true;
+        /* Nothing on the Home Screen waits for the copy, so it takes the time it takes. It used to be given three
+           seconds, then what this start had saved went over it: on a screen whose storage came back empty, the
+           defaults over every setting. When it can't be read, it is left as it is for the next start in that case. */
+        function failed() {
+            if (found.missing.length) return;
             copyHold = false;
             copyFlush();
         }
-        /* A storage that never answers must not hold the Home Screen back: after
-           three seconds the copy is left for the next start. */
-        var watchdog = setTimeout(release, 3000);
         try {
             copyStored().then(function (saved) {
-                clearTimeout(watchdog);
-                if (answered) return;               // the start has already gone on without it
-                answered = true;
                 var keys = Object.keys(saved || {}).filter(function (k) {
                     return (COPY_KEYS.test(k) || k === COPY_REV) && typeof saved[k] === "string";
                 });
                 if (!keys.length) { copyHold = false; copySweep(); return; }
-                var there = Number(saved[COPY_REV] || 0), here = 0;
-                try { here = Number(global.localStorage.getItem(COPY_REV) || 0); } catch (e) { here = 0; }
+                var there = Number(saved[COPY_REV] || 0);
                 /* Only what the copy can actually fill: a key this code never wrote
                    there (an older copy) must not reload the page for nothing. */
-                var partial = false;
-                try {
-                    var cur = (load("apl.profiles", {}) || {}).current;
-                    var want = ["apl.prefs", "apl.profiles", cur ? "apl.prefs." + cur : ""];
-                    for (var i = 0; i < want.length; i++) {
-                        if (want[i] && !global.localStorage.getItem(want[i]) && keys.indexOf(want[i]) >= 0) partial = true;
-                    }
-                } catch (e) {}
+                var partial = found.missing.some(function (k) { return keys.indexOf(k) >= 0; });
                 /* A minute of slack: two clocks that disagree must not cause a restore. */
-                var behind = !!there && there > here + 60000;
-                if (!partial && !behind) { copyHold = false; return; }   // nothing to put back: the copy follows a change from here
+                var behind = !!there && there > found.rev + 60000;
+                if (!partial && !behind) {              // nothing to put back: the copy follows a change from here
+                    /* What it holds is known now: only the changes are written, not every value again
+                       (the drawn artwork, 100 KB to 2 MB) at the first change of each start. */
+                    keys.forEach(function (k) {
+                        copySeen[k] = saved[k];
+                        if (copyPending[k] === saved[k]) delete copyPending[k];
+                    });
+                    copyHold = false;
+                    copyFlush();
+                    return;
+                }
                 /* The guard is here to stop a reload loop, not to stop the next
                    restore: it used to live in window.name, which survives every
                    reload in the tab, so one restore in a session turned every
@@ -327,25 +356,45 @@
                 try { last = Number(global.sessionStorage.getItem("apl.copyRestoredAt") || 0); } catch (e) {}
                 if (last && Date.now() - last < 30000) { copyPending = {}; copyHold = false; return; }
                 var wrote = 0;
+                /* The settings first: in the copy's order (the names') the drawn artwork came before them, and could
+                   leave no room for the profiles. */
+                keys = keys.filter(function (k) { return !remade(k); }).concat(keys.filter(remade));
                 for (var j = 0; j < keys.length; j++) {
                     /* The copy is what put these back, so they are already in it. */
-                    try { global.localStorage.setItem(keys[j], saved[keys[j]]); copySeen[keys[j]] = saved[keys[j]]; wrote++; } catch (e) {}
+                    if (remade(keys[j])) { try { global.localStorage.setItem(keys[j], saved[keys[j]]); } catch (e) { continue; } }
+                    else if (!keep(keys[j], saved[keys[j]])) continue;
+                    copySeen[keys[j]] = saved[keys[j]];
+                    wrote++;
                 }
                 if (!wrote) { copyHold = false; return; }   // nothing could be written: leave the copy alone
                 try { global.sessionStorage.setItem("apl.copyRestoredAt", String(Date.now())); } catch (e) {}
+                frozen = true;                              // this start's defaults must reach neither of the two
+                copyPending = {};
                 global.location.reload();
-            }, release);
-        } catch (e) { release(); }
+            }, failed);
+        } catch (e) { failed(); }
     }
     /* A screen that is switched off has a moment between the change and the power
        going: the copy is written then, without waiting for its quarter second. */
     if (global.addEventListener) {
-        global.addEventListener("pagehide", function () { copyHold = false; copySweep(); });
-        global.addEventListener("beforeunload", function () { copyHold = false; copySweep(); });
+        global.addEventListener("pagehide", copySweep);
+        global.addEventListener("beforeunload", copySweep);
         global.addEventListener("visibilitychange", function () {
             if (global.document && global.document.hidden) copySweep();
         });
     }
+    /* What the storage held when this start began, looked at before anything is saved: the first writes of a start
+       (the first profile, the tip's count) made an empty or older storage pass for the current one, and the copy,
+       when it answered after them, was left aside and written over with the defaults. */
+    var found = { rev: 0, missing: [] };
+    (function () {
+        try {
+            found.rev = Number(global.localStorage.getItem(COPY_REV) || 0);
+            var cur = (load("apl.profiles", {}) || {}).current;
+            found.missing = ["apl.prefs", "apl.profiles"].concat(cur ? ["apl.prefs." + cur] : [])
+                .filter(function (k) { return !global.localStorage.getItem(k); });
+        } catch (e) {}
+    })();
     var prefs = load("apl.prefs", {});
     var household = load("apl.profiles", null);
     if (!household || !household.list || !household.list.length) {
@@ -641,7 +690,8 @@
     function openSamsungSettings(path) {
         return tvExec("app_launcher -s org.tizen.menu >/dev/null 2>&1; true").then(function () { return path; });
     }
-    function sleepNow() { return remoteKey("KEY_POWER"); }
+    // The answer may be lost with the screen asleep: nothing to say about it at the next wake-up
+    function sleepNow() { return remoteKey("KEY_POWER").catch(function (e) { if (!e || !e.sent) throw e; }); }
 
     /* Switch to an input, like Samsung's Source tile (and Vetro's launcher):
        tv-viewer is asked to show input number `type` (TV 0, HDMI 1 to 4 = 13 to 16;
@@ -774,6 +824,8 @@
         function done() { bridgeStarting = null; }
         bridgeStarting = new Promise(function (resolve) {
             function plain() { try { tz.application.launch(BRIDGE_ID, resolve, resolve); } catch (e) { resolve(); } }
+            // A launch the screen never answers held every request to the bridge from then on: its port is looked for anyway
+            setTimeout(resolve, 5000);
             try {
                 tz.application.launchAppControl(new tz.ApplicationControl("http://tizen.org/appcontrol/operation/service"),
                                                 BRIDGE_ID, resolve, plain);
@@ -796,7 +848,9 @@
         return oldTizen;
     }
     var plainReplyPort = null;
+    var answered = false;                  // the bridge has answered at least once: its answers do come back on this screen
     function onReply(data) {
+        answered = true;
         var m = {};
         for (var i = 0; i < data.length; i++) m[data[i].key] = data[i].value;
         var p = pending[m.id];
@@ -859,12 +913,19 @@
         document.addEventListener("visibilitychange", function () { bridgeFront(!document.hidden); });
         setTimeout(function () { if (!document.hidden) bridgeFront(true); }, 5000);
     }
+    /* Straight to Vetro, without the bridge: a Vetro that takes the connection and says nothing is given 20 s */
+    function direct(path, options) {
+        return new Promise(function (resolve, reject) {
+            setTimeout(function () { reject(new Error(APL.t("Vetro is not responding"))); }, 20000);
+            global.fetch(vetroUrl(path), options).then(resolve, reject);
+        });
+    }
     function vetroGet(path) {
         return bridgeRequest("GET", path, "").then(function (r) {
             if (r.status >= 400) throw new Error("Vetro " + r.status);
             return JSON.parse(r.body);
         }, function () {
-            return global.fetch(vetroUrl(path)).then(function (r) { if (!r.ok) throw new Error("Vetro " + r.status); return r.json(); },
+            return direct(path).then(function (r) { if (!r.ok) throw new Error("Vetro " + r.status); return r.json(); },
                 function () { throw new Error(APL.t("Vetro is not responding")); });
         });
     }
@@ -872,9 +933,17 @@
         var text = JSON.stringify(body);
         return bridgeRequest("POST", path, text).then(function (r) {
             try { return JSON.parse(r.body); } catch (e) { return {}; }
-        }, function () {
+        }, function (e) {
+            /* No answer in time from a bridge that does answer: the order was sent, and most likely carried out
+               (the screen went to sleep on it). Sent again a minute later, it was carried out twice: turned on
+               again, the screen went back to sleep on its own. */
+            if (answered && e && e.message === "timeout") {
+                var late = new Error(APL.t("Vetro is not responding"));
+                late.sent = true;
+                throw late;
+            }
             // Without the bridge: the order still goes to Vetro, with no readable answer
-            return global.fetch(vetroUrl(path), { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body: text })
+            return direct(path, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body: text })
                 .then(function () { return { sent: true }; });
         });
     }
@@ -1421,7 +1490,7 @@
         noVetro: function () { return noVetro; },
         registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, appsInfo: appsInfo, game: game, runningApps: runningApps,
-        bridge: bridgeRequest, settingsCopy: settingsCopy, restoreSettings: restoreSettings, save: save,     // (1.3.16) js/phone.js
+        bridge: bridgeRequest, settingsCopy: settingsCopy, restoreSettings: restoreSettings, save: save, keep: keep,     // (1.3.16) js/phone.js
         native: { get: nativeGet, set: nativeSet, reset: nativeReset, info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode, pictureAfterPowerOn: pictureAfterPowerOn,

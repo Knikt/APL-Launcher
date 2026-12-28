@@ -483,6 +483,9 @@
         for (i = panes.length - 1; i >= 0; i--) t.insertBefore(panes[i], t.firstChild);
     }
 
+    /* Titles and values are text, never HTML: the search lists every Bluetooth device around, the neighbours' too,
+       and the name anyone gives a device could run code here, in the page that gives root orders to the screen. */
+    function plain(v) { return String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
     function draw(it, t) {
         if (it.cls === "avatar") return;
         var on = it.on && it.on();
@@ -491,13 +494,13 @@
         if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         if (it.cls === "round") { fill(t, APL.icon(it.icon, 44, 1.9)); return; }
         if (it.cls === "big") {
-            fill(t, '<span class="cc__bigico">' + APL.icon(it.icon, 92, 1.7) + '</span><span class="cc__title">' + it.title + '</span>');
+            fill(t, '<span class="cc__bigico">' + APL.icon(it.icon, 92, 1.7) + '</span><span class="cc__title">' + plain(it.title) + '</span>');
             return;
         }
         var check = it.check ? '<span class="cc__check">' + (it.check() ? APL.icon("check", 30, 2.6) : "") + '</span>' : "";
         fill(t, '<span class="cc__ico">' + APL.icon(it.icon, it.cls === "row" ? 32 : 38, 2) + '</span>' +
-            '<span class="cc__txt"><span class="cc__title">' + it.title + '</span>' +
-            (it.sub ? '<span class="cc__sub">' + it.sub() + '</span>' : '') + '</span>' + check);
+            '<span class="cc__txt"><span class="cc__title">' + plain(it.title) + '</span>' +
+            (it.sub ? '<span class="cc__sub">' + plain(it.sub()) + '</span>' : '') + '</span>' + check);
     }
 
     function drawBacklight(t, v, meta) {

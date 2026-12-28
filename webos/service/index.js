@@ -749,8 +749,13 @@ function sendImage(res, img) {
 }
 function proxyIcon(src, k, res) {
     src = src.replace(/^http:\/\/127\.0\.0\.1:3000\//, "https://127.0.0.1:3001/");
-    https.get(src, { rejectUnauthorized: false, timeout: 8000 }, function (r) {
+    /* No answer within 8 s, or one cut in the middle: the page is told. Left waiting, six such icons held all the
+       connections it has to this server, and no other icon nor Aerial video came any more. */
+    function none() { if (!res.headersSent) res.writeHead(502); res.end(); }
+    var ask = https.get(src, { rejectUnauthorized: false, timeout: 8000 }, function (r) {
         var parts = [];
+        r.on("aborted", none);
+        r.on("error", none);
         r.on("data", function (d) { parts.push(d); });
         r.on("end", function () {
             if (r.statusCode !== 200) { res.writeHead(r.statusCode || 502); res.end(); return; }
@@ -758,7 +763,7 @@ function proxyIcon(src, k, res) {
             remember(k, img);
             sendImage(res, img);
         });
-    }).on("error", function () { res.writeHead(502); res.end(); });
+    }).on("error", none).on("timeout", function () { ask.abort(); });
 }
 var artServer = null;
 /* Apple's Aerial videos for the screen saver and the Aerial wallpaper (aerial.js): /aerial/<Apple's path> */
