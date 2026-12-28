@@ -3,7 +3,7 @@
    Each key is the English text exactly as written in the code;
    {name} placeholders stay as they are.
    ============================================================ */
-window.APL_LANG_FR = {
+window.APL_LANG_FR = function () { return {
     "Language": "Langue",
     "Automatic": "Automatique",
 
@@ -942,4 +942,4 @@ window.APL_LANG_FR = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Précharger APL TV à l'allumage",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Après un allumage complet de la TV, APL TV se charge en cachette derrière le launcher une demi-minute plus tard : il s'ouvre tout de suite la première fois. Rien ne s'affiche et rien ne joue. Demande Garder APL TV ouvert ; pas sur une TV qui manque de mémoire."
-};
+}; };

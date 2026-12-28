@@ -9,7 +9,7 @@
    so counts are written as "Label: {n}" where the English key is ambiguous.
    No em dash or en dash in the values: a colon, a comma or a full stop instead.
    ============================================================ */
-window.APL_LANG_ES = {
+window.APL_LANG_ES = function () { return {
     "Language": "Idioma",
     "Automatic": "Automático",
 
@@ -952,4 +952,4 @@ window.APL_LANG_ES = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Precargar APL TV al encender",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Tras un encendido completo de la TV, APL TV se carga oculto detrás del launcher medio minuto después, así se abre al instante la primera vez. No se ve nada y no suena nada. Requiere Mantener APL TV abierto; no en una TV con poca memoria."
-};
+}; };

@@ -4,7 +4,7 @@
    {name} placeholders stay as they are. First translation, to be
    read again by a Turkish speaker (#67).
    ============================================================ */
-window.APL_LANG_TR = {
+window.APL_LANG_TR = function () { return {
     "Language": "Dil",
     "Automatic": "Otomatik",
     "Preview: on your TV, “{name}” would open in Internet ({url})": "Önizleme: televizyonunda “{name}” İnternet'te açılırdı ({url})",
@@ -926,4 +926,4 @@ window.APL_LANG_TR = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Açılışta APL TV'yi önceden yükle",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "TV tamamen açıldıktan yarım dakika sonra APL TV launcher'ın arkasında gizlice yüklenir, böylece ilk seferde hemen açılır. Ekranda hiçbir şey görünmez ve hiçbir şey çalmaz. APL TV'yi açık tut gerekir; belleği az olan bir TV'de olmaz."
-};
+}; };

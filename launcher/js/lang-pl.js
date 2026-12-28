@@ -5,7 +5,7 @@
    Polish has three plural forms and the table has one text per key,
    so counts are written as "Label: {n}" rather than "{n} things".
    ============================================================ */
-window.APL_LANG_PL = {
+window.APL_LANG_PL = function () { return {
     "Language": "Język",
     "Automatic": "Automatycznie",
 
@@ -946,4 +946,4 @@ window.APL_LANG_PL = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Wczytuj APL TV po włączeniu",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Po pełnym włączeniu telewizora APL TV wczytuje się w ukryciu za launcherem pół minuty później, więc za pierwszym razem otwiera się od razu. Nic się nie pokazuje i nic nie gra. Wymaga opcji Nie zamykaj APL TV; nie na telewizorze z małą ilością pamięci."
-};
+}; };

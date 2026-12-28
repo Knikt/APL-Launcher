@@ -5,7 +5,7 @@
    Portuguese plurals depend on the number and the table has one text per key,
    so counts are written as "Label: {n}" where the English key is ambiguous.
    ============================================================ */
-window.APL_LANG_PT = {
+window.APL_LANG_PT = function () { return {
     "Language": "Idioma",
     "Automatic": "Automático",
 
@@ -948,4 +948,4 @@ window.APL_LANG_PT = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Pré-carregar o APL TV ao ligar",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória."
-};
+}; };

@@ -7,7 +7,7 @@
    linking it, connections). Where the launcher copies tvOS, Apple's German
    terms are kept (Kontrollzentrum, Home-Bildschirm, Bedienungshilfen).
    ============================================================ */
-window.APL_LANG_DE = {
+window.APL_LANG_DE = function () { return {
     "Language": "Sprache",
     "Automatic": "Automatisch",
 
@@ -945,4 +945,4 @@ window.APL_LANG_DE = {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "APL TV beim Einschalten vorladen",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher."
-};
+}; };
