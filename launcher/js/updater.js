@@ -25,7 +25,7 @@
     var APL = global.APL, sys = APL.sys, U = global.APL_UPDATE;
     if (!U) return;
 
-    var busy = false;
+    var busy = false, waiting = null;       // waiting: the version installed, not running yet
     var retries = {};                       // version -> tries after files that did not match
 
     /* A request with no end: a connection cut in the middle (the screen put to sleep during the download) never
@@ -110,6 +110,8 @@
             var prev = null;
             try { prev = JSON.parse(global.localStorage.getItem("apl.bundle") || "null"); } catch (e) {}
             if (prev && prev.bad && prev.version === v.version && !manual) return;
+            // Already on the screen, waiting for the Home Screen to restart: not 1.8 MB again every 6 hours of TV
+            if (waiting === v.version && !manual) return;
             if ((v.loader || 1) > U.LOADER || (v.reinstall && U.cmp(v.reinstall, U.installed) > 0)) {
                 if (manual || sys.pref("updateNotified") !== v.version) {
                     sys.setPref("updateNotified", v.version);
@@ -130,6 +132,7 @@
                     save({ version: v.version, ref: m.base === U.RAW ? null : v.ref, loader: v.loader || 1, scripts: v.scripts,
                            styles: v.styles, body: v.body || null, files: files, at: Date.now() });
                     APL.toast(APL.t("Update {v} installed — {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
+                    waiting = v.version;
                     restartWhenIdle();
                 });
             });
@@ -199,7 +202,20 @@
         if (APL.platform && !APL.platform.updates) { if (APL.platform.updateNotice) check(false); return; }
         if (sys.pref("autoUpdate")) check(false);
     }
+    /* A downloaded version that does not run any more, older than the one APL Launcher Setup installed since or set
+       aside, stayed on the screen: a third of its storage, read whole by boot.js at every start for nothing. */
+    function tidy() {
+        try {
+            var text = global.localStorage.getItem("apl.bundle");
+            if (!text || text.length < 2000 || U.fromBundle) return;
+            var b = JSON.parse(text) || {};
+            if (U.cmp(b.version, U.installed) <= 0) global.localStorage.removeItem("apl.bundle");
+            // Its number stays: this version must not be downloaded again on its own
+            else if (b.bad) global.localStorage.setItem("apl.bundle", JSON.stringify({ version: b.version, bad: true }));
+        } catch (e) {}
+    }
     if (!APL.ccOverlay) {                   // not from the Control Center over the apps (LG, webos.js)
+        setTimeout(tidy, 20000);
         setTimeout(auto, 30000);
         setInterval(auto, 6 * 3600 * 1000);
     }
