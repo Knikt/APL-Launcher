@@ -150,10 +150,18 @@
        (apl.*), each one JSON as it was written; the rest of the file is ignored. Answers how many were put back. */
     function restoreSettings(map) {
         var n = 0;
+        /* A file changed by hand or cut short: preferences that are not a list of settings, or a household with
+           nobody in it, would stop the launcher at every start from then on. */
+        function sound(k, v) {
+            if (k === "apl.profiles") return !!v && Array.isArray(v.list) && v.list.length > 0 &&
+                v.list.every(function (p) { return !!p && typeof p.id === "string"; });
+            return !/^apl\.prefs(\.|$)/.test(k) || (!!v && typeof v === "object" && !Array.isArray(v));
+        }
         Object.keys(map || {}).forEach(function (k) {
             if (!COPY_KEYS.test(k) || COPY_SKIP.test(k) || EXPORT_SKIP.test(k) || typeof map[k] !== "string" || map[k].length > COPY_MAX) return;
             var v;
             try { v = JSON.parse(map[k]); } catch (e) { return; }
+            if (!sound(k, v)) return;
             save(k, v);
             n++;
         });
