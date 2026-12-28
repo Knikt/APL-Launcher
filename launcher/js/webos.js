@@ -90,9 +90,9 @@
     }
     function lunaOnce(uri, params, ms) {
         return new Promise(function (resolve, reject) {
-            var done = false;
-            var timer = setTimeout(function () { if (!done) { done = true; reject(new Error(t("The TV didn't answer"))); } }, ms || 15000);
-            luna(uri, params, function (m) {
+            var done = false, b = null;
+            var timer = setTimeout(function () { if (!done) { done = true; endSub(b); reject(new Error(t("The TV didn't answer"))); } }, ms || 15000);
+            b = luna(uri, params, function (m) {
                 if (done) return;
                 done = true; clearTimeout(timer);
                 if (m && m.returnValue === false) reject(new Error(m.errorText || t("The TV refused")));
@@ -127,6 +127,27 @@
             setState(m.state);
         });
     }
+    /* The TV closed its remote-control connection (standby, an update of its services) or it could not be opened.
+       The service opens it again when asked, and nothing asked: every order waits for "registered" first, so the
+       volume, the inputs, the list of apps and the power button stayed dead until the launcher started again. */
+    var dropped = false, triedAt = 0, againTimer = null, againIn = 15000;
+    function reopen() {
+        if (!dropped || Date.now() - triedAt < 5000) return;
+        triedAt = Date.now();
+        dropped = false;
+        endSub(conn); conn = null;
+        state = "idle";
+        connect();
+    }
+    stateFns.push(function (s) {
+        dropped = s === "idle" || s === "error";
+        clearTimeout(againTimer);
+        if (s === "registered") againIn = 15000;
+        if (!dropped) return;
+        // On its own while something waits for it (the volume), less and less often; an order asks at once (ready)
+        againTimer = setTimeout(function () { if (readyWaiters.length) reopen(); }, againIn);
+        againIn = Math.min(againIn * 2, 300000);
+    });
     /* Waits for the TV's answer to the question on screen (or for the key it already gave). */
     var readyWaiters = [];
     stateFns.push(function (s) {
@@ -135,14 +156,19 @@
         w.forEach(function (fn) { fn(s); });
     });
     function ready(ms) {
+        reopen();
         connect();
         if (state === "registered") return Promise.resolve();
         return new Promise(function (resolve, reject) {
-            var timer = setTimeout(function () { reject(new Error(t("LG Connect Apps didn't answer"))); }, ms || 20000);
-            readyWaiters.push(function (s) {
+            function told(s) {
                 clearTimeout(timer);
                 if (s === "registered") resolve(); else reject(new Error(t("The TV refused APL Launcher")));
-            });
+            }
+            var timer = setTimeout(function () {
+                var i = readyWaiters.indexOf(told); if (i !== -1) readyWaiters.splice(i, 1);
+                reject(new Error(t("LG Connect Apps didn't answer")));
+            }, ms || 20000);
+            readyWaiters.push(told);
         });
     }
     function ssap(uri, payload, ms) {
