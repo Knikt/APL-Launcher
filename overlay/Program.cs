@@ -120,6 +120,9 @@ namespace APL
             Game = new GameInputs(DirectoryInfo.Data);           // (1.3.16) Game Mode per input (#76)
             Game.Front(FullscreenApp());
             WatchVetroHold();
+            // (2.0) The phone's music over the apps; with the launcher in front, its page shows it itself. Nothing
+            // runs until the launcher turns it on.
+            PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn && FullscreenApp() != Launcher));
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
             OnFullscreenChanged();
@@ -178,6 +181,8 @@ namespace APL
             // (1.3.16) Keep APL TV Open (#88): out of Close Unused Apps, and out of the memory manager's killer
             string gameInputs = Extra(e, "apl_game_inputs");
             if (!string.IsNullOrEmpty(gameInputs) && Game != null) Game.On = gameInputs == "1";
+            string phoneMusic = Extra(e, "apl_phone_music");
+            if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
             string keepApltv = Extra(e, "apl_keep_apltv");
             if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
             if (action == "stay") return;                  // started by the launcher, to be ready

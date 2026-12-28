@@ -61,6 +61,9 @@ namespace APL
             if (lastState == 1 && File.Exists(offFlag)) PutBack("left off by a power cut or a restart");
         }
 
+        /// <summary>The screen shows something (not in standby).</summary>
+        internal static bool ScreenOn { get { int s = State(); return s != 3 && s != 4; } }
+
         private static int State()
         {
             try { int value; return vconf_get_int(StateKey, out value) == 0 ? value : -1; }
