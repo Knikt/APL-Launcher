@@ -1717,8 +1717,9 @@
         var want = nav && nav.index >= 0 ? Math.min(nav.index, apps.length - 1) : 0;
         for (var i = 0; i < apps.length; i++) if (apps[i].id === keep) want = i;
         bgActive.dataset.app = "";
-        nav.setTiles(tiles);
-        nav.focus(want);
+        nav.index = want;
+        nav.setTiles(tiles, true);                     // straight to it: the first tile's picture is not drawn on the way
+        if (editing) markMoving();
         /* The row may have just been rearranged, with apps in it that were never
            on the screen before: they are warmed here, not only at start-up. */
         global.setTimeout(warmDock, 900);
@@ -1921,10 +1922,9 @@
             clearTimeout(pkgTimer);
             pkgTimer = setTimeout(function () {
                 APL.loadApps(true).then(function (list) {
-                    var focused = apps[nav.index] && apps[nav.index].id;
+                    if (editing) saveOrder();              // the list is read again from the saved order
                     buildList(list);
                     render();
-                    for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
                     if (APL.autoArt) setTimeout(function () { APL.autoArt.run(allApps, render); }, 1500);
                 });
             }, 1500);
@@ -2213,7 +2213,6 @@
         var hidden = allApps.filter(function (a) { return visible.indexOf(a) === -1; });
         allApps = visible.concat(hidden);
         render();
-        markMoving();
         if (APL.sound) APL.sound.tick();
         return true;
     }
@@ -2264,10 +2263,9 @@
     /* The list again, the focus kept: an input pinned or unpinned in Sources. */
     APL.refreshHome = function () {
         APL.loadApps(true).then(function (list) {
-            var focused = apps[nav.index] && apps[nav.index].id;
+            if (editing) saveOrder();
             buildList(list);
             render();
-            for (var i = 0; i < apps.length; i++) if (apps[i].id === focused) { nav.focus(i); break; }
         });
     };
 
