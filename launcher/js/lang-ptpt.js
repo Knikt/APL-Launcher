@@ -237,7 +237,7 @@ window.APL_LANG_PTPT = function () { return {
     "Reset Equalizer": "Repor equalizador",
     "Reset Equalizer?": "Repor o equalizador?",
     "All bands go back to the center.": "Todas as bandas voltam ao centro.",
-    "Digital Output Audio Delay": "Atraso do áudio da saída digital",
+    "Digital Output Audio Delay": "Atraso da saída digital",
     "Fixes the lag between picture and sound.": "Corrige o desfasamento entre a imagem e o som.",
     "For a soundbar on HDMI-eARC.": "Para uma barra de som em HDMI-eARC.",
     "Sound Feedback": "Sons dos menus",

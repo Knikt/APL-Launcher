@@ -1,7 +1,10 @@
 # Changelog
 
 ## Next version
-A full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, plus contributions from klaganowski and fofmbarros.
+A full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, plus contributions from klaganowski, fofmbarros and deivids84.
+
+**Languages**
+- **Catalan**, by deivids84 (#95), and **Portuguese of Portugal**, by fofmbarros (#94), also in the Android app and APL Overlay's panel.
 
 **Home Screen**
 - **Home closes everything.** An open folder and the choice of an icon, an avatar or a city stayed on screen with the remote still on them.
