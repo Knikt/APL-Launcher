@@ -27,6 +27,17 @@ namespace APL
             return code == Home || code == Pause || code == TvPlus || code == Prime || code == MultiView;
         }
 
+        /// <summary>
+        /// Without the presses "later" than now: the screen's clock was set back since (network time after a start-up),
+        /// and a new press was taken for the end of one of those, with the app that was in front then.
+        /// </summary>
+        public static List<Vetro.KeyEvent> UntilNow(List<Vetro.KeyEvent> events, DateTime now)
+        {
+            DateTime limit = now.AddSeconds(2);
+            events.RemoveAll(e => e.Time > limit);
+            return events;
+        }
+
         /// <summary>The latest press of a key this app handles, or -1.</summary>
         public static int Latest(List<Vetro.KeyEvent> events)
         {

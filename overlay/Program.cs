@@ -331,7 +331,7 @@ namespace APL
             deciding = true;
             try
             {
-                List<Vetro.KeyEvent> events = await Vetro.KeyEvents();
+                List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
                 int at = RemoteKeys.Latest(events);
                 if (at < 0)
                 {
@@ -467,10 +467,10 @@ namespace APL
 
         private async Task<Press> Classify(DateTime start)
         {
-            DateTime limit = DateTime.UtcNow.AddMilliseconds(WaitLimitMs);
-            while (DateTime.UtcNow < limit)
+            var waited = System.Diagnostics.Stopwatch.StartNew();      // not the clock, which can be set back meanwhile
+            while (waited.ElapsedMilliseconds < WaitLimitMs)
             {
-                List<Vetro.KeyEvent> events = await Vetro.KeyEvents();
+                List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
                 foreach (Vetro.KeyEvent e in events)
                 {
                     if (e.Code == RemoteKeys.Home && e.Down && e.Time > handled) handled = e.Time;
