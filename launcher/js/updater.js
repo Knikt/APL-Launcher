@@ -72,19 +72,10 @@
     }
 
     function save(bundle) {
-        var text = JSON.stringify(bundle);
-        try { global.localStorage.setItem("apl.bundle", text); return; } catch (e) {}
-        // Not enough space: clear the caches (Top Shelf, artwork found and drawn) then try again. The version in use
-        // stays until the new one has taken its place: taken out first, the screen went back to the installed one
-        try {
-            var del = [];
-            for (var i = 0; i < global.localStorage.length; i++) {
-                var k = global.localStorage.key(i);
-                if (/^apl\.(live|art|gen)\./.test(k)) del.push(k);
-            }
-            del.forEach(function (k) { global.localStorage.removeItem(k); });
-            global.localStorage.setItem("apl.bundle", text);
-        } catch (e2) { throw new Error(APL.t("not enough space on the screen")); }
+        // Not enough space: what the launcher makes or fetches again leaves, as much as needed (system.js keep). The
+        // version in use stays until the new one has taken its place: taken out first, the screen went back to the
+        // installed one
+        if (!sys.keep("apl.bundle", JSON.stringify(bundle))) throw new Error(APL.t("not enough space on the screen"));
     }
 
     /* manual: true when requested from Settings (visible messages) */

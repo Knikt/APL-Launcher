@@ -101,24 +101,24 @@
     }
     /* Storage full (5 MB: the downloaded launcher, the drawn artwork, the Top Shelf's lists): a setting was then
        dropped without a word and gone at the next start. What the launcher makes or fetches again by itself leaves
-       first: the Top Shelf's lists, then the drawn artwork. */
-    var REMADE = [/^apl\.live\./, /^apl\.gen\./];
+       first, in this order and only as much as needed (all the drawn artwork gone, every app was painted again at
+       the next start): the Top Shelf's lists, the addresses of pictures, the drawn artwork, then small facts about
+       titles. Never here: anything somebody chose, nor the kept app list, which the Home Screen starts from. */
+    var REMADE = [/^apl\.live\./, /^apl\.art\./, /^apl\.gen\./, /^apl\.(facts$|trailer\.|wdg\.)/];
+    function remade(k) { return REMADE.some(function (re) { return re.test(k); }); }
     function keep(k, text) {
-        for (var i = 0; ; i++) {
-            try { global.localStorage.setItem(k, text); return true; } catch (e) {}
-            if (i >= REMADE.length) return false;
-            forget(REMADE[i]);
-        }
-    }
-    function forget(re) {
-        try {
-            var del = [];
-            for (var i = 0; i < global.localStorage.length; i++) {
-                var k = global.localStorage.key(i);
-                if (k && re.test(k)) del.push(k);
+        function put() { try { global.localStorage.setItem(k, text); return true; } catch (e) { return false; } }
+        if (put()) return true;
+        for (var i = 0; i < REMADE.length; i++) {
+            var names = [], j;
+            try { for (j = 0; j < global.localStorage.length; j++) names.push(global.localStorage.key(j)); } catch (e) {}
+            for (j = 0; j < names.length; j++) {
+                if (names[j] === k || !REMADE[i].test(names[j])) continue;
+                try { global.localStorage.removeItem(names[j]); } catch (e) {}
+                if (put()) return true;
             }
-            del.forEach(function (name) { global.localStorage.removeItem(name); });
-        } catch (e) {}
+        }
+        return false;
     }
     function save(k, v) {
         if (frozen) return;                         // other settings were just put back: this page has the old ones
@@ -356,9 +356,15 @@
                 try { last = Number(global.sessionStorage.getItem("apl.copyRestoredAt") || 0); } catch (e) {}
                 if (last && Date.now() - last < 30000) { copyPending = {}; copyHold = false; return; }
                 var wrote = 0;
+                /* The settings first: in the copy's order (the names') the drawn artwork came before them, and could
+                   leave no room for the profiles. */
+                keys = keys.filter(function (k) { return !remade(k); }).concat(keys.filter(remade));
                 for (var j = 0; j < keys.length; j++) {
                     /* The copy is what put these back, so they are already in it. */
-                    try { global.localStorage.setItem(keys[j], saved[keys[j]]); copySeen[keys[j]] = saved[keys[j]]; wrote++; } catch (e) {}
+                    if (remade(keys[j])) { try { global.localStorage.setItem(keys[j], saved[keys[j]]); } catch (e) { continue; } }
+                    else if (!keep(keys[j], saved[keys[j]])) continue;
+                    copySeen[keys[j]] = saved[keys[j]];
+                    wrote++;
                 }
                 if (!wrote) { copyHold = false; return; }   // nothing could be written: leave the copy alone
                 try { global.sessionStorage.setItem("apl.copyRestoredAt", String(Date.now())); } catch (e) {}
@@ -1484,7 +1490,7 @@
         noVetro: function () { return noVetro; },
         registerKeys: registerKeys, armSleepTimer: armSleepTimer, readSleepTimer: readSleepTimer,
         vetroGet: vetroGet, vetroPost: vetroPost, exec: tvExec, appsInfo: appsInfo, game: game, runningApps: runningApps,
-        bridge: bridgeRequest, settingsCopy: settingsCopy, restoreSettings: restoreSettings, save: save,     // (1.3.16) js/phone.js
+        bridge: bridgeRequest, settingsCopy: settingsCopy, restoreSettings: restoreSettings, save: save, keep: keep,     // (1.3.16) js/phone.js
         native: { get: nativeGet, set: nativeSet, reset: nativeReset, info: function (id) { return NATIVE[id]; } },
         isOled: function () { return OLED; },
         PICTURE_MODES: PICTURE_MODES, pictureModeName: pictureModeName, setPictureMode: setPictureMode, pictureAfterPowerOn: pictureAfterPowerOn,
