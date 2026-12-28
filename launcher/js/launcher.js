@@ -1294,9 +1294,12 @@
 
     /* A new full-screen image costs 100 ms: as rarely as possible, and never while navigating. */
     var LIVE_ROTATE_MS = 20000;
+    var liveApp = null, liveAsk = 0;        // whose shelf is asked for or turning, and which request
     function stopLive() {
         clearTimeout(liveTimer); clearInterval(liveRotate);
         liveTimer = liveRotate = null;
+        liveApp = null;
+        liveAsk++;                          // an answer still on its way is for nobody
     }
 
     /* New sources found (Smart Hub rows read late): the app in the dock starts over with them. */
@@ -1326,10 +1329,19 @@
     function startLive(app) {
         stopLive();
         if (!APL.live || !APL.live.hasSource(app)) return;
+        var ask = liveAsk;
+        liveApp = app;
         liveTimer = setTimeout(function () {
             APL.live.itemsNow(app).then(function (items) {
-                if (!items || apps[nav.index] !== app) return;
-                if (APL.widgets && APL.widgets.isShowing()) return;   // hidden by the cards: nothing to draw
+                /* Left and come back to while the shelf was slow to answer: only the last request counts. Each
+                   answer started a rotation of its own, and the ones nothing stopped any more turned off, every
+                   twenty seconds, the rotation of whatever app had the focus. */
+                if (ask !== liveAsk) return;
+                if (!items || apps[nav.index] !== app ||
+                    (APL.widgets && APL.widgets.isShowing())) {       // hidden by the cards: nothing to draw
+                    liveApp = null;
+                    return;
+                }
                 /* The wall is already showing this app's kept picture: the shelf
                    starts on that same title, or the picture would change back to
                    the first one a moment after it was drawn. */
@@ -1383,7 +1395,12 @@
         if (APL.platform && APL.platform.lightGpu) { clearTimeout(onFocus._warm); onFocus._warm = setTimeout(function () { warmNear(i); }, 400); }
         else warmNear(i);
         clearTimeout(bgTimer);                         // a picture still waiting for an app the focus has left
-        if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) return;   // already shown
+        if (live && bgActive.dataset.app && bgActive.dataset.app.indexOf(app.id + "#") === 0) {         // already shown
+            /* Back from the grid before the shelf had answered: its answer was dropped, so it is asked for again,
+               or the picture stayed without its title and never changed */
+            if (liveApp !== app) startLive(app);
+            return;
+        }
         /* Its own artwork is already the layer on screen (after a change of the
            Dynamic Backdrops setting, for one). The shelf picture still has to
            start, or the shelf stays empty until the focus leaves and returns. */
