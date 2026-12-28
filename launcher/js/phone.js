@@ -2,7 +2,8 @@
    js/phone.js - From Your Phone (1.3.16, #85, #71).
 
    A page on the phone, for what is long to type with a remote: Home Assistant's
-   address and token, the API keys (TMDB, YouTube, Fanart.tv), and a copy of the
+   address and token, the API keys (TMDB, YouTube, Fanart.tv), a Jellyfin or Emby
+   server (2.0, js/mediaserver.js), and a copy of the
    launcher's settings (app order, hidden apps, profiles, appearance) to keep on
    the phone and to send back after a reset.
 
@@ -161,7 +162,8 @@
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    function open() {
+    /* why: what the panel says when it is opened for one thing (js/mediaserver.js) */
+    function open(why) {
         var tr = transport();
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
@@ -175,7 +177,7 @@
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
         APL.alert({ title: APL.t("From Your Phone"),
-                    message: APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
+                    message: typeof why === "string" ? why : APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
                     onClose: function () { stop(s); } });
         tr.start(s.code).then(function (r) {
@@ -222,7 +224,16 @@
     }
     function close() { if (session) { var s = session; stop(s); if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); } }
 
-    function say(s, text) { if (s && s.status) s.status.textContent = text; }
+    /* code: something to type on another screen, in large under the text */
+    function say(s, text, code) {
+        if (!s || !s.status) return;
+        s.status.textContent = text;
+        if (!code) return;
+        var big = document.createElement("div");
+        big.className = "phone__code";
+        big.textContent = code;
+        s.status.appendChild(big);
+    }
 
     function handle(s, o) {
         if (o.type === "ha") {
@@ -241,7 +252,7 @@
             if (!APL.mediaServer) { say(s, APL.t("Not available on this screen")); return; }
             var turn = s.media = (s.media || 0) + 1;              // sent again: the first answer no longer counts
             APL.mediaServer.connect({ url: o.url, user: o.user, password: o.password },
-                function (text) { if (s.media === turn) say(s, text); },
+                function (text, code) { if (s.media === turn) say(s, text, code); },
                 function () { return !s.closed && s.media === turn; }).then(function (r) {
                 var text = APL.t("{server} is connected: what {user} was watching is in Up Next.", { server: r.name, user: r.user });
                 if (s.media === turn) say(s, text);

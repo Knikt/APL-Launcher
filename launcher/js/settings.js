@@ -367,7 +367,7 @@
                 item.load().then(function (children) {
                     if (slot) slot.textContent = "";
                     if (!asked()) return;
-                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children }, index: 0 });
+                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
                     if (slot) slot.textContent = "";
@@ -416,8 +416,19 @@
                 APL.services.toggle(item.group).then(function () { refreshRow(row); });
                 break;
             case "action":
-                // done(): the rows of this page show their new values (Android: the keys removed)
-                item.run(function () {
+                // done(): the rows of this page show their new values (Android: the keys removed). done(true): a page
+                // read when it opens is read again, its rows are no longer the same (js/mediaserver.js)
+                var there = samePage();
+                item.run(function (again) {
+                    if (again && L.node.load) {
+                        L.node.load().then(function (children) {
+                            if (!there()) return;
+                            L.node.children = children;
+                            L.index = 0;
+                            render();
+                        }, function () {});
+                        return;
+                    }
                     var rows = row.parentNode ? row.parentNode.children : [];
                     for (var r = 0; r < rows.length; r++) if (rows[r]._item) refreshRow(rows[r]);
                 });

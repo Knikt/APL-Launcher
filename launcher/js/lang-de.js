@@ -976,12 +976,13 @@ window.APL_LANG_DE = function () { return {
     "Password": "Passwort",
     "Looking for the server…": "Server wird gesucht…",
     "No Jellyfin or Emby server answers at this address.": "Unter dieser Adresse antwortet kein Jellyfin- oder Emby-Server.",
-    "In Jellyfin on your phone or computer: your profile, Quick Connect, then type {code}.": "In Jellyfin auf deinem Handy oder Computer: dein Profil, Quick Connect, dann {code} eingeben.",
+    "In Jellyfin on your phone or computer: your profile, Quick Connect, then this code:": "In Jellyfin auf deinem Handy oder Computer: dein Profil, Quick Connect, dann dieser Code:",
     "Quick Connect is off on this server: type your user name and password too.": "Quick Connect ist auf diesem Server aus: Gib auch Benutzername und Passwort ein.",
     "Type your user name and password too.": "Gib auch Benutzername und Passwort ein.",
     "The code has expired. Send the address again.": "Der Code ist abgelaufen. Sende die Adresse noch einmal.",
     "Wrong user name or password.": "Benutzername oder Passwort falsch.",
     "The server refused to sign in.": "Der Server hat die Anmeldung abgelehnt.",
     "{server} is connected: what {user} was watching is in Up Next.": "{server} ist verbunden: Was {user} angesehen hat, ist in „Als Nächstes“.",
-    "Install {name} on this screen to play it.": "Installiere {name} auf diesem Bildschirm, um es abzuspielen."
+    "Install {name} on this screen to play it.": "Installiere {name} auf diesem Bildschirm, um es abzuspielen.",
+    "Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.": "Scanne den Code mit der Kamera deines Handys, im selben Netzwerk wie der Bildschirm, und gib dann unter „Jellyfin oder Emby“ die Adresse deines Servers ein."
 }; };

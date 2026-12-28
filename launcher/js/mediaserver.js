@@ -197,7 +197,7 @@
             }).catch(function () { return next(i + 1); });
         })(0);
     }
-    /* o: { url, user, password }, say(text): shown on the screen, alive(): false once the panel is closed */
+    /* o: { url, user, password }, say(text, code): shown on the screen, alive(): false once the panel is closed */
     function connect(o, say, alive) {
         var who = me();
         say(APL.t("Looking for the server…"));
@@ -211,6 +211,7 @@
                 saveConns();
                 return refresh().catch(function () {}).then(function () {
                     if (APL.upNext) APL.upNext.changed();
+                    if (pageDone) pageDone(true);
                     return { name: name(conns[who]), server: s.server || s.url, user: conns[who] ? conns[who].user : "" };
                 });
             });
@@ -231,7 +232,7 @@
         }).catch(function () { throw new Error(no); }).then(function (q) {
             if (!q || !q.Secret || !q.Code) throw new Error(no);
             var until = Date.now() + QUICK_MS;
-            say(APL.t("In Jellyfin on your phone or computer: your profile, Quick Connect, then type {code}.", { code: String(q.Code).slice(0, 12) }));
+            say(APL.t("In Jellyfin on your phone or computer: your profile, Quick Connect, then this code:"), String(q.Code).slice(0, 12));
             return new Promise(function (ok, bad) {
                 (function look() {
                     global.setTimeout(function () {
@@ -247,6 +248,7 @@
     }
 
     /* ---------- Settings (settings-tree.js) ---------- */
+    var pageDone = null;                     // the page is read again once the phone has connected a server
     function rows() {
         var c = conn(), out = [];
         if (c) {
@@ -254,14 +256,14 @@
             out.push({ type: "info", label: APL.t("User"), get: function () { var x = conn(); return x ? (x.lost ? APL.t("Sign in again") : x.user) : ""; },
                        desc: APL.t("What this user was watching joins Up Next. Each profile of the launcher has its own connection.") });
         }
-        out.push({ type: "action", label: APL.t("Connect From Your Phone"), icon: "phone", run: function () { if (APL.phone) APL.phone.open(); },
+        out.push({ type: "action", label: APL.t("Connect From Your Phone"), icon: "phone", run: function (done) { pageDone = done; if (APL.phone) APL.phone.open(APL.t("Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.")); },
                    desc: APL.t("Shows a code: scan it with your phone and type the address of your server there. On Jellyfin, Quick Connect then signs you in without a password.") });
         if (c) out.push({ type: "action", label: APL.t("Disconnect"), icon: "trash", run: function (done) {
             if (!conn()) return;
             forget(me());
             if (APL.upNext) APL.upNext.changed();
             APL.toast(APL.t("Disconnected: nothing of this server is kept on the screen."), true);
-            if (done) done();
+            if (done) done(true);
         }, desc: APL.t("Forgets the server and signs this screen out of it.") });
         return Promise.resolve(out);
     }

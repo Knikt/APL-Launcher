@@ -964,12 +964,13 @@ window.APL_LANG_MS = function () { return {
     "Password": "Kata laluan",
     "Looking for the server…": "Mencari pelayan…",
     "No Jellyfin or Emby server answers at this address.": "Tiada pelayan Jellyfin atau Emby yang menjawab di alamat ini.",
-    "In Jellyfin on your phone or computer: your profile, Quick Connect, then type {code}.": "Dalam Jellyfin di telefon atau komputer anda: profil anda, Quick Connect, kemudian taip {code}.",
+    "In Jellyfin on your phone or computer: your profile, Quick Connect, then this code:": "Dalam Jellyfin di telefon atau komputer anda: profil anda, Quick Connect, kemudian kod ini:",
     "Quick Connect is off on this server: type your user name and password too.": "Quick Connect dimatikan pada pelayan ini: taip juga nama pengguna dan kata laluan anda.",
     "Type your user name and password too.": "Taip juga nama pengguna dan kata laluan anda.",
     "The code has expired. Send the address again.": "Kod telah tamat tempoh. Hantar alamat sekali lagi.",
     "Wrong user name or password.": "Nama pengguna atau kata laluan salah.",
     "The server refused to sign in.": "Pelayan menolak log masuk.",
     "{server} is connected: what {user} was watching is in Up Next.": "{server} disambungkan: apa yang ditonton {user} ada dalam Seterusnya.",
-    "Install {name} on this screen to play it.": "Pasang {name} pada skrin ini untuk memainkannya."
+    "Install {name} on this screen to play it.": "Pasang {name} pada skrin ini untuk memainkannya.",
+    "Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.": "Imbas kod dengan kamera telefon anda, pada rangkaian yang sama dengan skrin, kemudian taip alamat pelayan anda di bawah Jellyfin atau Emby."
 }; };

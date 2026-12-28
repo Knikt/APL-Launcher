@@ -973,12 +973,13 @@ window.APL_LANG_FR = function () { return {
     "Password": "Mot de passe",
     "Looking for the server…": "Recherche du serveur…",
     "No Jellyfin or Emby server answers at this address.": "Aucun serveur Jellyfin ou Emby ne répond à cette adresse.",
-    "In Jellyfin on your phone or computer: your profile, Quick Connect, then type {code}.": "Dans Jellyfin sur ton téléphone ou ton ordinateur : ton profil, Quick Connect, puis tape {code}.",
+    "In Jellyfin on your phone or computer: your profile, Quick Connect, then this code:": "Dans Jellyfin sur ton téléphone ou ton ordinateur : ton profil, Quick Connect, puis ce code :",
     "Quick Connect is off on this server: type your user name and password too.": "Quick Connect est désactivé sur ce serveur : tape aussi ton nom d'utilisateur et ton mot de passe.",
     "Type your user name and password too.": "Tape aussi ton nom d'utilisateur et ton mot de passe.",
     "The code has expired. Send the address again.": "Le code a expiré. Envoie l'adresse de nouveau.",
     "Wrong user name or password.": "Nom d'utilisateur ou mot de passe incorrect.",
     "The server refused to sign in.": "Le serveur a refusé la connexion.",
-    "{server} is connected: what {user} was watching is in Up Next.": "{server} est connecté : ce que {user} regardait est dans À suivre.",
-    "Install {name} on this screen to play it.": "Installe {name} sur cet écran pour le lire."
+    "{server} is connected: what {user} was watching is in Up Next.": "{server} est connecté ({user}) : ce qui était en cours est dans À suivre.",
+    "Install {name} on this screen to play it.": "Installe {name} sur cet écran pour le lire.",
+    "Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.": "Scanne le code avec l'appareil photo de ton téléphone, sur le même réseau que l'écran, puis tape l'adresse de ton serveur sous Jellyfin ou Emby."
 }; };

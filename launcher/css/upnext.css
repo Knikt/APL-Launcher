@@ -28,3 +28,6 @@
 .upn__lines { flex: 1; min-width: 0; }
 .upn__title { font-size: 28px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .upn__sub { min-height: 30px; font-size: 23px; line-height: 1.3; color: rgba(255, 255, 255, 0.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Quick Connect's code, in the panel of js/phone.js */
+.phone__code { margin-top: 10px; font-size: 54px; font-weight: 700; line-height: 1.1; letter-spacing: 8px; color: #fff; }
+.theme-light .phone__code { color: #1d1d1f; }

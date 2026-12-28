@@ -957,12 +957,13 @@ window.APL_LANG_TR = function () { return {
     "Password": "Parola",
     "Looking for the server…": "Sunucu aranıyor…",
     "No Jellyfin or Emby server answers at this address.": "Bu adreste yanıt veren bir Jellyfin veya Emby sunucusu yok.",
-    "In Jellyfin on your phone or computer: your profile, Quick Connect, then type {code}.": "Telefonunda veya bilgisayarında Jellyfin'de: profilin, Quick Connect, sonra {code} yaz.",
+    "In Jellyfin on your phone or computer: your profile, Quick Connect, then this code:": "Telefonunda veya bilgisayarında Jellyfin'de: profilin, Quick Connect, sonra bu kod:",
     "Quick Connect is off on this server: type your user name and password too.": "Bu sunucuda Quick Connect kapalı: kullanıcı adını ve parolanı da yaz.",
     "Type your user name and password too.": "Kullanıcı adını ve parolanı da yaz.",
     "The code has expired. Send the address again.": "Kodun süresi doldu. Adresi yeniden gönder.",
     "Wrong user name or password.": "Kullanıcı adı veya parola yanlış.",
     "The server refused to sign in.": "Sunucu girişi reddetti.",
     "{server} is connected: what {user} was watching is in Up Next.": "{server} bağlandı: {user} kullanıcısının izledikleri Sıradaki'nde.",
-    "Install {name} on this screen to play it.": "Oynatmak için {name} uygulamasını bu ekrana yükle."
+    "Install {name} on this screen to play it.": "Oynatmak için {name} uygulamasını bu ekrana yükle.",
+    "Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.": "Kodu, ekranla aynı ağdaki telefonunun kamerasıyla tara, sonra sunucunun adresini Jellyfin veya Emby bölümüne yaz."
 }; };
