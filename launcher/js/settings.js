@@ -47,6 +47,12 @@
     }
 
     function cur() { return levels[levels.length - 1]; }
+    /* The screen takes a moment to answer, and Back or a second OK comes before it: what an answer opens or closes
+       is only for the page that asked, while it is still the one shown. */
+    function samePage() {
+        var L = cur();
+        return function () { return isOpen && cur() === L; };
+    }
 
     /* ---------- values shown on the right ---------- */
     function onOff(v) { return v ? APL.t("On") : APL.t("Off"); }
@@ -100,7 +106,7 @@
         return '<span class="srow__bar"><i style="width:' + pct + '%"></i></span>' + (item.format ? item.format(n) : n);
     }
     function nativeChoice(item, row) {
-        var L = cur();
+        var L = cur(), here = samePage();
         sys.native.get(item.id).then(function (n) {
             // Two values: OK switches straight from one to the other
             if (item.options.length === 2) {
@@ -114,6 +120,7 @@
                           function (e) { APL.toast((e && e.message) || APL.t("The screen refused this setting for now")); refreshNativeRows(row); });
                 return;
             }
+            if (!here()) return;
             var at = 0;
             var opts = item.options.map(function (o, k) {
                 if (o[0] === n) at = k;
@@ -123,21 +130,29 @@
             render("fwd");
         }, function (e) { APL.toast(e.message); });
     }
-    /* Slider: the value shown changes right away, the write goes out after the last key press. */
-    var nativeTimer = null;
+    /* Slider: the value shown changes right away, the write goes out after the last key press. Each slider has its
+       own wait (moving on to the next one at once left the first one shown changed, never written) and writes one
+       value at a time: the read back of the first met the second, and said the screen had refused it. */
+    function nativeWrite(item, row) {
+        clearTimeout(item._timer);
+        item._timer = setTimeout(function go() {
+            if (item._value === undefined) return;                  // refused meanwhile: the screen's value is shown again
+            if (item._writing) { item._timer = setTimeout(go, 150); return; }
+            item._writing = true;
+            sys.native.set(item.id, item._value).then(function () { item._writing = false; }, function (e) {
+                item._writing = false;
+                APL.toast(e.message);
+                item._value = undefined;
+                fillValue(row);
+            });
+        }, 350);
+    }
     function nativeSlide(item, row, direction) {
         var d = sys.native.info(item.id), slot = row.querySelector(".srow__value");
         function step(steps) {
             item._value = Math.max(d.min, Math.min(d.max, item._value + steps * (d.step || 1)));
             slot.innerHTML = nativeText(item, item._value);
-            clearTimeout(nativeTimer);
-            nativeTimer = setTimeout(function () {
-                sys.native.set(item.id, item._value).catch(function (e) {
-                    APL.toast(e.message);
-                    item._value = undefined;
-                    fillValue(row);
-                });
-            }, 350);
+            nativeWrite(item, row);
         }
         if (item._value !== undefined) { step(direction); return; }
         // Value not read yet: key presses add up while waiting for the screen's answer
@@ -347,11 +362,11 @@
                or fails with the sentence to show */
             case "dynamic":
                 L.index = i;
-                var slot = row.querySelector(".srow__value");
+                var slot = row.querySelector(".srow__value"), asked = samePage();
                 if (slot) slot.textContent = "…";
                 item.load().then(function (children) {
                     if (slot) slot.textContent = "";
-                    if (!isOpen) return;
+                    if (!asked()) return;
                     levels.push({ node: { label: item.label, icon: L.node.icon, children: children }, index: 0 });
                     render("fwd");
                 }, function (e) {
@@ -361,7 +376,9 @@
                 break;
             case "tvmode":
                 L.index = i;
+                var still = samePage();
                 sys.tvItem("pictureMode").then(function (it) {
+                    if (!still()) return;
                     var curMode = it ? it.value : null, at = 0;
                     var modes = sys.PICTURE_MODES.map(function (m, n) {
                         if (m[0] === curMode) at = n;
@@ -372,9 +389,10 @@
                 }, function (e) { APL.toast(e.message); });
                 break;
             case "tvoption":
+                var there = samePage();
                 sys.setPictureMode(item.v).then(function () {
                     APL.toast(APL.t("Picture Mode: {mode}", { mode: item.label }), true);
-                    back();
+                    if (there()) back();
                 }, function (e) { APL.toast(e.message); });
                 break;
             case "game":
@@ -391,7 +409,8 @@
                 if (item.options) nativeChoice(item, row);
                 break;
             case "nativeoption":
-                sys.native.set(item.id, item.v).then(function () { back(); }, function (e) { APL.toast(e.message); });
+                var shown = samePage();
+                sys.native.set(item.id, item.v).then(function () { if (shown()) back(); }, function (e) { APL.toast(e.message); });
                 break;
             case "service":
                 APL.services.toggle(item.group).then(function () { refreshRow(row); });
