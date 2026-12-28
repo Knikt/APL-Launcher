@@ -572,7 +572,11 @@ kill `$PID 2>/dev/null; cat `$LOG; rm -f `$IPK; echo APL-INSTALL-TIMEOUT; exit 1
 "@
     $r = Invoke-TvSsh -Command 'sh -s' -Script $installScript -TimeoutSec 300
     if ($r.Out -notmatch 'APL-INSTALL-OK') {
-        return (($r.Out -split "`n" | Where-Object { $_ -match 'errorText|failed|reason' } | Select-Object -First 2) -join ' ')
+        $said = (($r.Out -split "`n" | Where-Object { $_ -match 'errorText|failed|reason' } | Select-Object -First 2) -join ' ').Trim()
+        if ($said) { return $said }
+        # Nothing said is not a success: the installer never finished, or the connection was cut
+        if ($r.Out -match 'APL-INSTALL-TIMEOUT') { return (Tr "its installer did not finish in 4 minutes. Restart the TV, then try again." "son installateur n'a pas fini en 4 minutes. Redémarre la TV, puis réessaie.") }
+        return (Tr "no answer from the TV. $($r.Err.Trim())" "pas de réponse de la TV. $($r.Err.Trim())").Trim()
     }
     return ""
 }
