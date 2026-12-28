@@ -40,7 +40,6 @@ namespace APL.Bridge
         private static readonly string[] OverlayIds = { "APLauncher.Overlay", "apl.launcher.overlay" };
         private const int Chunk = 4000;                       // characters per message, as service.js
         private static readonly TimeSpan IdleAfter = TimeSpan.FromMinutes(15);
-        private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan RelayTimeout = TimeSpan.FromSeconds(150), ShellTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan PortSearch = TimeSpan.FromSeconds(12);   // (1.3.16) the longest a request waits for Vetro's port
         private static readonly Regex Allowed = new Regex(@"^/(status|screen|tv-settings|tv-menu|exec|components/action|control|apps|remap|quick)(/|\?|$)");
@@ -612,23 +611,10 @@ namespace APL.Bridge
             return hosts.Distinct().ToList();
         }
 
-#if TIZEN6
-        /// <summary>The Tizen 6 build (.NET Core 3.1) has no ConnectAsync that takes a token: the token closes the socket instead.</summary>
-        private static async Task ConnectWithin(TcpClient client, string host, int port, CancellationToken token)
-        {
-            using (token.Register(() => client.Dispose()))
-            {
-                try { await client.ConnectAsync(host, port); }
-                catch (Exception) when (token.IsCancellationRequested) { throw new OperationCanceledException(token); }
-            }
-        }
-#endif
-
         /// <summary>
-        /// A request to Vetro: status and body. Starts with the address that worked last; one that does not let us
-        /// connect within 5 s moves on to the next. Once connected, a slow answer is only a timeout. Only a
-        /// successful connection is remembered, so requests failing at the same time cannot push each other off
-        /// an address that works.
+        /// A request to Vetro: status and body. Starts with the address that worked last (VetroPort.Reach). Once
+        /// connected, a slow answer is only a timeout. Only a successful connection is remembered, so requests failing
+        /// at the same time cannot push each other off an address that works.
         /// </summary>
         private static async Task<(int, string)> Vetro(string method, string path, string body, TimeSpan timeout)
         {
@@ -636,42 +622,26 @@ namespace APL.Bridge
             // 8099, or the port Vetro was built with (overlay/VetroPort.cs); (1.3.16) once the search is over, not
             // before: the first request went to 8099 while the search found 8000 a moment later (#75)
             int vetroPort = await APL.VetroPort.Ready(Hosts, PortSearch);
-            int start = Volatile.Read(ref hostIndex);
-            string lastError = "";
-            for (int tries = 0; tries < hosts.Count; tries++)
+            TcpClient client;
+            try
             {
-                int index = (start + tries) % hosts.Count;
-                string host = hosts[index];
-                var client = new TcpClient(host.Contains(':') ? AddressFamily.InterNetworkV6 : AddressFamily.InterNetwork);
-                try
-                {
-                    using (var connect = new CancellationTokenSource(ConnectTimeout))
-                    {
-#if TIZEN6
-                        try { await ConnectWithin(client, host, vetroPort, connect.Token); }
-#else
-                        try { await client.ConnectAsync(host, vetroPort, connect.Token); }
-#endif
-                        catch (Exception ex)
-                        {
-                            lastError = host + ": " + (ex is OperationCanceledException ? "no answer" : ex.Message);
-                            if (tries + 1 < hosts.Count) Note("Vetro " + lastError + ", trying " + hosts[(index + 1) % hosts.Count]);
-                            continue;
-                        }
-                        if (index != Volatile.Read(ref hostIndex)) { Volatile.Write(ref hostIndex, index); Note("Vetro reached on " + host); }
-                    }
-                    using (var answer = new CancellationTokenSource(timeout))
-                    {
-                        try { return await Exchange(client, method, path, body, answer.Token); }
-                        catch (OperationCanceledException) { return (504, "{\"ok\":false,\"error\":\"Vetro did not answer in time\"}"); }
-                        catch (Exception ex) { return (502, "{\"ok\":false,\"error\":\"Vetro unreachable: " + JsonText(ex.Message) + "\"}"); }
-                    }
-                }
-                finally { client.Dispose(); }
+                int index;
+                (client, index) = await APL.VetroPort.Reach(hosts, Volatile.Read(ref hostIndex), vetroPort, CancellationToken.None);
+                if (index != Volatile.Read(ref hostIndex)) { Volatile.Write(ref hostIndex, index); Note("Vetro reached on " + hosts[index]); }
             }
-            ForgetHosts();                     // every address failed: the network may have changed
-            APL.VetroPort.Recheck();           // or Vetro moved to another port
-            return (502, "{\"ok\":false,\"error\":\"Vetro unreachable on port " + vetroPort + ": " + JsonText(lastError) + "\"}");
+            catch (Exception ex)
+            {
+                ForgetHosts();                     // every address failed: the network may have changed
+                APL.VetroPort.Recheck();           // or Vetro moved to another port
+                return (502, "{\"ok\":false,\"error\":\"Vetro unreachable on port " + vetroPort + ": " + JsonText(ex.Message) + "\"}");
+            }
+            using (client)
+            using (var answer = new CancellationTokenSource(timeout))
+            {
+                try { return await Exchange(client, method, path, body, answer.Token); }
+                catch (OperationCanceledException) { return (504, "{\"ok\":false,\"error\":\"Vetro did not answer in time\"}"); }
+                catch (Exception ex) { return (502, "{\"ok\":false,\"error\":\"Vetro unreachable: " + JsonText(ex.Message) + "\"}"); }
+            }
         }
 
         /// <summary>Plain HTTP/1.0, as the Overlay does (overlay/Vetro.cs).</summary>

@@ -18,7 +18,6 @@ namespace APL
     internal static class Vetro
     {
         private const string InfraredRemote = "/dev/input/event2";
-        private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
         private static int hostIndex;
 
         /// <summary>
@@ -59,59 +58,27 @@ namespace APL
             return hosts.Distinct().ToList();
         }
 
-#if TIZEN6
         /// <summary>
-        /// The Tizen 6 build (.NET Core 3.1) has no ConnectAsync that takes a token: the same connection, and the
-        /// token closes the socket, which ends the attempt. Seen from the caller, a timeout is still an
-        /// OperationCanceledException.
+        /// Connects to Vetro, starting with the address that worked last (VetroPort.Reach). Only a success is
+        /// remembered, so requests failing at the same time cannot push each other off an address that works.
         /// </summary>
-        internal static async Task ConnectWithin(TcpClient client, string host, int port, CancellationToken token)
-        {
-            using (token.Register(() => client.Dispose()))
-            {
-                try { await client.ConnectAsync(host, port); }
-                catch (Exception) when (token.IsCancellationRequested) { throw new OperationCanceledException(token); }
-            }
-        }
-#endif
-
-        /// <summary>
-        /// Connects to Vetro, starting with the address that worked last and trying the others in turn: one that
-        /// does not let us connect within 5 s moves on to the next. Only a success is remembered, so requests
-        /// failing at the same time cannot push each other off an address that works.
-        /// </summary>
-        private static async Task<TcpClient> Connect()
+        private static async Task<(TcpClient, int)> Connect(CancellationToken token)
         {
             var hosts = Hosts();
             // 8099, or the port Vetro was built with (VetroPort.cs); (1.3.16) after the search when one is running, 3 s at most (#75)
             int port = await VetroPort.Ready(Hosts, TimeSpan.FromSeconds(3));
-            int start = Volatile.Read(ref hostIndex);
-            Exception last = null;
-            for (int tries = 0; tries < hosts.Count; tries++)
+            try
             {
-                int index = (start + tries) % hosts.Count;
-                string host = hosts[index];
-                var client = new TcpClient(host.Contains(':') ? AddressFamily.InterNetworkV6 : AddressFamily.InterNetwork);
-                try
-                {
-                    using (var connect = new CancellationTokenSource(ConnectTimeout))
-#if TIZEN6
-                        await ConnectWithin(client, host, port, connect.Token);
-#else
-                        await client.ConnectAsync(host, port, connect.Token);
-#endif
-                    Volatile.Write(ref hostIndex, index);
-                    return client;
-                }
-                catch (Exception ex)
-                {
-                    client.Dispose();
-                    last = ex is OperationCanceledException ? new TimeoutException(host + ": no answer") : ex;
-                }
+                var reached = await VetroPort.Reach(hosts, Volatile.Read(ref hostIndex), port, token);
+                Volatile.Write(ref hostIndex, reached.Item2);
+                return reached;
             }
-            ForgetHosts();                     // every address failed: the network may have changed
-            VetroPort.Recheck();               // or Vetro moved to another port
-            throw last ?? new SocketException((int)SocketError.HostUnreachable);
+            catch (Exception)
+            {
+                ForgetHosts();                     // every address failed: the network may have changed
+                VetroPort.Recheck();               // or Vetro moved to another port
+                throw;
+            }
         }
 
         /// <summary>
@@ -122,24 +89,28 @@ namespace APL
         /// </summary>
         private static async Task<string> Request(string method, string path, string body, int limitMs = 45000)
         {
+            int used = -1;                 // the address that took the request
             using (var limit = new CancellationTokenSource(limitMs))
             {
-                try { return await RequestOnce(method, path, body, limit.Token); }
+                try { return await RequestOnce(method, path, body, limit.Token, at => used = at); }
                 catch (Exception) when (limit.IsCancellationRequested)
                 {
                     // That address took the request and kept quiet (seen after a wake, while a new APL Overlay
-                    // reached Vetro at once): the next request starts with the next address, on a fresh list
+                    // reached Vetro at once): the next request starts with the next address, on a fresh list.
+                    // Once: two requests without an answer went past the address that works.
                     var hosts = cachedHosts;
-                    if (hosts != null && hosts.Count > 1) Volatile.Write(ref hostIndex, (Volatile.Read(ref hostIndex) + 1) % hosts.Count);
+                    if (hosts != null && hosts.Count > 1 && used >= 0) Interlocked.CompareExchange(ref hostIndex, (used + 1) % hosts.Count, used);
                     ForgetHosts();
                     throw new TimeoutException("Vetro: no answer to " + path + " within " + limitMs / 1000 + " s");
                 }
             }
         }
 
-        private static async Task<string> RequestOnce(string method, string path, string body, CancellationToken token)
+        private static async Task<string> RequestOnce(string method, string path, string body, CancellationToken token, Action<int> reached)
         {
-            using (TcpClient client = await Connect())
+            var (client, at) = await Connect(token);
+            reached(at);
+            using (client)
             using (token.Register(() => client.Dispose()))
             {
                 token.ThrowIfCancellationRequested();

@@ -171,11 +171,14 @@ namespace APL
                 int current = Volatile.Read(ref port);
                 var tried = new List<int> { current };
                 string host = null, why = null;
-                // The first address that is not blocked (Tizen 9 refuses 127.0.0.1 to some apps, The Frame 2025 both loopback forms)
+                // The first address that is not blocked (Tizen 9 refuses 127.0.0.1 to some apps, The Frame 2025 both loopback
+                // forms). All asked at once: 1.5 s for the silent ones, not 1.5 s each, and the first requests wait for this.
                 lock (others) others.Clear();
-                foreach (string h in hosts)
+                List<Task<Kind>> asked = hosts.Select(h => Probe(h, current)).ToList();
+                for (int i = 0; i < asked.Count; i++)
                 {
-                    Kind kind = await Probe(h, current);
+                    string h = hosts[i];
+                    Kind kind = await asked[i];
                     if (kind == Kind.Blocked) continue;
                     if (kind == Kind.Vetro) { Found(current, null, t0); return; }
                     host = h;
@@ -319,6 +322,73 @@ namespace APL
                 }
             }
             catch (Exception) { return false; }
+        }
+
+        private static readonly TimeSpan ConnectWithin = TimeSpan.FromSeconds(5), HeadStart = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        /// A connection to Vetro on the first of these addresses that lets us in, and which one it was. The one that
+        /// worked last goes first; the next one is tried when it fails, or after a second without an answer, while it
+        /// keeps trying up to 5 s. One after the other, 5 s each, the first request took 10 s on a screen that drops
+        /// both loopback forms (The Frame 2025), more than a Home press waits for an answer.
+        /// </summary>
+        internal static async Task<(TcpClient, int)> Reach(IList<string> hosts, int start, int p, CancellationToken token)
+        {
+            var trying = new Dictionary<Task<TcpClient>, int>();
+            Exception last = null;
+            using (var over = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                try
+                {
+                    for (int next = 0; next < hosts.Count || trying.Count > 0;)
+                    {
+                        if (next < hosts.Count)
+                        {
+                            int index = (start + next++) % hosts.Count;
+                            trying[Open(hosts[index], p, over.Token)] = index;
+                        }
+                        var wait = new List<Task>(trying.Keys);
+                        if (next < hosts.Count) wait.Add(Task.Delay(HeadStart, over.Token));
+                        var done = await Task.WhenAny(wait) as Task<TcpClient>;
+                        token.ThrowIfCancellationRequested();
+                        if (done == null) continue;                    // a second without an answer: the next address too
+                        int at = trying[done];
+                        trying.Remove(done);
+                        try { return (await done, at); }
+                        catch (Exception ex) { last = ex; }
+                    }
+                }
+                finally
+                {
+                    over.Cancel();                                     // the others stop, or are closed if they got in too
+                    foreach (var other in trying.Keys)
+                        _ = other.ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion) t.Result.Dispose(); else _ = t.Exception; }, TaskScheduler.Default);
+                }
+            }
+            throw last ?? new SocketException((int)SocketError.HostUnreachable);
+        }
+
+        /// <summary>One address. The token closes the socket, which ends the attempt on every runtime (Tizen 6's .NET has no
+        /// ConnectAsync that takes a token).</summary>
+        private static async Task<TcpClient> Open(string host, int p, CancellationToken over)
+        {
+            var client = new TcpClient(host.Contains(':') ? AddressFamily.InterNetworkV6 : AddressFamily.InterNetwork);
+            using (var limit = CancellationTokenSource.CreateLinkedTokenSource(over))
+            {
+                try
+                {
+                    limit.CancelAfter(ConnectWithin);
+                    using (limit.Token.Register(() => client.Dispose())) await client.ConnectAsync(host, p);
+                    limit.Token.ThrowIfCancellationRequested();
+                    return client;
+                }
+                catch (Exception ex)
+                {
+                    client.Dispose();
+                    if (limit.IsCancellationRequested) throw new TimeoutException(host + ": no answer");
+                    throw new IOException(host + ": " + ex.Message, ex);
+                }
+            }
         }
 
         /// <summary>GET /status on one address and port. The token closes the socket, which ends a slow attempt on every runtime.</summary>
