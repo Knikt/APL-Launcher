@@ -2237,6 +2237,8 @@
         if (APL.settings && APL.settings.isOpen()) { APL.settings.close(); closed = true; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) { APL.controlCenter.close(); closed = true; }
         if (APL.widgets && APL.widgets.leaveCards()) closed = true;
+        /* Whatever still has the remote (a folder, the choice of an icon, an avatar or a city): its own Back */
+        for (var n = 0, over; n < 5 && nav && (over = APL.topNav()) && over !== nav; n++) { over.onBack(); closed = true; }
         if (editing) { endEdit(); closed = true; }
         if (mode === "full") { setMode("shelf"); closed = true; }
         if (nav && nav.index > 0) { nav.focus(0); closed = true; }
