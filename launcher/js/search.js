@@ -84,6 +84,7 @@
         fieldEl.addEventListener("blur", function () { root.classList.remove("is-typing"); });
 
         nav = new APL.Nav({
+            onFocus: function (i, t) { APL.slidePage([fieldEl, resultsEl, emptyEl], resultsEl, t); },
             onSelect: function (i) {
                 var t = nav.tiles[i];
                 if (t === fieldEl) { type(); return; }

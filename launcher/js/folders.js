@@ -68,6 +68,7 @@
         root.appendChild(titleEl); root.appendChild(gridEl);
         document.body.appendChild(root);
         nav = new APL.Nav({
+            onFocus: function (i, t) { APL.slidePage([titleEl, gridEl], gridEl, t); },
             onSelect: function (i, t) { var a = t._app; close(); APL.openApp(a); },
             onBack: close,
             canHold: function () { return true; },
