@@ -184,6 +184,7 @@ namespace APL
             public long Sequence;   // counted from 1 each time the input helper starts
             public DateTime Time;
             public string Foreground;
+            public string Name;     // (2.0) the screen's own name for the key (XF86…), to press it again
         }
 
         /// <summary>The remote's latest events, oldest first.</summary>
@@ -211,6 +212,8 @@ namespace APL
                     k.Time = DateTime.UnixEpoch.AddSeconds(seconds).AddTicks(micros * 10);
                     JsonElement fg;
                     k.Foreground = e.TryGetProperty("tv_fullscreen_appid", out fg) ? fg.GetString() ?? "" : "";
+                    JsonElement name;
+                    k.Name = e.TryGetProperty("key", out name) && name.ValueKind == JsonValueKind.String ? name.GetString() ?? "" : "";
                     list.Add(k);
                 }
             }

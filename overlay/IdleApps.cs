@@ -70,6 +70,9 @@ namespace APL
             homeApps = new HashSet<string>((list ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
+        /// <summary>(2.0) One of the Home Screen's apps; true too before the launcher has said which they are (Buttons.cs).</summary>
+        public bool IsHomeApp(string app) { return homeApps == null || homeApps.Count == 0 || homeApps.Contains(app); }
+
         /// <summary>The app now in front: it, and the one it replaces, were in use until now.</summary>
         public void Front(string app)
         {

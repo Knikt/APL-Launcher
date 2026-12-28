@@ -57,6 +57,14 @@ namespace APL
             { "“{0}” is not responding: open the case or turn on the headphones.", "« {0} » ne répond pas : ouvre le boîtier ou allume le casque." },
             { "Console, PC, set-top box", "Console, PC, décodeur" },
             { "Laptop, Mac, tablet", "PC portable, Mac, tablette" },
+            // (2.0) The picture off, the remote's buttons
+            { "Screen Off", "Écran éteint" },
+            { "The sound goes on", "Le son continue" },
+            { "The picture goes off, the sound stays. Any button brings it back.", "L'image s'éteint, le son reste. N'importe quelle touche la rallume." },
+            { "This screen refused to turn its picture off.", "Cet écran a refusé d'éteindre son image." },
+            { "This input isn't there any more.", "Cette entrée n'est plus là." },
+            { "Home Assistant isn't connected any more.", "Home Assistant n'est plus connecté." },
+            { "Home Assistant did not answer.", "Home Assistant n'a pas répondu." },
             // Alexa
             { "Alexa: {0}", "Alexa : {0}" },
             { "{0} (off)", "{0} (arrêt)" },
@@ -110,6 +118,14 @@ namespace APL
             { "“{0}” is not responding: open the case or turn on the headphones.", "„{0}” nie odpowiada: otwórz etui lub włącz słuchawki." },
             { "Console, PC, set-top box", "Konsola, komputer, dekoder" },
             { "Laptop, Mac, tablet", "Laptop, Mac, tablet" },
+            // (2.0) The picture off, the remote's buttons
+            { "Screen Off", "Wyłącz obraz" },
+            { "The sound goes on", "Dźwięk gra dalej" },
+            { "The picture goes off, the sound stays. Any button brings it back.", "Obraz zgaśnie, dźwięk zostanie. Dowolny przycisk przywraca obraz." },
+            { "This screen refused to turn its picture off.", "Ten ekran odmówił wyłączenia obrazu." },
+            { "This input isn't there any more.", "Tego wejścia już nie ma." },
+            { "Home Assistant isn't connected any more.", "Home Assistant nie jest już połączony." },
+            { "Home Assistant did not answer.", "Home Assistant nie odpowiedział." },
             // Alexa (the panel's messages only)
             { "Alexa: {0}", "Alexa: {0}" },
             { "{0} (off)", "{0} (wyłączone)" },
