@@ -31,9 +31,12 @@ $Quiet = $Plan -or $Unattended
 
 function Fail([string]$msg) {
     Write-Host ""; Write-Host (Tr "  PROBLEM: $msg" "  PROBLÈME : $msg") -ForegroundColor Red; Write-Host ""
-    if ($Quiet) { Send-Gui "APL-RESULT fail $msg"; exit 1 }
+    if ($Quiet) { Send-Gui ("APL-RESULT fail " + ($msg -replace '\s*\r?\n\s*', ' ')); exit 1 }
     Read-Host (Tr "  Press Enter to close" "  Appuie sur Entrée pour fermer"); exit 1
 }
+# Anything not expected above: said to APL Launcher Setup in one sentence. It showed the last line Windows PowerShell
+# writes for an error, "+ FullyQualifiedErrorId : ...".
+trap { Fail $_.Exception.Message }
 # Accepts y/yes/o/oui whatever the language shown; anything else (or Enter) means no.
 function Ask-YesNo([string]$q) { return ((Read-Host ("  $q " + (Tr "(y/N)" "(o/N)"))) -match '^[oOyY]') }
 

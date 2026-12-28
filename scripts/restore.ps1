@@ -13,6 +13,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+# Anything not expected below: said to APL Launcher Setup in one sentence (as install.ps1)
+trap { if ($Unattended) { Send-Gui ("APL-RESULT fail " + ($_.Exception.Message -replace '\s*\r?\n\s*', ' ')); exit 1 }; break }
 
 if (-not $Unattended) { Clear-Host }
 Write-Host ""
