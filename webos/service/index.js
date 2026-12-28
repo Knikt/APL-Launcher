@@ -573,6 +573,12 @@ service.register("phone", guard(function (message) {
     phonePage.handle(message.payload || {}, function (answer) { message.respond(answer); });
 }));
 
+/* (2.0) Today: a calendar or a news feed the page may not read itself, text.js */
+var webText = require("./text.js");
+service.register("text", guard(function (message) {
+    webText.handle(message.payload || {}, function (answer) { message.respond(answer); });
+}));
+
 service.register("idle", guard(function (message) {
     var p = message.payload || {};
     if (typeof p.on === "boolean") idleOn = p.on;
