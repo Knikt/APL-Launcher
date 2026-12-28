@@ -1386,7 +1386,8 @@
            3 refreshes on a TCL (Mali-470) */
         if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
-        if (APL.widgets) APL.widgets.show(inDock ? app : null, fromGrid);
+        // (2.0) On the first app, Up Next in the place of its Top Shelf once there are two things to resume (upnext.js)
+        if (APL.widgets) APL.widgets.show(inDock ? (APL.upNext && APL.upNext.forHome(i, app)) || app : null, fromGrid);
         if (!inDock) flushBlur();
         // In the grid, as on tvOS: the Top Shelf artwork freezes and becomes
         // the blurred background; it no longer changes from one app to the next (and nothing to decode).
@@ -1737,6 +1738,7 @@
             onBack: function () {
                 // Already on the first tile: stay there. Exiting left a black screen.
                 if (nav.index !== 0) { nav.focus(0); }
+                else if (APL.upNext && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
             }
         });
         nav.attach();

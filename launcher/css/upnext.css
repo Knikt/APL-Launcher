@@ -1,0 +1,30 @@
+/* ============================================================
+   upnext.css: Up Next (js/upnext.js): one row for everything in progress.
+   Drawn by widgets.js in the place of an app's cards (launcher.css, .wdg);
+   here, only what differs: three cards whole on screen, a fourth at the edge,
+   and their text under the picture, next to the app's icon.
+   540 px and a gap of 40: STEP in upnext.js.
+   ============================================================ */
+.wdg--next .wdg__row { top: 166px; gap: 40px; }
+.wdg--next .wdg__item { width: 540px; flex: none; }
+.wdg--next .wdg__heading { height: 66px; font-size: 32px; font-weight: 700; color: #fff; white-space: nowrap; opacity: 0; }
+.wdg--next .wdg__item.is-head .wdg__heading { opacity: 1; }
+.wdg--next .wdg__item.is-out .wdg__heading { opacity: 0; }
+.wdg--next .wdg__card { width: 540px; height: 304px; border-radius: 24px; background: #20232b; }
+.wdg--next .wdg__card.is-focused { transform: scale(1.06); }
+.wdg--next .wdg__pic { padding: 0; }
+.wdg--next .wdg__card--channel { background: radial-gradient(70% 80% at 50% 40%, #3a3e4a 0%, #16181f 100%); }
+.wdg--next .wdg__card--channel .wdg__pic { padding: 62px 130px; }
+.wdg--next .wdg__card--channel.is-art .wdg__pic { padding: 0; }
+/* The title alone, while the picture comes or when there is none */
+.upn__name { max-width: 460px; max-height: 132px; overflow: hidden; font-size: 40px; font-weight: 700; line-height: 1.1; text-align: center; color: rgba(255, 255, 255, 0.86); }
+.wdg--next .wdg__card--channel .upn__name { max-width: none; }
+.upn__shade { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.62)); }
+.wdg--next .wdg__bar { left: 24px; right: 24px; bottom: 20px; }
+.upn__txt { display: flex; align-items: center; margin-top: 26px; width: 540px; color: #fff; transition: transform 240ms var(--spring, ease); }
+.wdg__card.is-focused + .upn__txt { transform: translateY(8px); }
+.upn__app { flex: none; width: 80px; height: 48px; margin-right: 18px; border-radius: 9px; background: center / cover no-repeat; font-size: 26px; font-weight: 700; line-height: 48px; text-align: center; }
+.upn__app--icon { background-size: contain; }
+.upn__lines { flex: 1; min-width: 0; }
+.upn__title { font-size: 28px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upn__sub { min-height: 30px; font-size: 23px; line-height: 1.3; color: rgba(255, 255, 255, 0.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

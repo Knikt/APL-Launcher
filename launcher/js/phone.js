@@ -132,6 +132,10 @@
             "<section><h2>" + esc(t("Online Services")) + "</h2><p>" + esc(t("Keys for films, series and videos in the Top Shelf. Leave a box empty to keep the key the screen has.")) + "</p>" +
             field("tmdb", t("TMDB Key"), "text", "", "") + field("youtube", t("YouTube Key"), "text", "", "") + field("fanart", t("Fanart.tv Key"), "text", "", "") +
             '<button id="keysSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="keysSt"></div></section>' +
+            // (2.0) js/mediaserver.js
+            "<section><h2>" + esc(t("Jellyfin or Emby")) + "</h2><p>" + esc(t("What you were watching on your own server, in Up Next. On Jellyfin the address is enough: the screen then shows a Quick Connect code.")) + "</p>" +
+            field("msUrl", t("Address"), "url", "", "192.168.1.20:8096") + field("msUser", t("User Name (optional on Jellyfin)"), "text", "", "") + field("msPw", t("Password"), "password", "", "") +
+            '<button id="msSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="msSt"></div></section>' +
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
             '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' +
@@ -145,6 +149,7 @@
         "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}",
         "$('haSend').onclick=function(){var u=$('haUrl').value.trim(),k=$('haToken').value.trim();if(!u||!k){say('haSt',X.texts.empty,true);return;}send({type:'ha',url:u,token:k},'haSt');};",
         "$('keysSend').onclick=function(){var o={type:'keys'},n=0;['tmdb','youtube','fanart'].forEach(function(k){var v=$(k).value.replace(/\\s+/g,'');if(v){o[k]=v;n++;}});if(!n){say('keysSt',X.texts.empty,true);return;}send(o,'keysSt');};",
+        "$('msSend').onclick=function(){var u=$('msUrl').value.trim();if(!u){say('msSt',X.texts.empty,true);return;}send({type:'media',url:u,user:$('msUser').value.trim(),password:$('msPw').value},'msSt');$('msPw').value='';};",
         "$('save').onclick=function(){var b=new Blob([JSON.stringify(X.data,null,1)],{type:'application/json'}),a=document.createElement('a');",
         "a.href=URL.createObjectURL(b);a.download='apl-launcher-settings-'+X.data.made.slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);};",
         "$('pick').onclick=function(){$('file').click();};",
@@ -230,6 +235,18 @@
                 APL.toast(APL.t("Home Assistant is connected."), true);
                 if (APL.refreshHome) APL.refreshHome();          // the Home tile comes with the token, as after the connect screen (home-app.js)
             });
+            return;
+        }
+        if (o.type === "media") {                                  // (2.0) Jellyfin or Emby, for Up Next
+            if (!APL.mediaServer) { say(s, APL.t("Not available on this screen")); return; }
+            var turn = s.media = (s.media || 0) + 1;              // sent again: the first answer no longer counts
+            APL.mediaServer.connect({ url: o.url, user: o.user, password: o.password },
+                function (text) { if (s.media === turn) say(s, text); },
+                function () { return !s.closed && s.media === turn; }).then(function (r) {
+                var text = APL.t("{server} is connected: what {user} was watching is in Up Next.", { server: r.name, user: r.user });
+                if (s.media === turn) say(s, text);
+                APL.toast(text, true);
+            }, function (e) { if (s.media === turn) say(s, (e && e.message) || "?"); });
             return;
         }
         if (o.type === "keys") {

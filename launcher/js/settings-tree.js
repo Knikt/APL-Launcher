@@ -112,6 +112,11 @@
                     choice(APL.t("Continue Watching"), "continueStyle",
                         [["cards", APL.t("Cards")], ["wall", APL.t("Full Screen")], ["off", APL.t("Off")]],
                         APL.t("What you were watching in Stremio, Nuvio, APL TV and the IPTV apps: as cards over the Top Shelf, in full screen on the wall (◀ ▶ through them, OK to resume), or not at all.")),
+                    // (2.0) js/upnext.js, js/mediaserver.js
+                    toggle(APL.t("Up Next on the Home Screen"), "upNext",
+                        APL.t("With two things in progress at least, the first app shows them all in one row, whatever app they come from, instead of its own Top Shelf. Back on the first app opens Up Next at any time. Per profile.")),
+                    APL.mediaServer ? dynamic(APL.t("Jellyfin or Emby"), APL.mediaServer.rows,
+                        APL.t("What you were watching on your own server, in Up Next. The screen talks to your server only.")) : null,
                     toggle(APL.t("What's Popular"), "liveShelf",
                         APL.t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).")),
                     // LG: always on (webos.js allAges)
