@@ -142,6 +142,7 @@
         root.appendChild(hintEl);
         document.body.appendChild(root);
         nav = new APL.Nav({
+            onFocus: function (i, t) { slide(t); },
             onSelect: function (i) {
                 if (picking) { choose(i); return; }
                 var c = cards[i];
@@ -152,6 +153,21 @@
             // (1.3.16) opened from the Control Center: Back goes back there
             onBack: function () { if (picking) { picking = null; render(); return; } var b = backTo; close(); if (b) b(); }
         });
+    }
+
+    /* The devices take more rows than the screen has room for: the page slides up with the focused card, title
+       included, and is back at the top on the first row. Without it the last rows (Fire TV, Chromecast, the TV
+       boxes) took the focus below the bottom of the screen. */
+    var slid = 0;
+    function slide(t) {
+        var y = 0;
+        if (picking && t && t.offsetTop > 0) {
+            var top = row.offsetTop + t.offsetTop, end = top + t.offsetHeight;
+            y = Math.min(Math.max(slid, end + 90 - root.offsetHeight), top - 90);
+            if (y < 0) y = 0;
+        }
+        slid = y;
+        row.style.transform = titleEl.style.transform = y ? "translateY(" + -y + "px)" : "";
     }
 
     function fill(list, focus) {

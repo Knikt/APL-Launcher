@@ -186,6 +186,7 @@ window.APL_LANG_PT = {
     "Show “{port}”": "Exibir “{port}”",
     "Input updated": "Entrada atualizada",
     "Orange TV Box": "Orange TV Box",
+    "Satellite Box": "Receptor de satélite",
     "OK: return to the app · ▲: close it · Back: Home": "OK: voltar ao aplicativo · ▲: fechá-lo · Voltar: Início",
     "No open apps": "Nenhum aplicativo aberto",
     "FOLDER": "PASTA",

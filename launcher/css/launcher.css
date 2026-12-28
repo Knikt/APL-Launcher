@@ -1017,6 +1017,8 @@ html, body {
 .sources__title { position: absolute; top: 120px; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 700; color: #fff; }
 .sources__row { position: absolute; left: 0; right: 0; top: 360px; display: flex; justify-content: center; gap: 44px; padding: 0 96px; }
 .sources__row.is-picking { top: 250px; flex-wrap: wrap; gap: 26px 30px; padding: 0 140px; }
+/* The device list slides with the focused card (sources.js, slide) */
+.sources.is-picking .sources__row, .sources.is-picking .sources__title { transition: transform 300ms var(--ease); }
 /* As wide as 400 px, narrower when the screen has more inputs than fit (4 HDMI ports and AirPlay):
    the row keeps its margins and the focused card (×1.1) stays on screen */
 .scard {
@@ -1078,7 +1080,7 @@ html, body {
 .scard.is-focused .scard__art { transform: scale(1.1); box-shadow: 0 34px 60px rgba(0,0,0,0.55); }
 .scard.is-focused .scard__art--glass { background: #f5f5f7; color: #1c1c1e; }
 .scard.is-focused .scard__art--glass .scard__ico { background: rgba(0,0,0,0.07); }
-.scard--small { flex: 0 0 240px; width: 240px; gap: 6px; }                     /* six a row: the 16 cards fit in three rows */
+.scard--small { flex: 0 0 240px; width: 240px; gap: 6px; }                     /* six a row */
 .scard--small .scard__art { width: 240px; height: 144px; border-radius: 24px; }
 .scard--small .scard__name { font-size: 24px; }
 .scard--small .scard__sub { font-size: 18px; min-height: 0; }

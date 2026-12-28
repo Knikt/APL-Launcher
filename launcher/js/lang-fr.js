@@ -215,6 +215,7 @@ window.APL_LANG_FR = {
     "Show “{port}”": "Afficher « {port} »",
     "Input updated": "Entrée mise à jour",
     "Orange TV Box": "Décodeur Orange",
+    "Satellite Box": "Décodeur satellite",
     "OK: return to the app · ▲: close it · Back: Home": "OK : revenir à l'app · ▲ : la fermer · Retour : accueil",
     "No open apps": "Aucune app ouverte",
     "FOLDER": "DOSSIER",

@@ -208,6 +208,7 @@ window.APL_LANG_TR = {
     "Show “{port}”": "“{port}” girişini göster",
     "Input updated": "Giriş güncellendi",
     "Orange TV Box": "Orange TV kutusu",
+    "Satellite Box": "Uydu alıcısı",
     "OK: return to the app · ▲: close it · Back: Home": "Tamam: uygulamaya dön · ▲: kapat · Geri: Ana Ekran",
     "No open apps": "Açık uygulama yok",
     "FOLDER": "KLASÖR",
