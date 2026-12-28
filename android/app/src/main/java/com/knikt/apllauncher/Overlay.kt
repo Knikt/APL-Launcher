@@ -24,7 +24,7 @@ object Overlay : Bridge.Host {
     private var root: FrameLayout? = null
     private var web: WebView? = null
     private var owner: Context? = null
-    private var shown = false
+    @Volatile private var shown = false     // also read for the Home button module, from another thread
     @Volatile var ready = false       // the page answered (android.js, ccReady)
     private val release = Runnable { destroy() }
 
@@ -68,6 +68,7 @@ object Overlay : Bridge.Host {
             wm(c).addView(root, lp)
         } catch (e: Exception) {
             Log.w(Web.TAG, "overlay: $e")
+            h.postDelayed(release, 5 * 60 * 1000L)      // the page made for nothing is not kept either
             return false
         }
         shown = true
