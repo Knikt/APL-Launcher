@@ -640,6 +640,9 @@
            show back over the new one: the flash that goes new, previous, new. */
         if (!force && apps.length && apps[nav.index] && apps[nav.index] !== app) return;
         backdropToken++;
+        /* A shelf picture still being decoded for the app just left goes nowhere: on a slow screen it landed
+           after this one and stayed, Apple TV's film on the wall with the focus on Settings */
+        liveShown = null;
         if (bgActive.dataset.poster) bgActive._stale = true;      // removed once it has faded out
         stopRotate();
         var image = artOf(app);
@@ -1135,14 +1138,20 @@
     }
     function setLiveBackdrop(app, item, n, items, tries) {
         if (item.bad) { if (items && (tries || 0) < items.length) setLiveBackdrop(app, items[(n + 1) % items.length], (n + 1) % items.length, items, (tries || 0) + 1); return; }
-        if (item.ok) { swapLive(app, item, n); return; }
+        if (item.ok || onWall(app, srcOf(item))) { swapLive(app, item, n); return; }
         var im = new Image();
         function shown() { item.ok = true; if (apps[nav.index] === app && mode !== "grid") swapLive(app, item, n); }
         im.onload = function () { if (im.decode) im.decode().then(shown, shown); else shown(); };
         im.onerror = function () { item.bad = true; if (apps[nav.index] === app) setLiveBackdrop(app, item, n, items, tries); };
         im.src = srcOf(item);
     }
-    var liveShown = null;                                 // the Top Shelf item on screen: in full screen, OK opens it if it can
+    /* The Top Shelf item on screen (in full screen, OK opens it if it can), its picture and its layer; up: that
+       layer has been shown. Until then the picture is on its way. */
+    var liveShown = null;
+    function onWall(app, src) {
+        var on = liveShown;
+        return !!on && on.app === app && on.src === src && (on.layer === bgActive || !on.up);
+    }
     function openable(app) {
         var shown = mode === "full" && liveShown && liveShown.app === app && bgActive.dataset.app === liveShown.tag ? liveShown.item : null;
         return shown && ((shown.link && APL.launchDeepLink) || (shown.cw && APL.widgets)) ? shown : null;
@@ -1152,11 +1161,24 @@
         dom.shelfInfo.classList.toggle("can-open", !!openable(apps[nav.index]));
     }
     function swapLive(app, item, n) {
-        var tag = app.id + "#" + n;
-        liveShown = { app: app, item: item, tag: tag };
+        var tag = app.id + "#" + n, src = srcOf(item);
         lastPicks[app.id] = item;
-        if (bgActive.dataset.app === tag) return;
+        /* The same picture, on the wall already or on its way there: the one kept for an app goes up with the
+           focus, and the shelf answers a moment later with the title it belongs to. Only the words change. It
+           was put up a second time: at every step along the dock, two more full-screen pictures faded over each
+           other in the middle of the first fade, the old picture blanked under them. */
+        if (onWall(app, src)) {
+            liveShown.item = item;
+            liveShown.n = n;
+            liveShown.tag = liveShown.layer.dataset.app = tag;
+            if (liveShown.layer === bgActive) {
+                document.body.setAttribute("data-bg-app", tag);
+                shelfInfo(item);
+            }
+            return;
+        }
         var next = (bgActive === dom.bgA) ? dom.bgB : dom.bgA;
+        var mine = liveShown = { app: app, item: item, n: n, tag: tag, src: src, layer: next, up: false };
         next.innerHTML = "";
         next.dataset.app = tag;
         motion(next);
@@ -1176,11 +1198,11 @@
            picture - and the drawer's blur was drawn from the artwork, because the
            picture was not on its element yet when the blur was baked. */
         var place = item.ok ? "" : (artOf(app) || item.bgSmall || "");
-        showPicture(next, srcOf(item), function (pic) {
+        showPicture(next, src, function (pic) {
             /* Two quick ◀ presses reuse the same layer: an answer for the title
                before this one must not fade it in, or its picture lands under
                the new title. */
-            if (!liveShown || liveShown.tag !== tag) return;
+            if (liveShown !== mine) return;
             /* Drawn here, before anything can return: the drawer's background must
                be ready by the time the user opens it, whatever the wall did. */
             flushBlur(pic);
@@ -1188,8 +1210,9 @@
                including when that picture was already there: leaving this to the
                branch below left the title empty until the focus moved away and
                back (a panel, or full screen and back, was what brought it). */
-            shelfInfo(item);
-            retryIfBlank(next, app, item, n, tag);
+            shelfInfo(mine.item);
+            retryIfBlank(mine);
+            mine.up = true;
             if (bgActive === next) return;                 // already on screen
             /* The pane is ready before the picture is faded in, so the dock,
                the pill and the Control Center change with the backdrop instead
@@ -1197,21 +1220,16 @@
                one. A pane that cannot be made answers at once, so nothing is
                ever held back by glass. */
             var fast = (Date.now() - stepAt) < 1500;      // stepping: the arrows are still moving
-            var go = function () {
-                if (!liveShown || liveShown.tag !== tag) return;
-                if (bgActive === next) return;
-                fadeTo(next, fast);
-                if (fast) glassSoon(); else refreshGlass();
-                shelfInfo(item);
-            };
             /* The picture goes up at once and the frosted pane catches up
                behind it: waiting for the lens is what made a ◀ ▶ press feel
                slow, one baked pane per title. */
             /* Stepping: no pane per title, one refresh once the arrows rest. */
-            go();
+            fadeTo(next, fast);
+            if (fast) glassSoon(); else refreshGlass();
+            openHint();                                    // the words are up already: only "OK to Open" waited for the layer
             if (!fast && APL.glass && APL.glass.prepare) {
                 APL.glass.prepare(item.bg, function () {
-                    if (!liveShown || liveShown.tag !== tag) return;
+                    if (liveShown !== mine) return;
                     refreshGlass();
                 }, pic);
             }
@@ -1223,9 +1241,10 @@
        stayed blank until the focus moved away and came back, which asked for the
        picture again. It asks again by itself, twice, then lets the app's own
        artwork take over. */
-    function retryIfBlank(layer, app, item, n, tag) {
+    function retryIfBlank(shown) {
         global.setTimeout(function () {
-            if (!liveShown || liveShown.tag !== tag) return;
+            if (liveShown !== shown) return;
+            var layer = shown.layer, app = shown.app, item = shown.item, n = shown.n;
             var im = layer.querySelector("img:not(.brandcard__icon)");
             if (im && im.complete && im.naturalWidth) return;
             item._tries = (item._tries || 0) + 1;
@@ -1236,6 +1255,7 @@
                told the next attempt it was already there. It is cleared so the
                picture is asked for again. */
             layer.dataset.app = "";
+            liveShown = null;
             setLiveBackdrop(app, item, n, (app._liveItems && app._liveItems.length) ? app._liveItems : [item], 0);
         }, 1600);
     }
