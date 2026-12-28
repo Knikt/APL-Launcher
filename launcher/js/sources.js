@@ -151,7 +151,7 @@
             },
             onLongPress: function (i) { if (!picking && cards[i] && cards[i].id) pick(cards[i]); },
             // (1.3.16) opened from the Control Center: Back goes back there
-            onBack: function () { if (picking) { picking = null; render(); return; } var b = backTo; close(); if (b) b(); }
+            onBack: function () { if (picking) { leavePick(); return; } var b = backTo; close(); if (b) b(); }
         });
     }
 
@@ -221,25 +221,26 @@
         APL.toast(adding ? APL.t("{name} is on the Home Screen: hold OK on it to move it.", { name: c.name })
                          : APL.t("{name} is no longer on the Home Screen.", { name: c.name }), true);
     }
+    /* The inputs again, on the one whose devices were shown */
+    function leavePick() {
+        var id = picking.id;
+        picking = null;
+        render();
+        cards.forEach(function (x, k) { if (x.id === id) nav.focus(k); });
+    }
     function choose(i) {
         if (cards[i] && cards[i].key === "pin") {
-            var input = picking;
-            picking = null;
-            togglePin(input);
-            render();
-            cards.forEach(function (x, k) { if (x.id === input.id) nav.focus(k); });
+            togglePin(picking);
+            leavePick();
             return;
         }
         var map = {}, prev = sys.pref("sourceDevices") || {};
         Object.keys(prev).forEach(function (k) { map[k] = prev[k]; });
         map[picking.id] = cards[i].key;
         sys.setPref("sourceDevices", map);
-        var id = picking.id;
-        if (pinned().indexOf(id) !== -1 && APL.refreshHome) APL.refreshHome();     // its tile takes the device's logo
-        picking = null;
-        render();
-        cards.forEach(function (x, k) { if (x.id === id) nav.focus(k); });
-        APL.toast(cards[i] && cards[i].name ? APL.t("Input updated") : "", true);
+        if (pinned().indexOf(picking.id) !== -1 && APL.refreshHome) APL.refreshHome();     // its tile takes the device's logo
+        leavePick();
+        APL.toast(APL.t("Input updated"), true);
     }
 
     var backTo = null;
