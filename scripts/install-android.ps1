@@ -32,6 +32,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib.ps1"
+$ProgressPreference = 'SilentlyContinue'   # Windows PowerShell's progress bar slows a download down to about 2 MB/s
 $Root = Split-Path $PSScriptRoot -Parent
 $Quiet = $Unattended -or $CheckOnly
 $AppId = "com.knikt.apllauncher"
