@@ -258,24 +258,28 @@
                 resolve(order(DEMO_APPS.map(decorate)));
                 return;
             }
-            var kept = fresh ? null : keptApps(), keptText = kept ? JSON.stringify(kept) : null;
+            var last = keptApps(), kept = fresh ? null : last, keptText = kept ? JSON.stringify(kept) : null;
             if (kept) {
                 overscanInstalled = kept.some(function (a) { return a.id === OVERSCAN; });
                 resolve(shown(kept));
             }
+            // No answer, or an empty one: the last list the screen gave. The demo apps are for a screen that never gave any.
+            function without() {
+                if (kept) return;                       // already on the Home Screen
+                if (last) overscanInstalled = last.some(function (a) { return a.id === OVERSCAN; });
+                resolve(last ? shown(last) : order(DEMO_APPS.map(decorate)));
+            }
             try {
                 global.APL.sys.appsInfo(!!fresh).then(function (list) {
                     var raw = realApps(list);
-                    if (!raw.length) { if (!kept) resolve(order(DEMO_APPS.map(decorate))); return; }
+                    if (!raw.length) { without(); return; }
                     var text = keepApps(raw);
                     if (!kept) { resolve(shown(raw)); return; }
                     // Started from the kept list: the screen's list, if it differs
                     if (text !== keptText && global.APL.refreshHome) global.APL.refreshHome();
-                }).catch(function () {
-                    if (!kept) resolve(order(DEMO_APPS.map(decorate)));
-                });
+                }).catch(without);
             } catch (e) {
-                if (!kept) resolve(order(DEMO_APPS.map(decorate)));
+                without();
             }
         });
     }
