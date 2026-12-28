@@ -42,16 +42,25 @@ namespace APL
         {
             Interlocked.Exchange(ref watchUntil, DateTime.UtcNow.AddMilliseconds(WatchMs).Ticks);
             if (Interlocked.Exchange(ref watching, 1) == 1) return;
+            bool said = false;
             try
             {
                 while (DateTime.UtcNow.Ticks < Interlocked.Read(ref watchUntil))
                 {
                     await Task.Delay(EveryMs);
-                    int code = RemoteKeys.StuckKey(await Vetro.KeyEvents(), releasedAt);
-                    if (code >= 0 && await RemoteIsIdle()) await Release(code);
+                    try
+                    {
+                        int code = RemoteKeys.StuckKey(await Vetro.KeyEvents(), releasedAt);
+                        if (code >= 0 && await RemoteIsIdle()) await Release(code);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The helper has just restarted, so may have Vetro: one answer missed does not end the watch
+                        if (!said) Program.Note("key guard: " + ex.Message);
+                        said = true;
+                    }
                 }
             }
-            catch (Exception ex) { Program.Note("key guard: " + ex.Message); }
             finally { Interlocked.Exchange(ref watching, 0); }
         }
 
