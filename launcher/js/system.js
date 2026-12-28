@@ -436,10 +436,16 @@
         var src = PROFILE_KEYS[k] ? pprefs : prefs;
         return (k in src) ? src[k] : DEFAULTS[k];
     }
+    /* A number, a yes or a text already saved like that is not written again: every opening of the Control Center
+       wrote the sleep timer it had just read, 0.16 s of blocking writes on an M8. A list or an object is always
+       written, it may have been changed in place. */
     function setPref(k, v) {
+        var into = PROFILE_KEYS[k] ? pprefs : prefs;
         if (k === "profileName") { currentProfile().name = v; save("apl.profiles", household); }
-        else if (PROFILE_KEYS[k]) { pprefs[k] = v; save("apl.prefs." + household.current, pprefs); }
-        else { prefs[k] = v; save("apl.prefs", prefs); }
+        else if ((v !== null && typeof v === "object") || into[k] !== v || !Object.prototype.hasOwnProperty.call(into, k)) {
+            into[k] = v;
+            save(PROFILE_KEYS[k] ? "apl.prefs." + household.current : "apl.prefs", into);
+        }
         (listeners[k] || []).forEach(function (fn) { fn(v); });
     }
     var listeners = {};
@@ -569,34 +575,54 @@
         }
     };
 
-    /* ---------- network ---------- */
+    /* Values read from the TV one by one, each only when somebody asks for it, then kept in the object: every read is a
+       blocking call of about 15 ms on an M8. One that isn't known yet (the fallback) is asked again next time. */
+    function lazy(readers, unknown) {
+        var out = {};
+        Object.keys(readers).forEach(function (k) {
+            Object.defineProperty(out, k, { enumerable: true, configurable: true, get: function () {
+                var v = readers[k](out);
+                if (v !== unknown) Object.defineProperty(out, k, { enumerable: true, value: v });
+                return v;
+            } });
+        });
+        return out;
+    }
+
+    /* ---------- network ----------
+       The Wi-Fi tile of the Control Center read the seven values twice at each drawing, and an opening draws the
+       tiles up to six times: 0.2 s of blocking calls (a profile on an M8). Kept 3 s, as on Android. */
+    var netNow = null, netAt = 0;
     function network() {
         if (PREVIEW) return { connected: true, type: "Wi-Fi", ssid: APL.t("Livebox-(preview)"), signal: 4, ip: "192.168.1.50", mac: "XX:XX:XX:XX:XX:XX", gateway: "192.168.1.1", dns: "192.168.1.1" };
+        if (netNow && Date.now() - netAt < 3000 && Date.now() >= netAt) return netNow;
         var n = wa && wa.network;
         var t = safe(function () { return n.getActiveConnectionType(); }, -1);
-        var type = { 0: APL.t("Disconnected"), 1: "Wi-Fi", 2: "Ethernet", 3: "Mobile" }[t] || APL.t("Unknown");
-        return {
-            connected: t > 0,
-            type: type,
-            ssid: t === 1 ? safe(function () { return n.getWiFiSsid(); }, "—") : "—",
-            signal: t === 1 ? safe(function () { return n.getWiFiSignalStrengthLevel(); }, 0) : 0,
-            ip: safe(function () { return n.getIp(); }, "—"),
-            mac: safe(function () { return n.getMac(); }, "—"),
-            gateway: safe(function () { return n.getGateway(); }, "—"),
-            dns: safe(function () { return n.getDns(); }, "—")
-        };
+        netAt = Date.now();
+        netNow = lazy({
+            connected: function () { return t > 0; },
+            type: function () { return { 0: APL.t("Disconnected"), 1: "Wi-Fi", 2: "Ethernet", 3: "Mobile" }[t] || APL.t("Unknown"); },
+            ssid: function () { return t === 1 ? safe(function () { return n.getWiFiSsid(); }, "—") : "—"; },
+            signal: function () { return t === 1 ? safe(function () { return n.getWiFiSignalStrengthLevel(); }, 0) : 0; },
+            ip: function () { return safe(function () { return n.getIp(); }, "—"); },
+            mac: function () { return safe(function () { return n.getMac(); }, "—"); },
+            gateway: function () { return safe(function () { return n.getGateway(); }, "—"); },
+            dns: function () { return safe(function () { return n.getDns(); }, "—"); }
+        }, "—");
+        return netNow;
     }
 
     /* ---------- device ---------- */
+    var productNow = null;                      // the screen doesn't change: read once
     function product() {
         if (PREVIEW) return { model: "LS32CM801UUXEN", name: APL.t("Smart Monitor M8 (preview)"), firmware: "T-PTMLCWWC-0090", tizen: "9.0" };
         var p = wa && wa.productinfo;
-        return {
-            model: safe(function () { return p.getRealModel(); }, safe(function () { return p.getModel(); }, "—")),
-            name: safe(function () { return p.getModel(); }, APL.t("Samsung screen")),
-            firmware: safe(function () { return p.getFirmware(); }, "—"),
-            tizen: safe(function () { return tz.systeminfo.getCapability("http://tizen.org/feature/platform.version"); }, "—")
-        };
+        return productNow || (productNow = lazy({
+            model: function () { return safe(function () { return p.getRealModel(); }, "") || safe(function () { return p.getModel(); }, "—"); },
+            name: function () { return safe(function () { return p.getModel(); }, APL.t("Samsung screen")); },
+            firmware: function () { return safe(function () { return p.getFirmware(); }, "—"); },
+            tizen: function () { return safe(function () { return tz.systeminfo.getCapability("http://tizen.org/feature/platform.version"); }, "—"); }
+        }, "—"));
     }
 
     /* Apps are drawn in 1920 × 1080 (the screen offers them no other mode), while the panel and
