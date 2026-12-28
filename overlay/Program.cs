@@ -339,6 +339,8 @@ namespace APL
                 }
                 Vetro.KeyEvent key = events[RemoteKeys.BurstStart(events, at)];
                 DateTime latest = events[at].Time;
+                // The screen's clock was set back since (network time after a start-up): that press was never "later"
+                if (handled > DateTime.UtcNow.AddSeconds(2)) handled = DateTime.MinValue;
                 bool isNew = key.Time > handled;
                 if (latest > handled) handled = latest;
                 if (!isNew) return;
