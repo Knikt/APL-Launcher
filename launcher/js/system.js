@@ -99,10 +99,31 @@
     function load(k, fallback) {
         try { var v = JSON.parse(global.localStorage.getItem(k) || "null"); return v || fallback; } catch (e) { return fallback; }
     }
+    /* Storage full (5 MB: the downloaded launcher, the drawn artwork, the Top Shelf's lists): a setting was then
+       dropped without a word and gone at the next start. What the launcher makes or fetches again by itself leaves
+       first: the Top Shelf's lists, then the drawn artwork. */
+    var REMADE = [/^apl\.live\./, /^apl\.gen\./];
+    function keep(k, text) {
+        for (var i = 0; ; i++) {
+            try { global.localStorage.setItem(k, text); return true; } catch (e) {}
+            if (i >= REMADE.length) return false;
+            forget(REMADE[i]);
+        }
+    }
+    function forget(re) {
+        try {
+            var del = [];
+            for (var i = 0; i < global.localStorage.length; i++) {
+                var k = global.localStorage.key(i);
+                if (k && re.test(k)) del.push(k);
+            }
+            del.forEach(function (name) { global.localStorage.removeItem(name); });
+        } catch (e) {}
+    }
     function save(k, v) {
         if (frozen) return;                         // other settings were just put back: this page has the old ones
         var text = JSON.stringify(v);
-        try { global.localStorage.setItem(k, text); } catch (e) {}
+        keep(k, text);
         if (!COPY_KEYS.test(k) || COPY_SKIP.test(k)) return;
         copyPending[k] = text;
         /* Stamped, so the copy can be told apart from local storage when a
