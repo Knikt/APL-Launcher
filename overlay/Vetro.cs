@@ -146,6 +146,20 @@ namespace APL
         /// </summary>
         public static Task<string> ExecWhenReady(string command, int limitMs = 45000) { return Run(command, true, limitMs); }
 
+        /// <summary>
+        /// A command that must not act late. Vetro runs its commands one after the other and keeps one whose caller has
+        /// left: a key given up on after its limit was still sent once the queue moved on, after what had been done
+        /// instead (the Control Center opened, then closed again). So the command looks at the screen's own clock first,
+        /// and past its time says so and does nothing: Exec then fails, as for a command that did not run. The last two
+        /// seconds of the limit are for the answer. Without a clock to read, it runs.
+        /// </summary>
+        public static string InTime(string command, int limitMs)
+        {
+            long last = DateTimeOffset.UtcNow.AddMilliseconds(limitMs - 2000).ToUnixTimeSeconds();
+            return "if [ \"$(date +%s)\" -gt " + last + " ] 2>/dev/null; then echo " + Late + "; else " + command + "; fi";
+        }
+        private const string Late = "apl-too-late";
+
         private static async Task<string> Run(string command, bool mustRun, int limitMs)
         {
             string answer = await Request("POST", "/exec", "{\"cmd\":" + JsonSerializer.Serialize(command) + "}", limitMs);
@@ -154,7 +168,9 @@ namespace APL
                 JsonElement root = doc.RootElement, value;
                 if (mustRun && root.TryGetProperty("ok", out value) && value.ValueKind == JsonValueKind.False && !root.TryGetProperty("exit_code", out value))
                     throw new InvalidOperationException(root.TryGetProperty("error", out value) ? value.GetString() : "Vetro did not run the command");
-                return root.TryGetProperty("output", out value) ? value.GetString() ?? "" : "";
+                string output = root.TryGetProperty("output", out value) ? value.GetString() ?? "" : "";
+                if (output.Trim() == Late) throw new InvalidOperationException("Vetro was busy, the command came too late");
+                return output;
             }
         }
 
