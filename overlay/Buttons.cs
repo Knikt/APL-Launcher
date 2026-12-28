@@ -26,6 +26,7 @@ namespace APL
         private List<ButtonMap.Input> inputs = new List<ButtonMap.Input>();
         private readonly ScreenOff screenOff = new ScreenOff();
         private Timer lastWatch;
+        private DateTime learnUntil = DateTime.MinValue;
         private string lastSaved = "", lastFront = "";
 
         private void StartButtons()

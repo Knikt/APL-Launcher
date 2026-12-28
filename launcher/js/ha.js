@@ -744,6 +744,8 @@
     enabled: !!(originOf(dashboardUrl()) && token()),
     preview: PREVIEW && !token(),
     connected: function () { return !!(originOf(dashboardUrl()) && token()); },
+    // (2.0) buttons.js: handed to APL Overlay or the Android app, only while a button of the remote uses Home Assistant
+    access: function () { return originOf(dashboardUrl()) && token() ? { url: originOf(dashboardUrl()), token: token() } : null; },
     dashboardUrl: dashboardUrl,
     dashboard: dashboardUrl(),
     socket: function () { return !!WS.ready; },

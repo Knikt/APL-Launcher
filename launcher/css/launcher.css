@@ -1631,3 +1631,7 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .is-litegpu .mode-grid .scrim-top, .is-litegpu.is-cc-overlay .scrim-top { opacity: 0; }
 .is-litegpu .cc.is-gone, .is-litegpu .sources.is-gone { display: none; }
 .is-litegpu .mode-grid .scrim-top { opacity: 0.6; }   /* the grid keeps its whole scrim (LG draws it into the grid's picture) */
+
+/* ---------- 2.0: a name typed over cards (sources.js, askText), and the black page of Screen Off (screenoff.js) ---------- */
+.pprompt--solid { background: rgba(5, 7, 12, 0.96); }
+.darkness { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483000; background: #000; }

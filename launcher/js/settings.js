@@ -89,6 +89,7 @@
                 return sys.game.get().then(function (g) { return onOff(g.on); }, function () { return APL.t("Unavailable"); });
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
+            case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -172,6 +173,8 @@
         if (needsVetro(item)) return "";
         if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
         if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
+        // (2.0) An action that opens a page, or the one chosen among others (buttons.js)
+        if (item.type === "action" && (item.next || item.selected)) return item.next ? APL.icon("chevron", 26, 2.4) : APL.icon("check", 28, 2.6);
         if (item.type === "samsung") return APL.icon("external", 24, 2);
         if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
         return "";
@@ -501,5 +504,12 @@
         if (!isOpen || !listEl) return;
         [].forEach.call(listEl.querySelectorAll(".srow"), function (row) { if (row._item) refreshRow(row); });
     }
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll };
+    /* (2.0) Pages made elsewhere (buttons.js), whose rows change with what is chosen: node.children is read at each showing.
+       here(): a function that says whether the page shown now is still shown, for an answer that comes later. */
+    function push(node, index) { levels.push({ node: node, index: index || 0 }); render("fwd"); }
+    function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
+    function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
+
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll,
+                     push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);

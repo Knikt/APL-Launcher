@@ -198,6 +198,27 @@
     function sleepNow() {
         return P.ssap("ssap://system/turnOff", {}, 8000).then(function () {});
     }
+    /* (2.0) The picture off, the sound on (screenoff.js): the TV's power service through LG Connect Apps, no root
+       needed; "tv.power" is its name on webOS 4 and before; the launcher's service itself on a rooted TV. LG lights its
+       panel again at a press of any button but volume and power. */
+    P.screenOff = function (dark) {
+        var order = dark ? "turnOffScreen" : "turnOnScreen", args = { standbyMode: "active" };
+        return P.ssap("ssap://com.webos.service.tvpower/power/" + order, args, 8000).catch(function () {
+            return P.ssap("ssap://com.webos.service.tv.power/" + order, args, 8000);
+        }).catch(function () {
+            if (!P.rooted) throw new Error(t("This screen refused to turn its picture off."));
+            return P.service("screen", { off: dark });
+        }).then(function () { return "panel"; }, function () { throw new Error(t("This screen refused to turn its picture off.")); });
+    };
+    /* back(): the TV lit its panel again. Its state is told at each change, so nothing is asked again and again. */
+    P.screenOffWatch = function (back) {
+        var dark = false;
+        return P.ssapSub("ssap://com.webos.service.tvpower/power/getPowerState", { subscribe: true }, function (m) {
+            var s = String(m.state || "");
+            if (/screen off/i.test(s)) dark = true;
+            else if (dark && s) { dark = false; back(); }
+        });
+    };
     /* Samsung's numbers, as sources.js gives them: TV 0, HDMI 1 to 4 = 13 to 16. On LG each input is an app. */
     function switchSource(type) {
         var id = type === 0 ? "com.webos.app.livetv" : type >= 13 && type <= 16 ? "com.webos.app.hdmi" + (type - 12) : "";

@@ -185,6 +185,9 @@ namespace APL
             if (action == "stay") return;                  // started by the launcher, to be ready
             if (action == "screen_off") { PictureOff(); return; }          // (2.0) ScreenOff.cs
             if (action == "screen_watch") { screenOff.Follow(); return; }
+            // The launcher waits for a button to be pressed (js/buttons.js): the ones handled here do nothing meanwhile
+            if (action == "learn") { learnUntil = DateTime.UtcNow.AddSeconds(25); return; }
+            if (action == "learn_end") { learnUntil = DateTime.MinValue; return; }
             if (action == "samsung_home") { OpenSamsungHome(); return; }
             if (action == "open") { panel.Open(); return; }
             KeyPressed();
@@ -352,6 +355,7 @@ namespace APL
                 if (latest > handled) handled = latest;
                 if (!isNew) return;
                 if (dark || screenOff.Swallows(key.Time)) { await screenOff.Back("a key"); return; }
+                if (key.Code != RemoteKeys.Home && DateTime.UtcNow < learnUntil && learnUntil < DateTime.UtcNow.AddMinutes(1)) return;
                 if (await ButtonPressed(key)) return;
                 switch (key.Code)
                 {
