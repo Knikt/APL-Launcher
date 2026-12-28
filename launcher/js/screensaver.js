@@ -275,6 +275,7 @@
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");
         lastInput = now();
+        if (APL.wallChange) setTimeout(APL.wallChange.tick, 1400);      // 2.0: Living Sky, an hour later
     }
 
     // Any key: resets the idle time; if the screen saver is running, exits it without acting.

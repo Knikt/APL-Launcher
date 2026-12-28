@@ -498,7 +498,8 @@
         return { id: "sky", name: "", css: first.css, stops: first.stops };
     }
     function draw() {
-        if (busy || document.hidden || !walls()) return;
+        // Not under the screen saver: it is drawn when it stops (screensaver.js)
+        if (busy || document.hidden || !walls() || (APL.screensaver && APL.screensaver.isActive())) return;
         busy = true;
         var s = state(), alive = function () { if (!document.hidden && walls()) return true; busy = false; return false; };
         paint(s, function (c) {

@@ -259,6 +259,15 @@
         dom.bgBlur.appendChild(blurCanvas);
         return blurCanvas;
     }
+    /* How bright a picture is on average, 0 to 1, from 16 x 9 points of it */
+    function brightness(pic) {
+        var c = document.createElement("canvas"), x, d, i, sum = 0;
+        c.width = 16; c.height = 9;
+        x = c.getContext("2d");
+        try { x.drawImage(pic, 0, 0, 16, 9); d = x.getImageData(0, 0, 16, 9).data; } catch (e) { return 0; }      // a picture from elsewhere can't be read
+        for (i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+        return sum / (d.length / 4) / 255;
+    }
     function setBlur(src, app, decoded) {
         if (!dom.bgBlur) return;
         var token = ++blurToken;
@@ -288,6 +297,13 @@
             var r = Math.max((w + 2 * m) / img.naturalWidth, (h + 2 * m) / img.naturalHeight);
             var dw = img.naturalWidth * r, dh = img.naturalHeight * r;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            /* 2.0: a bright wallpaper (a photo of snow, a noon sky) goes down to where a white name still reads on it */
+            var bright = walled() && !document.body.classList.contains("theme-light") ? brightness(c) : 0;
+            if (bright > 0.56) {
+                if (c._filters) ctx.filter = "none";
+                ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";
+                ctx.fillRect(0, 0, w, h);
+            }
             /* LG: the grid's darkening is drawn here, and the full-screen scrim fades out over the grid
                (launcher.css): one 4K layer less to blend on every frame of the grid's slide */
             if (APL.platform && APL.platform.gridTint) {

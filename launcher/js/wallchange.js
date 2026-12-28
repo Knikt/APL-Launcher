@@ -74,7 +74,7 @@
     var owed = false;
     function repaint() {
         if (!walled()) { owed = false; return; }
-        owed = !(APL.repaintWall && !(APL.screensaver && APL.screensaver.isActive()) && APL.repaintWall());
+        owed = !(APL.repaintWall && APL.repaintWall());                          // under the screen saver too: the new one is there when it goes
         if (!owed && APL.photos) APL.photos.keepOnly(photo());
     }
 
