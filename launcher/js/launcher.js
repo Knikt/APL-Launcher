@@ -738,15 +738,21 @@
         /* The shelf has not answered yet (or was never started in this mode):
            ask for this app's own titles now, so the first ◀ or ▶ still moves
            within the app instead of leaving it. */
-        if (APL.live && APL.live.hasSource && APL.live.hasSource(app) && APL.live.itemsNow) {
+        if (APL.live && APL.live.hasSource && APL.live.hasSource(app) && APL.live.itemsNow &&
+            !(app._emptyAt && Date.now() - app._emptyAt < 300000)) {
+            var asked = stepAt, empty = function () {
+                app._emptyAt = Date.now();             // nothing (offline, no such service here): not asked again at every press
+                if (apps[nav.index] === app && mode === "full" && APL.topNav() === nav && Date.now() - asked < 1500) nav.move(dir < 0 ? "left" : "right");
+            };
             APL.live.itemsNow(app).then(function (items) {
-                if (!items || !items.length || apps[nav.index] !== app) return;
+                if (!items || !items.length) { empty(); return; }
+                if (apps[nav.index] !== app) return;
                 app._liveItems = items;
                 app._liveN = dir < 0 ? items.length - 1 : 0;
                 warmItems(items, app);
                 setLiveBackdrop(app, items[app._liveN], app._liveN, items, 0);
                 if (APL.trailer) APL.trailer.arm(app, trailerOver, items[app._liveN]);
-            }, function () {});
+            }, empty);
             return true;
         }
         /* An app with no shelf of its own has no other title to show, so the
