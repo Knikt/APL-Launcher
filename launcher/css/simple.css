@@ -1,0 +1,67 @@
+/* ============================================================
+   simple.css - Simple Mode (js/simple.js), and the four arrows before
+   Settings. The wallpaper is the Home Screen's own backdrop (.bg).
+   ============================================================ */
+
+/* What Simple Mode takes the place of */
+.is-simple .home, .is-simple .shelfinfo, .is-simple .hint, .is-simple .status, .is-simple .search-hint, .is-simple .wdg { visibility: hidden; }
+/* An even shade over any wallpaper, a little deeper behind the names: white text stays readable */
+.is-simple .scrim, .is-simple.perf .scrim { background: linear-gradient(180deg, rgba(6, 8, 16, 0.42) 0%, rgba(6, 8, 16, 0.30) 34%, rgba(6, 8, 16, 0.62) 100%); }
+
+.simple { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; color: #fff; --tile-w: 400px; --tile-h: 240px; --radius: 36px; }
+.is-simple .simple { display: block; }
+.has-cc .simple, .has-settings .simple, .has-search .simple, .has-sources .simple, .has-profiles .simple { opacity: 0; }
+.simple__page { position: absolute; top: 0; left: 0; width: 1920px; transition: transform 320ms var(--ease); }
+
+.simple__head { padding-top: 58px; text-align: center; transition: opacity 200ms ease; }
+/* The page gone up for the third row: the bottom of the digits would stay at the edge of the screen */
+.simple.is-down .simple__head, .simple.is-down .simple__gear { opacity: 0; }
+.simple__line { height: 52px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 500; color: rgba(255, 255, 255, 0.92); }
+.simple__weather { display: flex; align-items: center; }
+.simple__weather > * { margin-left: 14px; }
+.simple__weather > *:first-child { margin-left: 30px; width: 42px; height: 42px; }
+.simple__clock { height: 206px; font-size: 200px; line-height: 206px; font-weight: 500; letter-spacing: -4px; font-variant-numeric: tabular-nums; }
+
+.simple__grid { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; width: 1800px; margin: 38px auto 0; }
+/* 400 px and 25 on each side: 50 between two apps, four per row */
+.simple .tile { margin: 0 25px 110px; }
+.simple .tile__label { top: calc(100% + 20px); max-width: 430px; overflow: hidden; text-overflow: ellipsis; font-size: 36px; font-weight: 500; line-height: 46px;
+    color: rgba(255, 255, 255, 0.94); opacity: 1; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); transition: transform 300ms var(--ease); }
+.simple .tile__letter { font-size: 116px; }
+.simple .vtile { transform: scale(1.6); }
+
+/* The app the remote is on: unmistakable from across the room, so a ring, unlike the usual Home Screen */
+.simple .tile.is-focused { transform: scale(1.07); }
+.simple .tile.is-focused .tile__card, .is-webos .simple .tile.is-focused .tile__card { box-shadow: 0 0 0 7px #fff, 0 26px 44px rgba(0, 0, 0, 0.45); }
+.simple .tile.is-focused .tile__label { color: #fff; font-weight: 700; transform: translateX(-50%) translateY(4px); }
+.simple .tile.is-pressed { transform: scale(1.02); }
+
+/* Up to four apps: one row, in the middle, under a larger clock */
+.simple.is-one-row .simple__head { padding-top: 150px; }
+.simple.is-one-row .simple__line { font-size: 48px; height: 60px; }
+.simple.is-one-row .simple__clock { height: 280px; line-height: 280px; font-size: 268px; letter-spacing: -6px; }
+.simple.is-one-row .simple__grid { margin-top: 74px; }
+
+/* The way to Settings, always in sight; its name shows when the remote is on it */
+.simple__gear { position: absolute; right: 85px; top: 58px; height: 68px; min-width: 68px; padding: 0 17px; display: flex; align-items: center; border-radius: 34px;
+    background: rgba(255, 255, 255, 0.16); color: rgba(255, 255, 255, 0.86); font-size: 30px; font-weight: 600; }
+.simple__gear span { display: none; margin: 0 8px 0 14px; }
+.simple__gear.is-focused { background: #fff; color: #1d1d1f; box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35); }
+.simple__gear.is-focused span { display: block; }
+
+/* ===================== the four arrows ===================== */
+.sgate { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 46; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #20232c 0%, #0d0f14 62%); color: #fff; text-align: center; animation: sgateIn 200ms ease; }
+@keyframes sgateIn { from { opacity: 0; } to { opacity: 1; } }
+.sgate__box { width: 1100px; }
+.sgate__title { font-size: 60px; font-weight: 700; }
+.sgate__text { margin: 24px auto 0; width: 920px; font-size: 34px; line-height: 1.4; color: rgba(255, 255, 255, 0.72); }
+.sgate__row { display: flex; justify-content: center; margin: 70px 0 74px; }
+.sgate__arrow { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; margin: 0 20px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.13); color: #fff; transition: background 160ms ease, color 160ms ease; }
+.sgate__arrow.is-next { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.9); }
+.sgate__arrow.is-done { background: #fff; color: #1d1d1f; }
+.sgate__row.is-wrong { animation: sgateNo 360ms ease; }
+@keyframes sgateNo { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-16px); } 40%, 80% { transform: translateX(16px); } }
+.reduce-motion .sgate, .reduce-motion .sgate__row.is-wrong { animation: none; }
+.sgate__back { font-size: 28px; color: rgba(255, 255, 255, 0.55); }

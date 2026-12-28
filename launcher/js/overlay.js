@@ -256,6 +256,7 @@
 
     sys.onPref("homeReturn", send);
     sys.onPref("alexaBridge", send);
+    sys.onPref("appNames", function () { setTimeout(send, 500); });      // (2.0) an app renamed: the name the Echo knows it by, once applied
     sys.onPref("idleClose", send);
     sys.onPref("keepApltv", send);
     sys.onPref("gameInputs", send);

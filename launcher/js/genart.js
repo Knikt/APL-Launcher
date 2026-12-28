@@ -85,7 +85,7 @@
     /* offline: Find Logos and Artwork Online is off, only the app's own icon on the screen (no icon sets) */
     function findLogo(app, art, offline) {
         var own = app.icon && !/^https?:/.test(app.icon) ? app.icon : null;
-        var name = slug(app.name);
+        var name = slug(app.realName || app.name);           // its own name, not the one given to it (appstyle.js)
         var sets = name.length >= 4 && !offline ? ICON_SETS.map(function (s) { return s + name + ".png"; }) : [];
         return firstGood([own], GOOD_ICON).then(function (i) {
             return i || firstGood([art && art.exact && art.icon, art && art.providerLogo].concat(sets), 96);
@@ -511,7 +511,7 @@
 
     /* tile: the catalog's tile, read for a second color (its main one is the catalog's). */
     function paint(app, img, tile) {
-        var hue = hashHue(app.name || app.id), sat = 66, lit = null, base, logo, mode = bgMode(), known = hexHsl(app.accent), st = null;
+        var hue = hashHue(app.realName || app.name || app.id), sat = 66, lit = null, base, logo, mode = bgMode(), known = hexHsl(app.accent), st = null;
         var out = { mode: mode };
         // An app with its tile and its color already (catalog): only the sheets, nothing to look at
         if (!img && known && (app.tile || app.tileHtml)) {
@@ -527,7 +527,7 @@
         } else {
             // Nothing found: the app's name serves as the logo
             base = hslToRgb(hue, 58, 26);
-            logo = { text: app.name || "", font: fontName(), colour: "#fff" };
+            logo = { text: app.realName || app.name || "", font: fontName(), colour: "#fff" };
         }
         if (known) { hue = known.h; sat = known.s; lit = known.l; }
         out.tile = paintTile(base, logo);
@@ -621,7 +621,17 @@
         } catch (e) {}
     }
 
-    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme };
+    /* (2.0) appstyle.js draws the same logo on another colour: the tile's own logo cut out, else the app's icon */
+    function logoOf(app, art, offline) {
+        return (app.tile ? load(app.tile) : findLogo(app, art, offline)).then(function (img) {
+            if (!img) return null;
+            var st = study(img);
+            return st.logoMode && st.box ? cutOut(img, st) : { icon: img };
+        });
+    }
+
+    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme,
+                   logoOf: logoOf, loadPicture: load, study: study, drawLogo: drawLogo, fontName: fontName };
 })(window);
 
 /* ---------- Wallpapers: Settings › Appearance › Top Shelf › Wallpaper ----------
