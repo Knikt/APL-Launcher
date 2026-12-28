@@ -35,7 +35,7 @@
 
 ## Undo
 
-**Restore** reads the latest backup. It turns the silenced components back on and puts back Smart Hub autorun, the DNS filter and the Vetro switches. Uninstalled apps come back from the App Store.
+**Restore** reads every backup of that screen that was not restored yet, so it goes back to how the screen was before the first Optimize. What you chose since is kept. It turns the silenced components back on and puts back Smart Hub autorun, the DNS filter and the Vetro switches. Uninstalled apps come back from the App Store.
 
 ## TizenBrew or TizenTube stopped working
 
