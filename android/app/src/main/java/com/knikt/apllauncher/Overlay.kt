@@ -53,7 +53,7 @@ object Overlay : Bridge.Host {
                     return super.dispatchKeyEvent(e)
                 }
             }
-            val w = Web.create(c, "file:///android_asset/app/cc.html", Bridge(c, this))
+            val w = Web.create(c, "file:///android_asset/app/cc.html", Bridge(c, this)) { pageGone(it) }
             frame.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             root = frame
             web = w
@@ -84,6 +84,12 @@ object Overlay : Bridge.Host {
         try { wm(owner!!).removeView(root) } catch (e: Exception) { Log.w(Web.TAG, "overlay hide: $e") }
         web?.evaluateJavascript("window.__aplCcClosed&&__aplCcClosed()", null)
         h.postDelayed(release, 5 * 60 * 1000L)
+    }
+
+    /* Its page was closed by Android (Web.kt): the window goes with it, the next opening makes a new one. */
+    private fun pageGone(w: WebView) {
+        if (web === w) { web = null; root?.removeView(w); destroy() }
+        w.destroy()
     }
 
     /* The service stopped (turned off in Accessibility): its window goes with it. */

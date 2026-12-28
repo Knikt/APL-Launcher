@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -11,6 +12,7 @@ import android.util.SparseIntArray
 import android.view.KeyEvent
 import android.view.View
 import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -64,7 +66,7 @@ object Web {
     fun isDebuggable(ctx: Context) = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     @SuppressLint("SetJavaScriptEnabled")
-    fun create(ctx: Context, url: String, bridge: Bridge): WebView {
+    fun create(ctx: Context, url: String, bridge: Bridge, gone: (WebView) -> Unit): WebView {
         val web = WebView(ctx)
         web.setBackgroundColor(Color.TRANSPARENT)
         web.setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -104,6 +106,14 @@ object Web {
                 if (!PNG.matches(name) || !f.isFile) return WebResourceResponse("text/plain", null, 404, "Not Found", null, null)
                 return WebResourceResponse("image/png", null, 200, "OK",
                     mapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "max-age=31536000"), FileInputStream(f))
+            }
+
+            /* Android 8 and later run the pages in a process of their own, which Android closes when an app in front
+               needs the memory. Without an answer here, Android then closes the whole launcher as if it had crashed. */
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                Log.w(TAG, "page: its process is gone (" + (if (Build.VERSION.SDK_INT >= 26 && detail.didCrash()) "crash" else "memory") + "), " + view.url)
+                gone(view)
+                return true
             }
         }
         web.webChromeClient = object : WebChromeClient() {
