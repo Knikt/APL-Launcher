@@ -684,7 +684,8 @@
     function openSamsungSettings(path) {
         return tvExec("app_launcher -s org.tizen.menu >/dev/null 2>&1; true").then(function () { return path; });
     }
-    function sleepNow() { return remoteKey("KEY_POWER"); }
+    // The answer may be lost with the screen asleep: nothing to say about it at the next wake-up
+    function sleepNow() { return remoteKey("KEY_POWER").catch(function (e) { if (!e || !e.sent) throw e; }); }
 
     /* Switch to an input, like Samsung's Source tile (and Vetro's launcher):
        tv-viewer is asked to show input number `type` (TV 0, HDMI 1 to 4 = 13 to 16;
@@ -817,6 +818,8 @@
         function done() { bridgeStarting = null; }
         bridgeStarting = new Promise(function (resolve) {
             function plain() { try { tz.application.launch(BRIDGE_ID, resolve, resolve); } catch (e) { resolve(); } }
+            // A launch the screen never answers held every request to the bridge from then on: its port is looked for anyway
+            setTimeout(resolve, 5000);
             try {
                 tz.application.launchAppControl(new tz.ApplicationControl("http://tizen.org/appcontrol/operation/service"),
                                                 BRIDGE_ID, resolve, plain);
@@ -839,7 +842,9 @@
         return oldTizen;
     }
     var plainReplyPort = null;
+    var answered = false;                  // the bridge has answered at least once: its answers do come back on this screen
     function onReply(data) {
+        answered = true;
         var m = {};
         for (var i = 0; i < data.length; i++) m[data[i].key] = data[i].value;
         var p = pending[m.id];
@@ -902,12 +907,19 @@
         document.addEventListener("visibilitychange", function () { bridgeFront(!document.hidden); });
         setTimeout(function () { if (!document.hidden) bridgeFront(true); }, 5000);
     }
+    /* Straight to Vetro, without the bridge: a Vetro that takes the connection and says nothing is given 20 s */
+    function direct(path, options) {
+        return new Promise(function (resolve, reject) {
+            setTimeout(function () { reject(new Error(APL.t("Vetro is not responding"))); }, 20000);
+            global.fetch(vetroUrl(path), options).then(resolve, reject);
+        });
+    }
     function vetroGet(path) {
         return bridgeRequest("GET", path, "").then(function (r) {
             if (r.status >= 400) throw new Error("Vetro " + r.status);
             return JSON.parse(r.body);
         }, function () {
-            return global.fetch(vetroUrl(path)).then(function (r) { if (!r.ok) throw new Error("Vetro " + r.status); return r.json(); },
+            return direct(path).then(function (r) { if (!r.ok) throw new Error("Vetro " + r.status); return r.json(); },
                 function () { throw new Error(APL.t("Vetro is not responding")); });
         });
     }
@@ -915,9 +927,17 @@
         var text = JSON.stringify(body);
         return bridgeRequest("POST", path, text).then(function (r) {
             try { return JSON.parse(r.body); } catch (e) { return {}; }
-        }, function () {
+        }, function (e) {
+            /* No answer in time from a bridge that does answer: the order was sent, and most likely carried out
+               (the screen went to sleep on it). Sent again a minute later, it was carried out twice: turned on
+               again, the screen went back to sleep on its own. */
+            if (answered && e && e.message === "timeout") {
+                var late = new Error(APL.t("Vetro is not responding"));
+                late.sent = true;
+                throw late;
+            }
             // Without the bridge: the order still goes to Vetro, with no readable answer
-            return global.fetch(vetroUrl(path), { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body: text })
+            return direct(path, { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain" }, body: text })
                 .then(function () { return { sent: true }; });
         });
     }
