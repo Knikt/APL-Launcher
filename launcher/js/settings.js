@@ -58,14 +58,19 @@
 
     /* A choice's values: a list, or a function for a list that changes (the wallpapers, with the user's own) */
     function optionsOf(item) { return typeof item.options === "function" ? item.options() : item.options; }
+    /* A value that comes from elsewhere (the network's name, a device's, a picture's on a USB stick) is text: read as
+       a page, "Tom <3" lost its end, and a name could run code in a page that gives orders to the screen as root. */
+    function plain(v) { return String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
     function valueHtml(item) {
         switch (item.type) {
-            case "info": return item.get();
+            case "info":
+                var got = item.get();
+                return got && typeof got.then === "function" ? got.then(plain) : plain(got);
             case "toggle": return onOff(sys.pref(item.key));
             case "choice":
                 var v = sys.pref(item.key), options = optionsOf(item);
-                for (var i = 0; i < options.length; i++) if (options[i][0] === v) return options[i][1];
-                return String(v);
+                for (var i = 0; i < options.length; i++) if (options[i][0] === v) return plain(options[i][1]);
+                return plain(v);
             case "volume":
                 var vol = sys.audio.getVolume();
                 return '<span class="srow__bar"><i style="width:' + vol + '%"></i></span>' + vol;
