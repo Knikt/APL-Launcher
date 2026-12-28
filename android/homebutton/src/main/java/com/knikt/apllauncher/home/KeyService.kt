@@ -51,7 +51,8 @@ class KeyService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         homes = Link.otherHomes(this)
-        h.postDelayed(idleCheck, 60 * 1000L)
+        // Android 14 lets an app close only its own processes (tried: "Invalid packageName"): root's job there
+        if (Build.VERSION.SDK_INT < 34) h.postDelayed(idleCheck, 60 * 1000L)
         Link.call(this, "connected")
         Log.i(Link.TAG, "on (other launchers: $homes)")
     }
@@ -181,15 +182,16 @@ class KeyService : AccessibilityService() {
 
     /* ---------- Close Unused Apps ---------- */
     private fun closeIdle() {
-        // Android 14 lets an app close only its own processes (tried: "Invalid packageName"): root's job there
-        val st = Link.state(this)
-        if (Build.VERSION.SDK_INT >= 34 || !st.idleClose) return
         val now = SystemClock.uptimeMillis()
+        val old = leftAt.filter { now - it.value > IDLE_MS && it.key != front && it.key != Link.LAUNCHER && it.key != packageName && !homes.contains(it.key) }.keys
+        // The launcher is asked only when an app has waited long enough, not every minute all day: each time, Android had
+        // to start it again if it had closed it to give the memory to the app in front
+        if (old.isEmpty()) return
+        val st = Link.state(this)
         val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        // (1.3.16) not APL TV with Keep APL TV Open (#88): it comes back at once from the launcher
-        val old = leftAt.filter { now - it.value > IDLE_MS && it.key != front && it.key != Link.LAUNCHER && it.key != packageName && !homes.contains(it.key) &&
-                                  !(st.keepApltv && it.key == Link.APLTV) }.keys
         for (pkg in old) {
+            // (1.3.16) not APL TV with Keep APL TV Open (#88): it comes back at once from the launcher. Asked again in 10 min.
+            if (!st.idleClose || (st.keepApltv && pkg == Link.APLTV)) { leftAt[pkg] = now; continue }
             leftAt.remove(pkg)
             try { am.killBackgroundProcesses(pkg); Log.i(Link.TAG, "closed after 10 min in the background: $pkg") } catch (e: Exception) {}
         }
