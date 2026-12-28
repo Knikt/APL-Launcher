@@ -8,6 +8,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.security.KeyStore
 import java.security.cert.CertificateFactory
@@ -92,7 +93,13 @@ object AerialRelay {
 
     private fun accept(s: ServerSocket) {
         while (true) {
-            val c = try { s.accept() } catch (e: Exception) { return }
+            // A port that no longer answers is opened again the next time the page asks
+            val c = try { s.accept() } catch (e: Exception) {
+                Log.w(TAG, "aerial relay closed: $e")
+                synchronized(this) { if (server === s) server = null }
+                try { s.close() } catch (x: Exception) {}
+                return
+            }
             Thread({ serve(c) }, "aerial-video").apply { isDaemon = true; start() }
         }
     }
@@ -101,8 +108,9 @@ object AerialRelay {
     private fun serve(sock: Socket) {
         sock.use {
             try {
+                it.soTimeout = 20000               // a connection that asks nothing (the player opens some ahead) is not kept
                 val input = BufferedInputStream(it.getInputStream())
-                val lines = readHead(input) ?: return
+                val lines = (try { readHead(input) } catch (e: SocketTimeoutException) { null }) ?: return
                 val first = lines[0].split(" ")
                 val method = first.getOrElse(0) { "" }
                 val target = first.getOrElse(1) { "" }.substringBefore('?')
