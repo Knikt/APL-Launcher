@@ -100,6 +100,7 @@
         try { var v = JSON.parse(global.localStorage.getItem(k) || "null"); return v || fallback; } catch (e) { return fallback; }
     }
     function save(k, v) {
+        if (frozen) return;                         // other settings were just put back: this page has the old ones
         var text = JSON.stringify(v);
         try { global.localStorage.setItem(k, text); } catch (e) {}
         if (!COPY_KEYS.test(k) || COPY_SKIP.test(k)) return;
@@ -156,10 +157,12 @@
             save(k, v);
             n++;
         });
+        frozen = n > 0;                // the page loads again in a moment: an app opened before that would save the old ones
         return n;
     }
     var COPY_REV = "apl.rev";                  // when the settings were last written, in both stores
     var copyDb = null, copyPending = {}, copySeen = {}, copyTimer = null, copyHold = false, copySweepTimer = 0;
+    var frozen = false;                        // settings were put back and the page is about to load again with them
 
     /* The connection is reopened whenever the browser closes it under us (a screen
        that clears its storage, a browser that restarts it): with a cached closed
@@ -264,12 +267,12 @@
     }
     function copyStored() {
         return copyOpen().then(function (db) {
-            return new Promise(function (resolve) {
+            return new Promise(function (resolve, reject) {      // an error is not an empty copy
                 var out = {}, rq;
                 try { rq = db.transaction("kv", "readonly").objectStore("kv").openCursor(); }
-                catch (e) { resolve(out); return; }
+                catch (e) { reject(e); return; }
                 rq.onsuccess = function () { var c = rq.result; if (c) { out[c.key] = c.value; c["continue"](); } else resolve(out); };
-                rq.onerror = function () { resolve(out); };
+                rq.onerror = function () { reject(rq.error || new Error("read")); };
             });
         });
     }
@@ -283,40 +286,37 @@
        the copy is put back and the page loads once more with it. */
     function copyCheck() {
         copyHold = true;
-        var answered = false;
-        function release() {
-            if (answered) return;
-            answered = true;
+        /* Nothing on the Home Screen waits for the copy, so it takes the time it takes. It used to be given three
+           seconds, then what this start had saved went over it: on a screen whose storage came back empty, the
+           defaults over every setting. When it can't be read, it is left as it is for the next start in that case. */
+        function failed() {
+            if (found.missing.length) return;
             copyHold = false;
             copyFlush();
         }
-        /* A storage that never answers must not hold the Home Screen back: after
-           three seconds the copy is left for the next start. */
-        var watchdog = setTimeout(release, 3000);
         try {
             copyStored().then(function (saved) {
-                clearTimeout(watchdog);
-                if (answered) return;               // the start has already gone on without it
-                answered = true;
                 var keys = Object.keys(saved || {}).filter(function (k) {
                     return (COPY_KEYS.test(k) || k === COPY_REV) && typeof saved[k] === "string";
                 });
                 if (!keys.length) { copyHold = false; copySweep(); return; }
-                var there = Number(saved[COPY_REV] || 0), here = 0;
-                try { here = Number(global.localStorage.getItem(COPY_REV) || 0); } catch (e) { here = 0; }
+                var there = Number(saved[COPY_REV] || 0);
                 /* Only what the copy can actually fill: a key this code never wrote
                    there (an older copy) must not reload the page for nothing. */
-                var partial = false;
-                try {
-                    var cur = (load("apl.profiles", {}) || {}).current;
-                    var want = ["apl.prefs", "apl.profiles", cur ? "apl.prefs." + cur : ""];
-                    for (var i = 0; i < want.length; i++) {
-                        if (want[i] && !global.localStorage.getItem(want[i]) && keys.indexOf(want[i]) >= 0) partial = true;
-                    }
-                } catch (e) {}
+                var partial = found.missing.some(function (k) { return keys.indexOf(k) >= 0; });
                 /* A minute of slack: two clocks that disagree must not cause a restore. */
-                var behind = !!there && there > here + 60000;
-                if (!partial && !behind) { copyHold = false; return; }   // nothing to put back: the copy follows a change from here
+                var behind = !!there && there > found.rev + 60000;
+                if (!partial && !behind) {              // nothing to put back: the copy follows a change from here
+                    /* What it holds is known now: only the changes are written, not every value again
+                       (the drawn artwork, 100 KB to 2 MB) at the first change of each start. */
+                    keys.forEach(function (k) {
+                        copySeen[k] = saved[k];
+                        if (copyPending[k] === saved[k]) delete copyPending[k];
+                    });
+                    copyHold = false;
+                    copyFlush();
+                    return;
+                }
                 /* The guard is here to stop a reload loop, not to stop the next
                    restore: it used to live in window.name, which survives every
                    reload in the tab, so one restore in a session turned every
@@ -333,19 +333,33 @@
                 }
                 if (!wrote) { copyHold = false; return; }   // nothing could be written: leave the copy alone
                 try { global.sessionStorage.setItem("apl.copyRestoredAt", String(Date.now())); } catch (e) {}
+                frozen = true;                              // this start's defaults must reach neither of the two
+                copyPending = {};
                 global.location.reload();
-            }, release);
-        } catch (e) { release(); }
+            }, failed);
+        } catch (e) { failed(); }
     }
     /* A screen that is switched off has a moment between the change and the power
        going: the copy is written then, without waiting for its quarter second. */
     if (global.addEventListener) {
-        global.addEventListener("pagehide", function () { copyHold = false; copySweep(); });
-        global.addEventListener("beforeunload", function () { copyHold = false; copySweep(); });
+        global.addEventListener("pagehide", copySweep);
+        global.addEventListener("beforeunload", copySweep);
         global.addEventListener("visibilitychange", function () {
             if (global.document && global.document.hidden) copySweep();
         });
     }
+    /* What the storage held when this start began, looked at before anything is saved: the first writes of a start
+       (the first profile, the tip's count) made an empty or older storage pass for the current one, and the copy,
+       when it answered after them, was left aside and written over with the defaults. */
+    var found = { rev: 0, missing: [] };
+    (function () {
+        try {
+            found.rev = Number(global.localStorage.getItem(COPY_REV) || 0);
+            var cur = (load("apl.profiles", {}) || {}).current;
+            found.missing = ["apl.prefs", "apl.profiles"].concat(cur ? ["apl.prefs." + cur] : [])
+                .filter(function (k) { return !global.localStorage.getItem(k); });
+        } catch (e) {}
+    })();
     var prefs = load("apl.prefs", {});
     var household = load("apl.profiles", null);
     if (!household || !household.list || !household.list.length) {
