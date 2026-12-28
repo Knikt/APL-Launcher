@@ -86,6 +86,7 @@ namespace APL
 
         private async void Poll()
         {
+            if (!On) { source = -1; return; }        // nothing to apply or to learn: the source is not asked for
             if (busy || front != Viewer) return;
             busy = true;
             try
