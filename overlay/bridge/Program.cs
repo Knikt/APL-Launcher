@@ -291,20 +291,34 @@ namespace APL.Bridge
             {
                 TcpClient client;
                 try { client = await listener.AcceptTcpClientAsync(); }
-                catch (Exception) { return; }
+                catch (Exception ex)
+                {
+                    // Nobody listens any more: opened again the next time the launcher asks
+                    Note("aerial relay stopped: " + ex.Message);
+                    lock (aerialLock) if (aerialListener == listener) aerialListener = null;
+                    try { listener.Stop(); } catch (Exception) { }
+                    return;
+                }
                 _ = Task.Run(() => ServeAerial(client));
             }
         }
 
-        /// <summary>One request from the screen's player: Apple's answer passed on as it comes, then the connection closed.</summary>
+        private static readonly TimeSpan AerialAsk = TimeSpan.FromSeconds(20), AerialSilence = TimeSpan.FromSeconds(30);
+
+        /// <summary>One request from the screen's player: Apple's answer passed on as it comes, then the connection closed.
+        /// Closed too when Apple goes silent (the Wi-Fi lost): the player then goes on to something else, and nothing
+        /// stays behind. The player itself may take its time, it stops reading while its video is paused.</summary>
         internal static async Task ServeAerial(TcpClient client)
         {
             using (client)
+            using (var wait = new CancellationTokenSource())
             {
                 try
                 {
                     var stream = client.GetStream();
-                    string head = await ReadHead(stream);
+                    string head;
+                    using (var ask = new CancellationTokenSource(AerialAsk))
+                    using (ask.Token.Register(() => client.Dispose())) head = await ReadHead(stream);
                     if (head == null) return;
                     var lines = head.Split("\r\n");
                     var first = lines[0].Split(' ');
@@ -320,8 +334,10 @@ namespace APL.Bridge
                     using (var req = new HttpRequestMessage(method == "HEAD" ? HttpMethod.Head : HttpMethod.Get, "https://sylvan.apple.com/" + m.Groups[1].Value))
                     {
                         if (!string.IsNullOrEmpty(range)) req.Headers.TryAddWithoutValidation("Range", range);
-                        using (var resp = await aerialClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead))
+                        wait.CancelAfter(AerialAsk);
+                        using (var resp = await aerialClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, wait.Token))
                         {
+                            wait.CancelAfter(Timeout.InfiniteTimeSpan);
                             var h = new StringBuilder();
                             h.Append("HTTP/1.1 ").Append((int)resp.StatusCode).Append(' ').Append(resp.ReasonPhrase ?? "OK").Append("\r\n");
                             var c = resp.Content.Headers;
@@ -331,7 +347,18 @@ namespace APL.Bridge
                             h.Append("Accept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
                             await WriteAscii(stream, h.ToString());
                             if (method == "GET")
-                                using (var body = await resp.Content.ReadAsStreamAsync()) await body.CopyToAsync(stream);
+                                using (var body = await resp.Content.ReadAsStreamAsync())
+                                {
+                                    var buf = new byte[81920];
+                                    while (true)
+                                    {
+                                        wait.CancelAfter(AerialSilence);
+                                        int n = await body.ReadAsync(buf, 0, buf.Length, wait.Token);
+                                        wait.CancelAfter(Timeout.InfiniteTimeSpan);
+                                        if (n <= 0) break;
+                                        await stream.WriteAsync(buf, 0, n);
+                                    }
+                                }
                         }
                     }
                 }
