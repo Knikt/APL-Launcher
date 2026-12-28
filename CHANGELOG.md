@@ -1,5 +1,53 @@
 # Changelog
 
+## Next version
+A full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, plus contributions from klaganowski and fofmbarros.
+
+**Home Screen**
+- **Home closes everything.** An open folder and the choice of an icon, an avatar or a city stayed on screen with the remote still on them.
+- **One picture per step along the dock** instead of two, and a picture still loading for the app just left no longer lands behind the next one.
+- **Moving an app** takes about a third of the work at each press, and the app keeps its new place when the list is read again meanwhile.
+- **Search and large folders** slide up with the focus, which went below the screen after the third or fourth row.
+- **Folders kept** (klaganowski, #92). Reset Home Screen and a profile change no longer lose a folder made since the start, and a renamed folder shows its name at once.
+- **Automatic theme by the sun where the screen is** (klaganowski, #92), no longer the sun of Paris. In Edit, up and down move an app by one row with 5 or 7 apps per row too.
+- **Samsung's keyboard:** Done works when renaming a folder or a profile.
+- **The apps stay** when the TV fails to give its list after an installation. The preview's demo apps replaced them.
+- **Sources:** a satellite box, a list of devices that scrolls (klaganowski, #91), and Back returns to the input the list was opened on.
+
+**Pictures, trailers and screen saver**
+- **Less memory over days.** The pictures of the Top Shelf were never given back while the launcher ran: 180 held after 20 simulated days, now 3.
+- **Trailers stop at once** when a panel or the screen saver opens (#68). YouTube's "Video unavailable" and end screen no longer stay on the wall.
+- **Screen saver and video wallpaper:** a network cut no longer leaves a frozen picture. After 30 seconds another video or the artwork takes over.
+- **Fewer requests.** A service with nothing to show is no longer asked again at every visit, title logos are kept 30 days, and a server that does not answer is given up after 20 seconds.
+- **App icons** come from the App Store of the screen's country, no longer France's only, and an app first seen without a network gets its icon at the next start.
+- **Home app:** the focus stays on its accessory, three quick presses count as three, new rooms appear, and the connection comes back after a cut.
+
+**Settings and updates**
+- **Settings are no longer lost** when a TV cut at the wall comes back with an empty storage and a slow database, or when its storage is full: what the launcher can make again leaves first, only as much as needed.
+- **Updates:** a connection cut in the middle of a check no longer stops the updates until a restart, a waiting version is downloaded once, and the restart waits for From Your Phone, a question, the Home app or a trailer to end.
+- **Names of Wi-Fi networks and Bluetooth devices are shown as plain text.** They were read as HTML, so a name could run code in the launcher.
+- **LG:** the volume, the inputs, the list of apps and the power button work again after the TV closed its remote-control connection in standby.
+- **Samsung:** putting the screen to sleep from the launcher is no longer sent twice when the answer is lost.
+- **Samsung Services:** a blocked group can always be brought back. **Malay:** 142 more texts.
+- **Start-up:** only the language in use is loaded, and a downloaded version gives back 3 MB of memory once started (after APL Launcher Setup installs the launcher again).
+
+**APL Overlay (Samsung)**
+- **Home after a wake** answers in seconds while Vetro is not ready to run commands yet, instead of three quarters of a minute, and also after the TV's clock was set back.
+- **Far fewer requests:** a refused brightness no longer repeats without end, the microphone key starts 6 small programs instead of 24, and inputs are not watched when Game Mode per Input is off.
+- **Alexa plugs** are found when the TV started without a network. A stuck arrow key is released even if Vetro misses the first question.
+
+**Android**
+- **Fire TV:** Android Settings opens Amazon's own settings page instead of a black screen (#96).
+- **On waking**, the App Switcher no longer opens by itself (fofmbarros, #97).
+- **Control Center over an app** opens at once again after Do Not Disturb or the Sleep Timer was changed in it.
+- **The launcher stays** when Android takes back the memory of its page. The Home Button module no longer wakes the launcher every minute.
+- **From Your Phone** closes at its time limit.
+
+**APL Launcher Setup**
+- **LG:** Setup no longer says Installed when the TV's installer did not finish.
+- **Restore** after two Optimize runs goes back to how the screen was before the first one, and keeps what was chosen since.
+- **Errors** are one plain sentence, and downloads no longer wait for PowerShell's progress bar.
+
 ## 1.4.3
 - **The right time on Samsung TVs that give their apps another time zone** (Reddit). On some Samsung TVs the apps get a time an hour off the TV's own clock: the Home Screen clock, Control Center, the screen saver and the day and night looks were an hour off. The launcher now reads the TV's own clock and uses it when the two clearly disagree, and changes nothing on a TV whose time is right. Settings > General & Privacy > Clock sets the time by hand on any screen: each choice shows the time it gives, and Automatic goes back.
 
