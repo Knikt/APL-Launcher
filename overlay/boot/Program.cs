@@ -46,7 +46,10 @@ namespace APL.Boot
         private DateTime started;
         private int launches, inFront, elsewhere;
         private string lastSeen = null;
-        private int done, ticking;
+        private int done;
+        private const int StuckMs = 20000;        // a beat still not over after this: the next one goes on without it
+        private readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        private long ticking;                     // when the beat at work began, 0 when there is none
         private bool startApltv, apltvAsked;
         private int sinceAsked;
 
@@ -65,8 +68,9 @@ namespace APL.Boot
         private void Tick(object state)
         {
             // A launch request can take several seconds while the screen starts, and the timer goes on: one at a time,
-            // the launcher was asked for again by each beat meanwhile
-            if (done != 0 || Interlocked.Exchange(ref ticking, 1) != 0) return;
+            // the launcher was asked for again by each beat meanwhile. A request that never comes back does not end it all.
+            long now = clock.ElapsedMilliseconds + 1, busy = Volatile.Read(ref ticking);
+            if (done != 0 || busy != 0 && now - busy < StuckMs || Interlocked.CompareExchange(ref ticking, now, busy) != busy) return;
             try
             {
                 string fg = Foreground();
@@ -108,7 +112,7 @@ namespace APL.Boot
                 }
             }
             catch (Exception ex) { Note("tick: " + ex.Message); }
-            finally { Volatile.Write(ref ticking, 0); }
+            finally { Interlocked.CompareExchange(ref ticking, 0, now); }
         }
 
         private void OpenApltv()
