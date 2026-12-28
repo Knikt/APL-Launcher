@@ -130,23 +130,25 @@ namespace APL
                 }
                 string text = Encoding.UTF8.GetString(all.ToArray());
                 int split = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+                // Pairing asked for on the screen's network address: not one to stay on after a slow answer elsewhere
+                if (at != 0 && split > 12 && text.Substring(8, 4) == " 401") Interlocked.CompareExchange(ref hostIndex, 0, at);
                 return split < 0 ? "" : text.Substring(split + 4);
             }
         }
 
         /// <summary>Runs a shell command as root and returns its output. No backslashes: Vetro doubles them.</summary>
-        public static Task<string> Exec(string command) { return Run(command, false); }
+        public static Task<string> Exec(string command, int limitMs = 45000) { return Run(command, false, limitMs); }
 
         /// <summary>
         /// Like Exec, but fails when Vetro did not run the command at all: in the minute after a full start its
         /// root agent is not connected yet, and it answers { "ok": false } with no exit code (a command that ran
         /// and failed has one).
         /// </summary>
-        public static Task<string> ExecWhenReady(string command) { return Run(command, true); }
+        public static Task<string> ExecWhenReady(string command, int limitMs = 45000) { return Run(command, true, limitMs); }
 
-        private static async Task<string> Run(string command, bool mustRun)
+        private static async Task<string> Run(string command, bool mustRun, int limitMs)
         {
-            string answer = await Request("POST", "/exec", "{\"cmd\":" + JsonSerializer.Serialize(command) + "}");
+            string answer = await Request("POST", "/exec", "{\"cmd\":" + JsonSerializer.Serialize(command) + "}", limitMs);
             using (JsonDocument doc = JsonDocument.Parse(answer))
             {
                 JsonElement root = doc.RootElement, value;
