@@ -2,5 +2,5 @@
 <resources>
     <string name="home_service_name">Bouton Accueil d\'APL Launcher</string>
     <string name="home_service_summary">Accueil ouvre APL Launcher</string>
-    <string name="home_service_description">Fait ouvrir APL Launcher au bouton Accueil de la télécommande, et son Centre de contrôle quand Accueil reste appuyé. La mise en veille et le minuteur de veille s\'en servent aussi pour éteindre l\'appareil. Il ne regarde que le bouton Accueil et laisse les autres tranquilles. Il ne lit pas ce qui est à l\'écran, ne garde rien et n\'envoie rien.</string>
+    <string name="home_service_description">Fait ouvrir APL Launcher au bouton Accueil de la télécommande, et son Centre de contrôle quand Accueil reste appuyé. La mise en veille et la Minuterie s\'en servent aussi pour éteindre l\'appareil. Il ne regarde que le bouton Accueil et laisse les autres tranquilles. Il ne lit pas ce qui est à l\'écran, ne garde rien et n\'envoie rien.</string>
 </resources>

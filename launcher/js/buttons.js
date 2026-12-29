@@ -515,7 +515,7 @@
         if (P() && P().knowsFront && !P().knowsFront()) list.splice(1, 1);
         inputs().forEach(function (i) { list.push(["source:" + i.id, i.name + (i.name === i.port ? "" : " (" + i.port + ")")]); });
         ((APL.allApps && APL.allApps()) || []).forEach(function (a) {
-            if (!a.folder && !a.virtual && !/^(APLTVMedia\.TV|com\.knikt\.apltv)$/.test(a.id)) list.push(["app:" + a.id, a.name]);
+            if (!a.folder && !a.virtual && !/^(APLTVMedia\.TV|com\.(knikt|aplsuite)\.apltv)$/.test(a.id)) list.push(["app:" + a.id, a.name]);
         });
         if (!list.some(function (o) { return o[0] === now; })) list.push([now, labelOf(String(now))]);     // deleted since: still readable
         return list;

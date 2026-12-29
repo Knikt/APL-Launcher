@@ -22,13 +22,14 @@ object Variant {
     }
 
     /* The Home button (HomeKeyService.kt) does nothing before "agree", said on the launcher's own page. "off" takes
-       it back and turns the service off. "service": Android has it on, whatever was said. */
+       it back and turns the service off. "service": Android has it on, whatever was said.
+       "forget:<app>": off the App Switcher's list. */
     fun agreed(ctx: Context) = Bridge.prefs(ctx).getString(AGREED, "") == "1"
     fun ask(ctx: Context, what: String): Boolean = when (what) {
         "agree" -> { Bridge.prefs(ctx).edit().putString(AGREED, "1").apply(); true }
         "off" -> { Bridge.prefs(ctx).edit().remove(AGREED).apply(); HomeKeyService.instance?.let { s -> Web.onMain { s.disableSelf() }; true } ?: false }
         "service" -> HomeButton.listed(ctx)
-        else -> false
+        else -> what.startsWith("forget:") && HomeButton.forget(what.substring(7))
     }
 
     fun usageAccess(@Suppress("UNUSED_PARAMETER") ctx: Context) = false

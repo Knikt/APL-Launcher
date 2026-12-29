@@ -508,6 +508,7 @@
     /* Music: Top albums in the screen's country, live (Apple's official feed, no key). */
     var MUSIC_KEYS = { applemusic: 1, spotify: 1, deezer: 1, amazonmusic: 1, youtubemusic: 1, tidal: 1, qobuz: 1 };
     function appleCharts() {
+        if (global.APL_STORE) return Promise.resolve([]);            // (2.1) a store's package: nothing asked of Apple
         var path = "/api/v2/" + REGION.toLowerCase() + "/music/most-played/12/albums.json";
         return getJson("https://rss.marketingtools.apple.com" + path)
             .catch(function () { return getJson("https://rss.applemarketingtools.com" + path); })

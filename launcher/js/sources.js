@@ -115,6 +115,7 @@
     }
 
     function extras() {
+        if (global.APL_STORE) return [];             // (2.1) a store's package on Android: no AirPlay there
         return [
             { name: "AirPlay", sub: "iPhone, iPad, Mac", icon: "airplay",
               run: function () { if (APL.controlCenter && APL.controlCenter.openAirPlay) APL.controlCenter.openAirPlay(); } }

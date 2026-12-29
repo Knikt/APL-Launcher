@@ -29,6 +29,8 @@ object HomeButton {
         if (p.getString("startApp", "") == "last") p.edit().putString("lastApp", pkg).apply()
     }
 
+    fun forget(pkg: String): Boolean = synchronized(opened) { opened.remove(pkg) }
+
     fun installed(@Suppress("UNUSED_PARAMETER") ctx: Context) = true
     fun knowsButtons(@Suppress("UNUSED_PARAMETER") ctx: Context) = false
     fun oldServiceWasOn(@Suppress("UNUSED_PARAMETER") ctx: Context) = false
