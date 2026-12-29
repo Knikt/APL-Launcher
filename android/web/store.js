@@ -43,14 +43,15 @@
         /* ---------- the Home button ----------
            Google Play: before Android's own page, and apart from everything else, the app says which data the service gets
            and what is done with it, and waits for a yes. Back, Home or "Not Now" is a no. */
-        function needsService() { return T("Turn on the Home Button service first (Settings › Android TV)."); }
+        function here(text) { return fresh().googleTv ? text.replace("Android TV", "Google TV") : text; }        // the name of the page of Settings (menu)
+        function needsService() { return here(T("Turn on the Home Button service first (Settings › Android TV).")); }
         function homePage(done) {
             var i = fresh(), on = ask("service"), box = el("div", "store"), kept = !i.defaultHome && (i.homeBlocked || i.chosenHome);
             [kept ? T("This device keeps the Home button for its own home screen. APL Launcher can answer it instead, with Android's Accessibility service.")
                   : T("With Android's Accessibility service, APL Launcher can answer the remote's Home button in any app, and turn the device off when you ask for it."),
              T("The service receives the buttons you press on the remote. It acts on the Home button only: press it for APL Launcher, hold it for the Control Center. The other buttons go on to your apps, untouched. Sleep and the Sleep Timer use the service too, to turn the device off."),
              T("It cannot read what is on the screen or what you type. The buttons you press are not kept, not sent and not shared with anyone.")]
-                .concat(on ? [] : [T("If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV.")])
+                .concat(on ? [] : [here(T("If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV."))])
                 .forEach(function (t, n) { box.appendChild(el("p", "store__text" + (n === 3 ? " store__text--next" : ""), t)); });
             APL.pin.sheet({
                 title: kept ? T("Let the Home Button Open APL Launcher?") : T("Use the Home Button Service?"), node: box,

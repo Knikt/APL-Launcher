@@ -136,9 +136,9 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 
 ## APL Launcher from Google Play
 
-On Android TV and Google TV, APL Launcher is on Google Play too, as an app of its own next to the one from GitHub.
+For Android TV and Google TV. It is an app of its own, next to the one from GitHub.
 
-- **Home button:** at the first start it asks to become your Home Screen. If your device keeps the Home button for its own home screen, a page explains the Home Button service and waits for your answer. Agree, then turn on *APL Launcher Home button* in Android's Accessibility settings. *Settings › Android TV › Home Button Service* turns it off.
+- **Home button:** at the first start it asks to become your Home Screen. If your device keeps the Home button for its own home screen, a page explains the Home Button service and waits for your answer. Agree, then turn on *APL Launcher Home button* in Android's Accessibility settings. *Settings › Android TV* (*Google TV* on a Google TV) *› Home Button Service* turns it off.
 - **Control Center over apps:** *Settings › Android TV › Over Apps*, then allow APL Launcher in Android's list. Then hold Home in any app.
 - **Sleep and the Sleep Timer** need the Home Button service.
 - **Updates** come from Google Play.
