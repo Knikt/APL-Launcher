@@ -85,6 +85,7 @@ namespace APL
             int was = lastState;
             lastState = now;
             HomeAlerts.Follow();                                                 // (2.0) nothing listens while the screen sleeps
+            TvAlerts.Follow();
             if (now >= 3 && was < 3)
             {
                 sawSleep = true;

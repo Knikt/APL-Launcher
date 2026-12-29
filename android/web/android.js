@@ -1398,6 +1398,11 @@
         allowed: function () { return !!fresh().overlayAllowed; },
         ask: function () { B.openSettings("overlay"); }
     });
+    /* (2.0) APL TV's (alerts.js), the same way */
+    if (APL.alerts && B.bubble && B.appAsk && !OVERLAY) APL.alerts.attach({
+        over: function (a) { B.bubble(JSON.stringify(a)); },
+        allowed: function () { return !!fresh().overlayAllowed; }
+    });
 
     /* ---------- the Control Center over the apps (cc.html) ---------- */
     if (OVERLAY) {

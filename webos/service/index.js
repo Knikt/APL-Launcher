@@ -60,7 +60,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on())) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on()) || (tvAlerts && tvAlerts.busy())) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -759,6 +759,29 @@ var alerts = service.register("homeAlerts", guard(function (message) {
     followAlerts();
 }));
 alerts.on("cancel", function (message) { delete alertPages[message.uniqueToken]; delete listeners[message.uniqueToken]; followAlerts(); maybeSleep(); });
+
+/* ---------- APL TV's alerts (2.0): tvalerts.js ----------
+   The page gives the plan and holds the subscription while it is on screen, as for Home Alerts. Without a plan it asks
+   what was told since. */
+var alertsHere = {}, tvAlerts = require("./tvalerts.js").create({
+    toast: function (text) { if (!key) return false; toastOver(text, ""); },
+    // rooted, the TV says which app is in front; otherwise APL TV says it itself
+    apltv: function (done) { if (ROOT && frontApp) done(frontApp === APLTV); else readLink(function (o) { done(!!(o && o.front)); }); },
+    changed: function () { maybeSleep(); }
+});
+var tellTv = service.register("tvAlerts", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (message.isSubscription) { alertsHere[t] = true; listeners[t] = message; stayAwake(); }
+    if (message.isSubscription || p.plan === undefined) tvAlerts.listen(false);         // the page is on screen: it speaks
+    if (p.plan !== undefined) tvAlerts.plan(p.plan);
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription, told: tvAlerts.told() });
+}));
+tellTv.on("cancel", function (message) {
+    delete alertsHere[message.uniqueToken];
+    delete listeners[message.uniqueToken];
+    // the page gives a new plan with a new subscription: only a page that has gone leaves the word to this service
+    setTimeout(function () { var gone = !Object.keys(alertsHere).length; if (gone) stayAwake(); tvAlerts.listen(gone); maybeSleep(); }, 500);
+});
 
 /* (2.0) Today: a calendar or a news feed the page may not read itself, text.js */
 var webText = require("./text.js");

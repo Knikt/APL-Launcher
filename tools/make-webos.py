@@ -125,7 +125,7 @@ appinfo = {
 json.dump(appinfo, open(os.path.join(app_dir, "appinfo.json"), "w", encoding="utf-8", newline="\n"), indent=2)
 
 # ---- the helper service
-for f in ("index.js", "ssap.js", "choices.js", "aerial.js", "phone.js", "text.js", "time.js", "ws.js", "phonemusic.js", "homealerts.js"):   # choices.js: Guide and At Power-On (2.0); aerial.js: Apple's Aerial videos (#72, #77); phone.js: From Your Phone (1.3.16); text.js: Today (2.0); time.js: screen time (2.0); ws.js, phonemusic.js: Phone Music (2.0); homealerts.js: Home Alerts (2.0)
+for f in ("index.js", "ssap.js", "choices.js", "aerial.js", "phone.js", "text.js", "time.js", "ws.js", "phonemusic.js", "homealerts.js", "tvalerts.js"):   # choices.js: Guide and At Power-On (2.0); aerial.js: Apple's Aerial videos (#72, #77); phone.js: From Your Phone (1.3.16); text.js: Today (2.0); time.js: screen time (2.0); ws.js, phonemusic.js: Phone Music (2.0); homealerts.js: Home Alerts (2.0); tvalerts.js: APL TV's alerts (2.0)
     shutil.copy2(os.path.join(ROOT, "webos", "service", f), os.path.join(svc_dir, f))
 shutil.copy2(os.path.join(L, "js", "alertrules.js"), os.path.join(svc_dir, "alertrules.js"))      # the page's own rules (homealerts.js)
 json.dump({"name": SERVICE_ID, "version": version, "main": "index.js", "description": "APL Launcher helper"},
