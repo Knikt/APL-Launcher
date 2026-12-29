@@ -20,7 +20,7 @@ import org.json.JSONObject
 
 /* (2.1) Quiet Hours (launcher/js/quiethours.js): between two hours the volume stays under a limit, whatever is in front.
    The page gives the hours, the limit and the sentences; the rules are in QuietRules.kt. The volume is followed only
-   while Quiet Hours is on, by what Android says of its own settings (a ContentObserver), and an alarm wakes this part at
+   while Quiet Hours is on, by what Android says of its own settings (a ContentObserver) and of the sound, and an alarm wakes this part at
    the start of the quiet hours when Android has closed the app meanwhile. The word goes to the launcher's page when it is
    in front, else over the app (Island.kt), else it is a plain toast. Nothing runs with the screen off. */
 object QuietHours {
@@ -86,6 +86,8 @@ object QuietHours {
     private val again = Runnable { look() }
     private val observer = object : ContentObserver(h) { override fun onChange(self: Boolean) { heard() } }
     private val receiver = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { look() } }
+    /* Android tells an app that is not in front of its settings 10 s late (measured on Android 14): the sound's own word comes at once */
+    private val loud = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { heard() } }
     private fun follow() {
         val a = app ?: return
         stopGlide()
@@ -98,7 +100,8 @@ object QuietHours {
                     // Android writes each volume in its settings, one per output (volume_music_hdmi…)
                     a.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
                     a.registerReceiver(receiver, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED) })
-                } else { a.contentResolver.unregisterContentObserver(observer); a.unregisterReceiver(receiver) }
+                    a.registerReceiver(loud, IntentFilter("android.media.VOLUME_CHANGED_ACTION"))
+                } else { a.contentResolver.unregisterContentObserver(observer); a.unregisterReceiver(receiver); a.unregisterReceiver(loud) }
             } catch (e: Exception) { Log.w(Web.TAG, "quiet hours: $e") }
         }
         if (on) look() else alarm(a, 0)
