@@ -19,6 +19,9 @@
 }
 .today.is-open { pointer-events: auto; }
 .has-today .home, .has-today .shelfinfo, .has-today .status, .has-today .hint, .has-today .search-hint { opacity: 0; }
+/* An app without artwork has its name in large at the centre: the column came to touch it. It moves to the middle of what is left */
+.brandcard { transition: transform 260ms var(--spring, ease); }
+.has-today .brandcard { transform: translateX(290px) scale(0.8); }
 /* The Control Center's shade, from the left; a page opened has a whole one, over the picture blurred once by launcher.js */
 .today__dim, .today__back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 220ms ease; will-change: opacity; }
 .today__dim { background: linear-gradient(90deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.38) 45%, rgba(0,0,0,0.25) 100%); }
