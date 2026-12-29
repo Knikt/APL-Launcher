@@ -96,16 +96,16 @@
        two evenings, and two screens through the server, ask the same thing. */
     var STEPS = [20, 30, 45, 60, 75, 90, 105, 120, 150, 180, 240];
     function lasting(app, type, c, page) {
-        var most = STEPS.filter(function (s) { return s >= c.m; })[0] || EVENING, least, key, q;
+        var most = STEPS.filter(function (s) { return s >= c.m; })[0] || EVENING, least, key, q, kid = c.under === 1 ? 7 : c.kid;       // 1: Google Play's package, for everybody only
         if (type === "tv") { most = Math.min(most, 75); least = most <= 30 ? 15 : most <= 45 ? 20 : 35; }
         else least = most >= 120 ? 80 : most >= 90 ? 60 : 40;
-        key = [type, L.providerOf(app), least, most, c.kid, page].join("|");
+        key = [type, L.providerOf(app), least, most, kid, page].join("|");
         if (kept().lists[key]) return Promise.resolve(st.lists[key]);
         q = [lang(), "watch_region=" + L.region(), "with_watch_providers=" + encodeURIComponent(L.providerOf(app)), "with_watch_monetization_types=" + encodeURIComponent("flatrate|free|ads"),
              "with_runtime.gte=" + least, "with_runtime.lte=" + most, "vote_count.gte=20", "include_adult=false", "sort_by=popularity.desc", "page=" + page];
         // A child: the few titles for that age, instead of asking the age of everybody's favorites one by one
-        if (c.kid && type === "movie") q.push("certification_country=US", "certification.lte=" + (c.kid === 7 ? "G" : c.kid === 12 ? "PG" : "PG-13"));
-        if (c.kid && c.kid < 15) q.push("with_genres=" + encodeURIComponent(type === "tv" ? "16|10751|10762" : "16|10751"));
+        if (kid && type === "movie") q.push("certification_country=US", "certification.lte=" + (kid === 7 ? "G" : kid === 12 ? "PG" : "PG-13"));
+        if (kid && kid < 15) q.push("with_genres=" + encodeURIComponent(type === "tv" ? "16|10751|10762" : "16|10751"));
         return ask("/discover/" + type, q.join("&")).then(function (j) {
             st.lists[key] = (j.results || []).filter(function (r) { return r && r.id && r.backdrop_path && !r.adult && (r.title || r.name); }).map(function (r) {
                 return [r.id, String(r.title || r.name).slice(0, 120), String(r.release_date || r.first_air_date || "").slice(0, 4), r.backdrop_path];
@@ -158,7 +158,7 @@
         refused().forEach(function (k) { no[k] = 1; });
         // A kids profile whose time is nearly over (screentime.js): not a film that would be cut
         var left = kid && APL.screenTime && APL.screenTime.left ? APL.screenTime.left() / 60 : Infinity;
-        return { m: Math.min(m, Math.floor(left)), kid: kid, under: kid ? kid + 1 : L.under(), no: no, taken: {}, names: {}, fail: 0, any: false,
+        return { m: Math.min(m, Math.floor(left)), kid: kid, under: kid ? Math.min(kid + 1, L.under() || 99) : L.under(), no: no, taken: {}, names: {}, fail: 0, any: false,
                  lately: function (k) { return shown[k] !== undefined && day - shown[k] < WEEK && day >= shown[k]; } };
     }
     function free(c, key) { return !c.no[key] && !passed[key] && !c.taken[key]; }

@@ -646,7 +646,7 @@
        KeysReceiver.kt), typed in Settings › Appearance › Top Shelf › Online Services or sent by APL Launcher
        Setup over adb. liveshelf.js and autoart.js read the same window.APL_KEYS object: filled in place here,
        before launcher.js starts. A key kept by the app wins over the one in the package (your own build). */
-    var KEY_NAMES = ["tmdb", "youtube", "fanart"];
+    var KEY_NAMES = global.APL_STORE ? ["tmdb", "fanart"] : ["tmdb", "youtube", "fanart"];      // a store's package shows nobody's videos
     var KEYS = global.APL_KEYS = global.APL_KEYS || {};
     var builtIn = {};
     KEY_NAMES.forEach(function (n) { builtIn[n] = KEYS[n] || ""; });

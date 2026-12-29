@@ -120,6 +120,9 @@
         upnext: { icon: "playNext", wide: true, name: function () { return t("Up Next"); }, src: null },
         subs: { icon: "card", wide: true, name: function () { return t("My Subscriptions"); } }              // (2.1) subscriptions.js
     };
+    /* A store's package is for all ages, and the news of the day is not: no headlines there */
+    var NEWS = !global.APL_STORE;
+    if (!NEWS) { delete W.news; ALL = ALL.filter(function (id) { return id !== "news"; }); }
 
     /* ---- Home Assistant ---- */
     var ha = global.CleanFrameHA;
@@ -179,7 +182,7 @@
 
     /* ---- which cards ---- */
     /* Three rows, so that the first look is a calm one */
-    function firstCards() { return ["clock", "weather", "calendar", haReady() ? "home" : "news"]; }
+    function firstCards() { return ["clock", "weather", "calendar", haReady() ? "home" : NEWS ? "news" : "upnext"]; }
     function chosen() {
         var c = sys.pref("todayCards");
         c = Array.isArray(c) ? c : firstCards();
@@ -1009,7 +1012,7 @@
         return menuOf(t("Today View"), "today", [
             tree ? { type: "toggle", label: t("Today View"), key: "todayView", desc: t("On, ◀ from the first app of the Home Screen brings your widgets, as on an iPhone. Back closes them.") } : null,
             menuOf(t("Widgets"), "grid", widgetsRows(), t("What it shows. Hold OK on a widget to move it.")),
-            calendarsPage(), sportsPage(), newsPage(), haReady() ? homePage() : null
+            calendarsPage(), sportsPage(), NEWS ? newsPage() : null, haReady() ? homePage() : null
         ], t("The iPhone's Today View: weather, calendar, matches, headlines and your home, left of the Home Screen."));
     }
 
@@ -1019,13 +1022,13 @@
             return '<section id="cal"><h2>' + esc(t("Calendar")) + "</h2><p>" + esc(t("The private iCal address of a calendar, shown in Today View.")) + "</p><p>" +
                 "<b>Google</b>" + colon() + esc(t("on a computer, Settings, your calendar, “Secret address in iCal format”.")) + "<br><b>iCloud</b>" + colon() + esc(t("Calendar app, the calendar's (i), Public Calendar, Share Link.")) +
                 "<br><b>Outlook</b>" + colon() + esc(t("Settings, Shared calendars, Publish a calendar, the ICS link.")) + "</p>" +
-                field("calUrl", t("iCal Address"), "url", "", "https://….ics") + '<button id="calSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="calSt"></div></section>' +
+                field("calUrl", t("iCal Address"), "url", "", "https://….ics") + '<button id="calSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="calSt"></div></section>' + (!NEWS ? "" :
                 '<section id="feed"><h2>' + esc(t("Headlines")) + "</h2><p>" + esc(t("The RSS or Atom address of a site, for the headlines in Today View.")) + "</p>" +
-                field("feedUrl", t("Address"), "url", "", "https://…/rss.xml") + '<button id="feedSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="feedSt"></div></section>';
+                field("feedUrl", t("Address"), "url", "", "https://…/rss.xml") + '<button id="feedSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="feedSt"></div></section>');
         },
-        script: "['cal','feed'].forEach(function(k){$(k+'Send').onclick=function(){var u=$(k+'Url').value.trim();if(!u){say(k+'St',X.texts.empty,true);return;}send({type:k,url:u},k+'St');};});",
+        script: "['cal'" + (NEWS ? ",'feed'" : "") + "].forEach(function(k){$(k+'Send').onclick=function(){var u=$(k+'Url').value.trim();if(!u){say(k+'St',X.texts.empty,true);return;}send({type:k,url:u},k+'St');};});",
         handle: function (o, say) {
-            if (o.type !== "cal" && o.type !== "feed") return false;
+            if (o.type !== "cal" && (o.type !== "feed" || !NEWS)) return false;
             var cal = o.type === "cal", id = cal ? "calendar" : "news";
             say(cal ? t("Reading the calendar…") : t("Reading the headlines…"));
             (cal ? D.calendar.add(String(o.url || "")) : D.news.setOwn(String(o.url || ""))).then(function (r) {

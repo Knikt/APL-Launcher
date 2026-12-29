@@ -105,12 +105,6 @@
         }, function () { return null; });
     }
 
-    /* A store's package is for all ages: no trailer of a film that is not, or that nobody rated */
-    function allowed(found) {
-        if (!global.APL_STORE) return Promise.resolve(true);
-        return APL.live.learnTid({ tid: found.id, type: found.kind }).then(function (age) { return age >= 0 && age < 10; }, function () { return false; });
-    }
-
     function findKey(found) {
         /* The screen's language first (an Italian trailer on an Italian screen, #56), then English */
         var mine = String(APL.contentLang || "en");
@@ -156,7 +150,7 @@
         if (has(resolving, key)) { resolving[key].push(cb); return; }
         var waiters = resolving[key] = [cb];
         findId(pick).then(function (found) {
-            return found ? allowed(found).then(function (ok) { return ok ? findKey(found) : null; }) : null;
+            return found ? findKey(found) : null;
         }).then(function (id) {
             return length(id).then(function (secs) {
                 return { key: id || "", secs: secs || 0 };

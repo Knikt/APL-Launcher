@@ -424,6 +424,9 @@
        trending in France is full of music videos whose thumbnails were not for a living room. LG keeps its
        stricter rule (all ages, under 10) at all times. */
     function family() { return ALL_AGES || APL.sys.pref("shelfFamily") !== false; }
+    /* Google Play's package says in its content rating that nothing violent comes from the launcher itself: only what every
+       one of those countries rates for everybody (G, U, Tous publics, FSK 0), and no video of anyone (publicSource). */
+    var AGE_LIMIT = global.APL_STORE ? 1 : ALL_AGES ? 10 : 16;
     var AGES = { G: 0, U: 0, TP: 0, AL: 0, KT: 0, T: 0, L: 0, APTA: 0, A: 0, "TV-Y": 0, "TV-G": 0, C: 0,
                  PG: 8, "TV-Y7": 7, C8: 8, "TV-PG": 10, "PG-13": 13, "TV-14": 14, "14A": 14, "12A": 12, R: 17, "TV-MA": 17,
                  "NC-17": 18, "18A": 18, R18: 18, X: 18, VM14: 14, VM18: 18 };
@@ -438,10 +441,10 @@
     function ratingPath(r) { return r._kind === "tv" ? "/tv/" + r.id + "/content_ratings" : "/movie/" + r.id + "/release_dates"; }
     function ageOk(r) {
         if (r.adult) return Promise.resolve(false);
-        var key = "a" + (ALL_AGES ? "10" : "16") + ratingPath(r), known = factGet(key);        // (1.4.2) kept 30 days
+        var key = "a" + AGE_LIMIT + ratingPath(r), known = factGet(key);        // (1.4.2) kept 30 days
         if (known !== null) return Promise.resolve(known === 1);
         return worstAge(r).then(function (worst) {
-            return worst >= 0 && worst < (ALL_AGES ? 10 : 16);
+            return worst >= 0 && worst < AGE_LIMIT;
         }).catch(function () { return false; });
     }
     /* The highest age among those ratings, -1 with none; kept too (2.0: a kids profile's Up Next, upnext.js) */
@@ -908,6 +911,7 @@
            that app does not have. Those apps keep their artwork until their own
            source (a YouTube key, a website) answers. */
         if (APL.sys.PREVIEW && !hasTmdb() && (TMDB_PROVIDERS[app.key] || app.tmdbProvider)) return demoSource(app);
+        if (global.APL_STORE && /^(youtube|youtube-music|dailymotion)$/.test(app.live || "")) return null;       // anyone's videos: nobody rated them
         if (app.live === "youtube") return KEYS.youtube ? { id: "youtube", load: function () { return youtube(); } } : null;
         // Family Friendly: the top albums rather than the music videos
         if (app.live === "youtube-music") return KEYS.youtube && !family() ? { id: "youtube-10", load: function () { return youtube("10"); } }
@@ -1113,7 +1117,7 @@
         minAge: function (v) { return minAge("", v); },
         // (2.1) Tonight (tonight.js): a service's number at TMDB, whatever the Top Shelf shows; the age beyond which nothing is proposed (0: any)
         providerOf: function (app) { return TMDB_PROVIDERS[app.key] || app.tmdbProvider || ""; }, agesIn: agesIn,
-        under: function () { return ALL_AGES ? 10 : family() ? 16 : 0; }, sameName: same,
+        under: function () { return ALL_AGES ? AGE_LIMIT : family() ? 16 : 0; }, sameName: same,
         keys: function () { return { tmdb: !!KEYS.tmdb, tmdbServer: viaServer(), youtube: !!KEYS.youtube, fanart: !!KEYS.fanart }; },
         region: function () { return REGION; }                           // the screen's country (autoart.js too)
     };
