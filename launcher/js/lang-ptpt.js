@@ -908,5 +908,7 @@ window.APL_LANG_PTPT = function () { return {
     "And more in the app": "E mais na app",
     "$2.49": "2,49 $",
     "$14.99": "14,99 $",
-    "$29.99": "29,99 $"
+    "$29.99": "29,99 $",
+    "New Style Every Day": "Novo estilo todos os dias",
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "O ecrã principal muda de estilo todos os dias: os nossos e os seus vão-se alternando. O que escolher fica até ao dia seguinte, e Padrão desativa esta opção."
 }; };

@@ -1953,5 +1953,8 @@ window.APL_LANG_MS = function () { return {
     "And more in the app": "Dan banyak lagi dalam app",
     "$2.49": "$2.49",
     "$14.99": "$14.99",
-    "$29.99": "$29.99"
+    "$29.99": "$29.99",
+    /* 2.1.1: a new style every day (styles.js) */
+    "New Style Every Day": "Gaya Baharu Setiap Hari",
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "Skrin Utama bertukar gaya setiap hari: gaya kami dan gaya anda bergilir-gilir. Gaya yang anda pilih sendiri kekal hingga hari esok, dan Lalai mematikan tetapan ini."
 }; };

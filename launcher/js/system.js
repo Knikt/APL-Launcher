@@ -63,6 +63,7 @@
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
         style: null,                //   (2.1) the style in use (styles.js), with what was there before it
         myStyles: [],               //   and one's own, three at most
+        styleDaily: false,          //   (2.1.1) another one each day
         iconPack: 0,                //   how many icons of one's own were sent at once (iconpack.js), kept in the page's database
         upNext: false,              // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js): the Home Screen stays as it was until asked for
         upNextHidden: {},           //   what was taken out of it: { mark of the title: when it had last been watched }

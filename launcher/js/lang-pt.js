@@ -1966,5 +1966,8 @@ window.APL_LANG_PT = function () { return {
     "And more in the app": "E mais no app",
     "$2.49": "US$ 2,49",
     "$14.99": "US$ 14,99",
-    "$29.99": "US$ 29,99"
+    "$29.99": "US$ 29,99",
+    /* 2.1.1: a new style every day (styles.js) */
+    "New Style Every Day": "Novo estilo todo dia",
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "A Tela de Início muda de estilo a cada dia: os nossos e os seus se revezam. O que você escolher fica até o dia seguinte, e Padrão desativa esta opção."
 }; };

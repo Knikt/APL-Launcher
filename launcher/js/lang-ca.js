@@ -1948,5 +1948,8 @@ window.APL_LANG_CA = function () { return {
     "And more in the app": "I més a l'app",
     "$2.49": "2,49 $",
     "$14.99": "14,99 $",
-    "$29.99": "29,99 $"
+    "$29.99": "29,99 $",
+    /* 2.1.1: a new style every day (styles.js) */
+    "New Style Every Day": "Estil nou cada dia",
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "La pantalla d'inici canvia d'estil cada dia: els nostres i els teus es van alternant. El que triïs tu es queda fins l'endemà, i Per defecte ho desactiva."
 }; };

@@ -18,6 +18,10 @@
    screen saver stay (a drawn one gives way to a free gradient), and the choice
    is kept for the day it comes back.
 
+   New Style Every Day (2.1.1, asked for on Reddit): "styleDaily". The day of the calendar says which one, so every
+   TV of an account wears the same (homesync.js), and the day it was put on stays with the style ("day"): one chosen
+   by hand is kept until tomorrow.
+
    Trying a style writes nothing: its wallpaper and screen saver are answers of
    sys.pref() for a while (sys.tryPrefs), gone with the page.
    ============================================================ */
@@ -149,7 +153,8 @@
         if (wallKey() !== was && APL.repaintWall) APL.repaintWall();
     }
     function walled() { document.body.classList.toggle("styles-wall", isOpen && sys.pref("shelfArt") === "wall"); }
-    function keep(s) {
+    /* alone: nobody chose it, it is the day's. Answers false when the wallpaper could not be drawn yet */
+    function keep(s, alone) {
         var p, before, k, was = wallKey();
         sys.tryPrefs(null);
         trying = null;
@@ -158,10 +163,45 @@
         p = prefsOf(s);
         Object.keys(p || {}).forEach(function (n) { sys.setPref(n, p[n]); });
         if (s.id === "default") sys.setPref("style", null);
-        else { k = clean(s); k.before = before; sys.setPref("style", k); }
-        if (s.wall === "sky" && APL.sky) APL.sky.chosen();
+        else { k = clean(s); k.before = before; k.day = today(); sys.setPref("style", k); }
+        if (s.wall === "sky" && APL.sky && (!alone || (APL.weather && APL.weather.place()))) APL.sky.chosen();       // without a city it asks for one: not on its own
         apply();
-        if (wallKey() !== was && APL.repaintWall) APL.repaintWall();
+        return wallKey() === was || !APL.repaintWall || APL.repaintWall();
+    }
+
+    /* ---------- a new one every day ---------- */
+    var soon = 0;
+    function today() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }      // by the clock on the wall
+    /* Ours and one's own, but not one whose photos are gone */
+    function turns() {
+        var photos = APL.photos ? APL.photos.list() : [];
+        return READY.slice(1).concat(mine()).filter(function (s) {
+            return s.wall === "photos" ? photos.length : !/^user:/.test(s.wall) || photos.some(function (p) { return "user:" + p.id === s.wall; });
+        });
+    }
+    function ofToday() {
+        var l = turns(), i = today() % l.length, k = sys.pref("style");
+        return l[k && l[i].id === k.id ? (i + 1) % l.length : i];              // the one chosen by hand yesterday: the next
+    }
+    function due() {
+        var k = sys.pref("style"), d = today();
+        return !!sys.pref("styleDaily") && supporter() && d > 20800 && (!k || k.day !== d);       // 20800: December 2026, a TV whose clock is not set yet
+    }
+    /* Not under somebody's thumb: on a Home Screen left alone for a few seconds, or under the screen saver */
+    function daily() {
+        global.clearTimeout(soon);
+        if (document.hidden || isOpen || !due()) return;
+        if (!(APL.screensaver && APL.screensaver.isActive()) && !(APL.eco && APL.eco.calm())) { soon = global.setTimeout(daily, 5000); return; }
+        if (!keep(ofToday(), true) && APL.wallChange) APL.wallChange.repaint();       // something covers it: drawn when it goes
+    }
+    /* The switch of Settings */
+    function everyDay(on) {
+        var k = sys.pref("style");
+        sys.setPref("styleDaily", on);
+        if (!on) return;
+        if (k) { k.day = today(); sys.setPref("style", k); return; }           // the one in use has its day
+        keep(ofToday(), true);
+        if (APL.restyleArt) APL.restyleArt();                                  // Settings covers the Home Screen
     }
 
     /* ---------- the small previews ---------- */
@@ -355,7 +395,7 @@
         var s = c.style;
         global.clearTimeout(timer);
         tryOn(s);
-        if (s.id === "default") { keep(s); close(true); return; }
+        if (s.id === "default") { sys.setPref("styleDaily", false); keep(s); close(true); return; }
         APL.account.need(T("Styles"), function () { keep(s); close(true); }, function () { if (supporter()) { keep(s); close(true); } });
     }
     function manage(anchor, c) {
@@ -472,10 +512,25 @@
     /* The row of Settings > Appearance */
     function value() { var k = kept(); return !supporter() ? T("Supporter") : k ? nameOf(k) : T("Default"); }
 
-    if (APL.account) APL.account.onChange(function () { if (!isOpen) { apply(); if (/^drawn:/.test(sys.pref("shelfWall")) && APL.repaintWall) APL.repaintWall(); } });
-    apply();
+    /* Under it: another style each day */
+    function dailyRow() {
+        return { type: "pick", label: T("New Style Every Day"), options: [[false, T("Off")], [true, T("On")]],
+            get: function () { return supporter() && !!sys.pref("styleDaily"); },
+            shown: function () { return !supporter() ? T("Supporter") : sys.pref("styleDaily") ? T("On") : T("Off"); },
+            set: function (v, done) {
+                function end() { done(); APL.settings.refresh(); }
+                if (!v) { everyDay(false); end(); return; }
+                APL.account.need(T("Styles"), function () { everyDay(true); end(); }, function () { if (supporter()) everyDay(true); end(); });
+            },
+            desc: T("The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.") };
+    }
 
-    APL.styles = { show: show, open: open, close: close, isOpen: function () { return isOpen; }, value: value, apply: apply, allowed: function () { return supporter() || !!trying; },
+    if (APL.account) APL.account.onChange(function () { if (!isOpen) { apply(); if (/^drawn:/.test(sys.pref("shelfWall")) && APL.repaintWall) APL.repaintWall(); } });
+    if (due()) keep(ofToday(), true); else apply();               // a new day since the last start: dressed before the first picture
+    global.setInterval(daily, 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) global.setTimeout(daily, 700); });
+
+    APL.styles = { show: show, open: open, close: close, isOpen: function () { return isOpen; }, value: value, apply: apply, dailyRow: dailyRow, daily: daily, allowed: function () { return supporter() || !!trying; },
                    accent: function () { return accentNow ? "#" + accentNow : ""; },
                    // another wallpaper is up (wallchange.js, sky.js): a tint taken from it follows
                    wallChanged: function () { var s = current(); if (s && s.look === "tinted" && s.tint === "wall") put(s); } };

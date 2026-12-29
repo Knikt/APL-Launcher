@@ -1944,5 +1944,8 @@ window.APL_LANG_TR = function () { return {
     "And more in the app": "Uygulamada daha fazlası",
     "$2.49": "2,49 $",
     "$14.99": "14,99 $",
-    "$29.99": "29,99 $"
+    "$29.99": "29,99 $",
+    /* 2.1.1: a new style every day (styles.js) */
+    "New Style Every Day": "Her Gün Yeni Stil",
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "Ana Ekran her gün stilini değiştirir: bizimkiler ve seninkiler sırayla gelir. Kendi seçtiğin ertesi güne kadar kalır, Varsayılan ise bunu kapatır."
 }; };

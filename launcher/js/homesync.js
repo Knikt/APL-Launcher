@@ -37,7 +37,7 @@
         { id: "names", keys: ["appNames"] },
         { id: "icons", keys: ["appIcons"] },
         // how it looks
-        { id: "style", keys: ["style", "myStyles", "shelfArt", "shelfWall", "wallChange"] },
+        { id: "style", keys: ["style", "myStyles", "styleDaily", "shelfArt", "shelfWall", "wallChange"] },
         { id: "grid", keys: ["appsPerRow", "continueStyle"] },
         // how this person reads a screen, whichever it is
         { id: "person", each: true, keys: ["appearance", "clock24", "reduceMotion", "showHint"] },

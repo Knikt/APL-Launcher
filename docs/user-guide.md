@@ -146,6 +146,7 @@ Three more wallpapers, next to the free ones (*Settings › Appearance › Top S
 
 - **Icons**: the apps' own artwork, **Dark**, **Clear** (the logo in white on glass) or **Tinted** (one color, or one taken from the wallpaper). The launcher draws them on the screen, once for each app.
 - **My Style**: choose each part yourself. Three are kept. Hold **OK** on one of yours to edit, rename or delete it.
+- **New Style Every Day** (just under *Styles*): the Home Screen changes its style each day, the launcher's and yours in turn. One you choose yourself stays until the next day, and choosing *Default* turns this off. With *One Home Screen*, every TV wears the same one.
 - **Icon Pack**: your own pictures for many apps at once. Scan the code, then choose several PNG or JPEG files, or a zip of them. Each one goes to the app its file is named after (`netflix.png`, `Prime Video.png`, or an app's id). You see the list before anything changes, and *Remove Icon Pack* takes them all away. On an iPhone, choose the pictures from Files: Photos doesn't keep their names.
 
 An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
