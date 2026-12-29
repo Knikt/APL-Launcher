@@ -941,19 +941,6 @@ window.APL_LANG_TR = function () { return {
     "All Icons": "Tüm simgeler",
     "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Ekranla aynı ağdayken kodu telefonunun kamerasıyla tara ve “{app}” için bir resim seç.",
     "Choose a picture: it is cropped to the shape of a tile.": "Bir resim seç: kutucuğun şekline göre kırpılır.",
-    "Choose a Picture": "Resim seç",
+    "Choose a Picture": "Resim seç"
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Basit Mod",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Anne baban, büyüklerin veya misafirlerin için sakin bir Ana Ekran: adlarıyla birkaç büyük uygulama, saat ve tarih.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Yalnızca bu profil için. Hiçbir şey kendiliğinden hareket etmez ve hiçbir şey yanlışlıkla taşınamaz, silinemez veya değiştirilemez. Kontrol Merkezi her zamanki gibi açılır.",
-    "Apps Shown": "Gösterilen uygulamalar",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Ana Ekranın ilk uygulamaları, senin sıranla, satır başına dört. Bir klasör bir uygulama sayılır.",
-    "Simple Mode Is On": "Basit Mod açık",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Çıkmak için: Ana Ekranda ▲ ile sağ üstteki dişliye git, sonra ekranda gösterilen oklara bas. Basit Mod bu sayfada kapatılır.",
-    "See the Home Screen": "Ana Ekranı gör",
-    "Stay in Settings": "Ayarlar'da kal",
-    "Open Settings?": "Ayarlar açılsın mı?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Basit Mod açık. Ayarlar'ı açmak için kumandada bu oklara sırayla bas.",
-    "Back: return to the apps": "Geri: uygulamalara dön"
 }; };

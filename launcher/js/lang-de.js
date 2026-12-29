@@ -960,19 +960,6 @@ window.APL_LANG_DE = function () { return {
     "All Icons": "Alle Symbole",
     "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Scanne den Code mit der Kamera deines Handys, im selben Netzwerk wie der Fernseher, und wähle ein Bild für „{app}“.",
     "Choose a picture: it is cropped to the shape of a tile.": "Wähle ein Bild: Es wird auf die Form einer Kachel zugeschnitten.",
-    "Choose a Picture": "Bild auswählen",
+    "Choose a Picture": "Bild auswählen"
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Einfacher Modus",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Ein ruhiger Home-Bildschirm für Eltern, Großeltern oder Gäste: wenige große Apps mit ihren Namen, die Uhrzeit und das Datum.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Nur für dieses Profil. Nichts bewegt sich von selbst, und nichts kann aus Versehen verschoben, gelöscht oder geändert werden. Das Kontrollzentrum öffnet wie gewohnt.",
-    "Apps Shown": "Angezeigte Apps",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Die ersten Apps des Home-Bildschirms, in deiner Reihenfolge, vier pro Reihe. Ein Ordner zählt als eine App.",
-    "Simple Mode Is On": "Einfacher Modus ist an",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "So verlässt du ihn: Geh auf dem Home-Bildschirm mit ▲ zum Zahnrad oben rechts und drücke dann die angezeigten Pfeile. Auf dieser Seite schaltest du den einfachen Modus aus.",
-    "See the Home Screen": "Home-Bildschirm ansehen",
-    "Stay in Settings": "In Einstellungen bleiben",
-    "Open Settings?": "Einstellungen öffnen?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Der einfache Modus ist an. Um die Einstellungen zu öffnen, drücke diese Pfeile auf der Fernbedienung, einen nach dem anderen.",
-    "Back: return to the apps": "Zurück: wieder zu den Apps"
 }; };

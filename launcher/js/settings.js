@@ -336,7 +336,6 @@
             case "toggle":
                 sys.setPref(item.key, !sys.pref(item.key));
                 refreshRow(row);
-                if (item.apply) item.apply(sys.pref(item.key));
                 break;
             case "flag":
                 var off = sys.pref("aerialHidden").slice(), at = off.indexOf(item.token);
@@ -462,8 +461,8 @@
     }
 
     /* ---------- open / close ---------- */
-    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not; pageLabel: a menu in it. */
-    function open(sectionLabel, pageLabel) {
+    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
+    function open(sectionLabel) {
         if (!root) buildDom();
         levels = [{ node: APL.settingsTree(), index: 0 }];
         if (sectionLabel) {
@@ -474,9 +473,6 @@
                     levels.push({ node: kids[i], index: 0 });
                     break;
                 }
-            }
-            for (i = 0, kids = pageLabel && levels[1] ? levels[1].node.children : []; i < kids.length; i++) {
-                if (kids[i].type === "menu" && kids[i].label === pageLabel) { levels[1].index = i; levels.push({ node: kids[i], index: 0 }); break; }
             }
         }
         render();

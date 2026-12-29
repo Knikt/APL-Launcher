@@ -957,19 +957,6 @@ window.APL_LANG_FR = function () { return {
     "All Icons": "Toutes les icônes",
     "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Scanne le code avec l'appareil photo de ton téléphone, sur le même réseau que l'écran, et choisis une image pour « {app} ».",
     "Choose a picture: it is cropped to the shape of a tile.": "Choisis une image : elle est recadrée à la forme d'une tuile.",
-    "Choose a Picture": "Choisir une image",
+    "Choose a Picture": "Choisir une image"
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Mode simple",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Un écran d'accueil calme pour un parent, un grand-parent ou un invité : quelques grandes apps avec leur nom, l'heure et la date.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Pour ce profil seulement. Rien ne bouge tout seul, et rien ne peut être déplacé, supprimé ou changé par accident. Le Centre de contrôle s'ouvre comme d'habitude.",
-    "Apps Shown": "Apps affichées",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Les premières apps de l'écran d'accueil, dans ton ordre, quatre par rangée. Un dossier compte pour une app.",
-    "Simple Mode Is On": "Le Mode simple est activé",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Pour en sortir : sur l'écran d'accueil, monte avec ▲ jusqu'à la roue en haut à droite, puis appuie sur les flèches affichées. Le Mode simple se désactive sur cette page.",
-    "See the Home Screen": "Voir l'écran d'accueil",
-    "Stay in Settings": "Rester dans Réglages",
-    "Open Settings?": "Ouvrir les Réglages ?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Le Mode simple est activé. Pour ouvrir les Réglages, appuie sur ces flèches de la télécommande, l'une après l'autre.",
-    "Back: return to the apps": "Retour : revenir aux apps"
 }; };

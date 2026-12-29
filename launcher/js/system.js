@@ -49,8 +49,6 @@
         pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
         autoUpdate: true,           // launcher updates from GitHub, on their own
         autoArt: true,              // logos, backgrounds and content found automatically (App Store, TMDB)
-        simpleMode: false,          // (2.0) Simple Mode: a calm Home Screen with a few large apps (simple.js)
-        simpleApps: 8,              //   how many of them: 4, 8 or 12
         appsPerRow: 6,              // dock and grid: 5, 6 or 7 (launcher.js sizes())
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
@@ -96,8 +94,7 @@
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
-                         appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
-                         simpleMode: 1, simpleApps: 1 };
+                         appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1 };
     DEFAULTS.recentApps = [];
     var COLORS = ["#ff9f0a", "#30d158", "#0a84ff", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#ac8e68"];
     function load(k, fallback) {
