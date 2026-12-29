@@ -94,6 +94,8 @@
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
+            case "option": case "check":                                                   // (2.1) "Supporter" on the right (saverchoice.js)
+                return item.note ? plain(typeof item.note === "function" ? item.note() : item.note) : "";
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -249,6 +251,7 @@
         // Section titles ("VIDEO", "AUDIO"…): shown, never selectable
         var rows = [];
         node.children.forEach(function (item) {
+            if (item.when && !item.when()) return;             // (2.1) a row for one choice only (saverchoice.js)
             if (item.type === "section") {
                 var h = el("div", "srow__section");
                 h.textContent = item.label;
@@ -358,7 +361,7 @@
                 }
                 var picks = item.options.map(function (o, k) {
                     if (o[0] === has) hasAt = k;
-                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, note: o[2], desc: o[3] || item.desc };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: picks }, index: hasAt });
                 render("fwd");

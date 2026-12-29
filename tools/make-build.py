@@ -28,11 +28,11 @@ L = os.path.join(ROOT, "launcher")
 SCRIPTS = [
     "js/clock.js", "js/diag.js", "js/webos.js", "js/lang-fr.js", "js/lang-ms.js", "js/lang-pl.js", "js/lang-tr.js", "js/lang-pt.js", "js/lang-ptpt.js", "js/lang-de.js", "js/lang-es.js", "js/lang-ca.js", "js/i18n.js", "js/catalog.js", "js/webos-system.js", "js/system.js", "js/keys.local.js", "js/liveshelf.js", "js/icons.js", "js/qr.js",
     "js/apps.js", "js/autoart.js", "js/photos.js", "js/wallchange.js", "js/sky.js", "js/genart.js", "js/navigation.js", "js/services.js", "js/settings-tree.js", "js/webos-settings.js", "js/settings.js",
-    "js/controlcenter.js", "js/avatars.local.js", "js/profiles.js", "js/devices.js", "js/sources.js", "js/search.js", "js/appmenu.js", "js/aerials.js", "js/screensaver.js", "js/photosaver.js", "js/skysaver.js", "js/folders.js", "js/switcher.js", "js/widgets.js", "js/mediaserver.js", "js/upnext.js", "js/weather.js", "js/overlay.js", "js/screenoff.js", "js/buttons.js",
+    "js/controlcenter.js", "js/avatars.local.js", "js/profiles.js", "js/devices.js", "js/sources.js", "js/search.js", "js/appmenu.js", "js/aerials.js", "js/screensaver.js", "js/photosaver.js", "js/skysaver.js", "js/standby.js", "js/museumsaver.js", "js/saverchoice.js", "js/folders.js", "js/switcher.js", "js/widgets.js", "js/mediaserver.js", "js/upnext.js", "js/weather.js", "js/overlay.js", "js/screenoff.js", "js/buttons.js",
     "js/eco.js", "js/alerts.js",
     "js/updater.js", "js/ha.js", "js/home-app.js", "js/homeassistant.js", "js/account.js", "js/phone.js", "js/pin.js", "js/whoswatching.js", "js/screentime.js", "js/appstyle.js", "js/today-data.js", "js/today.js", "js/bubble.js", "js/nowplaying.js", "js/alertrules.js", "js/homealerts.js", "js/launcher.js", "js/trailer.js", "js/glass.js", "js/preview.js",
 ]
-STYLES = ["css/launcher.css", "css/home-app.css", "css/glass.css", "css/upnext.css", "css/today.css", "css/family.css", "css/eco.css"]
+STYLES = ["css/launcher.css", "css/home-app.css", "css/glass.css", "css/upnext.css", "css/today.css", "css/standby.css", "css/family.css", "css/eco.css"]
 LOADER = 1          # raise it when boot.js changes: the screens will ask for APL Launcher Setup
 REINSTALL = "1.0.0"  # minimum installed version: raise it when config.xml changes (permissions…)
 

@@ -37,7 +37,14 @@
         sleepTimer: 0,              // minutes, 0 = off
         sleepAt: 0,                 // timestamp of the scheduled sleep
         screensaverDelay: 5,        // minutes, 0 = never
-        screensaverStyle: "aerial", // "aerial" (Apple videos) | "art" (app artwork) | "dark"
+        screensaverStyle: "aerial", // "aerial" (Apple videos) | "photos" | "sky" | "art" (app artwork) | "clock" | "dark" | "today" | "shuffle"; Supporter (2.1): "standby" | "museum"
+        saverShuffle: ["aerial", "sky", "photos", "today"],     // (2.1, saverchoice.js) those that take turns in "shuffle"
+        saverNight: "sun",          // (2.1) StandBy Clocks and Museum go dim: "sun" (from sunset), an hour (20 to 23), "off"
+        standbyFace: "digital",     // (2.1, standby.js) "digital" | "analog" | "solar" | "float" | "duo"
+        standbyColor: "blue",       //   a colour of standby.js, or "wall": the wallpaper's
+        museumRoom: "best",         // (2.1, museumsaver.js) the paintings shown
+        museumEvery: 10,            //   minutes for each one
+        museumZoom: false,          //   very slowly closer
         screensaverClockMove: 0,    // minutes between two corners of the screen saver's clock, 0 = it stays put
         uiSounds: true,             // small navigation clicks, like on Apple TV
         hiddenApps: [],
@@ -108,7 +115,8 @@
     /* Screen settings (shared) and the settings of each profile in the household:
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
-                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
+                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1,
+                         saverShuffle: 1, saverNight: 1, standbyFace: 1, standbyColor: 1, museumRoom: 1, museumEvery: 1, museumZoom: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
                          ecoPins: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
                          todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1 };
@@ -173,7 +181,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$)/;
     function settingsCopy() {
         var out = {};
         try {

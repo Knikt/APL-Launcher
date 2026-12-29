@@ -1,0 +1,133 @@
+/* ============================================================
+   standby.css: StandBy Clocks (js/standby.js) and Museum (js/museumsaver.js),
+   the two screen savers that came with 2.1. The page's fonts and numbers.
+   The colours of a clock are given by the script: --sb-a its light, --sb-b
+   itself, --sb-c its shade, --sb-t1 and --sb-t2 the texts, --sb-line, --sb-hand.
+   ============================================================ */
+.saver.is-bare .saver__time, .saver.is-bare .saver__label, .saver.is-bare .saver__shade { display: none; }
+
+.sby { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; background: #000; color: var(--sb-t1); overflow: hidden; }
+.sby__move { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; opacity: 1; will-change: transform, opacity; transition: opacity 1500ms ease; }
+.sby.is-away .sby__move { opacity: 0; }
+.sby__move > * { position: absolute; }
+.sby__num svg, .sby__face svg, .sby__path svg { display: block; }
+.sby svg { overflow: visible; }
+.sby .sby__ico svg { display: block; }
+
+.sby__line { display: flex; align-items: center; height: 60px; white-space: nowrap; }
+.sby__line > * + * { margin-left: 44px; }
+.sby__date { font-size: 46px; font-weight: 600; letter-spacing: -0.3px; }
+.sby__temp { display: flex; align-items: center; font-size: 46px; font-weight: 600; color: var(--sb-b); }
+.sby__temp > span + span { margin-left: 14px; }
+.sby.is-night .sby__temp, .sby.is-night .sby__date { color: var(--sb-t1); }
+
+/* ---------- Analog ---------- */
+.sby__dial { position: absolute; }
+.sby__dial > * { position: absolute; }
+.sby__face { top: 0; left: 0; }
+.sby__marks path { stroke: #4b4e58; stroke-width: 1.1; stroke-linecap: round; }
+.sby__marks .is-hour { stroke: #a9acb6; stroke-width: 1.9; }
+.sby__nums text { fill: #d2d4db; font-size: 21px; font-weight: 600; text-anchor: middle; letter-spacing: -0.5px; }
+.sby__hand { top: 50%; left: 50%; will-change: transform; }
+.sby__stem, .sby__blade { position: absolute; left: 50%; background: #e9eaee; }
+.sby__blade { left: 0; right: 0; top: 0; }
+.sby__hand.is-sec { background: var(--sb-hand); border-radius: 6px; }
+.sby__pin { top: 50%; left: 50%; border-radius: 50%; background: var(--sb-hand); }
+.sby.is-night .sby__marks path { stroke: var(--sb-c); }
+.sby.is-night .sby__marks .is-hour { stroke: var(--sb-t2); }
+.sby.is-night .sby__nums text { fill: var(--sb-b); }
+.sby.is-night .sby__stem, .sby.is-night .sby__blade { background: var(--sb-a); }
+.sby__side { width: 700px; }
+.sby__week { font-size: 62px; font-weight: 600; color: var(--sb-b); letter-spacing: -0.5px; }
+.sby__day { margin: 6px 0 4px -8px; font-size: 270px; line-height: 262px; font-weight: 700; letter-spacing: -8px; color: #e9eaee; }
+.sby__month { font-size: 62px; font-weight: 600; letter-spacing: -0.5px; }
+.sby__side .sby__temp { margin-top: 44px; font-size: 56px; color: var(--sb-t2); }
+.sby.is-night .sby__day { color: var(--sb-a); }
+
+/* ---------- Solar ---------- */
+.sby__path path { fill: none; stroke-width: 7; stroke-linecap: round; }
+.sby__path .is-under { stroke: var(--sb-line); }
+.sby__path .is-over { stroke: var(--sb-b); }
+.sby__path .is-flat { stroke: #3a3d46; stroke-width: 2.5; }
+.sby.is-night .sby__path .is-flat { stroke: var(--sb-line); }
+.sby__glow { width: 760px; height: 760px; opacity: 0.42; background: radial-gradient(closest-side, var(--sb-b), transparent); }
+.sby__glow.is-down { opacity: 0.12; }
+.sby.is-night .sby__glow { opacity: 0.2; }
+.sby__sun { width: 42px; height: 42px; border-radius: 50%; background: var(--sb-a); }
+.sby__sun.is-down { background: #000; border: 6px solid var(--sb-b); }
+.sby__mark { display: flex; align-items: center; width: 300px; height: 44px; font-size: 32px; font-weight: 500; color: var(--sb-t2); }
+.sby__mark.is-set { justify-content: flex-end; }
+.sby__mark > span + span { margin-left: 10px; }
+
+/* ---------- Floating Numbers ---------- */
+.sby--float .sby__num { transition: transform 5s ease-in-out; }
+
+/* ---------- the two panes ---------- */
+.sby__pane { top: 190px; width: 700px; height: 700px; display: flex; flex-direction: column; justify-content: center; }
+.sby__title { font-size: 56px; line-height: 70px; font-weight: 700; letter-spacing: -0.5px; color: var(--sb-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sby__grid { display: grid; grid-template-columns: repeat(7, 100px); grid-auto-rows: 88px; margin-top: 18px; }
+.sby__grid span { display: flex; align-items: center; justify-content: center; position: relative; }
+.sby__grid .sby__wd { font-size: 30px; font-weight: 600; color: var(--sb-t2); }
+.sby__d b { display: flex; align-items: center; justify-content: center; width: 74px; height: 74px; border-radius: 50%; font-size: 42px; font-weight: 600; }
+.sby__d.is-now b { background: var(--sb-b); color: #000; font-weight: 700; }
+.sby__d.is-busy:not(.is-now)::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--sb-b); }
+.sby__huge { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 2px -8px; font-size: 230px; line-height: 236px; font-weight: 700; letter-spacing: -8px; color: #e9eaee; }
+.sby__huge .sby__ico { margin-right: 60px; color: var(--sb-a); }
+.sby__hilo { font-size: 40px; font-weight: 600; white-space: pre; }
+.sby__hours { display: flex; justify-content: space-between; margin-top: 58px; }
+.sby__hour { display: flex; flex-direction: column; align-items: center; font-size: 32px; font-weight: 600; color: var(--sb-t2); }
+.sby__hour .sby__ico { margin: 14px 0; color: var(--sb-t1); }
+.sby__hour b { font-size: 40px; font-weight: 600; color: var(--sb-t1); }
+.sby__bignum { margin-left: -8px; font-size: 230px; line-height: 240px; font-weight: 700; letter-spacing: -8px; color: #e9eaee; }
+.sby__event { margin-top: 26px; padding-left: 28px; border-left: 9px solid var(--sb-b); }
+.sby__event.is-second { border-color: var(--sb-t2); opacity: 0.8; }
+.sby__what { font-size: 44px; line-height: 54px; font-weight: 600; color: #e9eaee; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+.sby__event.is-second .sby__what { -webkit-line-clamp: 1; }
+.sby__when { margin-top: 4px; font-size: 34px; font-weight: 500; color: var(--sb-t2); white-space: nowrap; }
+.sby.is-night .sby__huge, .sby.is-night .sby__bignum, .sby.is-night .sby__what { color: var(--sb-a); }
+.sby.is-night .sby__huge .sby__ico { color: var(--sb-b); }
+
+/* ============================================================
+   Museum (js/museumsaver.js)
+   ============================================================ */
+.mus, .mus__move, .mus__one, .mus__wall, .mus__light, .mus__shade, .mus__dusk { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
+.mus { background: #000; overflow: hidden; }
+.mus__one { opacity: 0; transition: opacity 2.6s ease; }
+.mus__one.is-on { opacity: 1; }
+.mus__one.is-off { opacity: 1; z-index: -1; }
+.mus__move { z-index: 0; }
+.mus__dusk { background: #000; opacity: 0; transition: opacity 8s linear; }
+.mus__wall { left: -40px; top: -40px; width: 2000px; height: 1160px; }
+.mus__light { left: -40px; top: -40px; width: 2000px; height: 1160px; }
+
+.is-full .mus__zoom { position: absolute; left: -20px; top: -11px; width: 1960px; height: 1102px; }
+.is-full canvas { display: block; }
+.mus__shade { left: -20px; width: 1960px; top: 480px; height: 620px; opacity: 0; transition: opacity 1.6s ease; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.34) 46%, rgba(0, 0, 0, 0.74)); }
+.is-full .mus__label { opacity: 0; transition: opacity 1.6s ease; left: 96px; bottom: 76px; width: 1180px; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55); }
+.is-full.is-right .mus__label { left: auto; right: 96px; text-align: right; }
+.is-full.is-named .mus__shade, .is-full.is-named .mus__label { opacity: 1; }
+
+/* Whole, on the wall: the painting and its label in the middle together, one side or the other */
+.mus__one.is-side { display: flex; align-items: center; justify-content: center; }
+.mus__one.is-side.is-right { flex-direction: row-reverse; }
+.mus__one.is-over { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.is-side .mus__zoom, .is-over .mus__zoom { position: relative; flex: none; transition: opacity 1.3s ease; }
+.mus__mat { box-sizing: content-box; padding: 16px; background: #cfc9bb; border: 6px solid #1c1815; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), 0 26px 60px rgba(0, 0, 0, 0.5); }
+.mus__mat canvas { display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.is-side .mus__label { position: relative; flex: none; width: 420px; margin: 0 0 0 76px; transition: opacity 1.3s ease; }
+.is-side.is-right .mus__label { margin: 0 76px 0 0; }
+.is-over .mus__label { position: relative; flex: none; width: 1500px; margin-top: 38px; text-align: center; transition: opacity 1.3s ease; }
+.is-moving .mus__zoom, .is-moving .mus__label { opacity: 0; }
+
+.mus__label { position: absolute; color: rgba(255, 255, 255, 0.92); }
+.mus__title { font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+.mus__title.is-long { font-size: 34px; line-height: 42px; -webkit-line-clamp: 8; }
+.is-full .mus__title, .is-over .mus__title { -webkit-line-clamp: 2; }
+.mus__who { margin-top: 14px; font-size: 30px; line-height: 38px; font-weight: 500; color: rgba(255, 255, 255, 0.8); overflow-wrap: break-word; }
+.mus__who { font-weight: 600; }
+.mus__life, .mus__when { margin-top: 2px; font-size: 27px; line-height: 36px; font-weight: 500; color: rgba(255, 255, 255, 0.72); overflow-wrap: break-word; }
+.mus__when { margin-top: 10px; }
+.mus__where { margin-top: 18px; font-size: 24px; line-height: 32px; font-weight: 500; color: rgba(255, 255, 255, 0.56); }
+.is-over .mus__who, .is-over .mus__life, .is-over .mus__when { display: inline-block; margin: 8px 10px 0; }
+.is-full .mus__when { margin-top: 2px; }
+.is-over .mus__where { margin-top: 6px; }
