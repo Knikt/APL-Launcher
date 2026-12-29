@@ -258,8 +258,11 @@
             if (!offBag.length) { offBag = shuffled(shelf.map(function (p) { return p.id; })); if (offBag.length > 1 && offBag[0] === not) offBag.push(offBag.shift()); }
             var id = offBag.shift();
             return W.keep.get("pics", id).then(function (b) {
-                if (!b) throw new Error("empty");
-                return { ids: [id], blobs: [b], off: true };
+                if (!b) throw new Error("not written in time");
+                return compose([b]).then(function (c) { return { blob: c, ids: [id], off: true }; });
+            }).catch(function () {
+                shelf = shelf.filter(function (p) { return p.id !== id; });
+                return fromShelf(not);
             });
         });
     }
@@ -332,25 +335,31 @@
             if (!deck || !deck.n) { var e = new Error("empty"); e.code = "empty"; throw e; }
             var at = deck.pos, group = take(), was = deck, off = null;
             return Promise.all(group.map(function (p) {
-                return open().picture(p.id).then(function (b) { toShelf(p.id, b); return b; }, function (e) {
+                return open().picture(p.id).catch(function (e) {
                     if (e.code === "gone") { if (deck === was) lost(p.id); } else off = e;
                     return null;
                 });
             })).then(function (l) {
-                var ids = group.filter(function (p, i) { return l[i]; }).map(function (p) { return p.id; }), blobs = l.filter(Boolean);
+                var blobs = l.filter(Boolean);
                 if (off && !blobs.length) {
                     if (deck === was && deck.pos === at + group.length) { deck.pos = at; keepPos(); }      // not seen: they keep their place
                     heard(off);
                     throw off;
                 }
-                if (blobs.length) { trouble = ""; return compose(blobs).then(function (b) { return { blob: b, ids: ids }; }); }
-                throw new Error("bad");
+                if (!blobs.length) throw new Error("bad");
+                trouble = "";
+                return compose(blobs).then(function (b) {
+                    // compose() left out the ones that can't be read: only what was really seen is kept
+                    var seen = group.filter(function (p, i) { return l[i] && blobs.indexOf(l[i]) !== -1; });
+                    seen.forEach(function (p) { toShelf(p.id, l[group.indexOf(p)]); });
+                    return { blob: b, ids: seen.map(function (p) { return p.id; }) };
+                });
             });
         }).catch(function (e) {
             // One that can't be read, or that is gone: the one after
             if (e.message === "bad" || (e.code === "gone")) { if (tries < 8) return deal(not, tries + 1); throw e; }
             if (e.code === "empty" || e.message === "none") throw e;
-            return fromShelf(not).then(function (s) { return compose(s.blobs).then(function (b) { return { blob: b, ids: s.ids, off: true }; }); }, function () { throw e; });
+            return fromShelf(not).catch(function () { throw e; });
         });
     }
 

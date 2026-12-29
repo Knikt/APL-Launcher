@@ -126,6 +126,18 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
 
+## Family Album, My Video, My Films and Series (Supporter)
+
+Three more wallpapers, next to the free ones (*Settings › Appearance › Top Shelf › Wallpaper*). *Change the Wallpaper* sets their pace. When Supporter ends, a free wallpaper takes their place and what you had set up is kept.
+
+- **Family Album** (*Settings › Appearance*): the pictures of your own [Immich](https://immich.app) server, as wallpaper and as screen saver (*Settings › Screen Saver › Type*). Show everything, your favorites, or some albums. Every picture comes once before any comes back, new ones arrive by themselves, and portraits go up two or three together. Videos are skipped.
+  - You need the address of the server (for example `192.168.1.20:2283`) and an API key: in Immich, your account, *Account Settings › API Keys*. The key only needs `asset.read`, `asset.view` and `album.read`; the launcher only ever reads.
+  - Type them on your phone (*Connect From Your Phone*) or on the screen.
+  - The address can be `http`, or `https` with a real certificate. A certificate made at home is refused: use the `http` address at home instead.
+  - With the server off, the last forty pictures or so keep turning.
+- **My Video** (*Settings › Appearance*): a video of your own behind the Home Screen, muted and in a loop. Send the `https` address of an MP4 file from your phone, or on a Samsung screen with Vetro choose it on a USB stick: it is copied, then the stick can go. 1080p and 150 MB at most. It stops whenever an app, a trailer or the screen saver needs the screen, and in the screen's Eco mode or with *Reduce Animations* its first picture stays instead.
+- **My Films and Series**: the wide pictures of your Jellyfin or Emby library, of your favorites there, or of what is in Up Next, each with its title. *Settings › Appearance › Top Shelf › My Films and Series* chooses which. A kids profile only sees what is rated for its age.
+
 ## Remote buttons
 
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
@@ -150,7 +162,7 @@ USB-C has no direct key on Samsung screens, so it opens Samsung's source list as
 
 ## Screen saver
 
-After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, the Family Album with Supporter, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
 
 ## Preview on a PC or phone
 

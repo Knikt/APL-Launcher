@@ -18,7 +18,7 @@
     "use strict";
 
     var APL = global.APL, sys = APL.sys;
-    var root, layers, vids, labelEl, timeEl, stage, scene = null;
+    var root, layers, vids, labelEl, timeEl, stage, scene = null, going = null;
     /* Idle time on the page's own clock, not the date: the screen starts at 1970 and only gets the
        time once online, and that jump looked like 56 years without a key (the screen saver at boot). */
     function now() { return global.performance && performance.now ? performance.now() : Date.now(); }
@@ -259,6 +259,7 @@
         /* 2.0: a scene with something to show; none (every photo was deleted), or it fails: the artwork */
         var wants = APL.saverScenes && APL.saverScenes[style];
         if (wants && wants.start && wants.ready()) {
+            if (going) { going.stop(); going = null; }          // started again before the last one was put away: it would go on under this one
             scene = wants;
             scene.start(stage, function () { scene = null; if (active) startArt(); }, showLabel);
             return;
@@ -279,7 +280,7 @@
         stopMoving();
         stopVideos();
         if (APL.today) APL.today.ambientStop();
-        if (scene) { var gone = scene; scene = null; setTimeout(function () { if (!scene) gone.stop(); }, 1300); }      // once the screen saver has faded out
+        if (scene) { var gone = going = scene; scene = null; setTimeout(function () { if (going === gone) { going = null; gone.stop(); } }, 1300); }      // once the screen saver has faded out
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");
         lastInput = now();
