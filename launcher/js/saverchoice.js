@@ -71,6 +71,7 @@
         var list = types.map(function (o) { return [o[0], o[1], o[2], desc]; }), at = list.length;
         list.forEach(function (o, i) { if (o[0] === "sky") at = i + 1; });                // the new ones after Living Sky
         function add(id, text) { if (here(id)) list.splice(at++, 0, [id, name(id), note(id), text]); }
+        add("album", desc);
         add("standby", T("The iPhone's StandBy, on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot."));
         add("museum", T("A painting at a time, with its title, its artist and its year. The pictures are in the public domain, from the Cleveland Museum of Art."));
         list.push(["shuffle", T("Shuffle"), null, T("A different one each time, among those you choose.")]);
