@@ -838,6 +838,18 @@
     var goneAt = 0, askAt = 0;
     setInterval(function () { if (isOpen) refresh(); }, 15000);
 
+    /* Tizen loads its Bluetooth and its network at their first use, and the page waits: 0.3 s of the first opening
+       after a start, on an M8. They are woken beforehand, one at a time, while nobody is pressing keys. */
+    if (global.tizen && !P && !sys.PREVIEW) (function () {
+        var asleep = [adapter, function () { return sys.network().ssid; }, function () { return fit(APL.t("Settings")); }], keyAt = Date.now();
+        document.addEventListener("keydown", function () { keyAt = Date.now(); }, true);
+        var waker = setInterval(function () {
+            if (isOpen || document.hidden || Math.abs(Date.now() - keyAt) < 4000) return;
+            try { asleep.shift()(); } catch (e) {}
+            if (!asleep.length) clearInterval(waker);
+        }, 1500);
+    })();
+
     APL.controlCenter = {
         open: open, close: close, isOpen: function () { return isOpen; },
         toggle: function () { if (isOpen) close(); else open(); },
