@@ -6,6 +6,8 @@
    - Screen stack: the Home Screen, Settings and Control Center
      each have their own Nav. Only the top screen gets the keys.
      APL.pushNav(nav) on opening, APL.popNav(nav) on closing.
+     nav.held (2.0, pin.js): stays on top until it closes by itself; what opens
+     meanwhile waits under it.
    - Global shortcuts (APL.hotkeys): handled before the active screen.
    - Long press on OK (onLongPress option), as on Apple TV: a short
      press opens on release, a held press opens the menu.
@@ -228,7 +230,9 @@
     function pushNav(nav) {
         var i = stack.indexOf(nav);
         if (i !== -1) stack.splice(i, 1);
-        stack.push(nav);
+        i = stack.length;
+        while (!nav.held && i && stack[i - 1].held) i--;
+        stack.splice(i, 0, nav);
     }
     function popNav(nav) {
         var i = stack.indexOf(nav);

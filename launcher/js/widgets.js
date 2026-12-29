@@ -508,6 +508,7 @@
     /* Opens the app with one piece of app control data (APL TV: resume=<title>, channel=<channel>), plus the
        profile in use (sys.profiles.appData: APL TV opens on the same person) */
     function launchWith(app, launch) {
+        if (APL.pin && APL.pin.app(app, function () { launchWith(app, launch); })) return;      // (2.0) a locked app, or no screen time left
         var params = {}, extra = APL.sys.profiles && APL.sys.profiles.appData ? APL.sys.profiles.appData(app.id) : null;
         params[launch.key] = launch.value;              // first: an older Android launcher sends only the first one
         Object.keys(extra || {}).forEach(function (k) { params[k] = extra[k]; });

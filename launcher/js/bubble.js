@@ -143,7 +143,8 @@
     function open(p) { return !!(p && ((p.isOpen && p.isOpen()) || (p.isActive && p.isActive()) || (p.playing && p.playing()))); }
     function busy() {
         if (ALONE) return false;
-        return [APL.settings, APL.search, APL.controlCenter, APL.alert, APL.contextMenu, APL.folders, APL.profilesUI, APL.switcher, APL.sources, APL.today, APL.screensaver, APL.trailer].some(open);
+        if (APL.pin && APL.pin.busy()) return true;
+        return [APL.who, APL.settings, APL.search, APL.controlCenter, APL.alert, APL.contextMenu, APL.folders, APL.profilesUI, APL.switcher, APL.sources, APL.today, APL.screensaver, APL.trailer].some(open);
     }
     /* Do Not Disturb; and with the picture off (screenoff.js) nobody would see it */
     function quiet() { return !!((APL.sys && APL.sys.pref && APL.sys.pref("dnd")) || (APL.screenOff && APL.screenOff.isOff())); }

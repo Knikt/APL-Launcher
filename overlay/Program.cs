@@ -20,6 +20,7 @@ namespace APL
     internal partial class Program : NUIApplication
     {
         private const string Launcher = "APLauncher.Home";
+        internal const string LauncherId = Launcher;
         private const string AquaPlay = "AquaPlay02.AquaPlay", TizenBrew = "xvvl3S1bvH.TizenBrewStandalone";
         // TizenTube's own app (TizenTube Cobalt): when installed, it is TizenTube (launcher.js, TUBE_APP)
         private const string TubePackage = "xvvl3S1TT1", TubeApp = TubePackage + ".TizenTubeStandalone";
@@ -61,6 +62,9 @@ namespace APL
         private const double StartWindowS = 180;
         private MemoryGuard memoryGuard;             // the launcher left out of the low-memory killer (MemoryGuard.cs)
         internal static GameInputs Game;              // (1.3.16) Game Mode remembered per input (GameInputs.cs, #76)
+
+        internal static ScreenTime Kids;              // (2.0) a kids profile's screen time (ScreenTime.cs)
+        private bool tellSlept;                       // (2.0) Who's Watching? is on: the launcher wants to know how long the screen slept
 
         public Program() : base("", WindowMode.Transparent) { }
 
@@ -121,12 +125,15 @@ namespace APL
             memoryGuard.Start();
             Game = new GameInputs(DirectoryInfo.Data);           // (1.3.16) Game Mode per input (#76)
             Game.Front(FullscreenApp());
+            Kids = new ScreenTime(DirectoryInfo.Data, IsSamsungHome, text => panel.ShowNote(text, "timer"));     // (2.0)
+            Kids.Front(FullscreenApp());
+            autorun.Woke += () => { Timer soon = new Timer(1500); soon.Tick += delegate { TellLauncher(); return false; }; soon.Start(); };
             WatchVetroHold();
             // (2.0) The phone's music over the apps; with the launcher in front, its page shows it itself. Nothing
             // runs until the launcher turns it on.
-            PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn && FullscreenApp() != Launcher));
+            PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn() && FullscreenApp() != Launcher));
             // (2.0) Home Assistant's alerts over the apps, the same way
-            HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn && FullscreenApp() != Launcher,
+            HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
                             a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms }));
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
@@ -190,6 +197,10 @@ namespace APL
             if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
             string homeAlerts = Extra(e, "apl_home_alerts");
             if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
+            string who = Extra(e, "apl_who");
+            if (!string.IsNullOrEmpty(who)) tellSlept = who == "1";
+            string screenTime = Extra(e, "apl_screen_time");
+            if (!string.IsNullOrEmpty(screenTime) && Kids != null) { Kids.Configure(screenTime); TellLauncher(); }
             string keepApltv = Extra(e, "apl_keep_apltv");
             if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
             ButtonSettings(Extra(e, "apl_buttons"), Extra(e, "apl_inputs"), Extra(e, "apl_ha"));      // (2.0) Buttons.cs
@@ -241,6 +252,13 @@ namespace APL
             return app ?? "";
         }
 
+        /// <summary>(2.0) What the launcher waits for, once it is in front: "stay" opens nothing (launcher.js runAction).</summary>
+        private void TellLauncher()
+        {
+            if (!tellSlept) Autorun.TakeSlept();
+            if (FullscreenApp() == Launcher && ((Kids != null && Kids.Untold) || Autorun.HasSlept)) OpenLauncher("stay");
+        }
+
         /// <summary>Samsung's home flashes by while apps start: it counts only if it stays.</summary>
         private void OnFullscreenChanged()
         {
@@ -249,6 +267,8 @@ namespace APL
             memoryGuard?.FrontChanged();
             Game?.Front(front);
             HomeAlerts.Follow();
+            Kids?.Front(front);
+            TellLauncher();
             LastAppFront(front);                           // (2.0) At Power-On, The Last App
             if (samsungHomeWanted)
             {
@@ -595,6 +615,9 @@ namespace APL
             {
                 var request = new AppControl { ApplicationId = Launcher, Operation = AppControlOperations.Default };
                 if (!string.IsNullOrEmpty(action)) request.ExtraData.Add("apl_action", action);
+                string spent = Kids == null ? "" : Kids.Take();
+                if (spent.Length > 0) request.ExtraData.Add("apl_spent", spent);
+                if (Autorun.HasSlept) request.ExtraData.Add("apl_slept", Autorun.TakeSlept().ToString());
                 AppControl.SendLaunchRequest(request);
                 return;
             }
