@@ -15,7 +15,7 @@ import android.webkit.WebView
 /* The launcher's bubble over the app in front (2.0): the same one as on the Home Screen (launcher/js/bubble.js), alone
    on a small transparent page (android/web/island.html) at the top of the screen. It takes neither the remote nor the
    focus. Two users: a new song or a pause on the phone (PhoneMusic.kt), and an alert of the house (the launcher's
-   page, homealerts.js, through Bridge.bubble).
+   page, homealerts.js, through Bridge.bubble), which is a card at the top right, taller with a camera's picture.
    It opens for a few seconds and its window goes: a film is never covered for long. On the Home Screen the page shows
    the bubble itself. Needs "draw over other apps", like the Control Center over the apps (Overlay.kt). */
 object Island : Bridge.Host {
@@ -26,6 +26,7 @@ object Island : Bridge.Host {
     private var app: Context? = null
     private var web: WebView? = null
     private var shown = false
+    private var tall = false                            // the window's height: a card with a picture needs more than the pill
     private var ready = false
     private val waiting = ArrayList<String>()           // alerts that came before the page had loaded
     private val release = Runnable { destroy() }
@@ -45,7 +46,7 @@ object Island : Bridge.Host {
     fun alert(json: String): Boolean {
         if (!possible()) return false
         Web.onMain {
-            if (!show()) return@onMain
+            if (!show(true)) return@onMain
             if (ready) Web.event(web, "bubble", json) else if (waiting.size < WAITING) waiting.add(json)
         }
         return true
@@ -72,18 +73,25 @@ object Island : Bridge.Host {
             (c.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
     }
 
-    private fun show(): Boolean {
+    private fun height(c: Context, card: Boolean): Int {
+        val m = c.resources.displayMetrics
+        return (maxOf(m.widthPixels, m.heightPixels) * 9 / 16 * (if (card) 0.48f else 0.26f)).toInt()
+    }
+
+    private fun show(card: Boolean = false): Boolean {
         val c = app ?: return false
         if (!possible()) return false
         h.removeCallbacks(removeNow)
         h.removeCallbacks(release)
         h.postDelayed(removeNow, MOST_MS)
-        if (shown) return true
+        if (shown) {
+            if (card && !tall) (web?.layoutParams as? WindowManager.LayoutParams)?.let { it.height = height(c, true); tall = true; try { wm(c).updateViewLayout(web, it) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e") } }
+            return true
+        }
         val fresh = web == null
         if (fresh) web = Web.create(c, "file:///android_asset/app/island.html", Bridge(c, this)) { pageGone(it) }
-        val m = c.resources.displayMetrics
         val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, (maxOf(m.widthPixels, m.heightPixels) * 9 / 16 * 0.26f).toInt(),
+            WindowManager.LayoutParams.MATCH_PARENT, height(c, card),
             if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
             // Not FLAG_NOT_TOUCHABLE: Android 12 and later then makes the window 80 % transparent (touches pass through it),
             // and a TV has no touch screen. Not focusable: the remote's keys stay with the app in front.
@@ -94,6 +102,7 @@ object Island : Bridge.Host {
         lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         try { wm(c).addView(web, lp) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e"); destroy(); return false }
         shown = true
+        tall = card
         web?.onResume()
         if (!fresh) PhoneMusic.front(this, true)        // a new page asks for the song itself
         return true
