@@ -147,6 +147,11 @@ function isVetro(text, status) {
     } catch (e) { return false; }
 }
 
+/* (2.1) The address as Vetro 0.5 and later knows the screen by: asked for on "[::ffff:127.0.0.1]", which Node writes for
+   the first of HOSTS, it did not take the launcher for the screen itself and wanted a pairing code for every order. The
+   .NET bridge and APL Overlay always said 127.0.0.1. */
+function hostName(host, port) { return host.replace(/^::ffff:/i, "") + ":" + port; }
+
 /* GET /status on one address and port: done("vetro"), done("other") when something else answers,
    done("refused") when nothing listens there, done("blocked") when the address itself is not reachable. */
 function probe(host, port, done) {
@@ -159,7 +164,7 @@ function probe(host, port, done) {
         done(kind);
     }
     try {
-        req = http.request({ host: host, port: port, path: "/status", method: "GET" }, function (res) {
+        req = http.request({ host: host, port: port, path: "/status", method: "GET", headers: { Host: hostName(host, port) } }, function (res) {
             var chunks = [], size = 0;
             res.on("data", function (c) { size += c.length; if (size > 262144) finish("other"); else chunks.push(c); });
             res.on("end", function () { finish(isVetro(Buffer.concat(chunks).toString("utf8"), res.statusCode) ? "vetro" : "other"); });
@@ -763,7 +768,7 @@ function vetro(method, path, buf, timeoutMs, done, retries) {
     }
     var req = http.request({
         host: host, port: vetroPort, path: path, method: method,
-        headers: { "Content-Type": "application/json", "Content-Length": buf.length }
+        headers: { Host: hostName(host, vetroPort), "Content-Type": "application/json", "Content-Length": buf.length }
     }, function (res) {
         var chunks = [];
         res.on("data", function (c) { chunks.push(c); });

@@ -1127,7 +1127,7 @@
             t0 = Date.now();
             return bridgeRequest("POST", "/exec", JSON.stringify({ cmd: "true" }), 20000).then(function (x) {
                 var ok = false, why = "";
-                try { var j = JSON.parse(x.body); ok = j.ok !== false; why = String(j.error || j.stderr || "").slice(0, 80); } catch (e) {}
+                try { var j = JSON.parse(x.body); ok = j.ok !== false && x.status !== 401 && x.status !== 403; why = String(j.error || j.stderr || "").slice(0, 80); } catch (e) {}
                 // Vetro answers but runs nothing (an S95C on Tizen 9, Reddit): most often its root agent is not
                 // connected, which Vetro says ("no root agent connected"). Shown as it is.
                 var port = (info && info.port) || vetroPortNum;
