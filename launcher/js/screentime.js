@@ -102,7 +102,10 @@
         if (pf && pf.service && sys.platform === "webos") return {           // LG
             arm: function (o) { o.action = "arm"; pf.service("time", o).catch(function () {}); },
             off: function () { pf.service("time", { action: "off" }).catch(function () {}); },
-            spent: function (id) { return pf.service("time", { action: "spent", id: id }).then(function (r) { return r && r.sec >= 0 ? +r.sec : null; }); }
+            spent: function (id, gone) { return pf.service("time", { action: "spent", id: id }).then(function (r) {
+                // Not known there: the TV was turned off since then, for nobody knows how long
+                return r && r.sec >= 0 ? +r.sec : r && r.up > 0 && gone > r.up + 60 ? 0 : null;
+            }); }
         };
         if (APL.overlay && APL.overlay.screenTime && APL.overlay.isInstalled()) return APL.overlay.screenTime;
         return null;
@@ -156,7 +159,7 @@
         }
         if (!w || !w.spent) { count(null); return; }
         setTimeout(function () { count(null); }, 2000);
-        w.spent(o.id).then(count, function () { count(null); });
+        w.spent(o.id, (Date.now() - o.at) / 1000).then(count, function () { count(null); });
     }
     /* APL Overlay's count, with a launch request (overlay.js): "id:seconds" */
     function told(text) {
