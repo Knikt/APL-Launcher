@@ -89,7 +89,7 @@
     /* ---------- reading the link ---------- */
     function readLink() {
         if (sys.PREVIEW && !sys.appLink) return Promise.reject(new Error("preview"));
-        return Promise.resolve(sys.appLink ? sys.appLink() : sys.exec("head -c " + LINK_MAX + " /tmp/apltv-link.json 2>/dev/null").then(function (r) { return String(r.output || ""); })).then(function (v) {
+        return Promise.resolve(sys.appLink ? sys.appLink() : sys.platform ? "" : sys.exec("head -c " + LINK_MAX + " /tmp/apltv-link.json 2>/dev/null").then(function (r) { return String(r.output || ""); })).then(function (v) {
             var o = typeof v === "string" ? JSON.parse(v) : v;
             if (!o || !(o.v >= 2)) throw new Error("no link");
             return o;
@@ -446,7 +446,7 @@
     function find(q) {
         var w = words(q), first = w.join(" ");
         if (!on() || first.length < 2) return Promise.resolve([]);
-        return Promise.resolve(sys.appFind ? sys.appFind(first) : sys.PREVIEW ? [] : grep(w)).then(function (lines) {
+        return Promise.resolve(sys.appFind ? sys.appFind(first) : sys.PREVIEW || sys.platform ? [] : grep(w)).then(function (lines) {
             var out = [], head = null, i, bar, o, name;
             for (i = 0; i < lines.length; i++) {
                 bar = lines[i].indexOf("|");
@@ -601,7 +601,8 @@
     function look() { if (!document.hidden && (CC || app()) && (on() || !kept.looked)) { refresh(); kept.looked = 1; } }
     if (!CC) {
         setTimeout(look, 6000);
-        setInterval(function () { if (on()) look(); }, 5 * 60000);
+        // (Android may have to start APL TV's process for the answer: less often)
+        setInterval(function () { if (on()) look(); }, (ANDROID ? 20 : 5) * 60000);
         setInterval(function () { if (!document.hidden) [].forEach.call(document.querySelectorAll(".eco-live"), words2); }, 60000);
         onChange(function () { clearTimeout(askLater); askLater = setTimeout(ask, 6000); });
     }
