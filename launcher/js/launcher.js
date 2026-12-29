@@ -301,8 +301,10 @@
             var r = Math.max((w + 2 * m) / img.naturalWidth, (h + 2 * m) / img.naturalHeight);
             var dw = img.naturalWidth * r, dh = img.naturalHeight * r;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-            /* 2.0: a bright wallpaper (a photo of snow, a noon sky) goes down to where a white name still reads on it */
-            var bright = walled() && !document.body.classList.contains("theme-light") ? brightness(c) : 0;
+            /* 2.0: a bright photo (snow) or the sky at noon goes down to where a white name still reads on it. The
+               launcher's own wallpapers were made for this, and stay as they are */
+            var wp = document.body.classList.contains("theme-light") ? null : wallpaper();
+            var bright = wp && /^(photos|sky|user:)/.test(wp.id) ? brightness(c) : 0;
             if (bright > 0.56) {
                 if (c._filters) ctx.filter = "none";
                 ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";

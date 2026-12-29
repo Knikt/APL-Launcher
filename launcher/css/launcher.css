@@ -1666,8 +1666,9 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .photos__empty { position: absolute; top: 500px; left: 100px; width: 1000px; margin: 0; font-size: 30px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); }
 .photo { position: relative; width: 312px; height: 176px; transition: transform 150ms var(--spring); }
 .photo__pic { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
-.photo.is-focused { transform: scale(1.12); z-index: 3; }
-.photo.is-focused .photo__pic { box-shadow: 0 0 0 4px #fff, 0 20px 34px rgba(0, 0, 0, 0.5); }
+/* The focus of the Home Screen's tiles: it comes forward, no outline, as in the Photos app of tvOS */
+.photo.is-focused { transform: scale(1.2); z-index: 3; }
+.photo.is-focused .photo__pic { box-shadow: 0 30px 40px -6px rgba(0, 0, 0, 0.65), 0 10px 18px rgba(0, 0, 0, 0.35); }
 .photo__img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 200ms ease; }
 .photo__img.is-in { opacity: 1; }
 .photo--add .photo__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.12); color: #fff; }
@@ -1685,8 +1686,10 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .sphoto.is-on, .ssky.is-on { opacity: 1; }
 .sphoto__move { display: flex; align-items: center; justify-content: center; will-change: transform; overflow: visible; }
 .sphoto__back { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
-.sphoto__img { display: block; margin: 0 20px; border-radius: 26px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
-.sphoto__img.is-full { width: 1920px; height: 1080px; margin: 0; border-radius: 0; box-shadow: none; object-fit: cover; }
+/* The picture and nothing else, to the edges of the screen, as in tvOS's Photos screen saver: no card, no frame */
+.sphoto__img { display: block; flex: none; object-fit: cover; object-position: 50% 42%; }
+.sphoto__img + .sphoto__img { margin-left: 4px; }
+.sphoto__img.is-full { width: 1920px; height: 1080px; }
 .ssky__move { will-change: transform; overflow: visible; }
 .ssky__layer { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
 .ssky__twinkle { will-change: opacity; animation: skyTwinkle 5s ease-in-out infinite alternate; }

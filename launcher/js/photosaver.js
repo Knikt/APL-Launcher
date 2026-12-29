@@ -2,8 +2,10 @@
    photosaver.js - My Photos as a screen saver (2.0).
 
    The photos (photos.js) in no order, each seen once before any comes back:
-   one that fills the screen moves slowly under its fade, two portraits stand
-   side by side, anything else is shown whole over a very soft copy of itself.
+   one that fills the screen moves slowly under its fade, two portraits fill it
+   side by side, anything else is as high or as wide as the screen over a very
+   soft copy of itself. The look is the Photos screen saver of tvOS: the picture
+   to the edges, the small clock in its corner, nothing else.
    The next one is read and decoded while the last is still up, so a fade never
    waits; the memory of the one that left is given back at once.
 
@@ -40,6 +42,7 @@
 
     function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
     function tall(p) { return !!(p.w && p.h && p.w / p.h < 0.95); }
+    function alike(a, b) { return Math.abs(a.w / a.h - b.w / b.h) < 0.12; }        // a 3:4 next to a 9:16 is lopsided
     function take() {
         if (!bag.length) {
             bag = APL.photos.list();
@@ -49,7 +52,7 @@
         var one = bag.shift(), k;
         if (!one) return [];
         last = one.id;
-        if (tall(one)) for (k = 0; k < bag.length; k++) if (tall(bag[k])) return [one, bag.splice(k, 1)[0]];
+        if (tall(one)) for (k = 0; k < bag.length; k++) if (tall(bag[k]) && alike(one, bag[k])) return [one, bag.splice(k, 1)[0]];
         return [one];
     }
 
@@ -73,21 +76,22 @@
         if (slide.parentNode) slide.parentNode.removeChild(slide);
     }
     function make(pics) {
-        var s = el("div", "sphoto"), move = el("div", "sphoto__move"), im = pics[0], w = im.naturalWidth, h = im.naturalHeight, tallest, wide;
+        var s = el("div", "sphoto"), move = el("div", "sphoto__move"), im = pics[0], w = im.naturalWidth, h = im.naturalHeight, half = (W - 4) / 2;
         s._pics = pics;
         s._move = move;
         if (pics.length === 1 && APL.photos.fills(w, h)) {
             im.classList.add("is-full");
             s._full = true;
+        } else if (pics.length === 2 && pics.every(function (p) { return p.naturalWidth / p.naturalHeight > 0.7; })) {
+            // Two of a phone's 3:4 portraits: half the screen each, a sixth of their height cut (little of it at the top)
+            pics.forEach(function (p) { p.style.width = half + "px"; p.style.height = H + "px"; });
+            s._full = true;
         } else {
             s._back = APL.photos.backdrop(im, w, h);
             s._back.className = "sphoto__back";
             s.appendChild(s._back);
-            /* Whole, inside a margin that leaves the clock's corners free */
-            tallest = pics.length === 2 ? 880 : 960;
-            wide = pics.length === 2 ? 700 : 1720;
             pics.forEach(function (p) {
-                var k = Math.min(wide / p.naturalWidth, tallest / p.naturalHeight);
+                var k = Math.min((pics.length === 2 ? half : W) / p.naturalWidth, H / p.naturalHeight);
                 p.style.width = Math.round(p.naturalWidth * k) + "px";
                 p.style.height = Math.round(p.naturalHeight * k) + "px";
             });
