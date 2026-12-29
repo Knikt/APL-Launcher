@@ -63,6 +63,7 @@
                         new T.ApplicationControlData("apl_phone_music", [APL.phoneMusic ? APL.phoneMusic.overlayExtra() : ""]),
                         // (2.0) Home Alerts: what APL Overlay listens to in Home Assistant with an app in front (homealerts.js)
                         new T.ApplicationControlData("apl_home_alerts", [APL.homeAlerts ? APL.homeAlerts.overlayExtra() : ""]),
+                        new T.ApplicationControlData("apl_doorbell", [APL.doorbell ? APL.doorbell.overlayExtra() : "0"]),            // (2.1) doorbell.js
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
                         new T.ApplicationControlData("apl_who", [+sys.pref("whoWatching") ? "1" : "0"]),
                         new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
