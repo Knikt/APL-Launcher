@@ -99,7 +99,8 @@
         return (ha && ha.dashboardUrl && ha.dashboardUrl()) || "";
     }
     /* special (2.0): a page for one thing, asked for by another file (appstyle.js, a picture for a tile) instead of
-       the sections below: { message, texts, script, html(esc), handle(message, say), closed() }
+       the sections below: { message, texts, script, html(esc), handle(message, say), closed() }, and alert: the
+       question to show the code in instead of APL.alert (pin.js, over its pad)
        wants (2.0): "photos" when it was opened to add photos: their section comes first */
     function pageHtml(special, wants) {
         var t = APL.t, P = special ? null : APL.photos;
@@ -228,7 +229,7 @@
         status.textContent = APL.t("Starting…");
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
-        APL.alert({ title: wants ? APL.t("Add From Your Phone") : APL.t("From Your Phone"),
+        s.panel = ((special && special.alert) || APL.alert)({ title: wants ? APL.t("Add From Your Phone") : APL.t("From Your Phone"),
                     message: special ? special.message : what && what.why ? what.why : wants ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then choose your photos.") :
                              section ? APL.t("Scan the code with your phone's camera, on the same network as the screen, and paste the address there.") :
                              APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
@@ -255,7 +256,7 @@
 
     function poll(s) {
         if (s.closed) return;
-        if (Date.now() > s.until) { stop(s); if (APL.alert.isOpen()) APL.alert.close(); return; }
+        if (Date.now() > s.until) { stop(s); shut(s); return; }
         s.timer = setTimeout(function () {
             s.tr.poll().then(function (r) {
                 if (s.closed) return;
@@ -277,7 +278,8 @@
         s.tr.stop();
         if (session === s) session = null;
     }
-    function close() { if (session) { var s = session; stop(s); if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); } }
+    function shut(s) { if (s.special && s.special.alert) s.panel.close(); else if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); }
+    function close() { if (session) { var s = session; stop(s); shut(s); } }
 
     /* code: something to type on another screen, in large under the text */
     function say(s, text, code) {

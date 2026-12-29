@@ -1,0 +1,103 @@
+/* ============================================================
+   family.css: the household's full screens (2.0), each drawn after a
+   screen of tvOS:
+     Who's Watching? (whoswatching.js): the profiles tvOS 26 shows when
+       an Apple TV wakes: a row of avatars, no title, no ring;
+     the PIN (pin.js): tvOS's passcode screen (TVDigitEntryViewController):
+       four boxes and one row of digits;
+     the questions and the end of screen time (pin.js, screentime.js):
+       tvOS's full-screen notice: a picture, a title, a text, buttons.
+   All over the blurred wallpaper (.fambg, drawn once by pin.js). Dark in
+   both themes, like the start-up picture and the screen saver.
+   Nothing moves by itself, no live blur: only transform and opacity.
+   Above every panel of the launcher (47), under the messages (50).
+   ============================================================ */
+.fambg, .fam { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 48; opacity: 0; transition: opacity 220ms ease; }
+.fambg { background: #0b0d13 linear-gradient(180deg, #1b2130 0%, #0b0d13 62%); }
+.fambg canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.fam {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 220ms ease, visibility 0s linear 220ms;
+}
+.fambg.is-open { opacity: 1; }
+.fam.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 220ms ease; }
+/* Nothing of the Home Screen is drawn behind them */
+.has-fam-solid > .bg, .has-fam-solid > .bgblur, .has-fam-solid > .homeaerial, .has-fam-solid > .trailerlayer, .has-fam-solid > .scrim,
+.has-fam-solid > .wdg, .has-fam-solid > .shelfinfo, .has-fam-solid > .hint, .has-fam-solid > .home, .has-fam-solid > .status { visibility: hidden; }
+
+/* What is said meanwhile goes to the corner: in its usual place it would cover the keys and the buttons */
+.has-fam > .toast { top: 44px; left: auto; right: 48px; max-width: 800px; transform: none; }
+.pitem__name svg { margin-right: 8px; vertical-align: -3px; }
+
+/* ---------- a notice: a picture, a title, a text, buttons ---------- */
+.fam__sheet { width: 900px; text-align: center; }
+.fam__avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 180px; height: 180px; border-radius: 50%; margin-bottom: 40px; overflow: hidden;
+    font-size: 80px; font-weight: 700; color: #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+}
+.fam__title { font-size: 48px; font-weight: 700; line-height: 1.15; }
+.fam__text { margin: 20px auto 0; max-width: 860px; font-size: 30px; line-height: 1.4; color: rgba(255, 255, 255, 0.78); white-space: pre-line; }
+.fam__btns { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 50px; }
+.fam__btn {
+    min-width: 600px; height: 86px; line-height: 86px; padding: 0 40px; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.16); font-size: 32px; font-weight: 600; white-space: nowrap;
+    transition: background 160ms ease, color 160ms ease, transform 240ms var(--spring, ease);
+}
+.fam__btn.is-focused { background: #fff; color: #1d1d1f; transform: scale(1.06); }
+/* From Your Phone's code in a question (phone.js) */
+.fam .aplalert__qr { margin: 34px 0 -10px; }
+
+/* ---------- Who's Watching? ---------- */
+.who__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 56px 32px; max-width: 1700px; }
+.who__item { width: 200px; display: flex; flex-direction: column; align-items: center; }
+.who__avatar {
+    display: flex; align-items: center; justify-content: center; width: 200px; height: 200px; border-radius: 50%; overflow: hidden;
+    font-size: 88px; font-weight: 700; color: #fff;
+    transition: transform 260ms var(--spring, ease), box-shadow 200ms ease;
+}
+.who__name {
+    display: flex; align-items: center; justify-content: center; width: 228px; margin-top: 20px;
+    font-size: 27px; font-weight: 500; line-height: 1.25; color: rgba(255, 255, 255, 0.76); white-space: nowrap; overflow: hidden;
+    transition: color 200ms ease, transform 260ms var(--spring, ease);
+}
+.who__name svg { flex: none; margin-right: 8px; }
+.who__name span { overflow: hidden; text-overflow: ellipsis; }
+.who__item.is-focused .who__avatar { transform: scale(1.14); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42); }
+.who__item.is-focused .who__name { color: #fff; transform: translateY(12px); }
+.who__item.is-chosen .who__avatar { transform: scale(1.22); }
+.who__row--crowd { gap: 44px 40px; }
+.who__row--crowd .who__item { width: 140px; }
+.who__row--crowd .who__avatar { width: 140px; height: 140px; font-size: 60px; }
+.who__row--crowd .who__name { width: 176px; margin-top: 16px; font-size: 24px; }
+.fam--who .who__row { opacity: 0; transform: scale(0.94); transition: opacity 320ms ease 60ms, transform 420ms cubic-bezier(.2,.9,.25,1) 60ms; }
+.fam--who.is-in .who__row { opacity: 1; transform: none; }
+.reduce-motion .fam--who .who__row { transform: none; transition: none; }
+
+/* ---------- the PIN ---------- */
+.pin { display: flex; flex-direction: column; align-items: center; }
+.pin__text { height: 40px; margin-top: 20px; font-size: 28px; line-height: 40px; color: rgba(255, 255, 255, 0.78); white-space: nowrap; }
+.pin__text.is-bad { color: #ff8a80; }
+.pin__dots { display: flex; gap: 18px; margin: 58px 0 70px; }
+.pin__dots i { display: flex; align-items: center; justify-content: center; width: 108px; height: 184px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); }
+.pin__dots i::after { content: ""; width: 26px; height: 26px; border-radius: 50%; background: #fff; opacity: 0; }
+.pin__dots i.is-on::after { opacity: 1; }
+@keyframes apl-pin-no { 20% { transform: translateX(-22px); } 40% { transform: translateX(18px); } 60% { transform: translateX(-12px); } 80% { transform: translateX(7px); } }
+.pin__dots.is-wrong { animation: apl-pin-no 400ms ease; }
+.pin__keys { display: flex; transition: opacity 200ms ease; }
+.pin__keys.is-off { opacity: 0.32; }
+.pin__key {
+    width: 76px; height: 88px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; font-weight: 500; color: rgba(255, 255, 255, 0.82);
+    transition: background 140ms ease, color 140ms ease, transform 220ms var(--spring, ease);
+}
+.pin__key.is-focused { background: #fff; color: #1d1d1f; transform: scale(1.12); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3); }
+.pin__forgot { margin-top: 46px; padding: 0 34px; height: 66px; line-height: 66px; border-radius: 16px; font-size: 28px; font-weight: 600; color: rgba(255, 255, 255, 0.82); visibility: hidden; }
+.pin__forgot.is-on { visibility: inherit; }
+.pin__forgot.is-focused { background: #fff; color: #1d1d1f; }

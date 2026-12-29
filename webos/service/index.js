@@ -21,6 +21,7 @@
      devmode   {extend}          -> {hours} left in Developer Mode, renewed below 960 h
      luna      {uri, payload}    -> {payload}           on a rooted TV only, a short list of LG's own calls
      memory    {}                -> {kb}                memory available, swap included
+     time      {action, …}       a kids profile's screen time (2.0, time.js)
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
      guideButton {action, texts} -> what the Guide button does (rooted TV, 2.0)
      screen    {off}             -> the picture off with the sound on, or back (rooted TV, 2.0)
@@ -48,6 +49,7 @@ var KEY_FILE = "/tmp/com.knikt.apllauncher.key";
 try { key = fs.readFileSync(KEY_FILE, "utf8").trim(); } catch (e) {}
 function keepKey(k) { try { fs.writeFileSync(KEY_FILE, k, { mode: 384 }); } catch (e) {} }
 var listeners = {}, keep = null, keepWanted = 0;
+var kidTime = null;                         // (2.0) time.js
 var sleepTimer = null, sleepAt = 0;
 
 /* ---------- staying awake ---------- */
@@ -56,7 +58,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || !keep || ROOT) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -591,6 +593,24 @@ function memInfo() {
 function uptimeS() {
     try { return parseFloat(String(fs.readFileSync("/proc/uptime", "utf8")).split(" ")[0]) || 0; } catch (e) { return 0; }
 }
+
+/* (2.0) A kids profile's screen time (launcher/js/screentime.js): time.js. Written down where the TV lets this service
+   write and keeps it when it is turned off, else in /tmp. */
+kidTime = require("./time.js")({
+    app: APP, homes: [APP, "com.webos.app.home", GUIDE, CC_HOST],
+    request: function (uri, payload) { return tv().request(uri, payload, 5000); },
+    launch: function (params) {
+        service.call("luna://com.webos.applicationManager/launch", { id: APP, params: params }, function (m) {
+            if (m && m.payload && m.payload.returnValue === false) tv().request("ssap://system.launcher/launch", { id: APP, params: params }).catch(function () {});
+        });
+    },
+    note: ssap.note, uptime: uptimeS, files: (ROOT ? [ROOT_DIR + "/screen-time"] : []).concat(__dirname + "/screen-time", "/tmp/com.knikt.apllauncher.time"),
+    keep: function (on) { if (on) stayAwake(); else maybeSleep(); }
+});
+service.register("time", guard(function (message) {
+    kidTime.handle(message.payload || {}, function (answer) { message.respond(answer); });
+}));
+
 service.register("prestart", guard(function (message) {
     var p = message.payload || {}, mem = memInfo();
     function no(why) { ssap.note("prestart APL TV: " + why); message.respond({ returnValue: true, started: false, why: why }); }

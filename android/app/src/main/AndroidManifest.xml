@@ -104,6 +104,8 @@
 
         <!-- Sleep Timer -->
         <receiver android:name=".SleepReceiver" android:exported="false" />
+        <!-- A kids profile's screen time -->
+        <receiver android:name=".ScreenTimeReceiver" android:exported="false" />
 
         <!-- The API keys sent by APL Launcher Setup over adb (KeysReceiver.kt). WRITE_SECURE_SETTINGS: only the shell
              (adb) and the system hold it, so no app on the device can send it. -->

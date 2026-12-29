@@ -88,6 +88,8 @@
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
         vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)
+        whoWatching: 0,             // (2.0, whoswatching.js) minutes away after which the launcher asks who is watching, 0 = never
+        whoOffered: false,          //   offered once, when a second profile is made
         language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "pt-pt" | "de" | "es": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the
@@ -160,12 +162,13 @@
        Control Center has been seen (apl.ccSeen), when the copy last put itself
        back (apl.copyRestored*). Those say nothing about a setting and are written
        on every window change. */
-    var COPY_SKIP = /^apl\.(bundle$|live\.|webos\.|ccSeen$|copyRestored|today\.c\.)/;
+    var COPY_SKIP = /^apl\.(bundle$|live\.|webos\.|ccSeen$|away$|copyRestored|today\.c\.)/;
     var COPY_MAX = 262144;                     // 256 KB per value: a restore stays quick
     /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
-       a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$)/;
+       a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
+       undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -513,7 +516,7 @@
     detectVetro();
 
     /* ---------- profiles ---------- */
-    var profileListeners = [];
+    var profileListeners = [], removeListeners = [];
     var profiles = {
         list: function () { return household.list.slice(); },
         current: currentProfile,
@@ -546,9 +549,11 @@
             copyDrop("apl.prefs." + id);
             if (household.current === id) profiles.switchTo(household.list[0].id);
             save("apl.profiles", household);
+            removeListeners.forEach(function (fn) { fn(id); });
             return true;
         },
         onChange: function (fn) { profileListeners.push(fn); },
+        onRemove: function (fn) { removeListeners.push(fn); },      // (2.0) its PIN and its screen time go with it
         /* APL TV opens on the same person: the profile in use goes with every opening (app control data on
            Samsung, launch parameters on LG, Intent extras on Android). null for any other app. */
         appData: function (appId) {
