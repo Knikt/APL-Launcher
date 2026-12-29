@@ -135,8 +135,13 @@
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
             '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' +
-            "<script>var X=" + json + ";" + PHONE_SCRIPT + "</script></body></html>";
+            more.map(function (m) { return m.html(field, esc); }).join("") +
+            "<script>var X=" + json + ";" + PHONE_SCRIPT + more.map(function (m) { return m.script; }).join("") +
+            "if(location.hash){var h=$(location.hash.slice(1));if(h)h.scrollIntoView();}</script></body></html>";
     }
+    /* (2.0) What other files add to the page: { html(field, esc) its section, script (run on the phone),
+       handle(message, say) true if the message was its own } (today.js) */
+    var more = [];
     /* Runs on the phone */
     var PHONE_SCRIPT = [
         "function $(i){return document.getElementById(i);}",
@@ -156,7 +161,9 @@
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    function open() {
+    /* section: the part of the page the phone opens on (its id), with only the address in the message */
+    function open(section) {
+        section = typeof section === "string" ? section : "";
         var tr = transport();
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
@@ -170,7 +177,8 @@
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
         APL.alert({ title: APL.t("From Your Phone"),
-                    message: APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
+                    message: section ? APL.t("Scan the code with your phone's camera, on the same network as the screen, and paste the address there.")
+                        : APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
                     onClose: function () { stop(s); } });
         tr.start(s.code).then(function (r) {
@@ -181,7 +189,7 @@
             var link = "http://" + ip + ":" + r.port + "/" + s.code;
             return tr.page(pageHtml()).then(function () {
                 if (s.closed) return;
-                if (APL.qr) qr.appendChild(APL.qr.canvas(link, 360));
+                if (APL.qr) qr.appendChild(APL.qr.canvas(link + (section ? "#" + section : ""), 360));
                 url.textContent = link.replace(/^http:\/\//, "");
                 status.textContent = APL.t("Waiting for your phone…");
                 poll(s);
@@ -220,6 +228,7 @@
     function say(s, text) { if (s && s.status) s.status.textContent = text; }
 
     function handle(s, o) {
+        if (more.some(function (m) { return m.handle(o, function (text) { if (s.closed) APL.toast(text); else say(s, text); }); })) return;
         if (o.type === "ha") {
             var ha = global.CleanFrameHA;
             if (!ha || !ha.setToken) { say(s, APL.t("Not available on this screen")); return; }
@@ -281,5 +290,5 @@
         } catch (e) {}
     }
 
-    APL.phone = { open: open, close: close, typedKeys: typedKeys };
+    APL.phone = { add: function (m) { more.push(m); }, open: open, close: close, typedKeys: typedKeys };
 })(window);

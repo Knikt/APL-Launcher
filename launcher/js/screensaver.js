@@ -243,8 +243,10 @@
         var style = sys.pref("screensaverStyle");
         root.classList.toggle("is-dark", style === "dark");
         root.classList.toggle("is-clock", style === "clock");
+        root.classList.toggle("is-today", style === "today");
         startMoving();
         if (style === "dark") return;
+        if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today, dim
         if (style === "aerial" && !sys.PREVIEW_NO_VIDEO) {
             root.classList.add("is-video");
             tries = 0;
@@ -260,6 +262,7 @@
         clearInterval(slideTimer);
         stopMoving();
         stopVideos();
+        if (APL.today) APL.today.ambientStop();
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");
         lastInput = now();

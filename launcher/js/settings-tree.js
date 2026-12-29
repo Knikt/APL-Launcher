@@ -167,9 +167,10 @@
                     // The launcher's own Smart Hub tile first: the way out to Samsung's home
                     { type: "hide", label: "Smart Hub", id: "apl.samsunghome",
                       desc: APL.t("A tile that opens Samsung's Smart Hub, the way out now that the Home button opens the launcher. Press Home there to come back.") }
-                ].concat(apps.map(function (a) {
+                ].concat(APL.today ? [{ type: "hide", label: APL.t("Today"), id: APL.today.TILE, desc: APL.t("A tile that opens Today, the page of widgets.") }] : []).concat(apps.map(function (a) {
                     return { type: "hide", label: a.name, id: a.id, desc: APL.t("OK to show or hide “{name}” on the Home Screen.", { name: a.name }) };
-                })), APL.t("Choose the apps shown on the Home Screen.")),
+                })), APL.t("Choose the apps shown on the Home Screen."))
+            ].concat(APL.today ? [APL.today.page(true)] : []).concat([          // (2.0) Today, the page of widgets (today.js)
                 info(APL.t("Rearrange"), function () { return APL.t("Hold OK"); },
                     APL.t("On the Home Screen, hold OK on an app: Edit Home Screen, Hide App or Delete App.")),
                 action(APL.t("Reset Home Screen"), function () {
@@ -182,7 +183,7 @@
                     APL.t("Search also finds the apps hidden from the Home Screen. Off: only what the Home Screen and its folders show.")),
                 toggle(APL.t("Full Screen Hint"), "showHint", APL.t("Shows “Press ▲ for full screen” on the Home Screen.")),
                 toggle(APL.t("Return to the Launcher"), "homeReturn", APL.t("When an app closes, the screen comes back here instead of the Samsung home screen."))
-            ], APL.t("The apps shown, their order, and coming back here.")),
+            ]), APL.t("The apps shown, their order, and coming back here.")),
 
             /* -------- Remote and Devices -------- */
             menu(APL.t("Remote and Devices"), "remote", [
@@ -271,7 +272,7 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]],
+                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Today (widgets)")]] : []),
                     APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.")),
                 choice(APL.t("Move the Clock"), "screensaverClockMove",
                     [[0, APL.t("Off")], [1, APL.t("Every minute")], [2, APL.t("Every 2 minutes")], [3, APL.t("Every 3 minutes")], [4, APL.t("Every 4 minutes")], [5, APL.t("Every 5 minutes")]],

@@ -507,15 +507,26 @@
     };
 
     /* ============================================================
-       The moon: its age from a known new moon (6 January 2000, 18:14 UTC) and the mean length of its month.
-       Right within half a day, enough for a phase.
+       The moon: where it is between the new moon before now, the full one and the next new one.
+       Right within a quarter of an hour: the day of a full moon is its real day.
        ============================================================ */
-    var MONTH = 29.530588853 * DAY, NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+    /* The k-th new moon since January 2000 (k + 0.5: the full one after it), in ms: Meeus, Astronomical Algorithms,
+       chapter 49, its first terms */
+    function lunation(k) {
+        var r = Math.PI / 180, T = k / 1236.85, full = k % 1 !== 0, E = 1 - 0.002516 * T;
+        var M = (2.5534 + 29.1053567 * k) * r, L = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * r, F = (160.7108 + 390.67050284 * k) * r;
+        var jd = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - (full ? 0.40614 : 0.4072) * Math.sin(L) + (full ? 0.17302 : 0.17241) * E * Math.sin(M) +
+            0.0161 * Math.sin(2 * L) + 0.0104 * Math.sin(2 * F) + 0.0074 * E * Math.sin(L - M) - 0.00515 * E * Math.sin(L + M) + 0.00208 * E * E * Math.sin(2 * M);
+        return (jd - 2440587.5) * DAY - 69000;                                    // 69 s between the astronomers' time and ours
+    }
     function moon(ms) {
-        var age = ((ms - NEW_MOON) % MONTH + MONTH) % MONTH, part = age / MONTH;
+        var k = Math.floor((ms - Date.UTC(2000, 0, 6)) / (29.530588861 * DAY)) - 1;
+        while (lunation(k + 1) <= ms) k++;
+        var from = lunation(k), full = lunation(k + 0.5), to = lunation(k + 1);
+        var part = ms < full ? 0.5 * (ms - from) / (full - from) : 0.5 + 0.5 * (ms - full) / (to - full);
         return { part: part, lit: Math.round(100 * (1 - Math.cos(2 * Math.PI * part)) / 2),
                  phase: Math.floor(part * 8 + 0.5) % 8,                               // 0 new, 2 first quarter, 4 full, 6 last quarter
-                 full: ms + ((0.5 - part + 1) % 1) * MONTH, fresh: ms + (1 - part) * MONTH };
+                 full: ms < full ? full : lunation(k + 1.5), fresh: to };
     }
 
     /* ============================================================
@@ -709,7 +720,8 @@
         for (var i = 0; i < 2 && /[<&]/.test(t); i++) {
             try { t = new global.DOMParser().parseFromString(t, "text/html").body.textContent || ""; } catch (e) { break; }
         }
-        t = t.replace(/\s+/g, " ").trim();
+        // French signs keep their space, but never begin a line
+        t = t.replace(/\s+/g, " ").trim().replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
         return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, "") + "…" : t;
     }
     function parseFeed(t) {

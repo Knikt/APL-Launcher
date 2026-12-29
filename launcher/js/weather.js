@@ -26,8 +26,9 @@
         return p && typeof p.lat === "number" && typeof p.lon === "number" ? p : null;
     }
     function keyOf(p) { return p.lat.toFixed(2) + "," + p.lon.toFixed(2); }
-    /* °F where the city is in the United States (Open-Meteo gives the country), °C elsewhere */
-    function unit(p) { return p.cc === "US" ? "fahrenheit" : "celsius"; }
+    /* °F where the city's country counts in it (Open-Meteo gives the country): the United States, its islands and
+       a few others; °C elsewhere */
+    function unit(p) { return /^(US|PR|GU|VI|AS|MP|BS|BZ|KY|PW|FM|MH|LR)$/.test(p.cc || "") ? "fahrenheit" : "celsius"; }
 
     function read() { try { return JSON.parse(global.localStorage.getItem(STORE) || "null"); } catch (e) { return null; } }
     function save(w) { try { global.localStorage.setItem(STORE, JSON.stringify(w)); } catch (e) {} }
@@ -192,16 +193,17 @@
     function choose(f) {
         if (!f) return;
         sys.setPref("weatherPlace", { name: f.name, region: f.region, cc: f.cc, lat: f.lat, lon: f.lon });
-        sys.setPref("weather", true);
+        if (!quiet) sys.setPref("weather", true);              // (2.0) from Today (today.js): the clock pill stays as it was
         close();
-        start();                      // loads it (or setPref("weather") above did, through its listener): one request
+        if (quiet) load(true); else start();                   // loads it (or setPref("weather") above did, through its listener): one request
         APL.toast(APL.t("Weather for {city}", { city: f.name }), true);
         if (APL.settings && APL.settings.refresh) APL.settings.refresh();
     }
 
-    var asked = 0;
-    function pickCity() {
+    var asked = 0, quiet = false;
+    function pickCity(opts) {
         if (open) return;
+        quiet = !!(opts && opts.quiet);
         asked++;
         if (!root) build();
         open = true;
@@ -227,6 +229,8 @@
     APL.weather = {
         pickCity: pickCity,
         place: place,
+        unit: unit,
+        icon: iconFor,
         refresh: function () { start(); load(true); }
     };
 

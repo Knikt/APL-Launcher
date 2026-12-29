@@ -437,7 +437,7 @@
             resolve(pick, function (found) {
                 if (mine !== token || !found || !found.key) return;
                 if (document.body.className.indexOf("mode-full") < 0) return;
-                if (/(^| )has-(cc|sources|search|settings|profiles|wdg)( |$)/.test(document.body.className)) return;
+                if (/(^| )has-(cc|sources|search|settings|profiles|wdg|today)( |$)/.test(document.body.className)) return;
                 show(found.key, found.secs);
             });
         }, WAIT);
@@ -448,7 +448,7 @@
     if (global.MutationObserver && document.body) {
         var over = false;
         new global.MutationObserver(function () {
-            var open = /(^| )has-(cc|sources|search|settings|profiles|wdg)( |$)/.test(document.body.className);
+            var open = /(^| )has-(cc|sources|search|settings|profiles|wdg|today)( |$)/.test(document.body.className);
             if (open === over) return;
             over = open;
             if (open) stop();
