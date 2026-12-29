@@ -300,7 +300,7 @@
             /* 2.0: a bright photo (snow) or the sky at noon goes down to where a white name still reads on it. The
                launcher's own wallpapers were made for this, and stay as they are */
             var wp = document.body.classList.contains("theme-light") ? null : wallpaper();
-            var bright = wp && /^(photos|sky|user:)/.test(wp.id) ? brightness(c) : 0;
+            var bright = wp && /^(photos|sky|user:|album|posters|video)/.test(wp.id) ? brightness(c) : 0;
             if (bright > 0.56) {
                 if (c._filters) ctx.filter = "none";
                 ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";
@@ -554,6 +554,7 @@
             next.classList.remove("is-instant");
             hideLayer(old);                                       // the old one fades out over it
         }
+        if (APL.wallFeeds) APL.wallFeeds.look();                    // 2.1: words or a video over the wallpaper, not over a film
         /* Whatever path was taken, one backdrop is on screen when the fade is
            over. A poster that never got hidden - the show of the app just left,
            under a channel with no show of its own - is cleared here. */
@@ -1501,6 +1502,7 @@
         var v = $("veil");
         if (!v) { v = document.createElement("div"); v.id = "veil"; v.className = "veil"; document.body.appendChild(v); }
         v.classList.add("is-on");
+        if (APL.wallMotion) APL.wallMotion.leave();             // 2.1: the app needs the screen's video decoder
         clearTimeout(veilTimer);
         veilTimer = setTimeout(hideVeil, Math.max(5000, veilHeldUntil - Date.now()));
     }
@@ -2251,6 +2253,8 @@
         setBackdrop(app);
         return true;
     };
+    /* 2.1: the wallpaper itself is what shows, not a film nor a card in its place (wallfeed.js) */
+    APL.wallLive = function () { return walled() && !!bgActive && !!bgActive.dataset.app && !bgActive.dataset.poster && bgActive.classList.contains("is-active"); };
     /* Settings closes: a wallpaper or a Top Shelf style chosen there is drawn now. setBackdrop() leaves the picture alone
        under Settings, and nothing drew the new one before the next arrow. */
     APL.backdropBack = function () {

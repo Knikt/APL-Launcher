@@ -245,6 +245,11 @@
         root.classList.add("is-active");
         clock();
         var style = sys.pref("screensaverStyle");
+        if (APL.wallFeeds) {
+            // (2.1) the Family Album without Supporter, or without its server: My Photos, else Aerial
+            if (style === "album" && !(APL.saverScenes.album && APL.saverScenes.album.ready())) style = APL.photos && APL.photos.list().length ? "photos" : "aerial";
+            APL.wallFeeds.look();                               // a video behind the Home Screen gives the decoder back now
+        }
         root.classList.toggle("is-dark", style === "dark");
         root.classList.toggle("is-clock", style === "clock");
         root.classList.toggle("is-today", style === "today");
@@ -255,7 +260,7 @@
         var wants = APL.saverScenes && APL.saverScenes[style];
         if (wants && wants.start && wants.ready()) {
             scene = wants;
-            scene.start(stage, function () { scene = null; if (active) startArt(); });
+            scene.start(stage, function () { scene = null; if (active) startArt(); }, showLabel);
             return;
         }
         if (style === "aerial" && !sys.PREVIEW_NO_VIDEO) {

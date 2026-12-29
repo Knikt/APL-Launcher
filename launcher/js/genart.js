@@ -683,6 +683,7 @@
         var one = /^user:(.+)$/.exec((sys() && sys().pref("shelfWall")) || "");
         if (one && APL.photos) APL.photos.list().forEach(function (p) { if (p.id === one[1]) out.push({ id: "user:" + p.id, name: String(p.name || t("My Picture")), user: p.id }); });
         if (APL.photos) out.push({ id: "photos", name: t("My Photos") });
+        if (APL.wallFeeds) out = out.concat(APL.wallFeeds.list());                 // 2.1, with Supporter
         if (APL.sky) out.push({ id: "sky", name: t("Living Sky") });
         /* Apple's Aerial videos behind the Home Screen (screensaver.js APL.homeAerial plays them): the layers are
            see-through, and the glass, with no picture to slice, takes its tint */
@@ -704,7 +705,10 @@
     }
 
     function current() {
-        var want = (APL.sys && APL.sys.pref("shelfWall")) || DEFAULT, all, i;
+        var want = (APL.sys && APL.sys.pref("shelfWall")) || DEFAULT, all, i, fed;
+        // (2.1) the Family Album, My Video, one's own films (wallfeed.js), or the free wallpaper in their place
+        if (APL.wallFeeds) { want = APL.wallFeeds.real(want); fed = APL.wallFeeds.get(want); }
+        if (fed) return { id: want, name: "", url: fed.url(), css: fed.css };
         if (want === "sky" && APL.sky) return APL.sky.wall();
         if (APL.photos && (want === "photos" || /^user:/.test(want))) {
             var photo = want === "photos" ? APL.wallChange.photo() : want.slice(5);

@@ -94,6 +94,7 @@
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
+            case "option": return item.note ? plain(item.note) : "";                       // (2.1) "Supporter" on a choice that comes with it
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -332,7 +333,7 @@
                 var sel = sys.pref(item.key), selIndex = 0;
                 var opts = optionsOf(item).map(function (o, k) {
                     if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks };
+                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks, note: o[2] };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
                 render("fwd");

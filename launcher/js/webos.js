@@ -223,6 +223,13 @@
     /* Apple's Aerial videos, relayed by the same service (webos/service/aerial.js): Apple's server is https only
        now, with a certificate the TV's browser doesn't know */
     function aerialBase() { return Promise.resolve(ART + "aerial/"); }
+    /* (2.1) The home's photo server, asked by the same service (webos/service/album.js) */
+    function albumBase(url, key) {
+        return service("album", { url: url, key: key }).then(function (m) {
+            if (!m || !m.word) throw new Error("no relay");
+            return ART + "album/" + m.word;
+        });
+    }
     function iconUrl(lp) {
         var u = String(lp.largeIcon || lp.icon || ""), xl = String(lp.extraLargeIcon || "");
         var ok = /^https?:\/\/127\.0\.0\.1:300[01]\/resources\//.test(u), okXl = /^\/media\/cryptofs\/apps\/.*\.(png|jpe?g|webp)$/i.test(xl);
@@ -484,7 +491,7 @@
         state: function () { return state; },
         onState: function (fn) { stateFns.push(fn); },
         reconnect: function () { if (conn) { endSub(conn); conn = null; } state = "idle"; connect(); },
-        launch: launch, aerialBase: aerialBase,
+        launch: launch, aerialBase: aerialBase, albumBase: albumBase,
         launchId: function (id) { var l = id; (appsCache || []).forEach(function (x) { if (x.id === id && x.launchId) l = x.launchId; }); return l; },      // (2.0)
         loadApps: loadApps, launchApp: launchApp, isInstalled: isInstalled, openUrl: openUrl,
         cachedApps: function () { return appsCache || []; },

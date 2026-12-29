@@ -134,12 +134,13 @@
                     /* One picture or gradient behind every app (genart.js APL.wallpapers): choosing one turns
                        Otherwise to Wallpaper */
                     choice(APL.t("Wallpaper"), "shelfWall",
-                        function () { return (APL.wallpapers ? APL.wallpapers.list() : []).map(function (w) { return [w.id, w.name]; }); },
+                        function () { return (APL.wallpapers ? APL.wallpapers.list() : []).map(function (w) { return [w.id, w.name, w.supporter && !APL.account.supporter() ? APL.t("Supporter") : ""]; }); },
                         APL.t("Behind every app, instead of their pictures: your photos, a sky that follows the time and the weather outside, Apple's Aerial videos, a drawn backdrop or a colour gradient."),
                         function (v) { APL.wallChange.choose(v); }, true),
                     choice(APL.t("Change the Wallpaper"), "wallChange",
                         [["off", APL.t("Never")], ["show", APL.t("Each time the Home Screen shows")], ["hour", APL.t("Every hour")], ["day", APL.t("Every day")]],
                         APL.t("Your photos, or the launcher's own wallpapers, take turns."), function () { APL.wallChange.moded(); }),
+                    APL.wallFilms ? APL.wallFilms.row() : null,             // (2.1) where My Films and Series come from, with a server of films
                     menu(APL.t("Online Services"), "globe", [
                         // (1.4.2) without one, What's Popular comes through APL Suite's data server (liveshelf.js)
                         info(APL.t("TMDB Key"), function () {
@@ -164,6 +165,8 @@
                     APL.wallpapers && APL.wallpapers.canImport() ? dynamic(APL.t("Add From a USB Stick"), usbPictures,
                         APL.t("The pictures of the USB stick plugged into the screen: all of them, or one by one.")) : null
                 ], APL.t("Your own pictures, for the wallpaper and the screen saver. {n} are kept at most, on this screen only.", { n: APL.photos.MAX })),
+                APL.familyAlbum ? APL.familyAlbum.row() : null,             // (2.1) with Supporter
+                APL.wallMotion ? APL.wallMotion.row() : null,
                 toggle(APL.t("Visual Effects"), "visualEffects", APL.t("Blur and glass. Prettier but slower: off by default so the screen stays smooth.")),
                 toggle(APL.t("Trailers in Full Screen"), "trailers",
                     APL.t("A muted trailer of the title on the wall, two seconds after ▲, in full screen. Needs a TMDB key. Nothing is fetched while you browse.")),
@@ -308,13 +311,16 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Widgets on black")]] : []),
+                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")]].concat(APL.familyAlbum ? [["album", APL.familyAlbum.name(), APL.account.supporter() ? "" : APL.t("Supporter")]] : [], [["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]], APL.today ? [["today", APL.t("Widgets on black")]] : []),
                     APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.") + " " +
                     APL.t("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."),
                     function (v) {
+                        // (2.1) with Supporter, and a server to read
+                        if (v === "album" && !APL.familyAlbum.ready()) { APL.familyAlbum.ask(function () { sys.setPref("screensaverStyle", v); APL.settings.refresh(); }); return; }
+                        sys.setPref("screensaverStyle", v);
                         if (v === "photos" && !APL.photos.list().length) APL.photos.askForSome();
                         if (v === "sky") APL.sky.chosen();
-                    }),
+                    }, true),
                 choice(APL.t("Move the Clock"), "screensaverClockMove",
                     [[0, APL.t("Off")], [1, APL.t("Every minute")], [2, APL.t("Every 2 minutes")], [3, APL.t("Every 3 minutes")], [4, APL.t("Every 4 minutes")], [5, APL.t("Every 5 minutes")]],
                     APL.t("For OLED screens: the clock goes round the four corners, a few pixels off each time, so no spot stays lit for hours.") +

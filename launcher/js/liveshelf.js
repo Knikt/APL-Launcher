@@ -1008,6 +1008,24 @@
             return { image: plain.image, logo: logo ? IMG + big("w500") + logo.file_path : "" };
         }).catch(function () { return plain; });
     }
+    /* (2.1) The same title as a wallpaper (wallposters.js): the big picture without words, and its logo apart */
+    function wallOf(title, year) {
+        if (!hasTmdb() || !title) return Promise.resolve(null);
+        year = String(year || "");
+        return tmdbGet("/search/multi", "language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
+            var found = (d.results || []).filter(function (r) { return r.backdrop_path && (r.media_type === "tv" || r.media_type === "movie"); });
+            var exact = found.filter(function (r) { return same(r.name || r.title, title) || same(r.original_name || r.original_title, title); });
+            var hit = exact.filter(function (r) { return year && String(r.first_air_date || r.release_date || "").substr(0, 4) === year; })[0] || exact[0];
+            if (!hit) return null;                                   // another title's picture would be worse than none
+            return tmdbGet("/" + hit.media_type + "/" + hit.id + "/images", "include_image_language=" + (APL.contentLang || APL.lang) + ",en,null").then(function (im) {
+                function best(list, lang) {
+                    return (list || []).filter(function (b) { return (b.iso_639_1 || null) === lang && b.file_path; }).sort(function (a, b) { return (b.vote_average || 0) - (a.vote_average || 0); })[0];
+                }
+                var logo = best(im.logos, APL.contentLang || APL.lang) || best(im.logos, "en"), bare = best(im.backdrops, null);
+                return { image: IMG + big("w1280") + (bare ? bare.file_path : hit.backdrop_path), logo: logo ? IMG + big("w500") + logo.file_path : "" };
+            }, function () { return { image: IMG + big("w1280") + hit.backdrop_path, logo: "" }; });
+        }).catch(function () { return null; });
+    }
     function artOf(hit, imdbId) {
         return Promise.all([noteFor(hit, imdbId), keyArt(hit)]).then(function (both) {
             var n = both[0], k = both[1];
@@ -1075,7 +1093,7 @@
 
     APL.live = {
         searchArt: searchArt,
-        logoOf: logoArt,
+        logoOf: logoArt, wallOf: wallOf,
         findImdb: findImdb,
         itemsFor: itemsFor,
         itemsNow: itemsNow,
