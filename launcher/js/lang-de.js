@@ -378,7 +378,7 @@ window.APL_LANG_DE = function () { return {
     "Reset Equalizer": "Equalizer zurücksetzen",
     "Reset Equalizer?": "Equalizer zurücksetzen?",
     "All bands go back to the center.": "Alle Bänder gehen zurück auf die Mitte.",
-    "Digital Output Audio Delay": "Audioverzögerung des digitalen Ausgangs",
+    "Digital Output Audio Delay": "Verzögerung am Digitalausgang",
     "Fixes the lag between picture and sound.": "Gleicht die Verzögerung zwischen Bild und Ton aus.",
     "HDMI-eARC Mode": "HDMI-eARC-Modus",
     "For a soundbar on HDMI-eARC.": "Für eine Soundbar an HDMI-eARC.",

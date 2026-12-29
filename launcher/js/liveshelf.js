@@ -548,7 +548,7 @@
     /* Games: Steam top sellers in the screen's country (no key). Background = a screenshot of the game at
        1920×1080, title = the game's official logo (else its name). */
     var STEAM_CDN = "https://cdn.akamai.steamstatic.com/steam/apps/";
-    var STEAM_LANG = APL.lang === "fr" ? "french" : APL.lang === "pl" ? "polish" : APL.lang === "tr" ? "turkish" : APL.lang === "pt" ? "brazilian" : APL.lang === "de" ? "german" : APL.lang === "es" ? (APL.locale === "es-ES" ? "spanish" : "latam") : "english";       // language of the genres
+    var STEAM_LANG = APL.lang === "fr" ? "french" : APL.lang === "pl" ? "polish" : APL.lang === "tr" ? "turkish" : APL.langKey === "pt-pt" ? "portuguese" : APL.lang === "pt" ? "brazilian" : APL.lang === "de" ? "german" : APL.lang === "es" ? (APL.locale === "es-ES" ? "spanish" : "latam") : "english";       // language of the genres
     function games() {
         return getJson("https://store.steampowered.com/api/featuredcategories?cc=" + REGION + "&l=" + STEAM_LANG).then(function (j) {
             var seen = {}, list = [];

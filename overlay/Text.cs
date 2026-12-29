@@ -7,8 +7,8 @@ using Tizen.Applications;
 namespace APL
 {
     /// <summary>
-    /// The panel's language, as in launcher/js/i18n.js: the code is written in English and French and Polish
-    /// come from the tables below, keyed by the English text. The launcher sends its language with each launch
+    /// The panel's language, as in launcher/js/i18n.js: the code is written in English and French, Polish and
+    /// European Portuguese come from the tables below, keyed by the English text. The launcher sends its language with each launch
     /// (apl_lang); the last one is kept in the data folder, so the panel speaks it after a restart before
     /// the launcher says anything. With nothing kept, the screen's language decides.
     /// </summary>
@@ -115,7 +115,55 @@ namespace APL
             { "{0} (off)", "{0} (wyłączone)" },
         };
 
-        /// <summary>"en", "fr" or "pl".</summary>
+        /// <summary>
+        /// European Portuguese ("pt-pt"). The names the Echo hears (Screen, Home, alexa|Game Mode) stay in English,
+        /// as in the commands the launcher's settings show.
+        /// </summary>
+        private static readonly Dictionary<string, string> Portuguese = new Dictionary<string, string>
+        {
+            // Control Center
+            { "Sleep", "Suspender" },
+            { "Sleep Timer", "Desligar após" },
+            { "timer|Off", "Desativado" },
+            { "Settings", "Definições" },
+            { "All Settings", "Todas as definições" },
+            { "Game Mode", "Modo de jogo" },
+            { "On", "Ativado" },
+            { "Off", "Desativado" },
+            { "After switching to HDMI or USB-C", "Depois de mudar para HDMI ou USB-C" },
+            { "Picture Mode", "Modo de imagem" },
+            { "Mute", "Sem som" },
+            { "Brightness", "Brilho" },
+            { "Audio", "Áudio" },
+            { "Sources", "Entradas" },
+            { "Game Mode: switch to HDMI or USB-C first", "Modo de jogo: mude primeiro para HDMI ou USB-C" },
+            { "Turning on Game Mode…", "A ativar o Modo de jogo…" },
+            { "Turning off Game Mode…", "A desativar o Modo de jogo…" },
+            { "Game Mode on", "Modo de jogo ativado" },
+            { "Game Mode off", "Modo de jogo desativado" },
+            { "The screen refused Game Mode for now", "O ecrã recusou o Modo de jogo por agora" },
+            // Picture modes
+            { "Dynamic", "Dinâmico" },
+            { "Standard", "Padrão" },
+            { "Movie", "Filme" },
+            { "Game", "Jogo" },
+            { "Automatic", "Automático" },
+            // Audio and Sources
+            { "TV Speakers", "Altifalantes da TV" },
+            { "Samsung screen", "Ecrã Samsung" },
+            { "Connected", "Ligado" },
+            { "Not Connected", "Não ligado" },
+            { "Switching to the screen's speakers…", "A mudar para os altifalantes do ecrã…" },
+            { "Connecting to “{0}”…", "A ligar a “{0}”…" },
+            { "Sound on “{0}”", "Som em “{0}”" },
+            { "“{0}” is not responding: open the case or turn on the headphones.", "“{0}” não responde: abra a caixa ou ligue os auscultadores." },
+            { "Console, PC, set-top box", "Consola, PC, box" },
+            { "Laptop, Mac, tablet", "Portátil, Mac, tablet" },
+            // Alexa (the panel's messages only)
+            { "{0} (off)", "{0} (desligado)" },
+        };
+
+        /// <summary>"en", "fr", "pl" or "pt-pt".</summary>
         public static string Language
         {
             get
@@ -134,6 +182,7 @@ namespace APL
             string text;
             if (Language == "fr" && French.TryGetValue(english, out text)) return text;
             if (Language == "pl" && Polish.TryGetValue(english, out text)) return text;
+            if (Language == "pt-pt" && Portuguese.TryGetValue(english, out text)) return text;
             int bar = english.IndexOf('|');
             return bar < 0 ? english : english.Substring(bar + 1);
         }
@@ -148,7 +197,8 @@ namespace APL
         public static bool SetLanguage(string value)
         {
             string lang = value.StartsWith("fr", StringComparison.OrdinalIgnoreCase) ? "fr"
-                        : value.StartsWith("pl", StringComparison.OrdinalIgnoreCase) ? "pl" : "en";
+                        : value.StartsWith("pl", StringComparison.OrdinalIgnoreCase) ? "pl"
+                        : value.StartsWith("pt-pt", StringComparison.OrdinalIgnoreCase) ? "pt-pt" : "en";
             bool changed = lang != Language;
             language = lang;
             if (changed || !stored)
@@ -171,7 +221,7 @@ namespace APL
                 if (File.Exists(file))
                 {
                     string saved = File.ReadAllText(file).Trim();
-                    if (saved == "fr" || saved == "pl" || saved == "en")
+                    if (saved == "fr" || saved == "pl" || saved == "pt-pt" || saved == "en")
                     {
                         stored = true;
                         return saved;
@@ -182,7 +232,7 @@ namespace APL
             return ScreenLanguage();
         }
 
-        /// <summary>French on a French screen ("fr_FR.UTF-8" in LANG, or a French culture), Polish on a Polish one, else English.</summary>
+        /// <summary>French on a French screen ("fr_FR.UTF-8" in LANG, or a French culture), Polish on a Polish one, European Portuguese on Portugal's, else English.</summary>
         private static string ScreenLanguage()
         {
             string lang = Environment.GetEnvironmentVariable("LANG") ?? "", culture = "";
@@ -190,7 +240,8 @@ namespace APL
             catch (Exception) { }
             bool french = lang.StartsWith("fr", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("fr", StringComparison.OrdinalIgnoreCase);
             bool polish = lang.StartsWith("pl", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("pl", StringComparison.OrdinalIgnoreCase);
-            return french ? "fr" : polish ? "pl" : "en";
+            bool portugal = lang.StartsWith("pt_PT", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("pt-PT", StringComparison.OrdinalIgnoreCase);
+            return french ? "fr" : polish ? "pl" : portugal ? "pt-pt" : "en";
         }
 
         private static string SavedFile()

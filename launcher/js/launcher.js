@@ -339,7 +339,9 @@
         // Swapped once decoded: the dock never flashes to the bare tint while the picture loads
         whenDecoded(src, function () {
             if (token !== frostToken) return;                 // another picture was asked for in the meantime
-            dom.dock.style.setProperty("--glass-img", src ? 'url("' + String(src).replace(/"/g, "%22") + '")' : "none");
+            var frosted = src ? 'url("' + String(src).replace(/"/g, "%22") + '")' : "none";
+            dom.dock.__frost = frosted;                       // set by glass.js if its pane leaves
+            if (!dom.dock.__cgCovered) dom.dock.style.setProperty("--glass-img", frosted);
             /* The dock's pane is a slice of this picture at the dock's height, so
                the new one is set here, once it is known to be decoded. */
         });
@@ -1759,7 +1761,7 @@
               run: function () { showVeil(); launchTube(null); } },
             // Home Assistant's dashboard, on the TV (homeassistant.js). Its address is a
             // private one, kept in js/keys.local.js: without it, the tile is not there at all.
-            { id: "apl.homeassistant", name: APL.ha ? APL.ha.name() : "Home", virtual: true, accent: "#f5a623", eyebrow: "HOME",
+            { id: "apl.homeassistant", name: APL.ha ? APL.ha.name() : APL.t("Home"), virtual: true, accent: "#f5a623", eyebrow: "HOME",
               tileHtml: '<div class="vtile vtile--ha-mark">' + HA_MARK + '</div>',
               when: function () { return !!(APL.ha && APL.ha.available()); },
               run: function () { APL.ha.open(); } },
