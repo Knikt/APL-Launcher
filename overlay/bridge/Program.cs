@@ -208,6 +208,10 @@ namespace APL.Bridge
         // through. Same as launcher/bridge/service.js and webos/service/aerial.js.
         private const int AerialPort = 8771;
         private static readonly Regex AerialPath = new Regex(@"^/aerial/((?:Aerials/2x/)?Videos/[A-Za-z0-9_.-]+\.mov)$");
+        // (2.1) /museum/<number>/<number>_web.jpg or _print.jpg: a painting of the Cleveland Museum of Art, free of rights,
+        // for the Museum screen saver (js/museumsaver.js). Its picture server lets a page show them, not keep them (CORS).
+        private static readonly Regex MuseumPath = new Regex(@"^/museum/([A-Za-z0-9][A-Za-z0-9_.-]{0,59}/[A-Za-z0-9][A-Za-z0-9_.-]{0,79}_(?:web|print)\.jpg)$");
+        private static readonly HttpClient museumClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = Timeout.InfiniteTimeSpan };
         private static readonly object aerialLock = new object();
         private static TcpListener aerialListener;
         private static HttpClient aerialClient;
@@ -327,6 +331,9 @@ namespace APL.Bridge
                     var first = lines[0].Split(' ');
                     string method = first.Length > 1 ? first[0] : "", target = first.Length > 1 ? first[1].Split('?')[0] : "";
                     var m = AerialPath.Match(target);
+                    string from = "https://sylvan.apple.com/";
+                    var by = aerialClient;
+                    if (!m.Success) { m = MuseumPath.Match(target); from = "https://openaccess-cdn.clevelandart.org/"; by = museumClient; }
                     if ((method != "GET" && method != "HEAD") || !m.Success)
                     {
                         await WriteAscii(stream, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
@@ -334,11 +341,11 @@ namespace APL.Bridge
                     }
                     string range = lines.Skip(1).Where(l => l.StartsWith("Range:", StringComparison.OrdinalIgnoreCase))
                                         .Select(l => l.Substring(6).Trim()).FirstOrDefault();
-                    using (var req = new HttpRequestMessage(method == "HEAD" ? HttpMethod.Head : HttpMethod.Get, "https://sylvan.apple.com/" + m.Groups[1].Value))
+                    using (var req = new HttpRequestMessage(method == "HEAD" ? HttpMethod.Head : HttpMethod.Get, from + m.Groups[1].Value))
                     {
                         if (!string.IsNullOrEmpty(range)) req.Headers.TryAddWithoutValidation("Range", range);
                         wait.CancelAfter(AerialAsk);
-                        using (var resp = await aerialClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, wait.Token))
+                        using (var resp = await by.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, wait.Token))
                         {
                             wait.CancelAfter(Timeout.InfiniteTimeSpan);
                             var h = new StringBuilder();

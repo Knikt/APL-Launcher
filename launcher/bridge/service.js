@@ -552,16 +552,20 @@ var APPLE_ROOT_CA = "-----BEGIN CERTIFICATE-----\n" +
     "UKqK1drk/NAJBzewdXUh\n" +
     "-----END CERTIFICATE-----\n";
 var AERIAL_RE = /^\/aerial\/((?:Aerials\/2x\/)?Videos\/[A-Za-z0-9_.-]+\.mov)$/;
+/* (2.1) /museum/<number>/<number>_web.jpg or _print.jpg: a painting of the Cleveland Museum of Art, free of rights, for the
+   Museum screen saver (js/museumsaver.js). Its picture server lets a page show them, not keep them (CORS). */
+var MUSEUM_RE = /^\/museum\/([A-Za-z0-9][A-Za-z0-9_.-]{0,59}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,79}_(?:web|print)\.jpg)$/;
 var KEEP = ["content-type", "content-length", "content-range", "accept-ranges", "last-modified", "etag"];
 var AERIAL_PORT = 8771, aerialServer = null, aerialReady = false, aerialWaiting = [];
 function relay(req, res, path) {
-    var m = AERIAL_RE.exec(path || "");
+    var m = AERIAL_RE.exec(path || ""), from = "sylvan.apple.com", ca = APPLE_ROOT_CA;
+    if (!m) { m = MUSEUM_RE.exec(path || ""); from = "openaccess-cdn.clevelandart.org"; ca = undefined; }
     if (!m || (req.method !== "GET" && req.method !== "HEAD")) { res.writeHead(403); res.end(); return; }
     var headers = {};
     if (req.headers.range) headers.Range = req.headers.range;
     var done = false;
-    var up = https.request({ host: "sylvan.apple.com", port: 443, path: "/" + m[1], method: req.method,
-                             headers: headers, ca: APPLE_ROOT_CA, servername: "sylvan.apple.com" }, function (r) {
+    var up = https.request({ host: from, port: 443, path: "/" + m[1], method: req.method,
+                             headers: headers, ca: ca, servername: from }, function (r) {
         var out = { "Access-Control-Allow-Origin": "*" };
         KEEP.forEach(function (h) { if (r.headers[h]) out[h] = r.headers[h]; });
         if (!out["accept-ranges"]) out["accept-ranges"] = "bytes";

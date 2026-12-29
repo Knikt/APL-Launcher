@@ -1034,12 +1034,12 @@ function proxyIcon(src, k, res) {
     }).on("error", none).on("timeout", function () { ask.abort(); });
 }
 var artServer = null;
-/* Apple's Aerial videos for the screen saver and the Aerial wallpaper (aerial.js): /aerial/<Apple's path> */
+/* Apple's Aerial videos for the screen saver and the Aerial wallpaper (aerial.js): /aerial/<Apple's path>; 2.1, the paintings of its Museum: /museum/<theirs> */
 var aerial = require("./aerial.js");
 function startArt() {
     if (artServer) return;
     artServer = http.createServer(function (req, res) {
-        if (/^\/aerial\//.test(req.url)) { aerial.relay(req, res, req.url.split("?")[0]); return; }
+        if (/^\/(aerial|museum)\//.test(req.url)) { aerial.relay(req, res, req.url.split("?")[0]); return; }
         var u;
         try { u = new URL(req.url, "http://127.0.0.1"); } catch (e) { res.writeHead(400); res.end(); return; }
         var k = u.pathname + "?" + u.search;
