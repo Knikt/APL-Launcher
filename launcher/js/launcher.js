@@ -1740,7 +1740,7 @@
             onBack: function () {
                 // Already on the first tile: stay there. Exiting left a black screen.
                 if (nav.index !== 0) { nav.focus(0); }
-                else if (APL.upNext && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
+                else if (APL.upNext && APL.upNext.on() && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
             }
         });
         nav.attach();

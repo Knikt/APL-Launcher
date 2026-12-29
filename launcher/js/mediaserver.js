@@ -214,6 +214,7 @@
                 if (conns[who]) forget(who);
                 conns[who] = { kind: s.kind, url: s.url, server: s.server, token: String(r.AccessToken), uid: String(r.User.Id), user: String(r.User.Name || "").slice(0, 60) };
                 saveConns();
+                APL.sys.setPref("upNext", true);                 // the only place these titles show: connecting a server asks for it
                 return refresh().catch(function () {}).then(function () {
                     if (APL.upNext) APL.upNext.changed();
                     if (pageDone) pageDone(true);

@@ -11,9 +11,10 @@
    episode already passed in another app goes too. Then the last channels, then Tonight: a few
    popular titles of the streaming apps on this screen (liveshelf.js), a different choice each day.
 
-   Where: in the place of the first app's Top Shelf, once two things are in progress (Settings ›
-   Appearance › Top Shelf); below two, or turned off, the Home Screen stays as it was. ▲ goes
-   into it. Back on the first app opens it at any time.
+   Where: turned on in Settings › Appearance › Top Shelf (or by connecting a server), in the place of
+   the first app's Top Shelf once two things are in progress. ▲ goes into it, and Back on the first
+   app opens it at any time, below two as well. Turned off, as it comes: the Home Screen is the one
+   of always, and nothing here is read.
 
    Nothing waits: the row is made from what was read last, then the apps are read again one after
    the other, 0.9 s later. The cards are drawn by widgets.js; this file gives the list, the look of
@@ -291,11 +292,12 @@
     }
 
     /* ---------- on the Home Screen ---------- */
+    function on() { return sys.pref("upNext") === true; }
     var moves = 0;               /* counts the moves of the focus: an answer that comes later knows it is late */
     function stand(app) { return { id: ID, name: APL.t("Up Next"), bg: app && app.bg, tile: app && app.tile }; }
     function forHome(i, app) {
         moves++;
-        if (i !== 0 || !app || sys.pref("upNext") === false || sys.pref("continueStyle") === "off") return null;
+        if (i !== 0 || !app || !on() || sys.pref("continueStyle") === "off") return null;
         return count() >= MIN_HOME ? stand(app) : null;
     }
     function open(app) {
@@ -436,19 +438,21 @@
     }
 
     /* ---------- when ---------- */
-    if (sys.profiles) sys.profiles.onChange(function () { changed(); if (kidAge()) readAt = 0; });
-    ["hiddenApps", "hubShelf", "liveShelf", "upNext", "upNextHidden"].forEach(function (k) { sys.onPref(k, changed); });
+    function soon(ms) { global.setTimeout(function () { if (!document.hidden && on()) refresh(); }, ms); }
+    if (sys.profiles) sys.profiles.onChange(function () { changed(); if (kidAge()) readAt = 0; soon(4000); });
+    ["hiddenApps", "hubShelf", "liveShelf", "upNextHidden"].forEach(function (k) { sys.onPref(k, changed); });
+    sys.onPref("upNext", function () { changed(); soon(300); });       // just turned on: the row is there on the way back to the Home Screen
     document.addEventListener("visibilitychange", function () {
         if (document.hidden) return;
         readAt = 0;                                                   // an app was used: read again, after the screen has settled
         changed();
-        global.setTimeout(function () { if (!document.hidden) refresh(); }, 4000);
+        soon(4000);
     });
     // Once at start-up, Vetro up and the Home Screen drawn, so the row is there the next time
-    global.setTimeout(function () { if (!document.hidden) refresh(); }, 8000);
+    soon(8000);
 
     APL.upNext = {
-        ID: ID, cards: cards, count: count, refresh: refresh, changed: function () { readAt = 0; changed(); }, forHome: forHome, open: open,
+        ID: ID, cards: cards, count: count, refresh: refresh, changed: function () { readAt = 0; changed(); }, on: on, forHome: forHome, open: open,
         item: item, slide: slide, seen: seen, run: run, menu: menu
     };
 })(window);

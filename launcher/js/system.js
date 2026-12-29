@@ -52,7 +52,7 @@
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
-        upNext: true,               // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js)
+        upNext: false,              // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js): the Home Screen stays as it was until asked for
         upNextHidden: {},           //   what was taken out of it: { mark of the title: when it had last been watched }
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         hubShelf: true,             // Top Shelf: the apps' own Smart Hub rows first (liveshelf.js)
