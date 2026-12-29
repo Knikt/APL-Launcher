@@ -27,6 +27,7 @@
 .perf.has-alert .today__page, .perf.has-alert .tview.is-on { opacity: 0.3; }            /* the question over it is easier to read: no blur there */
 .today__page.is-away { opacity: 0; }
 .today__title { position: absolute; left: 90px; top: 38px; max-width: 1000px; font-size: 52px; font-weight: 700; line-height: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.has-today .toast { top: auto; bottom: 14px; }                           /* over the hint, not over the widgets */
 .today__title.is-alone { top: 53px; }
 .today__sub { position: absolute; left: 92px; top: 100px; max-width: 1000px; font-size: 26px; line-height: 34px; color: var(--t-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .today__time { position: absolute; right: 90px; top: 54px; height: 60px; line-height: 60px; font-size: 34px; font-weight: 500; color: var(--t-1); }
