@@ -1155,23 +1155,37 @@ html, body {
 .status__avatar .pavatar--memoji, .cc__avatar .pavatar--memoji { margin-top: 14%; }
 .apicker__item.is-focused { transform: scale(1.18); box-shadow: 0 0 0 5px #fff, 0 18px 36px rgba(0,0,0,0.5); }
 .pitem__avatar { overflow: hidden; }
-/* Change Icon (hold OK on an app, launcher.js chooseIcon): the launcher's tiles, Original first.
-   A row is 132 + 12 + 30 + 30 = 204 px, launcher.js ROW. */
-.ipicker { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 47; background: rgba(6, 8, 14, 0.92); display: flex; flex-direction: column; align-items: center; }
-.ipicker__title { margin: 70px 0 34px; max-width: 1600px; font-size: 48px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ipicker__scroll { flex: 1; overflow: hidden; padding: 24px 40px 0; margin-top: -24px;
-    -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
-.ipicker__grid { display: grid; grid-template-columns: repeat(6, 220px); gap: 30px 40px; transition: transform 320ms var(--spring, ease); }
-.ipicker__item { transition: transform 220ms var(--spring, ease); }
-.ipicker__art { position: relative; width: 220px; height: 132px; border-radius: 22px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    background: #111 center / cover no-repeat; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4); transition: box-shadow 220ms ease; }
-.ipicker__art img { width: 70px; height: 70px; object-fit: contain; }
-.ipicker__name { height: 30px; margin-top: 12px; font-size: 22px; font-weight: 500; line-height: 30px; text-align: center; color: rgba(255, 255, 255, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ipicker__item.is-current .ipicker__name { color: rgba(255, 255, 255, 0.9); }
-.ipicker__item.is-focused { transform: scale(1.12); }
-.ipicker__item.is-focused .ipicker__art { box-shadow: 0 0 0 5px #fff, 0 18px 36px rgba(0, 0, 0, 0.5); }
-.ipicker__item.is-focused .ipicker__name { color: #fff; }
+/* Rename (appstyle.js): over the Top Shelf, whose large logo would show behind the field */
+.pprompt--solid { background: linear-gradient(160deg, #20232c 0%, #0d0f14 62%); }
 
+/* Change Icon (hold OK on an app, appstyle.js): the tile as it will be on the left, what it can show on the right */
+.istyle { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 44; color: #fff;
+    background: linear-gradient(120deg, #20232c 0%, #0d0f14 62%); }
+.istyle.is-under .istyle__left, .istyle.is-under .istyle__wrap { visibility: hidden; }
+.istyle__left { position: absolute; left: 110px; top: 0; bottom: 0; width: 500px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.istyle__title { height: 128px; margin-bottom: 44px; display: flex; align-items: flex-end; justify-content: center; font-size: 46px; font-weight: 700; line-height: 1.18; overflow: hidden; overflow-wrap: anywhere; }
+.istyle__tile { position: relative; width: 500px; height: 300px; border-radius: 40px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: #2a2a2e; box-shadow: 0 34px 70px rgba(0, 0, 0, 0.5); }
+.istyle__name { margin-top: 26px; font-size: 38px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.istyle__hint { margin-top: 74px; font-size: 24px; color: rgba(255, 255, 255, 0.55); }
+.istyle__tile canvas, .istyle__art canvas { display: block; width: 100%; height: 100%; }
+.istyle__own { flex: none; width: 250px; height: 150px; display: flex; align-items: center; justify-content: center; }
+.istyle__own img { width: 102px; height: 102px; object-fit: contain; }
+.istyle__wrap { position: absolute; left: 730px; right: 0; top: 0; bottom: 0; overflow: hidden; }
+.istyle__list { padding: 60px 0 0 30px; transition: transform 320ms var(--spring, ease); }
+.istyle__head { margin: 0 0 24px; font-size: 28px; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
+.istyle__grid { display: grid; grid-template-columns: repeat(4, 240px); gap: 34px; margin-bottom: 56px; }
+.istyle__item { transition: transform 220ms var(--spring, ease); }
+.istyle__art { position: relative; width: 240px; height: 144px; border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: #33353d; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32); }
+.istyle__caption { height: 30px; margin-top: 14px; font-size: 22px; font-weight: 500; line-height: 30px; text-align: center; color: rgba(255, 255, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.istyle__item.is-current .istyle__caption { color: #fff; }
+.istyle__item.is-current .istyle__art { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45); }
+.istyle__item.is-focused { transform: scale(1.1); z-index: 1; }
+.istyle__item.is-focused .istyle__art { box-shadow: 0 0 0 5px #fff, 0 18px 36px rgba(0, 0, 0, 0.5); }
+.istyle__item.is-focused .istyle__caption { color: #fff; }
+/* App Switcher: the app's tile before its name (switcher.js) */
+.sw__ico { display: inline-block; width: 75px; height: 45px; margin-right: 18px; border-radius: 9px; vertical-align: -9px; background: #111 center / cover no-repeat; }
 
 /* ===================== FOLDERS ===================== */
 .ftile {
@@ -1641,3 +1655,53 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .is-litegpu .mode-grid .scrim-top, .is-litegpu.is-cc-overlay .scrim-top { opacity: 0; }
 .is-litegpu .cc.is-gone, .is-litegpu .sources.is-gone { display: none; }
 .is-litegpu .mode-grid .scrim-top { opacity: 0.6; }   /* the grid keeps its whole scrim (LG draws it into the grid's picture) */
+
+/* ===================== 2.0: MY PHOTOS (photos.js, photosaver.js), LIVING SKY (skysaver.js) ===================== */
+.photos { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 31; display: none; background: linear-gradient(160deg, #232936 0%, #12151c 100%); color: #fff; }
+.photos.is-open { display: block; }
+.photos__title { position: absolute; top: 78px; left: 0; right: 0; margin: 0; text-align: center; font-size: 56px; font-weight: 700; letter-spacing: -0.5px; }
+.photos__count { position: absolute; top: 154px; left: 0; right: 0; margin: 0; text-align: center; font-size: 26px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.photos__grid { position: absolute; top: 236px; left: 100px; display: grid; grid-template-columns: repeat(5, 312px); column-gap: 40px; row-gap: 42px; }
+.photos__title, .photos__count, .photos__grid { transition: transform 300ms var(--ease); }
+.photos__empty { position: absolute; top: 500px; left: 100px; width: 1000px; margin: 0; font-size: 30px; line-height: 1.4; color: rgba(255, 255, 255, 0.62); }
+.photo { position: relative; width: 312px; height: 176px; transition: transform 150ms var(--spring); }
+.photo__pic { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.08); }
+/* The focus of the Home Screen's tiles: it comes forward, no outline, as in the Photos app of tvOS */
+.photo.is-focused { transform: scale(1.2); z-index: 3; }
+.photo.is-focused .photo__pic { box-shadow: 0 30px 40px -6px rgba(0, 0, 0, 0.65), 0 10px 18px rgba(0, 0, 0, 0.35); }
+.photo__img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 200ms ease; }
+.photo__img.is-in { opacity: 1; }
+.photo--add .photo__pic { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.12); color: #fff; }
+.photo--add.is-focused .photo__pic { background: #fff; color: #1d1d1f; }
+.photo__label { margin-top: 12px; padding: 0 16px; font-size: 22px; font-weight: 600; line-height: 1.2; text-align: center; }
+.theme-light .photos { background: linear-gradient(160deg, #eef0f5 0%, #d6d9e2 100%); color: #1d1d1f; }
+.theme-light .photos__count, .theme-light .photos__empty { color: #55555b; }
+.theme-light .photo__pic { background: rgba(0, 0, 0, 0.08); }
+.theme-light .photo--add .photo__pic { background: rgba(255, 255, 255, 0.7); color: #1d1d1f; }
+.theme-light .photo--add.is-focused .photo__pic { background: #fff; }
+
+.saver__stage, .sphoto, .sphoto__move, .ssky, .ssky__move { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.sphoto, .ssky { opacity: 0; transition: opacity 1800ms ease; will-change: opacity; background: #000; }
+.ssky { transition-duration: 4000ms; }
+.sphoto.is-on, .ssky.is-on { opacity: 1; }
+.sphoto__move { display: flex; align-items: center; justify-content: center; will-change: transform; overflow: visible; }
+.sphoto__back { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
+/* The picture and nothing else, to the edges of the screen, as in tvOS's Photos screen saver: no card, no frame */
+.sphoto__img { display: block; flex: none; object-fit: cover; object-position: 50% 42%; }
+.sphoto__img + .sphoto__img { margin-left: 4px; }
+.sphoto__img.is-full { width: 1920px; height: 1080px; }
+.ssky__move { will-change: transform; overflow: visible; }
+.ssky__layer { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; }
+.ssky__twinkle { will-change: opacity; animation: skyTwinkle 5s ease-in-out infinite alternate; }
+.ssky__clouds { will-change: transform; animation: skyDrift 330s linear forwards; }
+.ssky__fall { height: 2160px; will-change: transform; animation: skyFall 1s linear infinite; }
+.ssky__lean { position: absolute; top: -160px; right: -160px; bottom: -160px; left: -160px; transform: rotate(7deg) scale(1.16); }
+.ssky__sway { position: absolute; top: 0; right: 0; bottom: 0; left: 0; will-change: transform; animation: skySway 9s ease-in-out infinite alternate; }
+.ssky__flash { position: absolute; top: 60px; left: 420px; width: 1200px; height: 700px; opacity: 0; will-change: opacity; animation: skyFlash 19s linear infinite;
+    background: radial-gradient(closest-side, rgba(196, 200, 255, 0.55), rgba(150, 156, 235, 0.2) 45%, rgba(130, 140, 230, 0)); }
+@keyframes skyTwinkle { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes skyDrift { from { transform: translateX(0); } to { transform: translateX(-900px); } }
+@keyframes skyFall { from { transform: translateY(-1080px); } to { transform: translateY(0); } }
+@keyframes skySway { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+/* Two soft glows behind the clouds, far apart: never a flicker */
+@keyframes skyFlash { 0%, 31% { opacity: 0; } 32.5% { opacity: 1; } 37%, 78% { opacity: 0; } 79.5% { opacity: 0.6; } 84%, 100% { opacity: 0; } }

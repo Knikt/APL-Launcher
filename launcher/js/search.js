@@ -49,7 +49,9 @@
         }
         var start = [], word = [], inside = [];
         all.forEach(function (a) {
+            // An app renamed (appstyle.js) is found by the name given to it and by its own
             var n = norm(a.name), at = n.indexOf(q);
+            if (at === -1 && a.realName && a.realName !== a.name) { n = norm(a.realName); at = n.indexOf(q); }
             if (at === 0) start.push(a);
             else if (at > 0 && (" " + n).indexOf(" " + q) !== -1) word.push(a);
             else if (at > 0) inside.push(a);
