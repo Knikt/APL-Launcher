@@ -128,7 +128,12 @@
     /* The PIN asked for is forgotten: that profile's, or every grown-up's (any of them would have done) */
     function forgetPins(who) { (who === "grown" ? openers("grown") : [who]).forEach(dropPin); L.free = null; save(); }
     var changeFns = [];
-    function changed() { changeFns.forEach(function (fn) { try { fn(); } catch (e) {} }); }
+    function changed() {
+        changeFns.forEach(function (fn) { try { fn(); } catch (e) {} });
+        toEcho();
+    }
+    /* The Echo's list leaves the locked apps out (overlay.js) */
+    function toEcho() { if (L.apps.length && APL.overlay && APL.overlay.refresh) APL.overlay.refresh(); }
     // A profile deleted: its number is used again for the next one, which must not get its PIN
     if (P.onRemove) P.onRemove(dropPin);
 
@@ -448,8 +453,9 @@
     /* ---------- menus and Settings ---------- */
     function setLock(id, on) {
         L.apps = L.apps.filter(function (x) { return x !== id; });
-        if (on) L.apps.push(id);
+        if (on) L.apps.push(id); else if (!L.apps.length && APL.overlay && APL.overlay.refresh) APL.overlay.refresh();
         save();
+        toEcho();
     }
     /* A lock needs a grown-up's PIN: chosen now if there is none (from a kids profile, by the first grown-up) */
     function needPin(why, then) {
@@ -511,7 +517,7 @@
     var STORES = /^com\.samsung\.[\w.]*\.store$|samsungapps|^org\.volt\.apps|^com\.webos\.app\.discovery|^com\.android\.vending$|^com\.amazon\.venezia/i;
 
     APL.pin = {
-        has: has, isKid: kid, grownUps: grownUps, ask: ask, choose: choose,
+        has: has, locked: locked, isKid: kid, grownUps: grownUps, ask: ask, choose: choose,
         app: app, settings: settings, manage: manage, profile: profile,
         menuItem: menuItem, profileItems: profileItems, lockRows: lockRows, needPin: needPin,
         onChange: function (fn) { changeFns.push(fn); },

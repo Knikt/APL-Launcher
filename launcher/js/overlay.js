@@ -29,7 +29,8 @@
     var IDLE_MINUTES = 10;          // an app in the background for this long is closed
     function alexaList() {
         return ((APL.allApps && APL.allApps()) || []).filter(function (a) {
-            return !a.folder && a.id !== "apl.settings" && a.id !== "apl.sources";
+            // (2.0) an app locked with a PIN is not for the Echo to open
+            return !a.folder && a.id !== "apl.settings" && a.id !== "apl.sources" && !(APL.pin && APL.pin.locked(a.id));
         }).slice(0, ALEXA_APPS).map(function (a) {
             return String(a.name).replace(/[;=]/g, " ") + "=app:" + a.id;
         }).join(";");
