@@ -59,6 +59,8 @@ object Web {
         for (i in 0..9) put(KeyEvent.KEYCODE_0 + i, 48 + i)
     }
 
+    private val SIGNED = Regex("[?]\\S+")            // (2.1) what follows an address may be a signature: never in the log
+
     fun code(keyCode: Int): Int = KEYS.get(keyCode, 0)
 
     private val PNG = Regex("^[A-Za-z0-9._-]+[.]png$")
@@ -119,7 +121,7 @@ object Web {
         web.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                 if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR || m.messageLevel() == ConsoleMessage.MessageLevel.WARNING)
-                    Log.w(TAG, "page: " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")")
+                    Log.w(TAG, "page: " + SIGNED.replace(m.message() ?: "", "?") + " (" + (m.sourceId() ?: "").substringBefore('?') + ":" + m.lineNumber() + ")")
                 return true
             }
         }

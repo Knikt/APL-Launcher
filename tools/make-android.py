@@ -148,6 +148,8 @@ cc = re.sub(r"<!-- SCRIPTS[^>]*-->", tags, cc)
 open(os.path.join(app_dir, "cc.html"), "w", encoding="utf-8", newline="\n").write(cc)
 # The bubble over the apps (Island.kt): its page lists its three scripts itself
 shutil.copy2(os.path.join(WEB, "island.html"), os.path.join(app_dir, "island.html"))
+# (2.1) The live doorbell over the apps (LiveCard.kt), the same way
+shutil.copy2(os.path.join(WEB, "live.html"), os.path.join(app_dir, "live.html"))
 # A store's page: what it can't have goes, and the build stops on a word that is still there
 if store:
     store_play.make(app_dir, scripts, version)

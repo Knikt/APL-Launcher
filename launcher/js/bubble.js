@@ -17,6 +17,10 @@
                        ok (true: the OK key opens it, and the card says so; the caller takes the key), bar: { pos, dur, at, playing, speed } })
      APL.bubble.update(...)   the same, only if that key is the one shown: its words change, its time does not
      APL.bubble.hide(key)
+   (2.1) A card can carry something of its caller's (livecard.js, the live doorbell): live (an element in the picture's
+   place), foot (an element under the words), full (it takes the whole screen), begin() when it comes on the screen,
+   end() when it leaves it. more(key, ms) gives it more time; watch(fn) and room() are for what steps aside for the
+   bubble (activities.js).
    Every word is set as text, never as HTML.
    ============================================================ */
 (function (global) {
@@ -24,7 +28,7 @@
 
     var APL = global.APL = global.APL || {};
     var ALONE = !!global.APL_ISLAND_PAGE;              // island.html: over another app, nothing else on the page
-    var root = null, el = {}, cur = null, queue = [], state = "", stepTimer = 0, tickTimer = 0, goneTimer = 0, idle = null;
+    var root = null, el = {}, cur = null, queue = [], state = "", stepTimer = 0, tickTimer = 0, goneTimer = 0, idle = null, watchers = [];
 
     var CSS =
         ".bub{position:fixed;top:34px;left:50%;width:0;height:0;z-index:48;pointer-events:none;color:#fff;display:none}" +
@@ -77,6 +81,7 @@
         ".bub.has-bar .bub__bar{display:flex}" +
         ".bub__track{flex:1;height:8px;margin:0 16px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}" +
         ".bub__track i{display:block;height:100%;background:#fff;border-radius:4px;transform-origin:0 50%;transform:scaleX(0)}" +
+        ".bub__foot{display:none}.bub.has-foot .bub__foot{display:block}" +
         // Something opens over the Home Screen: the music leaves at once
         "body.has-cc .bub.is-music,body.has-alert .bub.is-music,body.has-settings .bub.is-music{display:none!important}";
 
@@ -114,7 +119,14 @@
         el.cardTitle = make("div", "bub__title", words);
         el.cardText = make("div", "bub__text", words);
         make("div", "bub__ok", line).textContent = "OK";
+        el.foot = make("div", "bub__foot", card);
         document.body.appendChild(root);
+    }
+    function put(box, node) {
+        if (box.firstChild === node) return;
+        box.innerHTML = "";
+        box.__is = "";
+        box.appendChild(node);
     }
     function say(node, words) { node.textContent = words || ""; node.style.display = words ? "" : "none"; }
     /* The picture, or the icon in its place. The picture is an address the callers checked (a JPEG in base64, or a
@@ -164,9 +176,11 @@
             say(el.cardEyebrow, o.eyebrow);
             say(el.cardTitle, o.title);
             say(el.cardText, o.text);
-            if (o.wide && o.picture) { fill(o, el.shot, 84); fill({ icon: o.icon }, el.badge, 42); }
+            if (o.foot) put(el.foot, o.foot);
+            if (o.live) { put(el.shot, o.live); fill({ icon: o.icon }, el.badge, 42); }
+            else if (o.wide && o.picture) { fill(o, el.shot, 84); fill({ icon: o.icon }, el.badge, 42); }
             else fill(o, el.badge, 42);
-            el.badge.className = "bub__badge" + (o.picture && !o.wide ? " is-picture" + (o.fit ? " is-fit" : "") : "");
+            el.badge.className = "bub__badge" + (o.picture && !o.wide && !o.live ? " is-picture" + (o.fit ? " is-fit" : "") : "");
             return;
         }
         say(el.eyebrow, o.eyebrow);
@@ -188,7 +202,8 @@
         el.fill.style.transform = "scaleX(" + (b.dur > 0 ? Math.round(1000 * p / b.dur) / 1000 : 0) + ")";
     }
     function classes() {
-        root.className = "bub" + (cur.level > 1 ? " is-alert" : " is-music") + (state ? " is-" + state : "") + (cur.wide && cur.picture ? " is-wide" : "") +
+        root.className = "bub" + (cur.level > 1 ? " is-alert" : " is-music") + (state ? " is-" + state : "") + (cur.live || (cur.wide && cur.picture) ? " is-wide" : "") +
+                         (cur.live ? " is-live" : "") + (cur.foot ? " has-foot" : "") + (cur.full ? " is-full" : "") +
                          (cur.bar ? " has-bar" : "") + (cur.bar && cur.bar.playing ? " is-playing" : "") + (cur.ok ? " has-ok" : "");
     }
     function step(name, ms, then) {
@@ -206,6 +221,8 @@
         paint();
         void root.offsetWidth;                     // it starts small: the browser has to see that first
         step("open", cur.ms, rest);
+        tell();
+        if (cur && cur.begin) { var begin = cur.begin; cur.begin = null; begin(); }
     }
     /* Open, then small for a while (the music on the Home Screen), then gone */
     function rest() {
@@ -213,15 +230,19 @@
     }
     function gone() {
         if (!cur) return;
+        var was = cur;
         step("", 0, null);
         cur = null;
+        if (was.end) was.end();
         clearTimeout(goneTimer);
         goneTimer = setTimeout(function () {
             root.style.display = "none";
             var next = queue.shift();
-            if (next) show(next); else if (idle) idle();
+            if (next) show(next); else { tell(); if (idle) idle(); }
         }, 520);
     }
+    /* Those who give their place to the bubble: it has come, or there is nothing left to show */
+    function tell() { watchers.forEach(function (fn) { try { fn(!!cur); } catch (e) {} }); }
 
     function show(o) {
         o.level = o.level || 1;
@@ -231,6 +252,7 @@
             if (queue.length < 5) queue.push(o);
             return true;
         }
+        if (cur && cur !== o && cur.end) cur.end();
         cur = o;
         reveal();
         return true;
@@ -254,6 +276,9 @@
         show: show, update: update, hide: hide,
         shown: function () { return cur ? cur.key : ""; },
         position: position, clock: clock,
+        more: function (key, ms) { if (cur && cur.key === key && state === "open") { clearTimeout(stepTimer); stepTimer = setTimeout(rest, ms); } },
+        watch: function (fn) { watchers.push(fn); },
+        room: function () { return !cur && allowed(1); },
         onIdle: function (fn) { idle = fn; }                   // island.html: its window can go
     };
 })(window);

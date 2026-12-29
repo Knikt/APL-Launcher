@@ -50,6 +50,7 @@
 
     /* ---------- the alert itself ---------- */
     function show(a) {
+        if (APL.doorbell && APL.doorbell.take(a, behind())) return;       // (2.1) a doorbell chosen to show live (doorbell.js)
         var camera = a.camera, shown = false, wait = 0;
         delete a.camera;
         function put() {
@@ -231,6 +232,7 @@
         var out = [{ type: "toggle", label: t("Home Alerts"), key: "homeAlerts", desc: t("Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.") }];
         if (!sys.pref("homeAlerts")) return Promise.resolve(out);
         out.push(kindRow("bell", t("Doorbell"), t("The doorbell, or a sensor at the door. With a camera, its picture shows too."), cameraRow));
+        if (APL.doorbell) out.push(APL.doorbell.row());                   // (2.1)
         out.push(kindRow("done", t("Appliance Finished"), t("The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.")));
         out.push(kindRow("open", t("Left Open"), t("A door, a window or the garage that stays open too long."), minutesRow));
         out.push({ type: "toggle", label: t("Texts From Automations"), key: "homeAlertsText",
@@ -254,6 +256,7 @@
         /* android.js: { over(alert), allowed(): may it draw over the apps?, ask(): Android's own page for that } */
         attach: function (l) { link = l; follow(); },
         changed: function () { all.states = null; refused = false; changed(); },     // Home Assistant's address or token (ha.js)
+        bells: function () { return chosen("bell"); }, states: states, machines: function (all) { return candidates("done", all); },      // (2.1) doorbell.js, activities.js
         /* APL Overlay is told what to listen to with an app in front ("0": nothing) */
         overlayExtra: function () { var c = abroad(); return c ? JSON.stringify(c) : "0"; }
     };

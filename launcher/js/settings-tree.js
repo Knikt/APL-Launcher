@@ -376,6 +376,7 @@
                 action(APL.t("Connect Home Assistant From Your Phone"), function () { APL.settings.close(); if (APL.phone) APL.phone.open(); },
                     APL.t("Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote."), "phone"),
                 APL.homeAlerts ? APL.homeAlerts.page(dynamic) : null,
+                APL.activities ? APL.activities.page() : null,                    // (2.1)
                 vetro(toggle(APL.t("Close Unused Apps"), "idleClose",
                     APL.t("An app left in the background for more than 10 minutes closes on its own, TizenTube included: the screen keeps its memory and stays smooth. The app in front is never closed, nor are the Home Screen, the TV inputs and AirPlay."))),
                 // (1.3.16) APL TV comes back at once from the launcher instead of starting over (#88)

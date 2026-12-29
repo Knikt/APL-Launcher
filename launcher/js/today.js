@@ -1128,6 +1128,6 @@
 
     APL.today = {
         open: open, close: close, isOpen: function () { return isOpen; }, edge: edge, changed: changed,
-        page: page_, ambient: ambient, ambientStop: ambientStop
+        page: page_, matchState: matchState, ambient: ambient, ambientStop: ambientStop
     };
 })(window);

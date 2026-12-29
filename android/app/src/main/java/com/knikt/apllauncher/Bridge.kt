@@ -51,6 +51,11 @@ class Bridge(private val ctx: Context, private val host: Host) {
     fun bubble(json: String): Boolean =
         host !== Island && json.length < 20_000 && (try { Island.alert(JSONObject(json).toString().replace("\u2028", " ").replace("\u2029", " ")) } catch (e: Exception) { false })
     @JavascriptInterface fun bubbleState(s: String) { if (host === Island) Island.state(s) }
+    /* (2.1) The live doorbell over the app in front (LiveCard.kt): only the launcher's page asks for it */
+    @JavascriptInterface fun liveCard(json: String): Boolean = host is MainActivity && json.length < 30_000 && LiveCard.show(app, json)
+    /* (2.1) Live Activities over the app in front (LiveCapsule.kt) */
+    @JavascriptInterface fun liveCapsule(json: String) { if (host is MainActivity && json.length < 100_000) LiveCapsule.show(app, json) }
+    @JavascriptInterface fun liveState(s: String) { if (host === LiveCard) LiveCard.state(s) }
 
     /* ---------- the device ---------- */
     @JavascriptInterface

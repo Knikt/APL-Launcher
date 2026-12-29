@@ -29,28 +29,36 @@ object Island : Bridge.Host {
     private var tall = false                            // the window's height: a card with a picture needs more than the pill
     private var ready = false
     private val waiting = ArrayList<String>()           // alerts that came before the page had loaded
+    private var after: (() -> Unit)? = null             // (2.1) the live doorbell, waiting for an alert to go
     private val release = Runnable { destroy() }
     private val removeNow = Runnable { remove() }
 
     override fun web() = web
     override fun isOverlay() = true
+    fun isShown() = shown
 
     /** Once, from MainActivity. */
     fun init(ctx: Context) {
         if (app != null) return
         app = ctx.applicationContext
-        PhoneMusic.onSong = { Web.onMain { if (PhoneMusic.over && !Overlay.isShown()) show() } }      // the Control Center has its own tile
+        PhoneMusic.onSong = { Web.onMain { if (PhoneMusic.over && !Overlay.isShown() && !LiveCard.isShown()) show() } }      // the Control Center has its own tile
     }
 
     /** An alert of the house, as APL.bubble.show takes it. False: nothing can be shown over the app in front. */
     fun alert(json: String): Boolean {
         if (!possible()) return false
         Web.onMain {
+            if (LiveCard.isShown()) { if (held.size < WAITING) held.add(json); return@onMain }       // (2.1) told once the card has gone
             if (!show(true)) return@onMain
             if (ready) Web.event(web, "bubble", json) else if (waiting.size < WAITING) waiting.add(json)
         }
         return true
     }
+
+    /* (2.1) One thing at a time at the top of the screen: the live doorbell (LiveCard.kt) and the alerts wait for each other */
+    private val held = ArrayList<String>()
+    fun whenFree(run: () -> Unit) { if (!shown || !tall) { remove(); run() } else after = run }
+    fun flush() { val l = ArrayList(held); held.clear(); l.forEach { alert(it) } }
 
     /** What its page says: "ready" once loaded, "idle" when its bubble has gone. */
     fun state(s: String) {
@@ -64,7 +72,7 @@ object Island : Bridge.Host {
     }
 
     /** The Home Screen came to the front: it shows the bubble itself. */
-    fun launcherInFront() { Web.onMain { remove() } }
+    fun launcherInFront() { Web.onMain { after = null; held.clear(); remove() } }
 
     /** An app is in front, on a screen that is on, and this device lets the launcher draw over it. */
     private fun possible(): Boolean {
@@ -103,6 +111,7 @@ object Island : Bridge.Host {
         try { wm(c).addView(web, lp) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e"); destroy(); return false }
         shown = true
         tall = card
+        LiveCapsule.check()                             // (2.1) it gives its place
         web?.onResume()
         if (!fresh) PhoneMusic.front(this, true)        // a new page asks for the song itself
         return true
@@ -112,10 +121,12 @@ object Island : Bridge.Host {
         h.removeCallbacks(removeNow)
         if (!shown) return
         shown = false
+        LiveCapsule.check()
         PhoneMusic.front(this, false)
         app?.let { try { wm(it).removeView(web) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e") } }
         web?.onPause()
         h.postDelayed(release, KEPT_MS)
+        after?.let { after = null; h.post(it) }
     }
 
     private fun destroy() {

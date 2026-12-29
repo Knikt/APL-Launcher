@@ -135,10 +135,12 @@ namespace APL
             PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn() && FullscreenApp() != Launcher));
             // (2.0) Home Assistant's alerts over the apps, the same way
             HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
-                            a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms }));
+                            a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms, Live = LiveRing(a) }));
             // (2.1) Quiet Hours over the apps (QuietHours.cs)
             QuietHours.Init(DirectoryInfo.Data, () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
                             (title, text) => panel.ShowBubble(new Panel.Notice { Alert = true, Title = title, Text = text, Icon = "moon", Tint = "#5e5ce6", Ms = 8000 }));
+            StartLive();                                        // (2.1) the doorbell live (LiveCard.cs)
+            StartActivities();                                  // (2.1) LiveCapsule.cs
             // (2.0) APL TV's reminders, matches and invitations over the other apps, given by the launcher beforehand
             TvAlerts.Init("/tmp/apl-tv-told", () => { string front = FullscreenApp(); return Autorun.ScreenOn() && front != Launcher && front != Apltv; },
                           a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Ms = 9000 }));
@@ -204,6 +206,10 @@ namespace APL
             if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
             string homeAlerts = Extra(e, "apl_home_alerts");
             if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
+            string doorbell = Extra(e, "apl_doorbell");         // (2.1) LiveDoor.cs
+            if (!string.IsNullOrEmpty(doorbell)) LiveDoor.Configure(doorbell);
+            string activities = Extra(e, "apl_activities");
+            if (!string.IsNullOrEmpty(activities)) Activities.Configure(activities);
             string tvAlerts = Extra(e, "apl_tv_alerts");
             if (!string.IsNullOrEmpty(tvAlerts)) TvAlerts.Configure(tvAlerts);
             string quiet = Extra(e, "apl_quiet");
@@ -278,6 +284,8 @@ namespace APL
             memoryGuard?.FrontChanged();
             Game?.Front(front);
             HomeAlerts.Follow();
+            panel.LiveFollow(front == Launcher);           // (2.1)
+            Activities.Follow(); panel.CapsuleRaise();
             TvAlerts.Follow();
             QuietHours.Follow();
             Kids?.Front(front);
