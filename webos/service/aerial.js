@@ -7,7 +7,7 @@
    here over https with that root certificate checked: the official one (apple.com/appleca,
    SHA-256 B0:B1:73:0E:CB:C7:FF:45:05:14:2C:49:F1:29:5E:6E:DA:6B:CA:ED:7E:2C:68:C5:BE:91:B5:A1:10:01:F0:24),
    so the check stays a real one. The player's range requests are passed on, so it streams and
-   seeks as it would from Apple. Only Apple's Aerial videos: nothing else goes through.
+   seeks as it would from Apple. Only Apple's Aerial videos, and the museum's paintings (2.1): nothing else goes through.
    The same code is in launcher/bridge/service.js (Samsung's web bridge, one file) and, in C#,
    in overlay/bridge/Program.cs (Samsung's .NET bridge).
    ============================================================ */
@@ -46,16 +46,20 @@ var APPLE_ROOT_CA = "-----BEGIN CERTIFICATE-----\n" +
 
 /* /aerial/Videos/<name>.mov or /aerial/Aerials/2x/Videos/<name>.mov: the two folders of Apple's list */
 var AERIAL_RE = /^\/aerial\/((?:Aerials\/2x\/)?Videos\/[A-Za-z0-9_.-]+\.mov)$/;
+/* (2.1) /museum/<number>/<number>_web.jpg or _print.jpg: a painting of the Cleveland Museum of Art, free of rights, for the
+   Museum screen saver (js/museumsaver.js). Its picture server lets a page show them, not keep them (CORS). */
+var MUSEUM_RE = /^\/museum\/([A-Za-z0-9][A-Za-z0-9_.-]{0,59}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,79}_(?:web|print)\.jpg)$/;
 var KEEP = ["content-type", "content-length", "content-range", "accept-ranges", "last-modified", "etag"];
 
 function relay(req, res, path) {
-    var m = AERIAL_RE.exec(path || "");
+    var m = AERIAL_RE.exec(path || ""), from = "sylvan.apple.com", ca = APPLE_ROOT_CA;
+    if (!m) { m = MUSEUM_RE.exec(path || ""); from = "openaccess-cdn.clevelandart.org"; ca = undefined; }
     if (!m || (req.method !== "GET" && req.method !== "HEAD")) { res.writeHead(403); res.end(); return; }
     var headers = {};
     if (req.headers.range) headers.Range = req.headers.range;
     var done = false;
-    var up = https.request({ host: "sylvan.apple.com", port: 443, path: "/" + m[1], method: req.method,
-                             headers: headers, ca: APPLE_ROOT_CA, servername: "sylvan.apple.com" }, function (r) {
+    var up = https.request({ host: from, port: 443, path: "/" + m[1], method: req.method,
+                             headers: headers, ca: ca, servername: from }, function (r) {
         var out = { "Access-Control-Allow-Origin": "*" };
         KEEP.forEach(function (h) { if (r.headers[h]) out[h] = r.headers[h]; });
         if (!out["accept-ranges"]) out["accept-ranges"] = "bytes";

@@ -134,12 +134,13 @@
                     /* One picture or gradient behind every app (genart.js APL.wallpapers): choosing one turns
                        Otherwise to Wallpaper */
                     choice(APL.t("Wallpaper"), "shelfWall",
-                        function () { return (APL.wallpapers ? APL.wallpapers.list() : []).map(function (w) { return [w.id, w.name]; }); },
+                        function () { return (APL.wallpapers ? APL.wallpapers.list() : []).map(function (w) { return [w.id, w.name, w.supporter && !APL.account.supporter() ? APL.t("Supporter") : ""]; }); },
                         APL.t("Behind every app, instead of their pictures: your photos, a sky that follows the time and the weather outside, Apple's Aerial videos, a drawn backdrop or a colour gradient."),
                         function (v) { APL.wallChange.choose(v); }, true),
                     choice(APL.t("Change the Wallpaper"), "wallChange",
                         [["off", APL.t("Never")], ["show", APL.t("Each time the Home Screen shows")], ["hour", APL.t("Every hour")], ["day", APL.t("Every day")]],
                         APL.t("Your photos, or the launcher's own wallpapers, take turns."), function () { APL.wallChange.moded(); }),
+                    APL.wallFilms ? APL.wallFilms.row() : null,             // (2.1) where My Films and Series come from, with a server of films
                     menu(APL.t("Online Services"), "globe", [
                         // (1.4.2) without one, What's Popular comes through APL Suite's data server (liveshelf.js)
                         info(APL.t("TMDB Key"), function () {
@@ -156,6 +157,9 @@
                             APL.t("Shows a code: scan it with your phone and type the keys there."), "phone")
                     ], APL.t("The keys are set in APL Launcher Setup on the PC, or typed on your phone."))
                 ], APL.t("The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.")),
+                // 2.1: styles.js, the whole look in one choice, with Supporter; everybody may look
+                APL.styles ? { type: "action", label: APL.t("Styles"), icon: "sparkle", next: true, get: APL.styles.value, run: function () { APL.styles.open(); },
+                               desc: APL.t("Icons, glass, wallpaper, screen saver and accent color, changed together. The Home Screen shows each style as you go through them.") } : null,
                 // 2.0: photos.js, the wallpaper and the screen saver of the household's own pictures
                 menu(APL.t("My Photos"), "photo", [
                     action(APL.t("See My Photos"), function () { APL.photos.open(); }, APL.t("All the photos kept on this screen. OK on one makes it the wallpaper or deletes it."), "photo"),
@@ -164,6 +168,8 @@
                     APL.wallpapers && APL.wallpapers.canImport() ? dynamic(APL.t("Add From a USB Stick"), usbPictures,
                         APL.t("The pictures of the USB stick plugged into the screen: all of them, or one by one.")) : null
                 ], APL.t("Your own pictures, for the wallpaper and the screen saver. {n} are kept at most, on this screen only.", { n: APL.photos.MAX })),
+                APL.familyAlbum ? APL.familyAlbum.row() : null,             // (2.1) with Supporter
+                APL.wallMotion ? APL.wallMotion.row() : null,
                 toggle(APL.t("Visual Effects"), "visualEffects", APL.t("Blur and glass. Prettier but slower: off by default so the screen stays smooth.")),
                 toggle(APL.t("Trailers in Full Screen"), "trailers",
                     APL.t("A muted trailer of the title on the wall, two seconds after ▲, in full screen. Needs a TMDB key. Nothing is fetched while you browse.")),
@@ -308,17 +314,18 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Widgets on black")]] : []),
+            ].concat(APL.saverChoice.rows([["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Widgets on black")]] : []),
                     APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.") + " " +
                     APL.t("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."),
                     function (v) {
                         if (v === "photos" && !APL.photos.list().length) APL.photos.askForSome();
                         if (v === "sky") APL.sky.chosen();
-                    }),
-                choice(APL.t("Move the Clock"), "screensaverClockMove",
+                        if (v === "museum") APL.museum.prepare();
+                    }), [
+                APL.saverChoice.cornerClock(choice(APL.t("Move the Clock"), "screensaverClockMove",
                     [[0, APL.t("Off")], [1, APL.t("Every minute")], [2, APL.t("Every 2 minutes")], [3, APL.t("Every 3 minutes")], [4, APL.t("Every 4 minutes")], [5, APL.t("Every 5 minutes")]],
                     APL.t("For OLED screens: the clock goes round the four corners, a few pixels off each time, so no spot stays lit for hours.") +
-                    (APL.sys.isOled && APL.sys.isOled() ? " " + APL.t("This screen is an OLED: it's on unless you turn it off.") : "")),
+                    (APL.sys.isOled && APL.sys.isOled() ? " " + APL.t("This screen is an OLED: it's on unless you turn it off.") : ""))),
                 menu(APL.t("Aerial Themes"), "photo", [
                     flag(APL.t("Cities"), "cityscape", APL.t("New York, London, Hong Kong, Dubai…")),
                     flag(APL.t("Earth from Space"), "space", APL.t("Views from the International Space Station.")),
@@ -327,7 +334,7 @@
                     menu(APL.t("Choose Places"), "photo", aerialPlaces(), APL.t("Hides the places you don't want to see."))
                 ], APL.t("Choose what the screen saver shows.")),
                 action(APL.t("Preview"), function () { APL.settings.close(); if (APL.screensaver) APL.screensaver.start(); }, APL.t("Starts the screen saver now. Press any button to exit."))
-            ], APL.t("Apple TV–style screen saver.")),
+            ]), APL.t("Apple TV–style screen saver.")),
 
             /* -------- Connection -------- */
             menu(APL.t("Connection"), "wifi", [

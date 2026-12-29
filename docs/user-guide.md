@@ -121,10 +121,32 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 
 ## Wallpaper, Up Next and Today View
 
-- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, or a gradient. *Change the Wallpaper* makes it change by itself.
+- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, a gradient, or a painting of the **Museum** (Supporter). *Change the Wallpaper* makes it change by itself.
 - **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
+
+## Family Album, My Video, My Films and Series (Supporter)
+
+Three more wallpapers, next to the free ones (*Settings › Appearance › Top Shelf › Wallpaper*). *Change the Wallpaper* sets their pace. When Supporter ends, a free wallpaper takes their place and what you had set up is kept.
+
+- **Family Album** (*Settings › Appearance*): the pictures of your own [Immich](https://immich.app) server, as wallpaper and as screen saver (*Settings › Screen Saver › Type*). Show everything, your favorites, or some albums. Every picture comes once before any comes back, new ones arrive by themselves, and portraits go up two or three together. Videos are skipped.
+  - You need the address of the server (for example `192.168.1.20:2283`) and an API key: in Immich, your account, *Account Settings › API Keys*. The key only needs `asset.read`, `asset.view` and `album.read`; the launcher only ever reads.
+  - Type them on your phone (*Connect From Your Phone*) or on the screen.
+  - The address can be `http`, or `https` with a real certificate. A certificate made at home is refused: use the `http` address at home instead.
+  - With the server off, the last forty pictures or so keep turning.
+- **My Video** (*Settings › Appearance*): a video of your own behind the Home Screen, muted and in a loop. Send the `https` address of an MP4 file from your phone, or on a Samsung screen with Vetro choose it on a USB stick: it is copied, then the stick can go. 1080p and 150 MB at most. It stops whenever an app, a trailer or the screen saver needs the screen, and in the screen's Eco mode or with *Reduce Animations* its first picture stays instead.
+- **My Films and Series**: the wide pictures of your Jellyfin or Emby library, of your favorites there, or of what is in Up Next, each with its title. *Settings › Appearance › Top Shelf › My Films and Series* chooses which. A kids profile only sees what is rated for its age.
+
+## Styles (Supporter)
+
+*Settings › Appearance › Styles* changes the whole look in one choice: icons, color of the glass, wallpaper, screen saver and accent color. The Home Screen changes behind the row as you move along it. **OK** keeps the style, **Back** puts back what was there. Everybody can look at them; keeping one comes with Supporter.
+
+- **Icons**: the apps' own artwork, **Dark**, **Clear** (the logo in white on glass) or **Tinted** (one color, or one taken from the wallpaper). The launcher draws them on the screen, once for each app.
+- **My Style**: choose each part yourself. Three are kept. Hold **OK** on one of yours to edit, rename or delete it.
+- **Icon Pack**: your own pictures for many apps at once. Scan the code, then choose several PNG or JPEG files, or a zip of them. Each one goes to the app its file is named after (`netflix.png`, `Prime Video.png`, or an app's id). You see the list before anything changes, and *Remove Icon Pack* takes them all away. On an iPhone, choose the pictures from Files: Photos doesn't keep their names.
+
+An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
 
 ## Remote buttons
 
@@ -161,7 +183,15 @@ USB-C has no direct key on Samsung screens, so it opens Samsung's source list as
 
 ## Screen saver
 
-After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, the Family Album with Supporter, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+
+*Type* also has:
+
+- **Shuffle**: a different one each time, among those you tick in *Shuffle Between*.
+- **StandBy Clocks** (Supporter): the iPhone's StandBy on the whole screen, with five faces (Digital, Analog, Solar, Floating Numbers, Clock and Widgets) and nine colors, or the color of your wallpaper. The clock moves a little all the time and changes place every few minutes, so that nothing stays lit on the same spot.
+- **Museum** (Supporter): a painting at a time, with its title, its artist and its year. Choose the gallery (Masterpieces, Impressionists, Landscapes, Portraits, Japanese Prints or Everything) and how often it changes. The last paintings seen stay on this screen, for when there is no network. The pictures come from the [Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access) collection and are in the public domain (CC0). The museum doesn't sponsor or endorse APL Launcher.
+
+**Night Look** turns the clocks dim and red and makes the paintings darker, from sunset to sunrise or from an hour you choose. If Supporter ends, Aerial plays instead and your choice is kept.
 
 ## Preview on a PC or phone
 

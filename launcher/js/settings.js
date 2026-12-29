@@ -74,6 +74,7 @@
                 return got && typeof got.then === "function" ? got.then(plain) : plain(got);
             case "toggle": return onOff(sys.pref(item.key));
             case "pick":
+                if (item.shown) return plain(item.shown());                                    // (2.1) more than the choice's name: which albums (familyalbum.js)
                 var now = item.get();
                 return plain((item.options.filter(function (o) { return o[0] === now; })[0] || ["", now])[1]);
             case "choice":
@@ -94,6 +95,8 @@
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
+            case "option": case "check":                                                   // (2.1) "Supporter" on the right (saverchoice.js)
+                return item.note ? plain(typeof item.note === "function" ? item.note() : item.note) : "";
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -249,6 +252,7 @@
         // Section titles ("VIDEO", "AUDIO"…): shown, never selectable
         var rows = [];
         node.children.forEach(function (item) {
+            if (item.when && !item.when()) return;             // (2.1) a row for one choice only (saverchoice.js)
             if (item.type === "section") {
                 var h = el("div", "srow__section");
                 h.textContent = item.label;
@@ -332,7 +336,7 @@
                 var sel = sys.pref(item.key), selIndex = 0;
                 var opts = optionsOf(item).map(function (o, k) {
                     if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks };
+                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks, note: o[2] };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
                 render("fwd");
@@ -358,7 +362,7 @@
                 }
                 var picks = item.options.map(function (o, k) {
                     if (o[0] === has) hasAt = k;
-                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, note: o[2], desc: o[3] || item.desc };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: picks }, index: hasAt });
                 render("fwd");
@@ -577,6 +581,14 @@
         if (APL.backdropBack) APL.backdropBack();
     }
 
+    /* (2.1) Out of sight for a page that shows the Home Screen (styles.js), and back where it was: its keys wait under that page's */
+    function aside(on) {
+        if (!isOpen) return;
+        root.classList.toggle("is-open", !on);
+        document.body.classList.toggle("has-settings", !on);
+        if (!on) refreshAll(); else if (APL.backdropBack) APL.backdropBack();
+    }
+
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed
        behind the open page) */
     function refreshAll() {
@@ -589,6 +601,6 @@
     function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
     function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
 
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload,
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, aside: aside, openPage: openPage, reload: reload,
                      push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);

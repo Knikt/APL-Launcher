@@ -507,7 +507,7 @@
         if (it.cls === "avatar") return;
         var on = it.on && it.on();
         t.classList.toggle("is-on", !!on);
-        if (it.tint) t.style.setProperty("--tint", it.tint);
+        if (it.tint) t.style.setProperty("--tint", (APL.styles && APL.styles.accent()) || it.tint);      // (2.1) the accent of a style
         if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         if (it.draw) { it.draw(t, fill, plain); return; }
         if (it.cls === "round") { fill(t, APL.icon(it.icon, 44, 1.9)); return; }

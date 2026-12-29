@@ -28,7 +28,7 @@
 .fambg.is-open { opacity: 1; }
 .fam.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 220ms ease; }
 /* Nothing of the Home Screen is drawn behind them */
-.has-fam-solid > .bg, .has-fam-solid > .bgblur, .has-fam-solid > .homeaerial, .has-fam-solid > .trailerlayer, .has-fam-solid > .scrim,
+.has-fam-solid > .bg, .has-fam-solid > .bgblur, .has-fam-solid > .homeaerial, .has-fam-solid > .wallvideo, .has-fam-solid > .wallcap, .has-fam-solid > .trailerlayer, .has-fam-solid > .scrim,
 .has-fam-solid > .wdg, .has-fam-solid > .shelfinfo, .has-fam-solid > .hint, .has-fam-solid > .home, .has-fam-solid > .status { visibility: hidden; }
 
 /* What is said meanwhile goes to the corner: in its usual place it would cover the keys and the buttons */

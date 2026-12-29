@@ -8,7 +8,7 @@
 
    Security: the launcher and this service talk through trusted Tizen "message ports": only apps
    signed with the same certificate as this package can use them. The one port opened is for Apple's
-   Aerial videos (below), on this screen only (127.0.0.1), and relays nothing else.
+   Aerial videos and, since 2.1, the paintings of the Museum, the Family Album and My Video (below), on this screen only (127.0.0.1).
    Only the paths the launcher needs are relayed. The service
    stops on its own after 15 minutes without a request.
 
@@ -32,6 +32,7 @@ var os = require("os");
 var net = require("net");
 var dns = require("dns");
 var zlib = require("zlib");
+var crypto = require("crypto");
 var parseUrl = require("url").parse, joinUrl = require("url").resolve;
 
 var PORT_NAME = "APL_BRIDGE";
@@ -388,6 +389,22 @@ function onMessage(data, attached) {
         });
         return;
     }
+    // (2.1) Family Album: the photo server's address and key, a word to ask it with given back (albumRelay below)
+    if (/^\/album-open(\?|$)/.test(path)) {
+        var home = {};
+        try { home = JSON.parse(body || "{}") || {}; } catch (e) {}
+        var word = albumStart(home);
+        if (!word) { answer(id, 400, '{"error":"address"}', attached); return; }
+        startAerial(function (ok) { answer(id, ok ? 200 : 503, JSON.stringify({ port: ok ? AERIAL_PORT : 0, word: word }), attached); });
+        return;
+    }
+    // (2.1) My Video: the file its copy goes in, its address, or no more of it (wallVideo below)
+    var film = /^\/wall-video\?do=(new|look|gone)$/.exec(path);
+    if (film) {
+        var is = wallVideo(film[1]);
+        startAerial(function (ok) { is.port = ok ? AERIAL_PORT : 0; answer(id, 200, JSON.stringify(is), attached); });
+        return;
+    }
     // Apple's Aerial videos: the relay below is opened, and its port given back
     if (/^\/aerial-relay(\?|$)/.test(path)) {
         startAerial(function (ok) { answer(id, ok ? 200 : 503, JSON.stringify({ port: ok ? AERIAL_PORT : 0 }), attached); });
@@ -552,16 +569,20 @@ var APPLE_ROOT_CA = "-----BEGIN CERTIFICATE-----\n" +
     "UKqK1drk/NAJBzewdXUh\n" +
     "-----END CERTIFICATE-----\n";
 var AERIAL_RE = /^\/aerial\/((?:Aerials\/2x\/)?Videos\/[A-Za-z0-9_.-]+\.mov)$/;
+/* (2.1) /museum/<number>/<number>_web.jpg or _print.jpg: a painting of the Cleveland Museum of Art, free of rights, for the
+   Museum screen saver (js/museumsaver.js). Its picture server lets a page show them, not keep them (CORS). */
+var MUSEUM_RE = /^\/museum\/([A-Za-z0-9][A-Za-z0-9_.-]{0,59}\/[A-Za-z0-9][A-Za-z0-9_.-]{0,79}_(?:web|print)\.jpg)$/;
 var KEEP = ["content-type", "content-length", "content-range", "accept-ranges", "last-modified", "etag"];
 var AERIAL_PORT = 8771, aerialServer = null, aerialReady = false, aerialWaiting = [];
 function relay(req, res, path) {
-    var m = AERIAL_RE.exec(path || "");
+    var m = AERIAL_RE.exec(path || ""), from = "sylvan.apple.com", ca = APPLE_ROOT_CA;
+    if (!m) { m = MUSEUM_RE.exec(path || ""); from = "openaccess-cdn.clevelandart.org"; ca = undefined; }
     if (!m || (req.method !== "GET" && req.method !== "HEAD")) { res.writeHead(403); res.end(); return; }
     var headers = {};
     if (req.headers.range) headers.Range = req.headers.range;
     var done = false;
-    var up = https.request({ host: "sylvan.apple.com", port: 443, path: "/" + m[1], method: req.method,
-                             headers: headers, ca: APPLE_ROOT_CA, servername: "sylvan.apple.com" }, function (r) {
+    var up = https.request({ host: from, port: 443, path: "/" + m[1], method: req.method,
+                             headers: headers, ca: ca, servername: from }, function (r) {
         var out = { "Access-Control-Allow-Origin": "*" };
         KEEP.forEach(function (h) { if (r.headers[h]) out[h] = r.headers[h]; });
         if (!out["accept-ranges"]) out["accept-ranges"] = "bytes";
@@ -585,7 +606,12 @@ function startAerial(done) {
     aerialWaiting.push(done);
     if (aerialServer) return;
     function flush(ok) { var w = aerialWaiting; aerialWaiting = []; w.forEach(function (f) { f(ok); }); }
-    aerialServer = http.createServer(function (req, res) { stopLater(); relay(req, res, req.url.split("?")[0]); });
+    aerialServer = http.createServer(function (req, res) {
+        stopLater();
+        if (/^\/album\//.test(req.url)) albumRelay(req, res);
+        else if (/^\/wallvideo\//.test(req.url)) wallVideoServe(req, res);
+        else relay(req, res, req.url.split("?")[0]);
+    });
     aerialServer.on("error", function (e) { note("aerial relay: " + ((e && (e.code || e.message)) || e)); aerialServer = null; aerialReady = false; flush(false); });
     aerialServer.listen(AERIAL_PORT, "127.0.0.1", function () { aerialReady = true; note("aerial relay on 127.0.0.1:" + AERIAL_PORT); flush(true); });
 }
@@ -901,3 +927,117 @@ module.exports.onStart = function () { start(); openLauncher(LAUNCH_TRIES); };
 try { start(); openLauncher(LAUNCH_TRIES); } catch (e) {}
 module.exports.onRequest = function () { start(); };
 module.exports.onExit = function () { clearTimeout(idle); clearInterval(ticking); ticking = null; port = null; phoneStop(); };
+
+/* ---------- Family Album (2.1) ----------
+   The person's own photo server (Immich) doesn't say that another page may read it (CORS): asked here, for this screen
+   only, with the word given to the launcher through its trusted port. Read-only: five questions and nothing else, sent
+   to that address and no other, the key added here, no redirection followed with it, certificates checked, nothing
+   written in the log. Same code as webos/service/album.js and, in C#, overlay/bridge/AlbumRelay.cs. */
+var ALBUM_GET = /^\/api\/(server\/ping|api-keys\/me|albums|assets\/[0-9a-fA-F-]{36}|assets\/[0-9a-fA-F-]{36}\/thumbnail\?size=(preview|thumbnail))$/;
+var ALBUM_POST = /^\/api\/search\/metadata$/;
+var ALBUM_ASK = 65536, ALBUM_WAIT = 20000, ALBUM_MAX = 24 * 1024 * 1024;
+var albumOpen = null;                    // { word, https, host, port, path, key }
+
+/* { url, key } -> the word to ask with, "" for an address that can't be one */
+function albumStart(want) {
+    var u = parseUrl(String((want && want.url) || "")), key = String((want && want.key) || "");
+    if (!/^https?:$/.test(u.protocol || "") || !u.hostname || u.auth || !/^[\x21-\x7e]{1,300}$/.test(key)) return "";
+    var is = { https: u.protocol === "https:", host: u.hostname, port: parseInt(u.port, 10) || (u.protocol === "https:" ? 443 : 80),
+               path: String(u.pathname || "").replace(/\/+$/, ""), key: key, word: "" };
+    if (albumOpen && ["https", "host", "port", "path", "key"].every(function (k) { return albumOpen[k] === is[k]; })) return albumOpen.word;
+    is.word = crypto.randomBytes(16).toString("hex");
+    albumOpen = is;
+    return is.word;
+}
+function albumWhy(e) {
+    var c = String((e && e.code) || "");
+    if (/CERT|SELF_SIGNED|SIGNATURE|ISSUER|ALTNAME/.test(c)) return "certificate";
+    return c === "EPROTO" || /SSL|wrong version/i.test(String((e && e.message) || "")) ? "plain" : c === "ETIME" ? "timeout" : "offline";
+}
+function albumRelay(req, res) {
+    var m = /^\/album\/([0-9a-f]{32})(\/.*)$/.exec(req.url || ""), to = albumOpen;
+    function say(status, what) {
+        if (res.headersSent) { res.destroy(); return; }
+        res.writeHead(status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
+        res.end(JSON.stringify(what));
+    }
+    // 410: this service was started again since, the page gives the address once more
+    if (!m || !to || m[1] !== to.word) { say(410, { error: "closed" }); return; }
+    var ask = m[2], post = req.method === "POST";
+    if (post ? !ALBUM_POST.test(ask) : req.method !== "GET" || !ALBUM_GET.test(ask)) { say(403, { error: "not relayed" }); return; }
+    if (!post) { albumAsk(to, "GET", ask, null, res, say); return; }
+    var parts = [], size = 0;
+    req.on("data", function (c) { size += c.length; if (size <= ALBUM_ASK) parts.push(c); });
+    req.on("end", function () {
+        if (size > ALBUM_ASK) { say(413, { error: "big" }); return; }
+        albumAsk(to, "POST", ask, Buffer.concat(parts), res, say);
+    });
+}
+function albumAsk(to, method, path, body, res, say) {
+    var headers = { "x-api-key": to.key, Accept: /thumbnail/.test(path) ? "image/*" : "application/json" }, over = false, up, timer;
+    if (body) { headers["Content-Type"] = "application/json"; headers["Content-Length"] = body.length; }
+    function stop() { over = true; clearTimeout(timer); }
+    // Silent for 20 s at any time: given up (the screens' own setTimeout never fires)
+    function wait() { clearTimeout(timer); timer = setTimeout(function () { if (over) return; stop(); try { up.abort(); } catch (e) {} say(504, { error: "timeout" }); }, ALBUM_WAIT); }
+    try {
+        up = (to.https ? https : http).request({ host: to.host, port: to.port, path: to.path + path, method: method, headers: headers }, function (r) {
+            var size = 0, out = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+            if (over) return;
+            if (r.statusCode >= 300 && r.statusCode < 400) {
+                stop();
+                r.resume();
+                say(502, { error: "moved", to: String(r.headers.location || "").slice(0, 300) });
+                return;
+            }
+            ["content-type", "content-length"].forEach(function (h) { if (r.headers[h]) out[h] = r.headers[h]; });
+            res.writeHead(r.statusCode || 502, out);
+            r.on("data", function (c) { wait(); size += c.length; if (size > ALBUM_MAX) { stop(); up.abort(); res.destroy(); } });
+            r.on("end", stop);
+            r.on("aborted", function () { stop(); res.destroy(); });
+            r.on("error", function () {});
+            r.pipe(res);
+        });
+    } catch (e) { say(502, { error: "offline" }); return; }
+    up.on("error", function (e) { if (over) return; stop(); say(502, { error: albumWhy(e) }); });
+    // The page let go: the server's answer is dropped too
+    res.on("close", function () { if (!over) { stop(); try { up.abort(); } catch (e) {} } });
+    wait();
+    if (body) up.write(body);
+    up.end();
+}
+
+/* ---------- My Video (2.1) ----------
+   A video of a USB stick as the wallpaper. This service may not read the stick: it makes an empty file in the package's
+   data folder, so the file is the launcher's own, and Vetro copies the video into it (js/wallmotion.js). It is then
+   played from here, on this screen only, the player's range requests answered. One video, replaced by the next. */
+var FILM_FILES = [(process.env.HOME || "/home/owner") + "/apps_rw/APLauncher/data/wallvideo.mp4",
+                  "/opt/usr/home/owner/apps_rw/APLauncher/data/wallvideo.mp4"];
+var filmWord = crypto.randomBytes(16).toString("hex");
+function filmFile() {
+    for (var i = 0; i < FILM_FILES.length; i++) { try { return { path: FILM_FILES[i], size: fs.statSync(FILM_FILES[i]).size }; } catch (e) {} }
+    return { path: "", size: 0 };
+}
+function wallVideo(what) {
+    var is = filmFile(), i;
+    if (what !== "look" && is.path) { try { fs.unlinkSync(is.path); } catch (e) {} is = filmFile(); }
+    if (what === "new") for (i = 0; i < FILM_FILES.length && !is.path; i++) { try { fs.writeFileSync(FILM_FILES[i], ""); is = filmFile(); } catch (e) {} }
+    return { path: is.path, size: is.size, word: filmWord };
+}
+function wallVideoServe(req, res) {
+    var is = filmFile(), m = /^\/wallvideo\/([0-9a-f]{32})$/.exec((req.url || "").split("?")[0]);
+    if (!m || m[1] !== filmWord || (req.method !== "GET" && req.method !== "HEAD") || !is.size) { res.writeHead(!m || m[1] !== filmWord ? 403 : 404); res.end(); return; }
+    var r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ""), from = 0, to = is.size - 1;
+    if (r && (r[1] || r[2])) {
+        if (r[1]) { from = parseInt(r[1], 10); if (r[2]) to = Math.min(to, parseInt(r[2], 10)); }
+        else from = Math.max(0, is.size - parseInt(r[2], 10));
+        if (from > to) { res.writeHead(416, { "Content-Range": "bytes */" + is.size }); res.end(); return; }
+    } else r = null;
+    var out = { "Content-Type": "video/mp4", "Content-Length": to - from + 1, "Accept-Ranges": "bytes", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
+    if (r) out["Content-Range"] = "bytes " + from + "-" + to + "/" + is.size;
+    res.writeHead(r ? 206 : 200, out);
+    if (req.method === "HEAD") { res.end(); return; }
+    var file = fs.createReadStream(is.path, { start: from, end: to });
+    file.on("error", function () { res.destroy(); });
+    res.on("close", function () { try { file.destroy(); } catch (e) {} });
+    file.pipe(res);
+}

@@ -483,5 +483,5 @@
 
     APL.appStyle = { applyNames: applyNames, rename: rename, ask: ask, icon: icon, chooseIcon: chooseIcon };
     /* The picture a tile shows: the chosen one, else the app's own (folders.js, profiles.js, switcher.js) */
-    APL.tileOf = function (app) { return icon(app) || (app && app.tile); };
+    APL.tileOf = function (app) { return icon(app) || (app && APL.iconPack && APL.iconPack.icon(app)) || (app && app.tile); };
 })(window);

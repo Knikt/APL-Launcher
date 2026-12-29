@@ -300,7 +300,7 @@
             /* 2.0: a bright photo (snow) or the sky at noon goes down to where a white name still reads on it. The
                launcher's own wallpapers were made for this, and stay as they are */
             var wp = document.body.classList.contains("theme-light") ? null : wallpaper();
-            var bright = wp && /^(photos|sky|user:)/.test(wp.id) ? brightness(c) : 0;
+            var bright = wp && /^(photos|sky|user:|album|posters|video)/.test(wp.id) ? brightness(c) : 0;
             if (bright > 0.56) {
                 if (c._filters) ctx.filter = "none";
                 ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";
@@ -554,6 +554,7 @@
             next.classList.remove("is-instant");
             hideLayer(old);                                       // the old one fades out over it
         }
+        if (APL.wallFeeds) APL.wallFeeds.look();                    // 2.1: words or a video over the wallpaper, not over a film
         /* Whatever path was taken, one backdrop is on screen when the fade is
            over. A poster that never got hidden - the show of the app just left,
            under a channel with no show of its own - is cleared here. */
@@ -817,7 +818,8 @@
             ctx.drawImage(img, 0, 0, 8, 8);
             var d = ctx.getImageData(0, 0, 1, 1).data;
             if (d[3] > 200) {
-                card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+                if (card.classList.contains("tile__card--look")) card.__own = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";      // (2.1) it wears an icon look (iconlook.js)
+                else card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
                 app.edge = "#" + [d[0], d[1], d[2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
                 // The background shown for this app takes its icon's real colour.
                 /* Never over a poster: the layer carrying the film from the catalogue
@@ -837,7 +839,7 @@
         var card = document.createElement("div");
         card.className = "tile__card";
 
-        var chosen = APL.appStyle.icon(app);
+        var chosen = APL.appStyle.icon(app) || (APL.iconPack && APL.iconPack.icon(app));         // (2.1) or the one of an icon pack
         if (chosen) {
             // Change Icon (hold OK, appstyle.js): the picture chosen for this app
             card.style.background = "#111 center / cover no-repeat url('" + chosen + "')";
@@ -873,6 +875,7 @@
         label.className = "tile__label";
         label.textContent = app.name;
 
+        if (APL.iconLook) APL.iconLook.dress(card, app);                   // (2.1) Dark, Clear, Tinted (iconlook.js)
         tile.appendChild(card);
         tile.appendChild(label);
         return tile;
@@ -1005,7 +1008,7 @@
             y = -(DOCK_TOP - GRID_DOCK_TOP);
             // Scroll if the selected row goes off the screen.
             var el = nav && nav.current();
-            if (el && el.dataset.row !== "0") {
+            if (el && el.dataset.row !== "0" && !asideMode) {
                 var visibleTop = ROWS_TOP + el.offsetTop + y;
                 var limit = 1080 - (TILE_H + 80);    // icon + name + bottom margin
                 if (visibleTop > limit) y -= (visibleTop - limit);
@@ -1018,6 +1021,17 @@
         if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
     }
     var layoutY = null;
+    /* (2.1) The page of styles (styles.js) shows the Home Screen over itself: Settings steps aside, the rows are up and at
+       rest; then everything is as it was */
+    var asideMode = "";
+    APL.homeAside = function (on) {
+        var el = nav && nav.current(), was = asideMode;
+        if (on === !!was) return;
+        asideMode = on ? mode : "";
+        APL.settings.aside(on);
+        if (el) el.classList.toggle("is-focused", !on);
+        setMode(on ? "grid" : was);
+    };
 
     /* ---------- live Top Shelf ---------- */
     var liveTimer = null, liveRotate = null;
@@ -1412,7 +1426,8 @@
         /* (1.3.16) The same mode: its classes are not taken off and put back on the page. Done on every move, that
            made the browser work out the style of the whole Home Screen again: the first frame of each move took
            3 refreshes on a TCL (Mali-470) */
-        if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
+        if (asideMode) el.classList.remove("is-focused");                 // (2.1) under the page of styles: at rest, its rows up
+        else if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
         // (2.0) On the first app, Up Next in the place of its Top Shelf once there are two things to resume (upnext.js)
         if (APL.widgets) APL.widgets.show(inDock ? (APL.upNext && APL.upNext.forHome(i, app)) || app : null, fromGrid);
@@ -1501,6 +1516,7 @@
         var v = $("veil");
         if (!v) { v = document.createElement("div"); v.id = "veil"; v.className = "veil"; document.body.appendChild(v); }
         v.classList.add("is-on");
+        if (APL.wallMotion) APL.wallMotion.leave();             // 2.1: the app needs the screen's video decoder
         clearTimeout(veilTimer);
         veilTimer = setTimeout(hideVeil, Math.max(5000, veilHeldUntil - Date.now()));
     }
@@ -2253,6 +2269,8 @@
         setBackdrop(app);
         return true;
     };
+    /* 2.1: the wallpaper itself is what shows, not a film nor a card in its place (wallfeed.js) */
+    APL.wallLive = function () { return walled() && !!bgActive && !!bgActive.dataset.app && !bgActive.dataset.poster && bgActive.classList.contains("is-active"); };
     /* Settings closes: a wallpaper or a Top Shelf style chosen there is drawn now. setBackdrop() leaves the picture alone
        under Settings, and nothing drew the new one before the next arrow. */
     APL.backdropBack = function () {
@@ -2325,6 +2343,7 @@
         var light = a === "light" || (a === "auto" && !isNight(new Date()));
         document.body.classList.toggle("theme-light", light);
         if (APL.overlay) APL.overlay.setTheme(light);
+        if (APL.iconLook) APL.iconLook.themed();                           // (2.1) clear icons have another glass
         // Generated backgrounds exist for both themes: the other one, already made
         if (APL.genArt && allApps && APL.genArt.retheme(allApps)) render();
     }

@@ -88,8 +88,20 @@
         if (age < 0 && (m = /^[A-Za-z]{2}-(.+)$/.exec(v))) age = APL.live && APL.live.minAge ? APL.live.minAge(m[1]) : -1;
         return age;
     }
-    function picture(c, id, type, tag) {
-        return c.url + "/Items/" + encodeURIComponent(id) + "/Images/" + type + "?maxWidth=780&quality=85&tag=" + encodeURIComponent(tag);
+    function picture(c, id, type, tag, width) {
+        return c.url + "/Items/" + encodeURIComponent(id) + "/Images/" + type + "?maxWidth=" + (width || 780) + "&quality=" + (width ? 90 : 85) + "&tag=" + encodeURIComponent(tag);
+    }
+    /* (2.1) The library's films and series, or the favorites, for the wallpaper (wallposters.js): 400 at most, in no order */
+    function wide(fav) {
+        var c = conn();
+        if (!c || c.lost) return Promise.reject(new Error("no server"));
+        var uid = encodeURIComponent(c.uid), q = "recursive=true&includeItemTypes=Movie,Series&imageTypes=Backdrop&enableImageTypes=Backdrop,Logo&imageTypeLimit=1&enableTotalRecordCount=false&sortBy=Random&limit=400" + (fav ? "&isFavorite=true" : "");
+        return either(c, "/Items?userId=" + uid + "&" + q, "/Users/" + uid + "/Items?" + q).then(function (r) {
+            return (r.Items || []).filter(function (i) { return i && i.Id && i.BackdropImageTags && i.BackdropImageTags[0]; }).map(function (i) {
+                var logo = (i.ImageTags || {}).Logo;
+                return { title: String(i.Name || "").slice(0, 120), year: i.ProductionYear || "", age: ageOf(i.OfficialRating), image: picture(c, i.Id, "Backdrop/0", i.BackdropImageTags[0], 1920), logo: logo ? picture(c, i.Id, "Logo", logo, 700) : "" };
+            });
+        });
     }
     /* A wide picture first: the title's own, its series', then the still, then the poster */
     function pictures(c, it) {
@@ -277,6 +289,6 @@
     APL.mediaServer = {
         cards: function () { return conn() ? lists[me()] || [] : []; },
         refresh: refresh, played: played, play: play, app: app, name: function () { return name(); },
-        connect: connect, rows: rows, connected: function () { return !!conn(); }
+        connect: connect, rows: rows, connected: function () { return !!conn(); }, wide: wide
     };
 })(window);
