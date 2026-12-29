@@ -83,7 +83,15 @@
         var v = null;
         try { v = JSON.parse(global.localStorage.getItem(STORE) || "null"); } catch (e) {}
         v = v && typeof v === "object" ? v : {};
-        return { pins: v.pins || {}, apps: v.apps && v.apps.length ? v.apps : [], tries: +v.tries || 0, wait: +v.wait || 0, until: +v.until || 0, free: v.free || null };
+        /* A PIN that nobody could enter (a damaged store) would lock the owner out: it counts as none */
+        var pins = {}, all = v.pins && typeof v.pins === "object" ? v.pins : {};
+        Object.keys(all).forEach(function (id) {
+            var k = all[id];
+            if (k && /^[0-9a-f]{16}$/.test(k.s) && /^[0-9a-f]{64}$/.test(k.h) && k.n > 0 && k.n <= 100000) pins[id] = { s: k.s, h: k.h, n: Math.floor(k.n) };
+        });
+        return { pins: pins, apps: Array.isArray(v.apps) ? v.apps.filter(function (x) { return typeof x === "string"; }) : [],
+                 tries: +v.tries || 0, wait: Math.min(+v.wait || 0, 300000), until: +v.until || 0,
+                 free: v.free && typeof v.free.who === "string" && +v.free.at > 0 ? { who: v.free.who, at: +v.free.at } : null };
     }
     function save() { sys.save(STORE, L); }
     /* A screen starts in 1970 and gets the time once online: no date to go by until then */

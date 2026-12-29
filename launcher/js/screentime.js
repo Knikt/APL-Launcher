@@ -38,7 +38,20 @@
     function read() {
         var v = null;
         try { v = JSON.parse(global.localStorage.getItem(STORE) || "null"); } catch (e) {}
-        return v && typeof v === "object" && v.who ? v : { who: {}, out: null };
+        var clean = { who: {}, out: null };
+        if (!v || typeof v !== "object") return clean;
+        // Damaged, a day counts as unused rather than stop the launcher
+        Object.keys(v.who && typeof v.who === "object" ? v.who : {}).forEach(function (id) {
+            var w = v.who[id], days = {};
+            Object.keys(w && w.days && typeof w.days === "object" ? w.days : {}).forEach(function (k) {
+                var d = w.days[k];
+                if (d && d.u >= 0) days[k] = { u: +d.u, x: +d.x || 0 };
+            });
+            clean.who[id] = { days: days, until: +(w && w.until) || 0 };
+        });
+        var o = v.out;
+        if (o && typeof o.who === "string" && typeof o.day === "string" && +o.at > 0) clean.out = { id: String(o.id), who: o.who, day: o.day, at: +o.at, sec: +o.sec || 0 };
+        return clean;
     }
     function save() { sys.save(STORE, T); }
 

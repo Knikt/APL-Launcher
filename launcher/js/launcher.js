@@ -1841,8 +1841,8 @@
             var asked = requestedAction();
             if (asked) runAction(asked);        // opened for a specific reason: TizenTube, App Switcher…
             // (2.0) Who's Watching?, or the end of a kid's screen time: up before the start-up picture leaves
-            if (APL.who) APL.who.start(asked);
-            if (APL.screenTime) APL.screenTime.start();
+            // (never in the way of the Home Screen: something damaged in what they keep must not hold the start)
+            [APL.who, APL.screenTime].forEach(function (m) { try { if (m) m.start(asked); } catch (e) { global.console.error("2.0 start: " + e.message); } });
             hideBoot();
         });
     }
