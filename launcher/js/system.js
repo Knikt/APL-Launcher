@@ -53,6 +53,7 @@
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
+        wallChange: "off",          //   2.0: it changes on its own: "off" | "show" (each time the Home Screen shows) | "hour" | "day" (wallchange.js)
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         hubShelf: true,             // Top Shelf: the apps' own Smart Hub rows first (liveshelf.js)
         liveShelf: true,            //   then the content of the moment (TMDB / YouTube…), then shelfArt
@@ -155,7 +156,7 @@
     /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|rev$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$)/;
     function settingsCopy() {
         var out = {};
         try {

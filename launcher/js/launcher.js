@@ -259,6 +259,15 @@
         dom.bgBlur.appendChild(blurCanvas);
         return blurCanvas;
     }
+    /* How bright a picture is on average, 0 to 1, from 16 x 9 points of it */
+    function brightness(pic) {
+        var c = document.createElement("canvas"), x, d, i, sum = 0;
+        c.width = 16; c.height = 9;
+        x = c.getContext("2d");
+        try { x.drawImage(pic, 0, 0, 16, 9); d = x.getImageData(0, 0, 16, 9).data; } catch (e) { return 0; }      // a picture from elsewhere can't be read
+        for (i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+        return sum / (d.length / 4) / 255;
+    }
     function setBlur(src, app, decoded) {
         if (!dom.bgBlur) return;
         var token = ++blurToken;
@@ -288,6 +297,15 @@
             var r = Math.max((w + 2 * m) / img.naturalWidth, (h + 2 * m) / img.naturalHeight);
             var dw = img.naturalWidth * r, dh = img.naturalHeight * r;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            /* 2.0: a bright photo (snow) or the sky at noon goes down to where a white name still reads on it. The
+               launcher's own wallpapers were made for this, and stay as they are */
+            var wp = document.body.classList.contains("theme-light") ? null : wallpaper();
+            var bright = wp && /^(photos|sky|user:)/.test(wp.id) ? brightness(c) : 0;
+            if (bright > 0.56) {
+                if (c._filters) ctx.filter = "none";
+                ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";
+                ctx.fillRect(0, 0, w, h);
+            }
             /* LG: the grid's darkening is drawn here, and the full-screen scrim fades out over the grid
                (launcher.css): one 4K layer less to blend on every frame of the grid's slide */
             if (APL.platform && APL.platform.gridTint) {
@@ -476,8 +494,11 @@
         /* (1.3.16) Reduce Animations: the new picture in place at once, the old one gone in the same frame. The CSS
            fade was already 0 ms, but both full-screen layers stayed up for the fade's length (a TCL: a slow frame) */
         if (reduceMotion()) { fadeTo(next, true, true); return; }
-        fadeTo(next);
+        var still = wallStill;                                       // 2.0: a wallpaper that changes on its own fades in place, no slide
+        wallStill = false;
+        fadeTo(next, still);
     }
+    var wallStill = false;
     function reduceMotion() { return dom.body.classList.contains("reduce-motion"); }
     function layerPic(l) {
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
@@ -2191,6 +2212,28 @@
         if (style !== artStyleNow && APL.autoArt) { artStyleNow = style; APL.autoArt.restyle(allApps, render); }
         render();
     };
+
+    /* 2.0: the wallpaper changed on its own (wallchange.js): the same tiles, another picture behind them; restyleArt()
+       makes every tile again. False: not now, something covers it. */
+    APL.repaintWall = function () {
+        var app = nav && apps[nav.index];
+        if (!app || document.hidden || mode === "full" || overlayOpen()) return false;
+        var film = !!bgActive.dataset.poster;                        // a film is on the wall: only the next pictures change
+        dropLayers();
+        keepDock();
+        if (film) return true;
+        bgActive.dataset.app = "";
+        wallStill = true;
+        setBackdrop(app);
+        return true;
+    };
+    /* Settings closes: a wallpaper or a Top Shelf style chosen there is drawn now. setBackdrop() leaves the picture alone
+       under Settings, and nothing drew the new one before the next arrow. */
+    APL.backdropBack = function () {
+        var app = nav && apps[nav.index];
+        if (app && !bgActive.dataset.app && !overlayOpen()) setBackdrop(app);
+    };
+    APL.sunPlace = sunPlace;                                         // for Living Sky (sky.js)
 
     APL.resetHomeOrder = function () {
         APL.sys.setPref("appOrder", []);

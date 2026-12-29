@@ -374,6 +374,9 @@ namespace APL.Bridge
         // Nothing else is served, and nothing without the code. Same as launcher/bridge/service.js (the web bridge),
         // webos/service/phone.js (LG) and PhoneServer.kt (Android).
         private const int PhonePort = 8773, PhoneMax = 1048576, PhoneInbox = 20;
+        // 2.0, photos: 4 MB waiting for the launcher at most, and half a megabyte handed over at a time ("more": the
+        // rest at once after), so an answer to the page never gets huge
+        private const int PhoneHeld = 4194304, PhoneTake = 524288;
         private static readonly object phoneLock = new object();
         private static readonly Regex PhoneTarget = new Regex(@"^/([a-z0-9]{8,32})(/send)?/?$");
         private static TcpListener phoneListener;
@@ -437,10 +440,12 @@ namespace APL.Bridge
                 }
                 if (what == "poll")
                 {
-                    var msgs = phoneMsgs;
-                    phoneMsgs = new List<string>();
+                    int count = 0, taken = 0;
+                    while (count < phoneMsgs.Count && (count == 0 || taken + phoneMsgs[count].Length <= PhoneTake)) taken += phoneMsgs[count++].Length;
+                    var msgs = phoneMsgs.GetRange(0, count);
+                    phoneMsgs.RemoveRange(0, count);
                     // Each message as a JSON string (JsonText would turn its quotes into apostrophes)
-                    return (200, "{\"open\":" + (phoneListener != null ? "true" : "false") + ",\"msgs\":" + JsonSerializer.Serialize(msgs) + "}");
+                    return (200, "{\"open\":" + (phoneListener != null ? "true" : "false") + ",\"msgs\":" + JsonSerializer.Serialize(msgs) + ",\"more\":" + (phoneMsgs.Count > 0 ? "true" : "false") + "}");
                 }
                 PhoneStop();
                 return (200, "{\"ok\":true}");
@@ -528,7 +533,7 @@ namespace APL.Bridge
                     catch (Exception) { await PhoneAnswer(stream, 400, "application/json", "{\"ok\":false}"); return; }
                     bool kept = false;
                     lock (phoneLock)
-                        if (phoneCode == code && phoneMsgs.Count < PhoneInbox) { phoneMsgs.Add(text); kept = true; }
+                        if (phoneCode == code && phoneMsgs.Count < PhoneInbox && (phoneMsgs.Count == 0 || phoneMsgs.Sum(x => (long)x.Length) + text.Length <= PhoneHeld)) { phoneMsgs.Add(text); kept = true; }
                     await PhoneAnswer(stream, kept ? 200 : 429, "application/json", kept ? "{\"ok\":true}" : "{\"ok\":false}");
                 }
                 catch (Exception) { }
