@@ -586,5 +586,26 @@ window.APL_LANG_PTPT = function () { return {
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Uma página no telemóvel: o endereço e o token do Home Assistant, as chaves de API e uma cópia das suas definições (ordem das aplicações, aplicações ocultas, perfis, aparência) para guardar e voltar a enviar depois de uma reposição.",
     "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automático encontra o Vetro sozinho. Se Ligação ao Vetro indicar que está inacessível e o Vetro usar outra porta (mostrada na própria aplicação do Vetro), escolha essa porta aqui.",
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de um arranque completo da TV, o APL TV carrega oculto atrás do launcher meio minuto depois, por isso abre de imediato da primeira vez. Nada aparece e nada é reproduzido. Precisa de Manter o APL TV aberto; não numa TV com pouca memória."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de um arranque completo da TV, o APL TV carrega oculto atrás do launcher meio minuto depois, por isso abre de imediato da primeira vez. Nada aparece e nada é reproduzido. Precisa de Manter o APL TV aberto; não numa TV com pouca memória.",
+    /* 2.0: Phone Music */
+    "Phone Music": "Música do telemóvel",
+    "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "O que toca no seu telemóvel (Spotify, Apple Music, YouTube Music, qualquer aplicação) no topo do ecrã, e os botões na Central de controlo. Com a aplicação APL Remote, só pela rede da sua casa.",
+    "Shows what plays on your phone, and gives the Control Center its buttons. Nothing leaves your home network, and nothing runs while this is off.": "Mostra o que toca no seu telemóvel, com os botões na Central de controlo. Nada sai da rede da sua casa, e nada é executado enquanto está desativado.",
+    "Add a Phone": "Adicionar um telemóvel",
+    "Shows a code for APL Remote, the phone app. It works for 5 minutes at most, only while it is on screen.": "Mostra um código para o APL Remote, a aplicação do telemóvel. É válido durante 5 minutos, no máximo, e só enquanto está no ecrã.",
+    "Open APL Remote on your phone, on the same Wi-Fi as this screen. Scan this code with the phone's camera, or choose this screen in the app.": "Abra o APL Remote no telemóvel, na mesma rede Wi-Fi deste ecrã. Leia este código com a câmara, ou escolha este ecrã na aplicação.",
+    "Connect this screen to the network first.": "Ligue primeiro este ecrã à rede.",
+    "Type this code in APL Remote on {phone}": "Escreva este código no APL Remote em {phone}",
+    "Type this code in APL Remote": "Escreva este código no APL Remote",
+    "{phone} is paired with this screen": "{phone} está emparelhado com este ecrã",
+    "Show Over Apps": "Mostrar sobre as aplicações",
+    "A new song also shows for a few seconds over the app in front.": "Uma música nova também aparece durante alguns segundos sobre a aplicação aberta.",
+    "Phones": "Telemóveis",
+    "Press OK to forget this phone.": "Prima OK para esquecer este telemóvel.",
+    "This phone can't show its music here any more, until it is added again.": "Este telemóvel deixa de poder mostrar aqui a sua música, até ser adicionado de novo.",
+    "Phone Music could not start: another app uses its port on this screen.": "Não foi possível iniciar a Música do telemóvel: outra aplicação usa a porta dela neste ecrã.",
+    "APL Overlay on this screen is too old for this. Run APL Launcher Setup again.": "O APL Overlay deste ecrã é demasiado antigo para isto. Execute novamente o APL Launcher Setup.",
+    "Play": "Reproduzir",
+    "Pause": "Pausa",
+    "Phone Volume": "Volume do telemóvel"
 }; };
