@@ -588,6 +588,26 @@ window.APL_LANG_PTPT = function () { return {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de um arranque completo da TV, o APL TV carrega oculto atrás do launcher meio minuto depois, por isso abre de imediato da primeira vez. Nada aparece e nada é reproduzido. Precisa de Manter o APL TV aberto; não numa TV com pouca memória.",
 
+    /* 2.0: your own name and icon for any app */
+    "Leave it empty to give the app its own name back.": "Deixe vazio para devolver à aplicação o nome dela.",
+    "App Icon": "Ícone da aplicação",
+    "Logo on a Color": "Logótipo sobre uma cor",
+    "Your Picture": "A sua imagem",
+    "This App": "Esta aplicação",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Leia o código com a câmara do telemóvel, na mesma rede do ecrã, e escolha uma imagem para “{app}”.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Escolha uma imagem: é recortada à forma de um mosaico.",
+
+    /* 2.0: Simple Mode */
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Um ecrã principal calmo para os pais, os avós ou uma visita: poucas aplicações grandes com o nome, a hora e a data.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Só para este perfil. Nada se move sozinho, e nada pode ser movido, eliminado ou alterado por engano. A Central de controlo abre como sempre.",
+    "Apps Shown": "Aplicações mostradas",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "As primeiras aplicações do ecrã principal, pela sua ordem, quatro por linha. Uma pasta conta como uma aplicação.",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Para sair: no ecrã principal, suba com ▲ até à roda dentada no canto superior direito e prima as setas que o ecrã mostra. O Modo simples desativa-se nesta página.",
+    "See the Home Screen": "Ver o ecrã principal",
+    "Stay in Settings": "Ficar nas Definições",
+    "Open Settings?": "Abrir as Definições?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "O Modo simples está ativado. Para abrir as Definições, prima estas setas do comando, uma a seguir à outra.",
+    "Back: return to the apps": "Voltar: regressar às aplicações",
     /* 2.0: Today */
     "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Instale novamente o APL Launcher com o APL Launcher Setup para ler isto no seu ecrã.",
     "This address no longer answers.": "Este endereço já não responde.",

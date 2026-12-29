@@ -339,6 +339,7 @@
             case "toggle":
                 sys.setPref(item.key, !sys.pref(item.key));
                 refreshRow(row);
+                if (item.apply) item.apply(sys.pref(item.key));
                 break;
             case "check":
                 item.set(!item.get());
@@ -488,8 +489,8 @@
         if (!L.node.load) { render(); return; }
         L.node.load().then(function (kids) { if (still()) { L.node.children = kids; render(); } }, function () {});
     }
-    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
-    function open(sectionLabel) {
+    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not; pageLabel: a menu in it. */
+    function open(sectionLabel, pageLabel) {
         if (!root) buildDom();
         levels = [{ node: APL.settingsTree(), index: 0 }];
         if (sectionLabel) {
@@ -500,6 +501,9 @@
                     levels.push({ node: kids[i], index: 0 });
                     break;
                 }
+            }
+            for (i = 0, kids = pageLabel && levels[1] ? levels[1].node.children : []; i < kids.length; i++) {
+                if (kids[i].type === "menu" && kids[i].label === pageLabel) { levels[1].index = i; levels.push({ node: kids[i], index: 0 }); break; }
             }
         }
         show();

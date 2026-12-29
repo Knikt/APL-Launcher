@@ -41,13 +41,16 @@
         screensaverClockMove: 0,    // minutes between two corners of the screen saver's clock, 0 = it stays put
         uiSounds: true,             // small navigation clicks, like on Apple TV
         hiddenApps: [],
-        appIcons: {},               // Change Icon (hold OK on an app): { app id: tile picture } for the whole screen (launcher.js)
+        appIcons: {},               // Change Icon (hold OK on an app): { app id: what its tile shows } for the whole screen (appstyle.js)
+        appNames: {},               // (2.0) Rename (hold OK on an app): { app id: name } for the whole screen (appstyle.js)
         appOrder: [],
         sourceDevices: {},          // device chosen for each input (Sources screen)
         sourcePorts: null,          // the screen's HDMI ports, read through Vetro (sources.js)
         pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
         autoUpdate: true,           // launcher updates from GitHub, on their own
         autoArt: true,              // logos, backgrounds and content found automatically (App Store, TMDB)
+        simpleMode: false,          // (2.0) Simple Mode: a calm Home Screen with a few large apps (simple.js)
+        simpleApps: 8,              //   how many of them: 4, 8 or 12
         appsPerRow: 6,              // dock and grid: 5, 6 or 7 (launcher.js sizes())
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
@@ -100,7 +103,8 @@
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
-                         todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayLeft: 1, todayTileSet: 1 };
+                         todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayLeft: 1, todayTileSet: 1,
+                         simpleMode: 1, simpleApps: 1 };
     DEFAULTS.recentApps = [];
     var COLORS = ["#ff9f0a", "#30d158", "#0a84ff", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#ac8e68"];
     function load(k, fallback) {
