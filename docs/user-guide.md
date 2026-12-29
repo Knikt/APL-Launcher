@@ -150,6 +150,28 @@ Three more wallpapers, next to the free ones (*Settings › Appearance › Top S
 
 An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
 
+## Scenes (Supporter)
+
+A scene does several things in one press: the lights, the picture mode, the sound, the volume, Do Not Disturb, the Sleep Timer, then an app or an input. *Settings › Home Screen › Scenes › New Scene* starts from *Movie Night*, *Game*, *Morning*, *Good Night* or an empty one.
+
+- **Start it** from its tile on the Home Screen, from the Scenes button of the Control Center, or by itself at an hour, on the days you choose. That last one needs APL Launcher in front: a scene never interrupts an app.
+- **Put everything back:** start the same scene again. It restores what it changed, except what somebody changed since.
+- **Actions:** only what your screen can do is offered. An action that fails is named in one short message, and the next ones still run.
+- **Lights** need Home Assistant (*Home app*, above). You choose each light. Locks, garage doors, gates, covers and alarms are never part of a scene, and a Home Assistant scene that holds one is refused.
+- **Lights and the Home Screen** (in *Scenes*): color lights softly take the main colors of what APL Launcher shows, its wallpaper, the artwork of an app or its screen saver. Never what an app or a film shows. Only lights that are already on follow, never brighter than you left them, and they get their own color back when it stops or when you open an app.
+
+If Supporter ends, the scenes stop and are kept.
+
+## Quiet Hours
+
+*Settings › Sound › Quiet Hours*: between two hours, the volume does not go over a limit. It comes down softly at the start, and again about two seconds after somebody goes over it. To have more for the night, press **Volume Up** again just after, or choose *Allow for Tonight*. The limit is back the next evening.
+
+*Where It Works*, on the same page, says what your screen can do:
+
+- **Android TV and LG:** in every app.
+- **Samsung:** in every app with APL Overlay, otherwise while APL Launcher is in front.
+- A sound system that keeps its own volume (optical, some receivers) cannot be lowered by the TV.
+
 ## Remote buttons
 
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.

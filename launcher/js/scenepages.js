@@ -286,9 +286,14 @@
         var s = S.add({ id: id, name: t(o.name), icon: o.icon, color: o.color, home: true, at: -1, days: [], steps: o.steps().filter(function (x) { return x && S.can(x["do"]); }) });
         if (s) APL.settings.replace(scenePage(s));
     }
+    /* What it does, in a sentence. With a step this screen can't do: only the names of what is left */
+    function says(o) {
+        var all = o.steps(), can = all.filter(function (x) { return x && S.can(x["do"]); });
+        return can.length === all.length ? t(o.desc) : can.map(function (x) { return t(S.TITLE[x["do"]]); }).join(", ");
+    }
     function newPage() {
         return page(t("New Scene"), "plus", function () {
-            return Object.keys(READY).map(function (k) { var o = READY[k]; return row(t(o.name), function () { create(o); }, { next: true, desc: t(o.desc) }); })
+            return Object.keys(READY).map(function (k) { var o = READY[k]; return row(t(o.name), function () { create(o); }, { next: true, desc: says(o) }); })
                 .concat([row(t("Empty Scene"), function () { create({ name: "Scene", icon: "sparkle", color: "indigo", steps: function () { return []; } }); }, { next: true, desc: t("You choose everything it does.") })]);
         });
     }
