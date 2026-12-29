@@ -126,6 +126,9 @@
         var query = fieldEl.value;
         var q = norm(query).replace(/\s+/g, " ").replace(/^ /, "");
         found = match(q);
+        // (2.0) a channel pinned to the Home Screen comes with the other channels, not among the apps
+        if (q) found = found.filter(function (a) { return a.id.indexOf("apl.tv.") !== 0; });
+        var was = nav.index > 0 ? nav.tiles[nav.index] : null;
         resultsEl.innerHTML = "";
         var tiles = found.map(function (app) {
             var t = APL.makeTile(app, 1);
@@ -133,7 +136,7 @@
             resultsEl.appendChild(t);
             return t;
         });
-        // (2.0) drawn again when APL TV's answer comes: the focus stays on the same tile, its row may be further down
+        // (2.0) under them, what APL TV has; drawn again when its answer comes
         var more = APL.eco && q ? APL.eco.results(q, function () { if (isOpen) refresh(); }) : null;
         if (more) { more.nodes.forEach(function (n) { resultsEl.appendChild(n); }); tiles = tiles.concat(more.tiles); }
         emptyEl.textContent = !q ? (found.length ? APL.t("Recently Used") : "") :
@@ -141,6 +144,8 @@
         resultsEl.classList.toggle("is-up", !found.length && !!(more && more.found));
         root.classList.toggle("has-recent", !q && found.length > 0);
         var at = nav.index > 0 && !root.classList.contains("is-typing") ? Math.min(nav.index, tiles.length) : 0;
+        // the last row is still the last one, however many came before it
+        if (at && was && was._last) at = tiles.length;
         nav.setTiles([fieldEl].concat(tiles));
         nav.focus(at);
     }

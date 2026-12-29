@@ -416,7 +416,7 @@
     function apltvShelf() {
         // LG: no shell there, the launcher's own service hands the file over (webos/service, "shelf"); Android: APL TV's ShelfProvider
         if (sys.appShelf) return sys.appShelf();
-        return sys.exec("head -c 60000 /tmp/apltv-shelf.json 2>/dev/null").then(function (r) {
+        return sys.exec("head -c 180000 /tmp/apltv-shelf.json 2>/dev/null").then(function (r) {
             try { return JSON.parse(String(r.output || "")); } catch (e) { throw new Error("nothing to read"); }
         });
     }

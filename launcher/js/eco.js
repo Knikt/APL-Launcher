@@ -26,7 +26,7 @@
     var CC = !!APL.ccOverlay || !!(document.body && document.body.classList.contains("android-cc"));     // the Control Center alone, over an app (LG, Android's cc.html)
     var ANDROID = !!global.APLAndroid;
     var KEY = "apl.eco", CACHE = "apl.wdg.eco";             // who is who (kept) / what was read last (made again by itself)
-    var LINK_MAX = 40000, ID = /^[A-Za-z0-9_.:|-]{1,80}$/, HOUR = 3600000;
+    var LINK_MAX = 90000, ID = /^[A-Za-z0-9_.:|-]{1,80}$/, HOUR = 3600000;
 
     function read(k) { try { return JSON.parse(global.localStorage.getItem(k) || "null") || {}; } catch (e) { return {}; } }
     // who: { tv: { "p3": "p2" } this profile there, made: { "p2": 1 } made here from there once, sleepSet }
@@ -280,6 +280,14 @@
         return null;
     }
     function timesOf(n) { return clock(n.start) + " - " + clock(n.end); }
+    // a logo that came as a picture is not in Search's file (too heavy there): the shelf's one
+    var logos = {};
+    function logoOf(id) {
+        var k = kept.own || {}, found = logos[id] || "", p;
+        for (p in k) (k[p].cards || []).forEach(function (c) { if (!found && c.live && c.launch && c.launch.value === id) found = c.logo; });
+        pins().forEach(function (c) { if (!found && c.id === id) found = picture(c.logo); });
+        return found;
+    }
     var LIVE = 4;
     // list: the cards widgets.js made from the same shelf (Continue Watching first, then the last channel)
     function cards(list, shelf) {
@@ -316,6 +324,8 @@
         kept.own[p.id] = { at: Date.now(), cards: all.slice(0, 6) };
         Object.keys(kept.own).sort(function (a, b) { return kept.own[b].at - kept.own[a].at; }).slice(3).forEach(function (k) { delete kept.own[k]; });
         keep();
+        logos = {};
+        (shelf.channels || []).slice(0, 16).forEach(function (x) { if (x && x.data) logos[x.data.channel] = picture(x.logo); });
         pinsFrom(shelf.channels || []);
         return all;
     }
@@ -477,11 +487,12 @@
         more.innerHTML = APL.icon("search", 34, 2.2);
         more.appendChild(el("span", "", T("Search in APL TV")));
         more._run = function () { open({ search: q }); };
+        more._last = true;
         add(more, true);
         return { nodes: nodes, tiles: tiles, found: ch.length + ti.length };
     }
     function channelTile(x) {
-        var t = el("div", "tile eco-chan"), card = el("div", "tile__card"), n = nowOf(x.g), logo = picture(x.p), bar;
+        var t = el("div", "tile eco-chan"), card = el("div", "tile__card"), n = nowOf(x.g), logo = picture(x.p) || logoOf(x.id), bar;
         logoIn(card, logo, x.name, "eco-chan__name");
         if (n) { bar = el("div", "eco-chan__bar"); bar.appendChild(el("i")).style.width = Math.round(n.part * 100) + "%"; card.appendChild(bar); }
         t.appendChild(card);
@@ -514,12 +525,12 @@
     function ccTile() {
         var p = playing(), over = CC && !!link.front;          // APL TV itself under this Control Center, or something else
         if (!p) return null;
-        return { cls: "np", icon: p.state === "playing" && over ? "pause" : "play", title: txt(p.title, 80), sub: function () { return (p.sub ? txt(p.sub, 60) + " · " : "") + (p.state === "playing" ? T("Playing in APL TV") : T("Paused in APL TV")); },
+        return { cls: "np", icon: p.state === "playing" && over ? "pause" : "play", title: txt(p.title, 80), sub: txt(p.sub, 60), over: function () { return "APL TV · " + (p.state === "playing" ? T("Playing") : T("Paused")); },
                  draw: function (t, fill, plain) {
                      var src = picture(p.logo) || picture(p.image);
                      t.classList.toggle("is-wide", !picture(p.logo) && !!src);
                      fill(t, (src ? '<img class="cc__npart" alt="" src="' + html(src) + '">' : '<span class="cc__ico">' + APL.icon("play", 38, 2) + "</span>") +
-                         '<span class="cc__txt"><span class="cc__title">' + plain(this.title) + '</span><span class="cc__sub">' + plain(this.sub()) + "</span></span>" +
+                         '<span class="cc__txt"><span class="cc__npover">' + plain(this.over()) + '</span><span class="cc__title">' + plain(this.title) + "</span>" + (this.sub ? '<span class="cc__sub">' + plain(this.sub) + "</span>" : "") + "</span>" +
                          '<span class="cc__check">' + APL.icon(this.icon, 34, 2) + "</span>");
                  },
                  select: function () {
