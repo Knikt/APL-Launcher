@@ -364,7 +364,7 @@ namespace APL
                 voiceFade = null;
                 voice.Hide();
                 if (!IsOpen && !BubbleShown) win.Hide();
-                if (!BubbleShown) win.SetAcceptFocus(true);
+                if (!BubbleShown || LiveShown) win.SetAcceptFocus(true);
             };
             fade.Play();
         }
