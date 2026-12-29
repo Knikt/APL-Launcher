@@ -1808,7 +1808,6 @@ window.APL_LANG_PL = function () { return {
     "{n} actions": "Akcje: {n}",
     "Home Assistant Scene": "Scena Home Assistant",
     "Lights Follow the Home Screen": "Światła jak ekran główny",
-    "Open": "Otwórz",
     "Asking Home Assistant…": "Pytam Home Assistant…",
     "{n} at most": "Najwyżej {n}",
     "The lamps and plugs you choose, on or off, with their brightness and their color.": "Wybrane lampy i gniazdka, włączone lub wyłączone, z jasnością i kolorem.",

@@ -552,7 +552,7 @@
         body.className = "cc__body cc__body--" + view;
         scrollY = 0;
         body.style.transform = "translateY(0)";
-        var focusables = [], rounds = null;
+        var focusables = [], rounds = null, more = false;
         captionEl = null;
         function endRounds() {
             if (!rounds) return;
@@ -580,8 +580,9 @@
             t._item = it;
             draw(it, t);
             if (it.cls === "round") {
+                if (rounds && view === "main" && rounds.children.length === 4) { endRounds(); more = true; }      // (2.1) four fit: Scenes and the timer can come after three
                 if (!rounds) { rounds = el("div", "cc__rounds"); body.appendChild(rounds); }
-                if (it.start) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
+                if (it.start || more) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
                 rounds.appendChild(t);
             } else {
                 endRounds();

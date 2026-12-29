@@ -1788,7 +1788,6 @@ window.APL_LANG_TR = function () { return {
     "{n} actions": "Eylem: {n}",
     "Home Assistant Scene": "Home Assistant sahnesi",
     "Lights Follow the Home Screen": "Işıklar Ana Ekranı izler",
-    "Open": "Aç",
     "Asking Home Assistant…": "Home Assistant'a soruluyor…",
     "{n} at most": "En fazla {n}",
     "The lamps and plugs you choose, on or off, with their brightness and their color.": "Seçtiğin lambalar ve prizler, açık ya da kapalı, parlaklığı ve rengiyle.",

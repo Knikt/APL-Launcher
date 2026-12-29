@@ -1795,7 +1795,6 @@ window.APL_LANG_MS = function () { return {
     "{n} actions": "Tindakan: {n}",
     "Home Assistant Scene": "Babak Home Assistant",
     "Lights Follow the Home Screen": "Lampu ikut Skrin Utama",
-    "Open": "Buka",
     "Asking Home Assistant…": "Bertanya kepada Home Assistant…",
     "{n} at most": "Paling banyak {n}",
     "The lamps and plugs you choose, on or off, with their brightness and their color.": "Lampu dan palam yang anda pilih, hidup atau mati, dengan kecerahan dan warnanya.",

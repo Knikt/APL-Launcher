@@ -1792,7 +1792,6 @@ window.APL_LANG_CA = function () { return {
     "{n} actions": "Accions: {n}",
     "Home Assistant Scene": "Escena de Home Assistant",
     "Lights Follow the Home Screen": "Llums segons l'inici",
-    "Open": "Obre",
     "Asking Home Assistant…": "S'està demanant a Home Assistant…",
     "{n} at most": "{n} com a màxim",
     "The lamps and plugs you choose, on or off, with their brightness and their color.": "Els llums i endolls que triïs, encesos o apagats, amb la brillantor i el color.",
