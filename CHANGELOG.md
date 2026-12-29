@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 2.1.1
 A small one, a day after 2.1. The launcher updates itself: nothing to install again.
 
 **New with Supporter**
