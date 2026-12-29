@@ -125,7 +125,7 @@ window.APL_LANG_DE = function () { return {
     "General & Privacy": "Allgemein & Datenschutz",
     "AirPlay and iPhone": "AirPlay und iPhone",
     "Brightness": "Helligkeit",
-    "Screensaver": "Bildschirmschoner",
+    "Screensaver": "Bildschirm\u00adschoner",
     "Start": "Starten",
     "All settings": "Alle Einstellungen",
     "Connected": "Verbunden",
