@@ -256,7 +256,7 @@
         /* android.js: { over(alert), allowed(): may it draw over the apps?, ask(): Android's own page for that } */
         attach: function (l) { link = l; follow(); },
         changed: function () { all.states = null; refused = false; changed(); },     // Home Assistant's address or token (ha.js)
-        bells: function () { return chosen("bell"); }, states: states,              // (2.1) doorbell.js, activities.js
+        bells: function () { return chosen("bell"); }, states: states, machines: function (all) { return candidates("done", all); },      // (2.1) doorbell.js, activities.js
         /* APL Overlay is told what to listen to with an app in front ("0": nothing) */
         overlayExtra: function () { var c = abroad(); return c ? JSON.stringify(c) : "0"; }
     };

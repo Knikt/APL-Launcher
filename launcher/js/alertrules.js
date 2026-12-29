@@ -151,7 +151,7 @@
         };
     }
 
-    var RULES = { EVENT: EVENT, CAMERA: CAMERA, clean: clean, create: create, session: session, text: str };
+    var RULES = { EVENT: EVENT, CAMERA: CAMERA, IDLE: IDLE, clean: clean, create: create, session: session, text: str };
     if (typeof module !== "undefined" && module.exports) module.exports = RULES;
     else (global.APL = global.APL || {}).alertRules = RULES;
 })(typeof window !== "undefined" ? window : this);

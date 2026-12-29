@@ -347,6 +347,8 @@
         if (tv) list.splice(5, 0, tv);
         // (2.0) Phone Music: what plays on the phone, a full row too (nowplaying.js); above APL TV's when both are there
         if (tile) list.splice(5, 0, tile);
+        var timer = APL.activities && APL.activities.ccTile();                       // (2.1) the kitchen timer (activities.js)
+        if (timer) list.push(timer);
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
         return APL.platform && APL.platform.ccItems ? APL.platform.ccItems(list) : list;
     }
