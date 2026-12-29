@@ -1948,6 +1948,7 @@
           .concat(APL.eco ? APL.eco.homeTiles(list) : []);                      // (2.0) and APL TV's channels
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
+        if (APL.homeSync) APL.homeSync.arrived(defaultOrder);      // (2.1) an app installed since goes where the other TVs have it
         allApps = withFolders(defaultOrder);
         // Artwork already found automatically (kept on the screen): right away
         if (APL.autoArt) APL.autoArt.applyCached(allApps);

@@ -616,6 +616,7 @@
         app: app, on: on, open: open, refresh: refresh, onChange: onChange, link: function () { return link; }, mine: mine, picture: picture, calm: calm, keyAt: function () { return keyAt; }, clock: clock,
         alerts: function () { return on() && mine(kept.who) ? kept.alerts || [] : []; },
         cards: cards, cardEl: cardEl, holdable: holdable, homeTiles: homeTiles, results: results, find: find,
+        signsIn: function () { return on() && !!link && +link.signin === 1; },      // (2.1) it can sign this launcher in (account.js)
         playing: playing, ccTile: ccTile, ccOpen: ccOpen, sleepShell: sleepShell, timers: timers, settings: settings
     };
 })(window);
