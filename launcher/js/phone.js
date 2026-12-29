@@ -147,15 +147,19 @@
             field("tmdb", t("TMDB Key"), "text", "", "") + field("youtube", t("YouTube Key"), "text", "", "") + field("fanart", t("Fanart.tv Key"), "text", "", "") +
             '<button id="keysSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="keysSt"></div></section>' +
             // (2.0) js/mediaserver.js
-            "<section><h2>" + esc(t("Jellyfin or Emby")) + "</h2><p>" + esc(t("What you were watching on your own server, in Up Next. On Jellyfin the address is enough: the screen then shows a Quick Connect code.")) + "</p>" +
+            "<section id=\"media\"><h2>" + esc(t("Jellyfin or Emby")) + "</h2><p>" + esc(t("What you were watching on your own server, in Up Next. On Jellyfin the address is enough: the screen then shows a Quick Connect code.")) + "</p>" +
             field("msUrl", t("Address"), "url", "", "192.168.1.20:8096") + field("msUser", t("User Name (optional on Jellyfin)"), "text", "", "") + field("msPw", t("Password"), "password", "", "") +
             '<button id="msSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="msSt"></div></section>' +
             (wants === "photos" ? "" : photos) +
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
-            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>') +
-            "<script>var X=" + json + ";" + PHONE_COMMON + (special ? special.script : PHONE_SCRIPT + (P ? PHONE_PHOTOS : "")) + "</script></body></html>";
+            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' + more.map(function (m) { return m.html(field, esc); }).join("")) +
+            "<script>var X=" + json + ";" + PHONE_COMMON + (special ? special.script : PHONE_SCRIPT + (P ? PHONE_PHOTOS : "") + more.map(function (m) { return m.script; }).join("") +
+                "if(location.hash){var h=$(location.hash.slice(1));if(h)h.scrollIntoView();}") + "</script></body></html>";
     }
+    /* (2.0) What other files add to the page: { html(field, esc) its section, script (run on the phone),
+       handle(message, say) true if the message was its own } (today.js) */
+    var more = [];
     /* Runs on the phone */
     var PHONE_COMMON = [
         "function $(i){return document.getElementById(i);}",
@@ -207,10 +211,11 @@
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    /* what: "photos" when it is opened to add photos (photos.js), a page for one thing (pageHtml's special), { why } the general page, opened for
-       one of its sections: what the panel says (mediaserver.js), or nothing */
+    /* what: "photos" when it is opened to add photos (photos.js), a page for one thing (pageHtml's special),
+       the part of the usual page the phone opens on, by its id (more), { why, section }
+       the same with what the panel says (mediaserver.js), or nothing */
     function open(what) {
-        var special = what && what.html ? what : null, wants = what === "photos" ? what : "";
+        var special = what && what.html ? what : null, wants = what === "photos" ? what : "", section = typeof what === "string" && !wants ? what : (what && what.section) || "";
         var tr = transport();
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
@@ -225,6 +230,7 @@
         s.status = status;
         APL.alert({ title: wants ? APL.t("Add From Your Phone") : APL.t("From Your Phone"),
                     message: special ? special.message : what && what.why ? what.why : wants ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then choose your photos.") :
+                             section ? APL.t("Scan the code with your phone's camera, on the same network as the screen, and paste the address there.") :
                              APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
                     onClose: function () { stop(s); if (special && special.closed) special.closed(); } });
@@ -236,7 +242,7 @@
             var link = "http://" + ip + ":" + r.port + "/" + s.code;
             return tr.page(pageHtml(special, wants)).then(function () {
                 if (s.closed) return;
-                if (APL.qr) qr.appendChild(APL.qr.canvas(link, 360));
+                if (APL.qr) qr.appendChild(APL.qr.canvas(link + (section ? "#" + section : ""), 360));
                 url.textContent = link.replace(/^http:\/\//, "");
                 status.textContent = APL.t("Waiting for your phone…");
                 poll(s);
@@ -295,6 +301,7 @@
             });
             return;
         }
+        if (more.some(function (m) { return m.handle(o, function (text) { if (s.closed) APL.toast(text); else say(s, text); }); })) return;
         if (o.type === "ha") {
             var ha = global.CleanFrameHA;
             if (!ha || !ha.setToken) { say(s, APL.t("Not available on this screen")); return; }
@@ -368,5 +375,5 @@
         } catch (e) {}
     }
 
-    APL.phone = { available: function () { return !!transport(); }, open: open, close: close, typedKeys: typedKeys };
+    APL.phone = { add: function (m) { more.push(m); }, available: function () { return !!transport(); }, open: open, close: close, typedKeys: typedKeys };
 })(window);

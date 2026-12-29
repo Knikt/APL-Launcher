@@ -452,7 +452,7 @@
     soon(8000);
 
     APL.upNext = {
-        ID: ID, cards: cards, count: count, refresh: refresh, changed: function () { readAt = 0; changed(); }, on: on, forHome: forHome, open: open,
+        ID: ID, cards: cards, count: count, refresh: refresh, changed: function () { readAt = 0; changed(); }, on: on, appOf: appOf, forHome: forHome, open: open,
         item: item, slide: slide, seen: seen, run: run, menu: menu
     };
 })(window);
