@@ -194,7 +194,7 @@
                 ].concat(apps.map(function (a) {
                     return { type: "hide", label: a.name, id: a.id, desc: APL.t("OK to show or hide “{name}” on the Home Screen.", { name: a.name }) };
                 })), APL.t("Choose the apps shown on the Home Screen."))
-            ].concat(APL.today ? [APL.today.page(true)] : []).concat(APL.tonight ? [APL.tonight.row()] : []).concat([      // (2.0) Today View (today.js), (2.1) Tonight (tonight.js)
+            ].concat(APL.today ? [APL.today.page(true)] : []).concat(APL.tonight ? [APL.tonight.row()] : []).concat(APL.scenePages ? [APL.scenePages.row()] : []).concat([      // (2.0) Today View (today.js), (2.1) Tonight (tonight.js), Scenes (scenepages.js)
                 info(APL.t("Rearrange"), function () { return APL.t("Hold OK"); },
                     APL.t("On the Home Screen, hold OK on an app: Edit Home Screen, Hide App or Delete App.")),
                 action(APL.t("Reset Home Screen"), function () {
@@ -296,6 +296,7 @@
                 action(APL.t("Sound Output"), openAudio, APL.t("Screen speakers, AirPods, Bluetooth headphones and speakers."), "speaker"),
                 n("soundMode", APL.t("Sound Mode"), APL.t("Amplify boosts voices and volume."), [[1, APL.t("Standard")], [5, APL.t("Amplify")]]),
                 n("autoVolume", APL.t("Auto Volume"), APL.t("Evens out the volume between sources."), [[0, APL.t("Disabled")], [1, APL.t("Normal")], [2, APL.t("Night")]]),
+                APL.quietHours ? APL.quietHours.page(dynamic) : null,                         // (2.1) quiethours.js
                 menu(APL.t("Expert Settings"), "sound", [
                     n("balance", APL.t("Balance"), APL.t("◀ ▶ toward the left or the right."), null, balanceText),
                     n("eq0", APL.t("Equalizer: 100 Hz"), APL.t("Bass."), null, eqText),

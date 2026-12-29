@@ -136,6 +136,9 @@ namespace APL
             // (2.0) Home Assistant's alerts over the apps, the same way
             HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
                             a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms, Live = LiveRing(a) }));
+            // (2.1) Quiet Hours over the apps (QuietHours.cs)
+            QuietHours.Init(DirectoryInfo.Data, () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
+                            (title, text) => panel.ShowBubble(new Panel.Notice { Alert = true, Title = title, Text = text, Icon = "moon", Tint = "#5e5ce6", Ms = 8000 }));
             StartLive();                                        // (2.1) the doorbell live (LiveCard.cs)
             StartActivities();                                  // (2.1) LiveCapsule.cs
             // (2.0) APL TV's reminders, matches and invitations over the other apps, given by the launcher beforehand
@@ -209,6 +212,8 @@ namespace APL
             if (!string.IsNullOrEmpty(activities)) Activities.Configure(activities);
             string tvAlerts = Extra(e, "apl_tv_alerts");
             if (!string.IsNullOrEmpty(tvAlerts)) TvAlerts.Configure(tvAlerts);
+            string quiet = Extra(e, "apl_quiet");
+            if (!string.IsNullOrEmpty(quiet)) QuietHours.Configure(quiet);
             string who = Extra(e, "apl_who");
             if (!string.IsNullOrEmpty(who)) tellSlept = who == "1";
             string screenTime = Extra(e, "apl_screen_time");
@@ -282,6 +287,7 @@ namespace APL
             panel.LiveFollow(front == Launcher);           // (2.1)
             Activities.Follow(); panel.CapsuleRaise();
             TvAlerts.Follow();
+            QuietHours.Follow();
             Kids?.Front(front);
             TellLauncher();
             LastAppFront(front);                           // (2.0) At Power-On, The Last App

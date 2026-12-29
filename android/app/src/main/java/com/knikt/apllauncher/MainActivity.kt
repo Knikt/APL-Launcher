@@ -86,6 +86,7 @@ class MainActivity : Activity(), Bridge.Host {
         this.stage = stage
         setContentView(root)
         ScreenTime.watch(this)
+        QuietHours.start(this)                      // (2.1)
         makePage()
         watchPackages()
         startAppAtPowerOn()

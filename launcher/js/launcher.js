@@ -555,6 +555,7 @@
             hideLayer(old);                                       // the old one fades out over it
         }
         if (APL.wallFeeds) APL.wallFeeds.look();                    // 2.1: words or a video over the wallpaper, not over a film
+        if (APL.sceneLights) APL.sceneLights.look();                // 2.1: the chosen lamps take its colour (scenelights.js)
         /* Whatever path was taken, one backdrop is on screen when the fade is
            over. A poster that never got hidden - the show of the app just left,
            under a channel with no show of its own - is cleared here. */
@@ -1946,6 +1947,7 @@
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : [])               // inputs pinned to the Home Screen
           .concat(APL.eco ? APL.eco.homeTiles(list) : [])                       // (2.0) and APL TV's channels
+          .concat(APL.scenes ? APL.scenes.homeTiles() : [])                     // (2.1) the scenes (scenes.js)
           .concat(APL.tonight ? APL.tonight.homeTiles() : []);                  // (2.1) Tonight, for who asked for it
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
@@ -2035,6 +2037,7 @@
             return;
         }
         items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
+        if (app.scene) { APL.contextMenu.open(anchor, APL.scenes.menuItems(app).concat(items)); return; }     // (2.1) its name and its icon are the scene's own
         items.push({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.appStyle.rename(app); } });
         items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { APL.appStyle.chooseIcon(app); } });
         var lock = APL.pin && !app.unpin && APL.pin.menuItem(app);             // (2.0) Lock with PIN, Remove the Lock
@@ -2425,6 +2428,7 @@
         // The remote's TizenTube button (APL Overlay asks for apl.tizentube): TizenTube's own app when installed
         var own = id === "apl.tizentube" && ownTube(allApps);
         if (own) id = own.id;
+        if (APL.scenes && /^apl\.scene\./.test(id)) { APL.goHome(); APL.scenes.start(id.substr(10)); return; }      // (2.1) its tile may be off the Home Screen
         for (var i = 0; i < allApps.length; i++) if (allApps[i].id === id) { APL.goHome(); APL.openApp(allApps[i]); return; }
     }
     global.addEventListener("appcontrol", function () {

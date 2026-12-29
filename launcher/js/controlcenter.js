@@ -347,6 +347,8 @@
         if (tv) list.splice(5, 0, tv);
         // (2.0) Phone Music: what plays on the phone, a full row too (nowplaying.js); above APL TV's when both are there
         if (tile) list.splice(5, 0, tile);
+        var scenes = APL.scenes && APL.scenes.ccTile(function () { show("scenes"); });      // (2.1) next to Search too (scenes.js)
+        if (scenes) list.push(scenes);
         var timer = APL.activities && APL.activities.ccTile();                       // (2.1) the kitchen timer (activities.js)
         if (timer) list.push(timer);
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
@@ -539,7 +541,7 @@
     var renderedKey = "";
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "scenes" ? APL.scenes.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
         /* The same tiles as last time (opening the Control Center again): they are kept and only redrawn.
            Built again, each new tile got a new glass pane to paint, about 100 ms then 2 heavy frames on an LG
            drawing in 4K. */
@@ -550,7 +552,7 @@
         body.className = "cc__body cc__body--" + view;
         scrollY = 0;
         body.style.transform = "translateY(0)";
-        var focusables = [], rounds = null;
+        var focusables = [], rounds = null, more = false;
         captionEl = null;
         function endRounds() {
             if (!rounds) return;
@@ -578,8 +580,9 @@
             t._item = it;
             draw(it, t);
             if (it.cls === "round") {
+                if (rounds && view === "main" && rounds.children.length === 4) { endRounds(); more = true; }      // (2.1) four fit: Scenes and the timer can come after three
                 if (!rounds) { rounds = el("div", "cc__rounds"); body.appendChild(rounds); }
-                if (it.start) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
+                if (it.start || more) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
                 rounds.appendChild(t);
             } else {
                 endRounds();

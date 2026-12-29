@@ -697,7 +697,7 @@ html, body {
    240 px width, and the two tiles beside it fill those rows instead of floating. */
 .cc__body--main { grid-template-rows: 113px 113px; }
 .cc__body--main > .cc__t--big + .cc__t, .cc__body--main > .cc__t--big + .cc__t + .cc__t { height: 100%; }
-.cc__body--audio, .cc__body--pair, .cc__body--airplay { grid-template-columns: 1fr; gap: 12px; }
+.cc__body--audio, .cc__body--pair, .cc__body--airplay, .cc__body--scenes { grid-template-columns: 1fr; gap: 12px; }
 
 /* glass: translucent, light edge (perf: opaque, no blur) */
 .cc__t {
@@ -1758,3 +1758,9 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 
 /* ---------- 2.0: the black page of Screen Off (screenoff.js) ---------- */
 .darkness { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483000; background: #000; }
+
+/* (2.1) Scenes: the colors a tile can have (scenepages.js) */
+.srow__swatch { width: 74px; height: 40px; border-radius: 10px; display: block; }
+/* Their page in the Control Center: one row is often all there is, and its shadow was cut square by the panel */
+.cc__body--scenes { padding-bottom: 40px; }
+.cc__body--scenes .cc__t.is-focused { transform: scale(1.03); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26); }

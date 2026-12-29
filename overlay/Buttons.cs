@@ -19,7 +19,7 @@ namespace APL
     internal partial class Program
     {
         /// <summary>What this version of APL Overlay can do, for the launcher (which updates on its own, this app does not).</summary>
-        private const string Features = "buttons screenoff inputs startapp usedapps";
+        private const string Features = "buttons screenoff inputs startapp usedapps quiet";
         private const string ButtonsFile = "buttons.json", InputsFile = "inputs.json", HomeFile = "ha.json", FeaturesFile = "features", LastFile = "last-app";
 
         private Dictionary<int, ButtonMap.Choice> buttons = new Dictionary<int, ButtonMap.Choice>();

@@ -24,6 +24,7 @@
      time      {action, …}       a kids profile's screen time (2.0, time.js)
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
      homeAlerts {config, subscribe} -> {}               Home Assistant's alerts over the app in front (2.0)
+     quiet     {conf, state, subscribe} -> {state}      Quiet Hours over the app in front (2.1, quiet.js)
      album     {url, key}        -> {word}              the home's photo server, asked through /album/<word>/ (2.1, album.js)
      phoneMusic {on, subscribe}  -> {event}…            the phone's music, with a server on 8770 while it is on (2.0)
      guideButton {action, texts} -> what the Guide button does (rooted TV, 2.0)
@@ -61,7 +62,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on()) || (tvAlerts && tvAlerts.busy())) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on()) || (tvAlerts && tvAlerts.busy()) || (quiet && quiet.on())) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -760,6 +761,26 @@ var alerts = service.register("homeAlerts", guard(function (message) {
     followAlerts();
 }));
 alerts.on("cancel", function (message) { delete alertPages[message.uniqueToken]; delete listeners[message.uniqueToken]; followAlerts(); maybeSleep(); });
+
+/* ---------- Quiet Hours (2.1): quiet.js ----------
+   The same way: the page holds the subscription while it is on screen, and keeps the volume under the limit itself then.
+   Each answer gives what was allowed here, for the page that comes back. */
+var quietPages = {}, quiet = require("./quiet.js").create({ log: ssap.note, tv: tv, paired: function () { return !!key; }, toast: function (text) { toastOver(text, ""); } });
+var tellQuiet = service.register("quiet", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (p.conf !== undefined) quiet.configure(p.conf, p.state);
+    if (message.isSubscription) { quietPages[t] = true; listeners[t] = message; }
+    if (quiet.on() || message.isSubscription) stayAwake();
+    if (message.isSubscription || p.conf !== undefined) quiet.listen(!Object.keys(quietPages).length);
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription, state: quiet.state() });
+    maybeSleep();
+}));
+tellQuiet.on("cancel", function (message) {
+    delete quietPages[message.uniqueToken];
+    delete listeners[message.uniqueToken];
+    // a new subscription follows when only the settings change (tvAlerts below)
+    setTimeout(function () { quiet.listen(!Object.keys(quietPages).length); maybeSleep(); }, 500);
+});
 
 /* ---------- APL TV's alerts (2.0): tvalerts.js ----------
    The page gives the plan and holds the subscription while it is on screen, as for Home Alerts. Without a plan it asks

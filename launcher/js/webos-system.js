@@ -89,6 +89,8 @@
         else if (typeof m.muted === "boolean") snd.mute = m.muted;
         else if (typeof m.mute === "boolean") snd.mute = m.mute;
         if (st.soundOutput) snd.output = st.soundOutput;
+        if (typeof st.adjustVolume === "boolean") snd.fixed = !st.adjustVolume;      // (2.1) a sound system with its own volume
+        if (snd.heard) snd.heard();
     }
     P.lunaOnce("luna://com.webos.audio/getVolume", {}).then(readVolume, function () {});
     P.lunaOnce("luna://com.webos.audio/getSoundOutput", {}).then(function (m) { if (m.soundOutput) snd.output = m.soundOutput; }, function () {});
@@ -128,6 +130,8 @@
                 return P.ssap("ssap://audio/setMute", { mute: !!m });
             }).catch(function (e) { if (APL.toast) APL.toast(e.message); });
         },
+        watch: function (fn) { snd.heard = fn; },                                       // (2.1) each change, whoever makes it (quiethours.js)
+        isFixed: function () { return !!snd.fixed; },
         outputMode: function () { return outputName(snd.output); },
         output: function () { return snd.output; },
         setOutput: function (o) { snd.output = o; },

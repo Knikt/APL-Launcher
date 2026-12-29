@@ -191,7 +191,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|timer$|subs\.seen$|home\.)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|timer$|subs\.seen$|home\.|quiet$|scene(Now|Ran)$|lightsWas$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -633,12 +633,14 @@
         getVolume: function () { return PREVIEW ? mock.volume : safe(function () { return tz.tvaudiocontrol.getVolume(); }, 0); },
         setVolume: function (v) {
             v = Math.max(0, Math.min(100, Math.round(v)));
-            if (PREVIEW) { mock.volume = v; return v; }
+            if (PREVIEW) { mock.volume = v; if (mock.heard) setTimeout(mock.heard, 0); return v; }
             safe(function () { tz.tvaudiocontrol.setVolume(v); });
             return audio.getVolume();
         },
         isMute: function () { return PREVIEW ? mock.mute : safe(function () { return tz.tvaudiocontrol.isMute(); }, false); },
         setMute: function (m) { if (PREVIEW) mock.mute = m; else safe(function () { tz.tvaudiocontrol.setMute(m); }); },
+        /* (2.1) Told at each change of the volume, by any remote or app (quiethours.js) */
+        watch: function (fn) { if (PREVIEW) mock.heard = fn; else safe(function () { tz.tvaudiocontrol.setVolumeChangeListener(function () { fn(); }); }); },
         outputMode: function () {
             var m = PREVIEW ? "PCM" : safe(function () { return tz.tvaudiocontrol.getOutputMode(); }, "—");
             return { PCM: "PCM", DOLBY: "Dolby Digital", DTS: "DTS", AAC: "AAC", DOLBY_DIGITAL_PLUS: "Dolby Digital+" }[m] || m;

@@ -176,6 +176,11 @@
     /* The sound outputs the TV offers (LG Connect Apps): the one in use is ticked. */
     var OUTPUT_LIST = ["tv_speaker", "external_arc", "external_optical", "bt_soundbar", "headphone", "lineout", "tv_speaker_headphone"];
     P.ccOutputName = function () { return sys.audio.outputMode(); };
+    /* (2.1) The same, for a scene (scenes.js) */
+    P.soundOutputs = function () { return OUTPUT_LIST.map(function (o) { return [o, sys.audio.outputName(o)]; }); };
+    P.setSoundOutput = function (o) {
+        return P.ssap("ssap://audio/changeSoundOutput", { output: o }, 8000).then(function () { if (sys.audio.setOutput) sys.audio.setOutput(o); });
+    };
     P.ccAudioItems = function (redraw) {
         var cur = sys.audio.output ? sys.audio.output() : "";
         var out = [{ cls: "head", title: t("Audio") }, { cls: "section", title: t("Sound Output") }];
