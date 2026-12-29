@@ -371,15 +371,35 @@
    "Perkhidmatan ini menerima butang yang anda tekan pada alat kawalan. Ia hanya bertindak pada butang Utama: tekan untuk APL Launcher, tahan untuk Pusat Kawalan. Butang lain terus ke aplikasi anda, tanpa diubah. Tidur dan Pemasa Tidur juga menggunakan perkhidmatan ini untuk mematikan peranti.",
    "El servei rep els botons que prems al comandament. Només actua sobre el botó Inici: prem-lo per a APL Launcher, mantén-lo premut per al Centre de control. Els altres botons van a les teves aplicacions, sense canvis. El repòs i l'apagada automàtica també fan servir el servei, per apagar el dispositiu."
   ],
-  "It cannot read what is on the screen or what you type. The buttons you press are not kept, not sent and not shared with anyone.": [
-   "Il ne peut pas lire ce qui est à l'écran ni ce que tu écris. Les boutons sur lesquels tu appuies ne sont ni gardés, ni envoyés, ni partagés avec qui que ce soit.",
-   "Er kann nicht lesen, was auf dem Bildschirm steht oder was du eingibst. Die gedrückten Tasten werden nicht gespeichert, nicht gesendet und mit niemandem geteilt.",
-   "No puede leer lo que hay en la pantalla ni lo que escribes. Los botones que pulsas no se guardan, no se envían y no se comparten con nadie.",
-   "Ele não pode ler o que está na tela nem o que você digita. Os botões que você aperta não são guardados, nem enviados, nem compartilhados com ninguém.",
-   "Nie może odczytać tego, co jest na ekranie, ani tego, co wpisujesz. Naciskane przyciski nie są zapisywane, wysyłane ani nikomu udostępniane.",
-   "Ekrandakileri ya da yazdıklarını okuyamaz. Bastığın tuşlar saklanmaz, gönderilmez ve kimseyle paylaşılmaz.",
-   "Ia tidak boleh membaca apa yang ada pada skrin atau apa yang anda taip. Butang yang anda tekan tidak disimpan, tidak dihantar dan tidak dikongsi dengan sesiapa.",
-   "No pot llegir el que hi ha a la pantalla ni el que escrius. Els botons que prems no es desen, no s'envien i no es comparteixen amb ningú."
+  "Tip: ⏯ opens Control Center": [
+   "Astuce : ⏯ ouvre le Centre de contrôle",
+   "Tipp: ⏯ öffnet das Kontrollzentrum",
+   "Consejo: ⏯ abre el Centro de control",
+   "Dica: ⏯ abre a Central de Controle",
+   "Wskazówka: ⏯ otwiera Centrum sterowania",
+   "İpucu: ⏯ Kontrol Merkezi'ni açar",
+   "Petua: ⏯ membuka Pusat Kawalan",
+   "Consell: ⏯ obre el centre de control"
+  ],
+  "Also opens with the play/pause button on the remote.": [
+   "S'ouvre aussi avec la touche lecture/pause de la télécommande.",
+   "Öffnet sich auch mit der Wiedergabetaste der Fernbedienung.",
+   "También se abre con el botón de reproducir/pausa del control remoto.",
+   "Também abre com o botão de reproduzir/pausar do controle.",
+   "Otwiera się też przyciskiem odtwarzania/pauzy na pilocie.",
+   "Kumandadaki oynat/duraklat tuşuyla da açılır.",
+   "Juga dibuka dengan butang main/jeda pada alat kawalan.",
+   "També s'obre amb el botó de reproducció/pausa del comandament."
+  ],
+  "It cannot read what is on the screen, and it does not read what you type. The buttons you press are not kept, not sent and not shared with anyone.": [
+   "Il ne peut pas lire ce qui est à l'écran, et il ne lit pas ce que tu écris. Les boutons sur lesquels tu appuies ne sont ni gardés, ni envoyés, ni partagés avec qui que ce soit.",
+   "Er kann nicht lesen, was auf dem Bildschirm steht, und er liest nicht mit, was du eingibst. Die gedrückten Tasten werden nicht gespeichert, nicht gesendet und mit niemandem geteilt.",
+   "No puede leer lo que hay en la pantalla y no lee lo que escribes. Los botones que pulsas no se guardan, no se envían y no se comparten con nadie.",
+   "Ele não pode ler o que está na tela e não lê o que você digita. Os botões que você aperta não são guardados, nem enviados, nem compartilhados com ninguém.",
+   "Nie może odczytać tego, co jest na ekranie, i nie odczytuje tego, co wpisujesz. Naciskane przyciski nie są zapisywane, wysyłane ani nikomu udostępniane.",
+   "Ekrandakileri okuyamaz ve yazdıklarını okumaz. Bastığın tuşlar saklanmaz, gönderilmez ve kimseyle paylaşılmaz.",
+   "Ia tidak boleh membaca apa yang ada pada skrin dan tidak membaca apa yang anda taip. Butang yang anda tekan tidak disimpan, tidak dihantar dan tidak dikongsi dengan sesiapa.",
+   "No pot llegir el que hi ha a la pantalla i no llegeix el que escrius. Els botons que prems no es desen, no s'envien i no es comparteixen amb ningú."
   ],
   "If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV.": [
    "Si tu acceptes, les réglages d'accessibilité d'Android s'ouvrent : choisis « Bouton Accueil d'APL Launcher » et active-le. Android y prévient, comme pour tout service de ce genre, qu'il pourrait recueillir ce que tu écris : celui-ci ne le fait pas. Tu peux le désactiver au même endroit, ou dans Réglages › Android TV.",

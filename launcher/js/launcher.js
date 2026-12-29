@@ -2369,7 +2369,9 @@
         var n = APL.sys.pref("ccHintCount");
         if (n >= 3) return;
         APL.sys.setPref("ccHintCount", n + 1);
-        setTimeout(function () {
+        setTimeout(function tip() {
+            // Never over a page that asks something (the Home button, a profile's code): once it is answered
+            if ((APL.pin && APL.pin.busy()) || (APL.alert && APL.alert.isOpen && APL.alert.isOpen())) { setTimeout(tip, 2500); return; }
             toast((APL.platform && APL.platform.ccHint) || APL.t("Tip: ⏯ opens Control Center, and Home twice shows open apps"));
         }, 2500);
     }

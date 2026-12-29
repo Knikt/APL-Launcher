@@ -53,7 +53,7 @@
             [kept ? T("This device keeps the Home button for its own home screen. APL Launcher can answer it instead, with Android's Accessibility service.")
                   : T("With Android's Accessibility service, APL Launcher can answer the remote's Home button in any app, and turn the device off when you ask for it."),
              T("The service receives the buttons you press on the remote. It acts on the Home button only: press it for APL Launcher, hold it for the Control Center. The other buttons go on to your apps, untouched. Sleep and the Sleep Timer use the service too, to turn the device off."),
-             T("It cannot read what is on the screen or what you type. The buttons you press are not kept, not sent and not shared with anyone.")]
+             T("It cannot read what is on the screen, and it does not read what you type. The buttons you press are not kept, not sent and not shared with anyone.")]
                 .concat(on ? [] : [here(T("If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV."))])
                 .forEach(function (t, n) { box.appendChild(el("p", "store__text" + (n === 3 ? " store__text--next" : ""), t)); });
             APL.pin.sheet({
@@ -162,6 +162,9 @@
                 online = sub(top, ["Appearance", "Top Shelf", "Online Services"]);
             if (home) home.children = kit.without(home.children, ["Return to the Launcher", "Home in APL TV"]);
             if (remote) remote.children = kit.without(remote.children, ["Remote Buttons", "Home in APL TV", "Play/Pause Button"]);
+            // Holding Home needs the service, or APL Launcher as the Home app
+            var cc = kit.find(top, "Control Center");
+            if (cc && !homeWorks(fresh())) cc.desc = T("Also opens with the play/pause button on the remote.");
             // What these pages hold here
             [["Remote and Devices", T("Your phone's music, and Bluetooth.")], ["Picture", T("Resolution, HDR and Android's picture settings.")], ["Sound", T("Volume, and Android's sound settings.")],
              ["Apps", T("Artwork found online, Home Assistant, installed apps.")], ["General & Privacy", T("Language, clock, start-up, accessibility.")], ["Support", T("Version, about.")]]
@@ -175,6 +178,7 @@
 
         /* ---------- at start-up, once the launcher is there (android.js) ---------- */
         function start() {
+            Object.defineProperty(APL.platform, "ccHint", { configurable: true, get: function () { return homeWorks(fresh()) ? "" : T("Tip: ⏯ opens Control Center"); } });
             // Back on the first app: out, as Android TV asks of an app, until APL Launcher is what Home opens
             APL.platform.leave = function () { return !homeWorks(fresh()) && !!B.openSystemHome(); };
             kit.listen("homeRole", function () { if (wait === "home") back(); });
