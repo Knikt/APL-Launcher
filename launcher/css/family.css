@@ -26,6 +26,10 @@
 .has-fam-solid > .bg, .has-fam-solid > .bgblur, .has-fam-solid > .homeaerial, .has-fam-solid > .trailerlayer, .has-fam-solid > .scrim,
 .has-fam-solid > .wdg, .has-fam-solid > .shelfinfo, .has-fam-solid > .hint, .has-fam-solid > .home, .has-fam-solid > .status { visibility: hidden; }
 
+/* What is said meanwhile goes to the corner: in its usual place it would cover the keys and the buttons */
+.has-fam > .toast { top: 44px; left: auto; right: 48px; max-width: 800px; transform: none; }
+.pitem__name svg { margin-right: 8px; vertical-align: -3px; }
+
 .fam__sheet { width: 900px; text-align: center; }
 .fam__avatar {
     display: inline-flex; align-items: center; justify-content: center;

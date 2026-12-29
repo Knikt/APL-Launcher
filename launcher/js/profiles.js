@@ -213,7 +213,7 @@
         var items = [0, 7, 12, 15].map(function (age) {
             return { label: kidLabel(age), icon: (+p.kid || 0) === age ? "check" : "person", run: function () { P.update(p.id, { kid: age }); render(p.id); paintStatus(); } };
         });
-        APL.contextMenu.open(t.querySelector(".pitem__avatar") || t, items);
+        APL.contextMenu.open(t, items);
     }
     function menu(p, t) {
         if (asks(p, function () { menu(p, t); })) return;
@@ -243,7 +243,7 @@
                 focus: 1
             });
         } });
-        APL.contextMenu.open(t.querySelector(".pitem__avatar") || t, items);
+        APL.contextMenu.open(t, items);
     }
 
     function open() {

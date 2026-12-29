@@ -955,7 +955,7 @@ window.APL_LANG_ES = function () { return {
 
     /* 2.0: Who's Watching?, PINs, locked apps, screen time */
     "Who's Watching?": "¿Quién está viendo?",
-    "Turn On Who's Watching?": "¿Activar «¿Quién está viendo?»?",
+    "Turn On Who's Watching?": "¿Activar “¿Quién está viendo?”?",
     "The screen asks who is watching when it comes on after 30 minutes away, so that everyone finds their own Home Screen. You can change this in Settings › Users and Accounts.": "La pantalla pregunta quién está viendo cuando se enciende tras 30 minutos de ausencia, para que cada uno encuentre su pantalla de inicio. Puedes cambiarlo en Ajustes › Usuarios y cuentas.",
     "The household's avatars in full screen when the screen comes on after a while, never between two apps. Needs two profiles.": "Los avatares del hogar a pantalla completa cuando la pantalla se enciende tras un rato, nunca entre dos apps. Hacen falta dos perfiles.",
     "After 30 Minutes Away": "Tras 30 minutos",
@@ -963,7 +963,7 @@ window.APL_LANG_ES = function () { return {
     "After 4 Hours Away": "Tras 4 horas",
     "Turn On": "Activar",
     "Not Now": "Ahora no",
-    "The screen comes back to the last profile, even {name}'s, without asking for its PIN. With Who's Watching? it asks first.": "La pantalla vuelve al último perfil, incluso al de {name}, sin pedir su PIN. Con «¿Quién está viendo?» lo pide antes.",
+    "The screen comes back to the last profile, even {name}'s, without asking for its PIN. With Who's Watching? it asks first.": "La pantalla vuelve al último perfil, incluso al de {name}, sin pedir su PIN. Con “¿Quién está viendo?” lo pide antes.",
     "Set a PIN": "Poner un PIN",
     "Change the PIN": "Cambiar el PIN",
     "Remove the PIN": "Quitar el PIN",

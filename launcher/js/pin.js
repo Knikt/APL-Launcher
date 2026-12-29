@@ -199,6 +199,7 @@
             }
         };
         open.push(s);
+        document.body.classList.add("has-fam");
         setTimeout(under, atOnce ? 0 : 240);
         return s;
     }
