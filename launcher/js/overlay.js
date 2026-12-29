@@ -59,7 +59,7 @@
                         new T.ApplicationControlData("apl_keep_apltv", [sys.pref("keepApltv") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
-                        new T.ApplicationControlData("apl_lang", [APL.lang || "en"])];
+                        new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
             T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
         } catch (e) {}

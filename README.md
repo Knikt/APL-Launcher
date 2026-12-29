@@ -24,7 +24,7 @@ Created by Knikt (Gero Corp.)
 - **Control Center**, **Search**, **Settings** (your TV's own picture settings included), **Sources** for the HDMI inputs, **profiles** for the household, an **aerial screen saver**.
 - **Home opens APL Launcher**, twice Home for the App Switcher, and the TV starts on it in about a second.
 - **A built-in debloat**: ads, tracking and useless apps or services removed. [More below](#debloat-built-in).
-- **Updates by itself**, in **English, French, German, Spanish, Portuguese (Brazil), Polish, Turkish and Malay**.
+- **Updates by itself**, in **English, French, German, Spanish, Portuguese (Portugal and Brazil), Catalan, Polish, Turkish and Malay**.
 
 | | | |
 |---|---|---|
