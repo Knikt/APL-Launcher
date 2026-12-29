@@ -143,7 +143,7 @@
     function open(p) { return !!(p && ((p.isOpen && p.isOpen()) || (p.isActive && p.isActive()) || (p.playing && p.playing()))); }
     function busy() {
         if (ALONE) return false;
-        return [APL.settings, APL.search, APL.controlCenter, APL.alert, APL.contextMenu, APL.folders, APL.profilesUI, APL.switcher, APL.sources, APL.screensaver, APL.trailer].some(open);
+        return [APL.settings, APL.search, APL.controlCenter, APL.alert, APL.contextMenu, APL.folders, APL.profilesUI, APL.switcher, APL.sources, APL.today, APL.screensaver, APL.trailer].some(open);
     }
     function quiet() { return !!(APL.sys && APL.sys.pref && APL.sys.pref("dnd")); }
     function allowed(level) { return !(document.hidden && !ALONE) && !quiet() && (level > 1 || !busy()); }

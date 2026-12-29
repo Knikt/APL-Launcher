@@ -1673,8 +1673,8 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .cc__npbar div { flex: 1; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.2); }
 .cc__npbar i { display: block; height: 100%; border-radius: 4px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
 .theme-light .cc__np { color: #1d1d1f; }
-.theme-light .cc__np span, .theme-light .cc__npbar em { color: rgba(60,60,67,0.72); }
-.theme-light .cc__npbar div { background: rgba(60,60,67,0.18); }
+.theme-light .cc__np span, .theme-light .cc__npbar em { color: #3f3f45; }
+.theme-light .cc__npbar div { background: rgba(60,60,67,0.26); }
 .theme-light .cc__npbar i { background: #1d1d1f; }
 .phone__code { padding: 34px 60px; font-size: 130px; line-height: 150px; font-weight: 700; letter-spacing: 6px; }
 
