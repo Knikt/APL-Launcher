@@ -998,9 +998,10 @@
     /* ---------- the phone page (phone.js) ---------- */
     if (APL.phone && APL.phone.add) APL.phone.add({
         html: function (field, esc) {
+            var colon = APL.lang === "fr" ? "\u00a0: " : ": ";
             return '<section id="cal"><h2>' + esc(t("Calendar")) + "</h2><p>" + esc(t("The private iCal address of a calendar, shown in Today.")) + "</p><p>" +
-                "<b>Google</b>: " + esc(t("on a computer, Settings, your calendar, “Secret address in iCal format”.")) + "<br><b>iCloud</b>: " + esc(t("Calendar app, the calendar's (i), Public Calendar, Share Link.")) +
-                "<br><b>Outlook</b>: " + esc(t("Settings, Shared calendars, Publish a calendar, the ICS link.")) + "</p>" +
+                "<b>Google</b>" + colon + esc(t("on a computer, Settings, your calendar, “Secret address in iCal format”.")) + "<br><b>iCloud</b>" + colon + esc(t("Calendar app, the calendar's (i), Public Calendar, Share Link.")) +
+                "<br><b>Outlook</b>" + colon + esc(t("Settings, Shared calendars, Publish a calendar, the ICS link.")) + "</p>" +
                 field("calUrl", t("iCal Address"), "url", "", "https://….ics") + '<button id="calSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="calSt"></div></section>' +
                 '<section id="feed"><h2>' + esc(t("Headlines")) + "</h2><p>" + esc(t("The RSS or Atom address of a site, for the headlines in Today.")) + "</p>" +
                 field("feedUrl", t("Address"), "url", "", "https://…/rss.xml") + '<button id="feedSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="feedSt"></div></section>';

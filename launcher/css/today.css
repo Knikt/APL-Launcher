@@ -24,6 +24,7 @@
 .today__page { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transition: transform 260ms var(--ease), opacity 220ms ease; }
 .today .today__board { transform: translate3d(-90px,0,0); transition: transform 320ms var(--ease); }
 .today.is-open .today__board { transform: none; }
+.perf.has-alert .today__page, .perf.has-alert .tview.is-on { opacity: 0.3; }            /* the question over it is easier to read: no blur there */
 .today__page.is-away { opacity: 0; }
 .today__title { position: absolute; left: 90px; top: 38px; max-width: 1000px; font-size: 52px; font-weight: 700; line-height: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .today__title.is-alone { top: 53px; }
