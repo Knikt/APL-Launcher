@@ -109,6 +109,7 @@
     function openAlert(spec) {
         if (!alertRoot) buildAlert();
         alertSpec = spec;
+        if (APL.toast && APL.toast.hide) APL.toast.hide();       // (2.1) a passing word would lie over the code to scan
         alertTitle.textContent = spec.title || "";
         alertMsg.textContent = spec.message || "";
         alertMsg.style.display = spec.message ? "" : "none";

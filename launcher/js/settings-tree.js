@@ -229,6 +229,10 @@
             menu(APL.t("Users and Accounts"), "person", [
                 action(APL.t("Household Profiles"), function () { APL.settings.close(); if (APL.profilesUI) APL.profilesUI.open(); },
                     APL.t("Choose, add, rename or delete a profile. Each one keeps its own Home Screen, preferences and recent apps."), "person"),
+                // (2.1) account.js: the APL account, and Supporter with it
+                APL.account ? { type: "dynamic", label: APL.t("APL Account"), icon: "person", get: function () { return APL.account.status(); },
+                    load: function () { return Promise.resolve(APL.account.rows()); },
+                    desc: APL.t("One account for APL TV and APL Launcher. Supporter counts in both.") } : null,
                 // (2.0) whoswatching.js, screentime.js, pin.js
                 APL.who ? choice(APL.t("Who's Watching?"), "whoWatching",
                     [[0, APL.t("Off")], [30, APL.t("After 30 Minutes Away")], [60, APL.t("After 1 Hour Away")], [240, APL.t("After 4 Hours Away")]],

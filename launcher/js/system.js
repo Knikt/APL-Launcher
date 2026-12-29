@@ -173,7 +173,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$)/;
     function settingsCopy() {
         var out = {};
         try {

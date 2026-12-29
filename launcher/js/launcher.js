@@ -2430,6 +2430,7 @@
     });
 
     APL.toast = function (m, info) { toast(m, info); };
+    APL.toast.hide = function () { dom.toast.classList.remove("is-visible"); };
     APL.allApps = function () { return allApps; };
     APL.homeBlur = function () { flushBlur(); };             // (2.0) the grid's blurred picture, for Today View (today.js)
     APL.reloadApps = function () { render(); };
