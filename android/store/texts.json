@@ -78,7 +78,9 @@
   "Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. On an iPhone, choose them from Files, which keeps their names.": "Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. If your phone changes the names of your photos, choose them from its files instead.",
   "The iPhone's StandBy, on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot.": "A clock on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot.",
   "What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).": "What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs APL Launcher as the Home app.",
-  "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Can't be read right now."
+  "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Can't be read right now.",
+  "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "The installation from a computer, and more apps recognized.",
+  "The packages for Apps2Samsung, and the Smart Hub tile.": "The packages for another installer, and a tile on the TV's own Home."
  },
  "drop": [
   "aplsuite.com/supporter",
@@ -164,7 +166,9 @@
   "NuvioTV001.NuvioTV",
   "NuvioTVH01",
   "NuvioTVH01.NuvioTVHosted",
-  "Aerial"
+  "Aerial",
+  "TizenTube: not ready",
+  "Samsung's YouTube was already open: leave it with Back, then open TizenTube again."
  ],
  "texts": {
   "Agree": [
@@ -826,6 +830,26 @@
    "Ekran açıldığında ne gösterir (beklemeden sonra değil): APL Launcher, son uygulama, bir giriş ya da herhangi bir uygulama; launcher arkada yüklü durur. Ana ekran uygulaması olarak APL Launcher gerekir.",
    "Apa yang ditunjukkan skrin apabila dihidupkan (bukan selepas tunggu sedia): APL Launcher, aplikasi terakhir, satu input atau mana-mana aplikasi, dengan launcher sudah dimuatkan di belakangnya. Memerlukan APL Launcher sebagai aplikasi utama.",
    "Què mostra el televisor quan s'encén (no en sortir del repòs): APL Launcher, l'última aplicació, una entrada o qualsevol aplicació, amb el launcher ja carregat al darrere. Cal APL Launcher com a aplicació d'inici."
+  ],
+  "The installation from a computer, and more apps recognized.": [
+   "L'installation depuis un ordinateur, et davantage d'apps reconnues.",
+   "Die Installation vom Computer aus und mehr erkannte Apps.",
+   "La instalación desde un ordenador y más apps reconocidas.",
+   "A instalação a partir de um computador, e mais apps reconhecidos.",
+   "Instalacja z komputera i więcej rozpoznawanych aplikacji.",
+   "Bilgisayardan kurulum ve daha fazla uygulamanın tanınması.",
+   "Pemasangan daripada komputer, dan lebih banyak apl dikenali.",
+   "La instal·lació des d'un ordinador i més apps reconegudes."
+  ],
+  "The packages for another installer, and a tile on the TV's own Home.": [
+   "Les paquets pour un autre installateur, et une tuile sur l'accueil de la télé.",
+   "Die Pakete für ein anderes Installationsprogramm und eine Kachel auf der Startseite des TVs.",
+   "Los paquetes para otro instalador y un mosaico en la pantalla de inicio de la tele.",
+   "Os pacotes para outro instalador, e um bloco na tela inicial da TV.",
+   "Pakiety dla innego instalatora i kafelek na ekranie głównym telewizora.",
+   "Başka bir yükleyici için paketler ve TV'nin kendi ana ekranında bir kutucuk.",
+   "Pakej untuk pemasang lain, dan jubin pada skrin utama TV.",
+   "Els paquets per a un altre instal·lador i una rajola a la pantalla d'inici de la tele."
   ]
  },
  "translations": {
