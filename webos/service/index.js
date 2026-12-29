@@ -24,6 +24,7 @@
      time      {action, …}       a kids profile's screen time (2.0, time.js)
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
      homeAlerts {config, subscribe} -> {}               Home Assistant's alerts over the app in front (2.0)
+     album     {url, key}        -> {word}              the home's photo server, asked through /album/<word>/ (2.1, album.js)
      phoneMusic {on, subscribe}  -> {event}…            the phone's music, with a server on 8770 while it is on (2.0)
      guideButton {action, texts} -> what the Guide button does (rooted TV, 2.0)
      screen    {off}             -> the picture off with the sound on, or back (rooted TV, 2.0)
@@ -783,6 +784,13 @@ tellTv.on("cancel", function (message) {
     setTimeout(function () { var gone = !Object.keys(alertsHere).length; if (gone) stayAwake(); tvAlerts.listen(gone); maybeSleep(); }, 500);
 });
 
+/* (2.1) Family Album: the page gives the address and the key of the photo server, and asks through /album/<word>/ below */
+var album = require("./album.js");
+service.register("album", guard(function (message) {
+    var word = album.start(message.payload || {});
+    message.respond(word ? { returnValue: true, word: word } : { returnValue: false, errorText: "address" });
+}));
+
 /* (2.0) Today: a calendar or a news feed the page may not read itself, text.js */
 var webText = require("./text.js");
 service.register("text", guard(function (message) {
@@ -1040,6 +1048,7 @@ function startArt() {
     if (artServer) return;
     artServer = http.createServer(function (req, res) {
         if (/^\/aerial\//.test(req.url)) { aerial.relay(req, res, req.url.split("?")[0]); return; }
+        if (/^\/album\//.test(req.url)) { album.relay(req, res); return; }
         var u;
         try { u = new URL(req.url, "http://127.0.0.1"); } catch (e) { res.writeHead(400); res.end(); return; }
         var k = u.pathname + "?" + u.search;

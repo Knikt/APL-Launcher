@@ -183,6 +183,23 @@ namespace APL.Bridge
             }
             // (2.0) Today: a calendar or a news feed the page may not read itself (WebText.cs)
             if (Regex.IsMatch(path, @"^/fetch-text(\?|$)")) { ReadText(id, body); return; }
+            // (2.1) Family Album: the photo server's address and key, a word to ask it with given back (AlbumRelay.cs)
+            if (Regex.IsMatch(path, @"^/album-open(\?|$)"))
+            {
+                string word = AlbumRelay.Start(body);
+                if (word.Length == 0) { Answer(id, 400, "{\"error\":\"address\"}"); return; }
+                bool ok = StartAerial();
+                Answer(id, ok ? 200 : 503, "{\"port\":" + (ok ? AerialPort : 0) + ",\"word\":\"" + word + "\"}");
+                return;
+            }
+            // (2.1) My Video: the file its copy goes in, its address, or no more of it (AlbumRelay.cs)
+            var film = Regex.Match(path, @"^/wall-video\?do=(new|look|gone)$");
+            if (film.Success)
+            {
+                bool ok = StartAerial();
+                Answer(id, 200, AlbumRelay.Video(film.Groups[1].Value, Current.DirectoryInfo.Data, ok ? AerialPort : 0));
+                return;
+            }
             // Apple's Aerial videos: the relay below is opened, and its port given back
             if (Regex.IsMatch(path, @"^/aerial-relay(\?|$)"))
             {
@@ -320,20 +337,30 @@ namespace APL.Bridge
                 {
                     var stream = client.GetStream();
                     string head;
+                    var rest = new MemoryStream();
                     using (var ask = new CancellationTokenSource(AerialAsk))
-                    using (ask.Token.Register(() => client.Dispose())) head = await ReadHead(stream);
+                    using (ask.Token.Register(() => client.Dispose())) head = await ReadHead(stream, rest);
                     if (head == null) return;
                     var lines = head.Split("\r\n");
                     var first = lines[0].Split(' ');
                     string method = first.Length > 1 ? first[0] : "", target = first.Length > 1 ? first[1].Split('?')[0] : "";
+                    string range = lines.Skip(1).Where(l => l.StartsWith("Range:", StringComparison.OrdinalIgnoreCase))
+                                        .Select(l => l.Substring(6).Trim()).FirstOrDefault();
+                    // (2.1) Family Album and My Video come through the same port (AlbumRelay.cs)
+                    if (target.StartsWith("/album/", StringComparison.Ordinal))
+                    {
+                        long length = -1, n;
+                        foreach (var l in lines.Skip(1)) if (l.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase) && long.TryParse(l.Substring(15).Trim(), out n)) length = n;
+                        await AlbumRelay.Serve(stream, method, first[1], length, rest);
+                        return;
+                    }
+                    if (target.StartsWith("/wallvideo/", StringComparison.Ordinal)) { await AlbumRelay.ServeVideo(stream, method, target, range, Current.DirectoryInfo.Data); return; }
                     var m = AerialPath.Match(target);
                     if ((method != "GET" && method != "HEAD") || !m.Success)
                     {
                         await WriteAscii(stream, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                         return;
                     }
-                    string range = lines.Skip(1).Where(l => l.StartsWith("Range:", StringComparison.OrdinalIgnoreCase))
-                                        .Select(l => l.Substring(6).Trim()).FirstOrDefault();
                     using (var req = new HttpRequestMessage(method == "HEAD" ? HttpMethod.Head : HttpMethod.Get, "https://sylvan.apple.com/" + m.Groups[1].Value))
                     {
                         if (!string.IsNullOrEmpty(range)) req.Headers.TryAddWithoutValidation("Range", range);
@@ -555,7 +582,8 @@ namespace APL.Bridge
             return stream.WriteAsync(all, 0, all.Length);
         }
 
-        private static async Task<string> ReadHead(NetworkStream stream)
+        /// <summary>The request's first lines; rest takes what came after them, the beginning of a body.</summary>
+        private static async Task<string> ReadHead(NetworkStream stream, MemoryStream rest)
         {
             var buf = new byte[8192];
             int n = 0;
@@ -566,7 +594,7 @@ namespace APL.Bridge
                 n += r;
                 string s = Encoding.ASCII.GetString(buf, 0, n);
                 int end = s.IndexOf("\r\n\r\n", StringComparison.Ordinal);
-                if (end >= 0) return s.Substring(0, end);
+                if (end >= 0) { rest.Write(buf, end + 4, n - end - 4); return s.Substring(0, end); }
             }
             return null;
         }
