@@ -1,5 +1,17 @@
 # Changelog
 
+## Next version
+A small one, a day after 2.1. The launcher updates itself: nothing to install again.
+
+**New with Supporter**
+- **New Style Every Day** (asked for on Reddit). The Home Screen changes its style each day: the launcher's and your own take turns. One you choose yourself stays until the next day, and choosing Default turns it off. With One Home Screen, every TV wears the same one. *Settings > Appearance > New Style Every Day.*
+
+**Better**
+- **The Supporter message** is now a small card with the launcher's own tiles, the code and one button, *Close*. It waits until the remote is left alone, once a week at most. 2.1.0 also showed it to Supporters and on kids profiles: it no longer does.
+- **The Supporter page** shows both apps side by side, with what each one gets and the price, the same for the two. *See Everything* lists it all.
+- **Museum** with Family Friendly on reads the museum's own description too, and leaves out the nudes and the violent scenes that a title alone does not tell.
+- **APL Launcher Setup** keeps the Memoji of the profiles as sharp as in the release's package.
+
 ## 2.1.0
 APL Launcher and APL TV now share one plan. **Supporter in APL TV is Supporter in APL Launcher, at the same price**, with one account: whoever already has it has nothing to pay. Nothing that was free in 2.0 becomes paid, and everything new is off until you turn it on.
 
