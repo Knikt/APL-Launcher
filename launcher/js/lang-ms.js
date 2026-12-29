@@ -654,7 +654,6 @@ window.APL_LANG_MS = function () { return {
     "Waiting for you to allow it on the TV": "Menunggu anda membenarkannya di TV",
     "Refused on the TV": "Ditolak pada TV",
     "Connecting…": "Menyambung…",
-    "Not connected": "Tidak bersambung",
     "Game Optimizer is in the TV's own settings": "Pengoptimum Permainan ada dalam tetapan TV sendiri",
     "On this TV, updates come as a new package": "Di TV ini, kemas kini datang sebagai pakej baharu",
     "TV Settings": "Tetapan TV",

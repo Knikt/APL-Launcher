@@ -783,7 +783,6 @@ window.APL_LANG_FR = function () { return {
     "Dusk": "Crépuscule",
     "Linen": "Lin",
     "Forest": "Forêt",
-    "Night": "Nuit",
 
     /* LG TVs (webOS): js/webos*.js */
     "The TV didn't answer": "La TV n'a pas répondu",
