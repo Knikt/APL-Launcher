@@ -173,6 +173,27 @@ The screen saver is Living Sky instead of the Aerial videos. [What else differs]
 
 Home Assistant can show the doorbell, a finished machine or your own texts at the top right of the screen: [Home Alerts](home-alerts.md).
 
+## Live Doorbell (Supporter)
+
+With a doorbell chosen in Home Alerts, *Settings › Apps › Home Alerts › Live Doorbell* shows its camera live in the corner of the screen when someone rings, for a minute, instead of the still picture. Choose the camera of each doorbell there. Three buttons:
+
+- **Close**, or **Continue** when what you were watching was paused for you. Back does the same.
+- **Full Screen**: the camera on the whole screen, with its sound when the stream has one.
+- **Open the Door**, only if you chose a lock or a script of Home Assistant for that doorbell. The screen always asks a second time, with *Cancel* selected. It is never there with a kids profile.
+
+*Pause What Plays* pauses the film only when the app says that it is playing, and only *Continue* starts it again: if nobody answers, it stays paused. The live picture also shows over the apps on Android and, with APL Overlay, on Samsung. On LG it shows in the launcher; over an app you get the usual short message.
+
+## Live Activities (Supporter)
+
+A small black capsule at the top of the screen for what goes on by itself. Everything is off until you turn it on in *Settings › Apps › Live Activities*:
+
+- **Match**: the score of your teams while they play (the ones chosen in Today View), and of your leagues if you want.
+- **Timer**: a kitchen timer, there and in the Control Center. A card says when time is up.
+- **Rain Within the Hour**: when rain is about to begin or to stop in your city, from Open-Meteo.
+- **Appliances**: what is left on a machine or a timer of Home Assistant.
+
+It makes no sound, moves a little every minute to spare OLED screens, leaves when it is over, and Do Not Disturb hides it. On the Home Screen, the yellow button (or Info) opens it larger; press again for the next one. *Show Over Apps*, off at first, also shows it over the app in front on Android and Samsung, where it never takes a button from the app. LG shows it on the Home Screen only.
+
 ## Sources
 
 The *Sources* tile shows one tile per input (Live TV on TVs, HDMI, USB-C) plus AirPlay.
