@@ -109,7 +109,7 @@
        The widgets
        ============================================================ */
     /* wide: an iPhone's medium size, the whole row; the others are squares. A widget says what it would like when it has nothing. */
-    var ALL = ["clock", "weather", "calendar", "sports", "news", "home", "upnext"];
+    var ALL = ["clock", "weather", "calendar", "sports", "news", "home", "upnext"].concat(APL.subs ? ["subs"] : []);
     var W = {
         clock: { icon: "clock", name: function () { return t("Clock"); } },
         weather: { icon: "sun", name: function () { return t("Weather"); }, src: D.weather },
@@ -117,7 +117,8 @@
         sports: { icon: "sport", wide: true, name: function () { return t("Sports"); }, src: D.sports },
         news: { icon: "news", wide: true, name: function () { return t("Headlines"); }, src: D.news },
         home: { icon: "house", wide: true, name: function () { return t("Home"); } },
-        upnext: { icon: "playNext", wide: true, name: function () { return t("Up Next"); }, src: null }
+        upnext: { icon: "playNext", wide: true, name: function () { return t("Up Next"); }, src: null },
+        subs: { icon: "card", wide: true, name: function () { return t("My Subscriptions"); } }              // (2.1) subscriptions.js
     };
 
     /* ---- Home Assistant ---- */
@@ -185,6 +186,13 @@
         return c.filter(function (id, i) { return W[id] && c.indexOf(id) === i; });
     }
     function saveCards(c) { sys.setPref("todayCards", c); }
+    /* (2.1) The gentle card of My Subscriptions: a widget for one day, last in the column, never kept among the chosen ones */
+    var guest = null;
+    function shown() {
+        var c = chosen();
+        guest = APL.subs && c.indexOf("subs") === -1 && APL.subs.gentle() ? "subs" : null;
+        return guest ? c.concat(guest) : c;
+    }
     /* Choosing what a widget shows puts it on the page, if it was not there */
     function bring(id) { if (chosen().indexOf(id) === -1) saveCards(chosen().concat(id)); }
 
@@ -193,7 +201,7 @@
     function load(id, force) {
         var w = W[id], s = state[id] = state[id] || {}, p;
         if (id === "clock") return;
-        if (id === "home") { paint(id); return; }
+        if (id === "home" || id === "subs") { paint(id); return; }
         if (w.src && s.d === undefined) s.d = w.src.kept() || undefined;
         p = id === "upnext" ? nextUp() : w.src.get(force);
         s.busy = true;
@@ -305,6 +313,18 @@
             pic = poster(l[0]);
             pic.appendChild(h("div", "tc__over", [h("div", "tc__nextt", l[0].card.title), h("div", "tc__small tc__nexts", appLine(l[0]))]));
             return [pic];
+        },
+        subs: function () {
+            var g = APL.subs.gentle(), l = APL.subs.list(), pic, box;
+            if (g) {
+                pic = h("span", "tc__subp");
+                if (g.pic) pic.style.backgroundImage = "url(\"" + encodeURI(decodeURISafe(g.pic)).replace(/"/g, "%22") + "\")";
+                return [head("card", t("My Subscriptions")), h("div", "tc__subg", [g.pic ? pic : null, h("div", "", [h("div", "tc__subn", g.name), h("div", "tc__small", g.said), h("div", "tc__small", g.price)])])];
+            }
+            if (!l.length) return [calm("card", t("What you pay each month"), t("OK to type it"))];
+            box = h("div", "tc__subl");
+            l.slice(0, 4).forEach(function (x) { box.appendChild(h("div", "tc__subr", [h("span", "", x.name), h("b", "", x.price)])); });
+            return [head("card", t("My Subscriptions")), h("div", "tc__subs", [h("div", "", [h("div", "tc__subt", APL.subs.total()), h("div", "tc__small", t("each month"))]), box])];
         }
     };
     function appLine(it) { return [it.app.name, it.card.sub].filter(Boolean).join(" · "); }
@@ -454,7 +474,7 @@
 
     function render(keep) {
         var had = nav.current(), hadId = had && had._id, tiles, at = nav.index;
-        order = chosen();
+        order = shown();
         cards = {};
         col.innerHTML = "";
         tiles = order.map(function (id) {
@@ -568,7 +588,7 @@
     function menu(id, el) {
         var items = [{ label: t("Move"), icon: "arrows", run: function () { startMove(id); } }], o = options(id);
         if (o) items.push({ label: o.label, icon: o.icon || "sliders", run: o.run });
-        items.push({ label: t("Remove Widget"), icon: "minus", destructive: true, run: function () { saveCards(chosen().filter(function (x) { return x !== id; })); } });
+        items.push({ label: t("Remove Widget"), icon: "minus", destructive: true, run: function () { if (id === guest) { APL.subs.gentleSeen(); render(true); return; } saveCards(chosen().filter(function (x) { return x !== id; })); } });
         APL.contextMenu.open(el, items);
     }
     function options(id) {
@@ -591,7 +611,7 @@
         moving = -1;
         root.classList.remove("is-moving");
         Object.keys(cards).forEach(function (id) { cards[id].classList.remove("is-moved"); });
-        saveCards(order.slice());
+        saveCards(order.filter(function (id) { return id !== guest; }));
         hint();
     }
     /* Left and Right stay on the row (a card is not as wide as the one above it: the nearest one was at times there);
@@ -631,6 +651,7 @@
         var s = state[id] || {};
         if (!id) { edit(); return; }
         if (id === "clock") { menu(id, el); return; }                // nothing larger to see there
+        if (id === "subs") { APL.subs.gentleSeen(); settings(APL.subs.page()); return; }
         if (s.e && !s.d && s.e.code !== "old") { s.e = null; paint(id); load(id, true); return; }
         if (id === "weather" && !D.weather.place()) { pickCity(); return; }
         if (id === "calendar" && !D.calendar.list().length) { addCalendar(); return; }

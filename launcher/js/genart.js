@@ -86,7 +86,7 @@
     function findLogo(app, art, offline) {
         var own = app.icon && !/^https?:/.test(app.icon) ? app.icon : null;
         var name = slug(app.realName || app.name);           // its own name, not the one given to it (appstyle.js)
-        var sets = name.length >= 4 && !offline ? ICON_SETS.map(function (s) { return s + name + ".png"; }) : [];
+        var sets = name.length >= 4 && !offline && !global.APL_STORE ? ICON_SETS.map(function (s) { return s + name + ".png"; }) : [];
         return firstGood([own], GOOD_ICON).then(function (i) {
             return i || firstGood([art && art.exact && art.icon, art && art.providerLogo].concat(sets), 96);
         }).then(function (i) {

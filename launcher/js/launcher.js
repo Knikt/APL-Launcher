@@ -711,7 +711,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam|tonight)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -1564,7 +1564,7 @@
     /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
     var KEEP_OPEN = /^(APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|xvvl3S1TT1\.|vetrotvapp)/;
-    var APLTV_ID = /^(APLTVMedia\.|com\.knikt\.apltv$)/;
+    var APLTV_ID = /^(APLTVMedia\.|com\.(knikt|aplsuite)\.apltv$)/;       // (2.1) com.aplsuite: APL TV of a store
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
     function memoryLeft() {
         if (APL.sys.memoryLeft) return APL.sys.memoryLeft();        // LG (webos-system.js)
@@ -1632,6 +1632,7 @@
        a phone (Ko-fi before). */
     var SUPPORT_PAGE = "https://aplsuite.com/supporter";
     function showSupport(fromStart) {
+        if (global.APL_STORE) return;                 // a store's package: no address to pay
         var qr = document.createElement("div"), url = document.createElement("div");
         qr.className = "aplalert__qr";
         if (APL.qr) qr.appendChild(APL.qr.canvas(SUPPORT_PAGE, 360));
@@ -1653,7 +1654,7 @@
        never over an app, a panel, a video or the screen saver. The date is the device's, not a profile's. */
     var SUPPORT_SEEN = "apl.supportSeen", SUPPORT_EVERY = 7 * 24 * 3600 * 1000;
     function supportReminder(tries) {
-        if (APL.sys.PREVIEW) return;
+        if (APL.sys.PREVIEW || global.APL_STORE) return;
         function later() { if (tries > 0) setTimeout(function () { supportReminder(tries - 1); }, 20000); }
         var seen = 0, now = Date.now();
         // A screen starts at 1970 and gets the time once online: no date to count from until then
@@ -1786,6 +1787,7 @@
             onBack: function () {
                 // Already on the first tile: stay there. Exiting left a black screen.
                 if (nav.index !== 0) { nav.focus(0); }
+                else if (APL.platform && APL.platform.leave && APL.platform.leave()) return;       // (2.1) a store's package, not the Home app yet
                 else if (APL.upNext && APL.upNext.on() && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
             }
         });
@@ -1943,7 +1945,8 @@
             if (own && v.id === "apl.tizentube") return false;
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : [])               // inputs pinned to the Home Screen
-          .concat(APL.eco ? APL.eco.homeTiles(list) : []);                      // (2.0) and APL TV's channels
+          .concat(APL.eco ? APL.eco.homeTiles(list) : [])                       // (2.0) and APL TV's channels
+          .concat(APL.tonight ? APL.tonight.homeTiles() : []);                  // (2.1) Tonight, for who asked for it
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
         allApps = withFolders(defaultOrder);

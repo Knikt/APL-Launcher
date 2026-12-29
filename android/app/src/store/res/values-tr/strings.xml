@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">APL Launcher Home tuşu</string>
+    <string name="home_service_summary">Home tuşu APL Launcher\'ı açar</string>
+    <string name="home_service_description">Kumandanın Home tuşu APL Launcher\'ı, basılı tutulunca da Kontrol Merkezi\'ni açar. Uyku ve uyku zamanlayıcısı da aygıtı kapatmak için bunu kullanır. Yalnızca Home tuşuna bakar, diğer tuşlara dokunmaz. Ekrandakileri okumaz, hiçbir şey saklamaz ve göndermez.</string>
+</resources>

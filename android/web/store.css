@@ -1,0 +1,6 @@
+/* The page about the Home button (store.js), in the full-screen notice of family.css: three short texts, one under the
+   other, each to be read. Dark in both appearances, like the other notices. */
+.fam__sheet.is-store { width: 1200px; }
+.store { margin-top: 26px; }
+.store__text { margin: 0 0 20px; font-size: 27px; line-height: 1.38; color: rgba(255, 255, 255, 0.84); }
+.store__text--next { margin-bottom: 0; color: rgba(255, 255, 255, 0.62); }

@@ -2,7 +2,6 @@ package com.knikt.apllauncher
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -16,9 +15,7 @@ import java.net.URL
    and the last app used, for At Power-On. */
 object RemoteButtons {
     /* The module on this device knows the buttons (its manifest says so): one from before 2.0 doesn't */
-    fun known(ctx: Context): Boolean = try {
-        (ctx.packageManager.getApplicationInfo(HomeButton.PKG, PackageManager.GET_META_DATA).metaData?.getInt("com.knikt.apllauncher.buttons", 0) ?: 0) > 0
-    } catch (e: Exception) { false }
+    fun known(ctx: Context): Boolean = HomeButton.knowsButtons(ctx)
 
     /* From the page (android.js). home: Home Assistant's address and token, "" as soon as no button needs them; texts:
        what a press can say, in the launcher's language. */
@@ -90,7 +87,7 @@ object RemoteButtons {
     }
     /* What opens at power-on over the launcher, none for the launcher alone or for an app deleted since */
     fun powerOn(ctx: Context, value: String): List<Intent> = when {
-        value == "apltv" -> listOfNotNull(AppList.launchIntent(ctx, MainActivity.APLTV))
+        value == "apltv" -> listOfNotNull(AppList.launchIntent(ctx, Variant.aplTv(ctx)))
         value == "last" -> listOfNotNull(Bridge.prefs(ctx).getString("lastApp", "").orEmpty().ifEmpty { null }?.let { AppList.launchIntent(ctx, it) })
         value.startsWith("app:") -> listOfNotNull(AppList.launchIntent(ctx, value.substring(4)))
         value.startsWith("source:") -> Inputs.intentsFor(ctx, value)

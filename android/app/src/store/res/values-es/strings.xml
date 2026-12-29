@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Botón Inicio de APL Launcher</string>
+    <string name="home_service_summary">Inicio abre APL Launcher</string>
+    <string name="home_service_description">Hace que el botón Inicio del control remoto abra APL Launcher, y su Centro de control al mantenerlo pulsado. El reposo y el temporizador de reposo también lo usan para apagar el dispositivo. Solo mira el botón Inicio y no toca los demás. No lee lo que hay en la pantalla, no guarda nada y no envía nada.</string>
+</resources>

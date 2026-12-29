@@ -43,6 +43,10 @@
     var TINTS = ["ff9f0a", "ff6b5e", "ff8ad0", "bf8cff", "8fa8ff", "64d2ff", "5ee0c8", "8fdc8a", "ffd84a", "e5e5ea"];
     var ACCENTS = ["0a84ff", "5e5ce6", "a550dc", "f0386b", "e5352b", "f58a07", "2fb350", "12a5a5", "8e8e93"];
     var SAVERS = [["aerial", "Aerial (Apple videos)", "photo"], ["photos", "My Photos", "photo"], ["sky", "Living Sky", "cloud"], ["art", "App artwork", "apps"], ["clock", "Large Clock", "clock"], ["dark", "Clock on black", "moon"]];
+    if (global.APL_STORE) {                                        // no Aerial videos in a store's package
+        SAVERS.shift();
+        READY.forEach(function (s) { if (s.saver === "aerial") s.saver = "sky"; });
+    }
 
     function el(cls, text) { var e = document.createElement("div"); e.className = cls; if (text) e.textContent = text; return e; }
     function copy(s, k, v) { var o = {}; Object.keys(s).forEach(function (n) { o[n] = s[n]; }); if (k) o[k] = v; return o; }

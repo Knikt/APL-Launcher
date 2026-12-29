@@ -125,6 +125,8 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 - **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
+- **My Subscriptions** (*Settings › Apps*, free): what you pay for each month, and when each service was last opened on this screen. Type a price on the number pad, choose *Every Month* or *Every Year*, and the total is added up, with what could be saved at the top. Counting starts the day of the update and covers 60 days, for the whole TV; it stays on the TV, and *Forget What Was Counted* removes it in one press. It can't see what is watched on a phone, a computer or another TV. An app opened by voice or with a button of the remote is counted on Samsung with APL Overlay, and on Android when usage access was given. Once a month at most, for one day, Today View can show a subscription that hasn't been opened here for 30 days; *Monthly Card in Today View* turns that off, and a *My Subscriptions* widget can stay there all the time.
+- **Tonight** (*Settings › Home Screen*, Supporter): it asks how long you have (30 minutes to all evening, or until an hour you set with ◀ ▶) and proposes three titles that fit, with the hour each one ends. What you are watching comes first, counted by the time left; then the films of your Jellyfin or Emby server, then films and series of the streaming apps on this screen. A title without a known length is not proposed, nor one already seen on your server, nor the same one twice in a week. *Three Others* looks further; OK held, *Not for Me* puts a title away for this profile. A kids profile only gets titles for its age, that fit in its screen time. OK opens the title when the app allows it, otherwise the app, and the page says which. *Tile on the Home Screen* adds a tile; Search also finds it by its name. Who streams what comes from TMDB and JustWatch: it is asked by country, language and service, never with anything about you.
 
 ## Family Album, My Video, My Films and Series (Supporter)
 
@@ -153,8 +155,19 @@ An icon chosen with *Change Icon* always stays as it is. *Default* brings back t
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
 
 - **Samsung:** needs Vetro, and APL Launcher Setup run once with 2.0.
-- **Android TV:** needs APL Launcher Home Button.
+- **Android TV:** needs APL Launcher Home Button. The app from Google Play has the Home button only (see below).
 - **LG:** the Guide button only, on a rooted TV. webOS keeps the others.
+
+## APL Launcher from Google Play
+
+For Android TV and Google TV. It is an app of its own, next to the one from GitHub.
+
+- **Home button:** at the first start it asks to become your Home Screen. If your device keeps the Home button for its own home screen, a page explains the Home Button service and waits for your answer. Agree, then turn on *APL Launcher Home button* in Android's Accessibility settings. *Settings › Android TV* (*Google TV* on a Google TV) *› Home Button Service* turns it off.
+- **Control Center over apps:** *Settings › Android TV › Over Apps*, then allow APL Launcher in Android's list. Then hold Home in any app.
+- **Sleep and the Sleep Timer** need the Home Button service.
+- **Updates** come from Google Play.
+
+The screen saver is Living Sky instead of the Aerial videos. [What else differs](android.md#the-google-play-package).
 
 ## Home Alerts
 

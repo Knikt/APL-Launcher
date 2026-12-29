@@ -41,11 +41,19 @@ object HomeButton {
         return list.split(':').any { it.startsWith("$PKG/") }
     }
 
+    /* It knows the remote's other buttons (its manifest says so): one from before 2.0 doesn't (RemoteButtons.kt) */
+    fun knowsButtons(ctx: Context): Boolean = try {
+        (ctx.packageManager.getApplicationInfo(PKG, PackageManager.GET_META_DATA).metaData?.getInt("com.knikt.apllauncher.buttons", 0) ?: 0) > 0
+    } catch (e: Exception) { false }
+
     /* Up to 1.1.3 the launcher had the service itself: still in Android's list after the update, it does nothing now */
     fun oldServiceWasOn(ctx: Context): Boolean {
         val list = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
         return list.split(':').any { it.startsWith(ctx.packageName + "/") }
     }
+
+    /* The module sees the apps itself: nothing to note when the launcher opens one */
+    @Suppress("UNUSED_PARAMETER") fun opened(ctx: Context, i: Intent) {}
 
     fun noteFront(ctx: Context, pkg: String, home: Boolean) {
         front = pkg

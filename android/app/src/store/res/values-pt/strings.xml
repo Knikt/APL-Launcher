@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Botão Início do APL Launcher</string>
+    <string name="home_service_summary">Início abre o APL Launcher</string>
+    <string name="home_service_description">Faz o botão Início do controle abrir o APL Launcher, e a Central de Controle ao segurar Início. O repouso e o Timer de Desligamento também o usam para desligar o aparelho. Ele olha só o botão Início e não mexe nos outros. Não lê o que está na tela, não guarda nada e não envia nada.</string>
+</resources>

@@ -194,7 +194,7 @@
                 ].concat(apps.map(function (a) {
                     return { type: "hide", label: a.name, id: a.id, desc: APL.t("OK to show or hide “{name}” on the Home Screen.", { name: a.name }) };
                 })), APL.t("Choose the apps shown on the Home Screen."))
-            ].concat(APL.today ? [APL.today.page(true)] : []).concat([          // (2.0) Today View (today.js)
+            ].concat(APL.today ? [APL.today.page(true)] : []).concat(APL.tonight ? [APL.tonight.row()] : []).concat([      // (2.0) Today View (today.js), (2.1) Tonight (tonight.js)
                 info(APL.t("Rearrange"), function () { return APL.t("Hold OK"); },
                     APL.t("On the Home Screen, hold OK on an app: Edit Home Screen, Hide App or Delete App.")),
                 action(APL.t("Reset Home Screen"), function () {
@@ -363,6 +363,7 @@
                     APL.toast(APL.t("Searching for artwork in the background…"), true);
                 }, APL.t("Clears the artwork found and searches again for all apps."), "reset"),
                 info(APL.t("Installed Apps"), function () { return String(apps.length); }),
+                APL.subs ? APL.subs.page() : null,            // (2.1) what each service costs, and when it was last opened (subscriptions.js)
                 APL.eco ? APL.eco.settings() : null,          // (2.0) APL TV and this Home Screen together, or the row that presents it
                 action(APL.t("Home Assistant"), function () {
                     APL.settings.close();
@@ -434,7 +435,7 @@
                     action(APL.t("Go Back to the Installed Version"), function () { if (APL.updater) APL.updater.reset(); },
                         APL.t("Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup."), "reset")
                 ], APL.t("Automatic updates from GitHub.")),
-                action(APL.t("Support APL Launcher"), function () { APL.showSupport(); },
+                global.APL_STORE ? null : action(APL.t("Support APL Launcher"), function () { APL.showSupport(); },
                     APL.t("APL Launcher is free and made by one person. If you like it, you can become a Supporter on aplsuite.com: OK shows a code to scan with your phone."), "sparkle"),
                 menu(APL.t("About This Screen"), "info", [
                     info(APL.t("Name"), function () { return sys.product().name; }),

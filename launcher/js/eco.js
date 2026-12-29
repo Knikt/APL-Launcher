@@ -22,7 +22,7 @@
     "use strict";
 
     var APL = global.APL, sys = APL.sys, P = sys.profiles, T = APL.t;
-    var SAMSUNG = "APLTVMedia.TV", OTHER = "com.knikt.apltv", PAGE = "https://aplsuite.com";
+    var SAMSUNG = "APLTVMedia.TV", OTHER = "com.knikt.apltv", PAGE = global.APL_STORE ? "https://play.google.com/store/apps/details?id=com.aplsuite.apltv" : "https://aplsuite.com";     // (2.1) from a store: APL TV in that store
     var CC = !!APL.ccOverlay || !!(document.body && document.body.classList.contains("android-cc"));     // the Control Center alone, over an app (LG, Android's cc.html)
     var ANDROID = !!global.APLAndroid;
     var KEY = "apl.eco", CACHE = "apl.wdg.eco";             // who is who (kept) / what was read last (made again by itself)
