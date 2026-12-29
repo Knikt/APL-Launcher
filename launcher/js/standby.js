@@ -8,8 +8,10 @@
    Settings or taken from the wallpaper; dim and red once it is night.
 
    For an OLED first. Nothing stays lit on the same spot: the whole picture
-   moves by one pixel every four seconds, and every four minutes it fades and
-   comes back on the other side of the screen.
+   moves by one pixel every four seconds, and every three or four minutes it
+   fades and comes back somewhere else. The largest numerals can't help crossing
+   where they were: they go, of the places they may have, to the one that lights
+   what was dark (freshest(), below).
 
    For a slow screen too. One timer: a second long when there is a second hand
    (a thin layer of its own, turned by the graphics chip: the rest of the screen
@@ -28,7 +30,7 @@
 
     var APL = global.APL, sys = APL.sys, D = null;
     var scenes = APL.saverScenes = APL.saverScenes || {};
-    var MIN = 60000, DAY = 86400000, STEP = 4000, TURN = 4, FADE = 1500, W = 1920, H = 1080;
+    var MIN = 60000, DAY = 86400000, STEP = 4000, FADE = 1500, W = 1920, H = 1080;
 
     function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
     function two(n) { return (n < 10 ? "0" : "") + n; }
@@ -148,6 +150,58 @@
         return e;
     }
 
+    /* ---------- where the largest ones go ----------
+       The screen in squares of 16 pixels: for how many minutes in a row each one has been lit, and how much of late. The
+       minutes of the turn to come are drawn there, at every place it may have and moving as they will: the least worn
+       is taken. */
+    var MW = 120, MH = 68, SQ = 16, sheet = null;
+    function trace(g, text, x, y, tall, thick) {
+        var i;
+        g.save(); g.translate(x, y); g.scale(tall / 160, tall / 160); g.lineWidth = thick || 29;
+        for (i = 0; i < text.length; i++) { g.stroke(new global.Path2D(GLYPH[text[i]][1])); g.translate(GLYPH[text[i]][0] + 8, 0); }
+        g.restore();
+    }
+    /* Minutes of the turn, as it will show them */
+    function minutes() { var l = [], i; for (i = 0; i < up.face.turn; i++) l.push(digits(Date.now() + i * MIN)); return l; }
+    function widest(l) { return Math.max.apply(null, l.map(wide)); }
+    function freshest(places, draw) {
+        var s = up, times, best = -1, kept = null, heat = null, g, i, j, first = Math.floor(Math.random() * places.length), k, m, px, now, hot, sum, at;
+        if (s.placed === s.turn) return s.place;
+        s.placed = s.turn; s.place = places[s.turn % places.length];
+        if (!global.Path2D) return s.place;
+        if (!sheet) { sheet = document.createElement("canvas"); sheet.width = MW; sheet.height = MH; }
+        g = sheet.getContext("2d");
+        g.lineCap = g.lineJoin = "round"; g.strokeStyle = g.fillStyle = "#fff";
+        times = minutes();
+        for (j = 0; j < places.length; j++) {
+            i = (first + j) % places.length;                      // nothing worn yet: not the same corner every evening
+            now = s.worn ? s.worn.slice(0) : new Uint8Array(MW * MH);
+            hot = s.heat ? s.heat.slice(0) : new Float32Array(MW * MH);
+            sum = 0;
+            for (m = 0; m < times.length; m++) {
+                at = drift(s.n + m * MIN / STEP);
+                g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, MW, MH);
+                g.setTransform(1 / SQ, 0, 0, 1 / SQ, at[0] / SQ, at[1] / SQ);
+                draw(g, places[i], times[m]);
+                px = g.getImageData(0, 0, MW, MH).data;
+                for (k = 0; k < now.length; k++) {
+                    hot[k] *= 0.97;
+                    if (px[k * 4 + 3] > 100) { now[k]++; sum += hot[k] * 0.1; hot[k]++; } else now[k] = 0;
+                    if (now[k] > 3) sum += (now[k] - 3) * (now[k] - 3);
+                }
+            }
+            if (best < 0 || sum < best) { best = sum; kept = now; heat = hot; s.place = places[i]; }
+        }
+        s.worn = kept; s.heat = heat;
+        return s.place;
+    }
+    /* Places from the left edge to the right one, for something w wide, at each of these heights */
+    function across(w, tops) {
+        var l = [], i;
+        tops.forEach(function (t) { for (i = 0; i < 5; i++) l.push({ x: Math.round(80 + (W - 160 - w) * i / 4), y: t[0], line: t[1] }); });
+        return l;
+    }
+
     /* ---------- small parts ---------- */
     function icon(name, size) { var e = h("sby__ico", null, "span"); e.innerHTML = APL.icon(name, size, 1.8); return e; }
     function deg(n) { return (Math.round(n) || 0) + "\u00b0"; }
@@ -185,23 +239,28 @@
     }
 
     /* ============================================================
-       The faces. draw(box, turn, c): puts it in the empty box for this minute; every turn, on another side.
+       The faces. draw(box, turn, c): puts it in the empty box for this minute; every turn, on another side. turn: its minutes.
        tick(): each second, for the ones with a second hand.
        ============================================================ */
     var FACE = {};
 
-    /* Numerals over half the screen high, with the day and the weather on one line: from corner to corner */
-    FACE.digital = { draw: function (box, turn, c) {
-        var spot = turn % 4, low = spot % 2 === 1, right = spot === 1 || spot === 2, text = digits(Date.now()), tall = Math.round(Math.min(590, 1690 * 160 / wide(text)));
-        var n = numerals(text, tall, [c.a, c.b, c.c]), line = h("sby__line", [dayLine(), temperature()]);
-        if (right) line.classList.add("is-right");
-        put(n, { top: low ? 1010 - tall : 70 }); n.style[right ? "right" : "left"] = "110px";
-        put(line, { top: low ? 910 - tall : 110 + tall }); line.style[right ? "right" : "left"] = "118px";
+    /* Numerals half the screen high, with the day and the weather on one line, over or under them */
+    FACE.digital = { turn: 3, draw: function (box, turn, c) {
+        var s = up, line = h("sby__line", [dayLine(), temperature()]), text = digits(Date.now()), w, n, right;
+        if (s.placed !== turn) s.tall = Math.round(Math.min(510, 1400 * 160 / widest(minutes())));         // the same size until it moves
+        w = widest(minutes()) * s.tall / 160;
+        var at = freshest(across(w, [[54, 1], [150, 1], [930 - s.tall, 0], [1026 - s.tall, 0]]), function (g, p, t) { trace(g, t, p.x, p.y, s.tall); });
+        n = numerals(text, s.tall, [c.a, c.b, c.c]);
+        right = at.x + w / 2 > W / 2;                             // the line starts where they do, or ends where they end
+        put(n, { top: at.y, left: at.x });
+        put(line, { top: at.line ? at.y + s.tall + 40 : at.y - 100 });
+        if (right) { line.classList.add("is-right"); line.style.right = Math.max(80, W - at.x - n._w + 8) + "px"; }
+        else line.style.left = at.x + 8 + "px";
         box.appendChild(n); box.appendChild(line);
     } };
 
     /* The dial on one side, the day on the other */
-    FACE.analog = { seconds: true, draw: function (box, turn) {
+    FACE.analog = { turn: 4, seconds: true, draw: function (box, turn) {
         var right = turn % 2 === 1, d = this.dial = dial(860, true), now = Date.now(), high = turn % 4 < 2, w = weather();
         put(d, { left: right ? 960 : 100, top: 110 });
         turnHands(d);
@@ -213,44 +272,51 @@
     }, tick: function () { turnHands(this.dial); } };
 
     /* The sun's height from midnight to midnight, as a line across the screen, and the sun where it is on it */
-    FACE.solar = { draw: function (box, turn, c) {
+    FACE.solar = { turn: 4, draw: function (box, turn, c) {
         var top = turn % 2 === 0, start = midnight(Date.now()), i, a, alt = [], lo = 90, hi = -90, x0 = 110, x1 = 1810, tall = 400, y0 = top ? 570 : 110;
         for (i = 0; i <= 96; i++) { a = altitude(start + i * 15 * MIN); alt.push(a); lo = Math.min(lo, a); hi = Math.max(hi, a); }
         lo = Math.min(lo, -4); hi = Math.max(hi, 4);
         function y(v) { return (hi - v) / (hi - lo) * tall; }
         function x(ms) { return x0 + (x1 - x0) * clamp((ms - start) / DAY, 0, 1); }
         var path = alt.map(function (v, n) { return (n ? "L" : "M") + (x0 + (x1 - x0) * n / 96).toFixed(1) + " " + y(v).toFixed(1); }).join(""), flat = y(-0.83);
-        var now = Date.now(), here = altitude(now), sx = x(now), sy = y(here), up = here > -0.83;
+        var now = Date.now(), here = altitude(now), sx = x(now), sy = y(here), day = here > -0.83;
         var s = svg("sby__path", W, tall + 80, "0 -40 " + W + " " + (tall + 80),
             '<defs><clipPath id="sbyup"><rect x="0" y="-40" width="1920" height="' + (flat + 40).toFixed(1) + '"/></clipPath></defs>' +
             '<path class="is-under" d="' + path + '"/><path class="is-over" clip-path="url(#sbyup)" d="' + path + '"/><path class="is-flat" d="M' + x0 + " " + flat.toFixed(1) + "H" + x1 + '"/>');
-        box.appendChild(put(h("sby__glow" + (up ? "" : " is-down")), { left: sx - 380, top: y0 + sy - 380 }));
+        box.appendChild(put(h("sby__glow" + (day ? "" : " is-down")), { left: sx - 380, top: y0 + sy - 380 }));
         box.appendChild(put(s, { left: 0, top: y0 - 40 }));
-        box.appendChild(put(h("sby__sun" + (up ? "" : " is-down")), { left: sx - 21, top: y0 + sy - 21 }));
+        box.appendChild(put(h("sby__sun" + (day ? "" : " is-down")), { left: sx - 21, top: y0 + sy - 21 }));
         // Where the line crosses the horizon: the sunrise and the sunset, under it on the side of the day
         for (i = 1; i <= 96; i++) {
             if ((alt[i - 1] < -0.83) === (alt[i] < -0.83)) continue;
             var k = (-0.83 - alt[i - 1]) / (alt[i] - alt[i - 1]), at = start + (i - 1 + k) * 15 * MIN, rises = alt[i] > alt[i - 1];
             box.appendChild(put(h("sby__mark" + (rises ? "" : " is-set"), [icon(rises ? "sunrise" : "sunset", 34), h("", hour(Math.round(at / MIN) * MIN), "span")]), { top: y0 + flat + 14, left: rises ? x(at) + 14 : x(at) - 314 }));
         }
-        var n = numerals(digits(now), 300, [c.a, c.b, c.c], 27), line = h("sby__line", [dayLine(), temperature()]), right = turn % 4 >= 2;
-        put(n, { top: top ? 90 : 660 }); n.style[right ? "right" : "left"] = "112px";
-        put(line, { top: top ? 420 : 985 }); line.style[right ? "right" : "left"] = "118px";
-        if (right) line.classList.add("is-right");
+        var n = numerals(digits(now), 300, [c.a, c.b, c.c], 27), line = h("sby__line", [dayLine(), temperature()]);
+        var spot = freshest(across(widest(minutes()) * 300 / 160, [[top ? 90 : 660, 1]]), function (g, p, t) {
+            trace(g, t, p.x, p.y, 300, 27);
+            g.lineWidth = 12;
+            g.beginPath(); alt.forEach(function (v, i) { g.lineTo(x0 + (x1 - x0) * i / 96, y0 + y(v)); }); g.moveTo(x0, y0 + flat); g.lineTo(x1, y0 + flat); g.stroke();
+            g.beginPath(); g.arc(sx, y0 + sy, day ? 170 : 20, 0, 7); g.fill();            // the sun, and what glows around it
+        }), right = spot.x + n._w / 2 > W / 2;
+        put(n, { top: spot.y, left: spot.x });
+        put(line, { top: top ? 420 : 985 });
+        if (right) { line.classList.add("is-right"); line.style.right = Math.max(80, W - spot.x - n._w + 6) + "px"; }
+        else line.style.left = spot.x + 6 + "px";
         box.appendChild(n); box.appendChild(line);
     } };
 
     /* The hours across from the minutes, each numeral on its own, slowly afloat */
-    FACE.float = { draw: function (box, turn, c, night) {
-        var text = digits(Date.now()).replace(":", ""), flip = turn % 2 === 1, tall = 560, all = [], i;
+    FACE.float = { turn: 4, draw: function (box, turn, c, night) {
+        var text = digits(Date.now()).replace(":", ""), flip = turn % 2 === 1, tall = 470, all = [], i;             // two rows that don't cross, however far they float
         if (text.length === 3) text = " " + text;
         var tones = [[c.a, c.b], [c.b, c.c]];                      // the two of a pair never in the same one
         for (i = 0; i < 4; i++) {
             if (text[i] === " ") continue;
             var n = numerals(text[i], tall, tones[(i + turn) % 2], 31), hours = i < 2, second = i % 2 === 1;
             // Two pairs, across from each other: up on one side, down on the other; four minutes later, the other way round
-            var x = (hours !== flip ? 140 : 1000) + (second ? 348 : 0), y = hours ? 40 : 480;
-            if (text[i] === "1") x += 60;
+            var x = (hours !== flip ? 180 : 1110) + (second ? 306 : 0), y = hours ? 52 : 558;
+            if (text[i] === "1") x += 50;
             put(n, { left: x, top: y, opacity: night ? 0.9 : 0.93 });
             n.style.zIndex = (i + turn) % 4;
             all.push(n);
@@ -304,7 +370,7 @@
         })));
     }
     /* The clock on one side; on the other, in turn, what there is to say */
-    FACE.duo = { seconds: true, data: true, draw: function (box, turn) {
+    FACE.duo = { turn: 4, seconds: true, data: true, draw: function (box, turn) {
         var right = turn % 2 === 1, d = this.dial = dial(700), panes = [monthPane];
         if (weather()) panes.push(weatherPane);
         if (coming().length) panes.push(eventPane);
@@ -338,12 +404,14 @@
         got.forEach(function (p) { p.then(again, function () {}); });
     }
     function wave(n, size) { var m = n % (2 * size); return m < size ? m : 2 * size - m; }
+    function drift(n) { return [wave(n, 60) - 30, wave(Math.floor(n * 0.7) + 11, 44) - 22]; }
     function shift(s) {
         s.n++;
-        s.move.style.transform = "translate3d(" + (wave(s.n, 60) - 30) + "px," + (wave(Math.floor(s.n * 0.7) + 11, 44) - 22) + "px,0)";
+        var at = drift(s.n);
+        s.move.style.transform = "translate3d(" + at[0] + "px," + at[1] + "px,0)";
     }
     function later(s, ms, f) { var id = global.setTimeout(function () { if (up === s) f(); }, ms); s.timers.push(id); return id; }
-    /* One step: the second hand, a pixel every four seconds, the minute, and every four minutes the other side */
+    /* One step: the second hand, a pixel every four seconds, the minute, and every few minutes the other side */
     function step(s) {
         var now = Date.now(), every = s.face.seconds ? 1000 : STEP, minute = Math.floor(now / MIN);
         s.timers = [];
@@ -353,7 +421,7 @@
             var far = Math.abs(minute - s.minute) > 1;
             s.minute = minute;
             ask(s);
-            if (!far && ++s.count < TURN) { paint(s); }
+            if (!far && ++s.count < s.face.turn) { paint(s); }
             else {
                 s.count = 0;
                 s.away = true;
@@ -376,7 +444,8 @@
             D = APL.todayData || null;
             var name = FACE[sys.pref("standbyFace")] ? sys.pref("standbyFace") : "digital";
             var s = up = { el: h("sby"), move: h("sby__move"), name: name, face: FACE[name], turn: Math.floor(Math.random() * 4), count: 0, n: Math.floor(Math.random() * 90),
-                           minute: Math.floor(Date.now() / MIN), moved: Date.now(), timers: [], back: 0, away: false, fresh: false };
+                           minute: Math.floor(Date.now() / MIN), moved: Date.now(), timers: [], back: 0, away: false, fresh: false,
+                           placed: -1, place: null, worn: null, heat: null, tall: 0 };
             if (sys.pref("standbyColor") === "wall") s.wall = fromWall();
             s.el.appendChild(s.move);
             where.appendChild(s.el);

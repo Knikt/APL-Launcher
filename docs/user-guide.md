@@ -121,7 +121,7 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 
 ## Wallpaper, Up Next and Today View
 
-- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, or a gradient. *Change the Wallpaper* makes it change by itself.
+- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, a gradient, or a painting of the **Museum** (Supporter). *Change the Wallpaper* makes it change by itself.
 - **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
@@ -151,6 +151,14 @@ USB-C has no direct key on Samsung screens, so it opens Samsung's source list as
 ## Screen saver
 
 After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+
+*Type* also has:
+
+- **Shuffle**: a different one each time, among those you tick in *Shuffle Between*.
+- **StandBy Clocks** (Supporter): the iPhone's StandBy on the whole screen, with five faces (Digital, Analog, Solar, Floating Numbers, Clock and Widgets) and nine colors, or the color of your wallpaper. The clock moves a little all the time and changes place every few minutes, so that nothing stays lit on the same spot.
+- **Museum** (Supporter): a painting at a time, with its title, its artist and its year. Choose the gallery (Masterpieces, Impressionists, Landscapes, Portraits, Japanese Prints or Everything) and how often it changes. The last paintings seen stay on this screen, for when there is no network. The pictures come from the [Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access) collection and are in the public domain (CC0). The museum doesn't sponsor or endorse APL Launcher.
+
+**Night Look** turns the clocks dim and red and makes the paintings darker, from sunset to sunrise or from an hour you choose. If Supporter ends, Aerial plays instead and your choice is kept.
 
 ## Preview on a PC or phone
 
