@@ -13,8 +13,8 @@ namespace APL
     /// launches this app, which is started again when it is gone: one crash is mended by the next press. An app that
     /// keeps crashing would leave these buttons without any function: after the third crash in a quarter of an hour, the
     /// ones chosen in the launcher are given back to the screen (their rules leave Vetro), until the launcher's Remote
-    /// Buttons page is opened, or Set Up the Remote Buttons, which put them back. Counted: an error nobody caught, and a start or a button's action that never came to its end (a crash of
-    /// the platform itself). Being closed by the screen, for memory or for standby, is neither.
+    /// Buttons page is opened, or Set Up the Remote Buttons, which put them back. Counted: an error nobody caught, and a
+    /// start or a button's action that never came to its end (a crash of the platform itself). Being closed by the screen, for memory or for standby, is neither.
     /// Home, and the buttons APL Launcher Setup already set before 2.0, keep their rules.
     /// </summary>
     internal static class CrashGuard
