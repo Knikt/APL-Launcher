@@ -71,7 +71,7 @@
             onFocus: function (i, t) { APL.slidePage([titleEl, gridEl], gridEl, t); },
             onSelect: function (i, t) { var a = t._app; close(); APL.openApp(a); },
             onBack: close,
-            canHold: function () { return true; },
+            canHold: function () { return !(APL.simple && APL.simple.on()); },         // Simple Mode: nothing to take apart
             onLongPress: function (i, t) {
                 var a = t._app, folderId = current;
                 APL.contextMenu.open(t.querySelector(".tile__card") || t, [

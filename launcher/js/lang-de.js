@@ -125,7 +125,7 @@ window.APL_LANG_DE = function () { return {
     "General & Privacy": "Allgemein & Datenschutz",
     "AirPlay and iPhone": "AirPlay und iPhone",
     "Brightness": "Helligkeit",
-    "Screensaver": "Bildschirmschoner",
+    "Screensaver": "Bildschirm\u00adschoner",
     "Start": "Starten",
     "All settings": "Alle Einstellungen",
     "Connected": "Verbunden",
@@ -378,7 +378,7 @@ window.APL_LANG_DE = function () { return {
     "Reset Equalizer": "Equalizer zurücksetzen",
     "Reset Equalizer?": "Equalizer zurücksetzen?",
     "All bands go back to the center.": "Alle Bänder gehen zurück auf die Mitte.",
-    "Digital Output Audio Delay": "Verzögerung am Digitalausgang",
+    "Digital Output Audio Delay": "Digitalton-Verzögerung",
     "Fixes the lag between picture and sound.": "Gleicht die Verzögerung zwischen Bild und Ton aus.",
     "HDMI-eARC Mode": "HDMI-eARC-Modus",
     "For a soundbar on HDMI-eARC.": "Für eine Soundbar an HDMI-eARC.",
@@ -944,5 +944,35 @@ window.APL_LANG_DE = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "APL TV beim Einschalten vorladen",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher.",
+
+    /* 2.0: your own name and icon for any app */
+    "Name for “{app}”": "Name für „{app}“",
+    "Leave it empty to give the app its own name back.": "Leer lassen, um der App ihren eigenen Namen zurückzugeben.",
+    "Use Original": "Original verwenden",
+    "App Icon": "App-Symbol",
+    "Logo on a Color": "Logo auf Farbe",
+    "Your Picture": "Dein Bild",
+    "This App": "Diese App",
+    "Letters and Emoji": "Buchstaben und Emojis",
+    "Letters": "Buchstaben",
+    "Letters or an Emoji": "Buchstaben oder ein Emoji",
+    "All Icons": "Alle Symbole",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Scanne den Code mit der Kamera deines Handys, im selben Netzwerk wie der Fernseher, und wähle ein Bild für „{app}“.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Wähle ein Bild: Es wird auf die Form einer Kachel zugeschnitten.",
+    "Choose a Picture": "Bild auswählen",
+
+    /* 2.0: Simple Mode */
+    "Simple Mode": "Einfacher Modus",
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Ein ruhiger Home-Bildschirm für Eltern, Großeltern oder Gäste: wenige große Apps mit ihren Namen, die Uhrzeit und das Datum.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Nur für dieses Profil. Nichts bewegt sich von selbst, und nichts kann aus Versehen verschoben, gelöscht oder geändert werden. Das Kontrollzentrum öffnet wie gewohnt.",
+    "Apps Shown": "Angezeigte Apps",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Die ersten Apps des Home-Bildschirms, in deiner Reihenfolge, vier pro Reihe. Ein Ordner zählt als eine App.",
+    "Simple Mode Is On": "Einfacher Modus ist an",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "So verlässt du ihn: Geh auf dem Home-Bildschirm mit ▲ zum Zahnrad oben rechts und drücke dann die angezeigten Pfeile. Auf dieser Seite schaltest du den einfachen Modus aus.",
+    "See the Home Screen": "Home-Bildschirm ansehen",
+    "Stay in Settings": "In Einstellungen bleiben",
+    "Open Settings?": "Einstellungen öffnen?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Der einfache Modus ist an. Um die Einstellungen zu öffnen, drücke diese Pfeile auf der Fernbedienung, einen nach dem anderen.",
+    "Back: return to the apps": "Zurück: wieder zu den Apps"
 }; };

@@ -297,10 +297,10 @@
         });
     }
     function rename(code) {
-        APL.sources.askText({ title: APL.t("Name of This Button"), value: nameOf(code), max: 24, done: function (v) {
+        APL.appStyle.ask({ title: APL.t("Name of This Button"), value: nameOf(code), max: 24 }, function (v) {
             if (v) { var s = copy(seen()); s[code] = v.replace(/[\u0000-\u001f]/g, " ").slice(0, 24); sys.setPref(SEEN, s); }
             APL.settings.replace(buttonPage(code));
-        } });
+        });
     }
     /* back: how many pages to go back once it is done */
     function set(code, which, action, back) {

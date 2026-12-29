@@ -74,14 +74,18 @@
     /* Settings › Appearance › Top Shelf › Otherwise › Black: a plain dark background behind every app,
        its own artwork included (the launcher's own Settings and Sources keep their large icon). What the
        apps show (What You're Watching, What's Popular) has its own switches. */
-    function black() { return APL.sys.pref("shelfArt") === "black"; }
+    /* (2.0) Simple Mode (simple.js): its wallpaper is the backdrop, and nothing of the Top Shelf runs */
+    function calm() { return !!APL.simple && APL.simple.on(); }
+    var CALM_WALL = { id: "apl.wall", name: "" }, calmUp = false;
+
+    function black() { return !calm() && APL.sys.pref("shelfArt") === "black"; }
     /* Settings › Appearance › Top Shelf › Otherwise › Wallpaper: one picture or colour gradient behind every app,
        like Black but not dark (asked on Reddit and GitHub: "one static background", "gradient colour
        backgrounds", "my own wallpaper"). The pictures are the Home app's drawn backdrops and the ones added with
        install-via-vetro.py --backdrops (APL.wallpapers, settings-tree.js). What the apps show (What You're
        Watching, What's Popular) keeps its own switches, as with Black. */
-    function walled() { return APL.sys.pref("shelfArt") === "wall"; }
-    function wallpaper() { return walled() && APL.wallpapers ? APL.wallpapers.current() : null; }
+    function walled() { return calm() || APL.sys.pref("shelfArt") === "wall"; }
+    function wallpaper() { return calm() ? APL.simple.wall() : walled() && APL.wallpapers ? APL.wallpapers.current() : null; }
     function artOf(app) {
         if (black()) return null;
         /* Through APL_ASSET like every local image: a screen running the downloaded update over an older
@@ -811,10 +815,10 @@
         var card = document.createElement("div");
         card.className = "tile__card";
 
-        var chosen = iconOf(app);
+        var chosen = APL.appStyle.icon(app);
         if (chosen) {
-            // Change Icon (hold OK): the picture chosen for this app
-            card.style.background = "#111 center / cover no-repeat url('" + asset(chosen) + "')";
+            // Change Icon (hold OK, appstyle.js): the picture chosen for this app
+            card.style.background = "#111 center / cover no-repeat url('" + chosen + "')";
         } else if (app.tileHtml) {
             card.innerHTML = app.tileHtml;
         } else if (app.tile) {
@@ -1048,7 +1052,7 @@
        the first visit to each app already has its backdrop instead of waiting for
        it. The row is read each time, so a rearranged dock is what gets warmed. */
     function warmDock() {
-        if (!APL.live || !APL.live.itemsNow || !APL.artCache) return;
+        if (calm() || !APL.live || !APL.live.itemsNow || !APL.artCache) return;
         var i = 0;
         function next() {
             while (i < apps.length && i < DOCK_SIZE) {
@@ -1333,7 +1337,7 @@
     /* After a short pause on the app, its current content is loaded. */
     function startLive(app) {
         stopLive();
-        if (!APL.live || !APL.live.hasSource(app)) return;
+        if (calm() || !APL.live || !APL.live.hasSource(app)) return;
         var ask = liveAsk;
         liveApp = app;
         liveTimer = setTimeout(function () {
@@ -1379,6 +1383,18 @@
     var bgTimer = null, lastFocus = 0;
     function onFocus(i, el) {
         lastFocus = i;
+        if (calm()) {
+            if (mode !== "shelf") setMode("shelf");
+            if (!calmUp) {                              // once per drawing: one wallpaper, whatever the app
+                calmUp = true;
+                stopLive();
+                shelfInfo(null);
+                if (APL.widgets) APL.widgets.show(null, true);
+                setBackdrop(CALM_WALL, true);
+            }
+            APL.simple.focus(i, el);
+            return;
+        }
         rotN = 0;
         var app = apps[i], inDock = el.dataset.row === "0", fromGrid = mode === "grid";
         focusFx(el);
@@ -1462,7 +1478,7 @@
             APL.launchDeepLink(id, shown.link).catch(function () { APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); }); });
             return;
         }
-        if (TUBE.test(apps[i].name)) { launchTube(id); return; }
+        if (TUBE.test(apps[i].realName || apps[i].name)) { launchTube(id); return; }
         APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); });
     }
 
@@ -1677,6 +1693,7 @@
     function render() {
         var keep = nav && nav.index >= 0 ? apps[nav.index] && apps[nav.index].id : null;
         dropLayers();
+        APL.appStyle.applyNames(allApps);              // (2.0) the names given to the apps (hold OK, Rename)
         allApps.forEach(function (a) { var f = a.folder && APL.folders.byId(a.folder); if (f) { a.name = f.name; a.tileHtml = APL.folders.tileHtml(f); } });   // renamed, or filled, since
         // The Smart Hub tile starts hidden, once per profile: shown from Settings › Home Screen › Show on Home Screen
         if (!APL.sys.pref("smartHubTileSet")) {
@@ -1689,9 +1706,13 @@
             if (APL.sys.pref("hiddenApps").indexOf(a.id) !== -1 || APL.folders.holding(a.id)) return false;
             return !a.folder || APL.folders.byId(a.folder);
         });
+        var simple = calm();
+        calmUp = false;
+        var left = !!APL.simple && APL.simple.show(simple);        // true: Simple Mode has just been turned off
+        if (simple) apps = APL.simple.pick(apps);
         dom.row0.innerHTML = "";
         dom.rows.innerHTML = "";
-        tiles = apps.map(function (app, i) {
+        tiles = simple ? APL.simple.tiles(apps) : apps.map(function (app, i) {
             var row = i < DOCK_SIZE ? 0 : 1 + Math.floor((i - DOCK_SIZE) / DOCK_SIZE);
             var t = makeTile(app, row);
             (row === 0 ? dom.row0 : dom.rows).appendChild(t);
@@ -1704,6 +1725,7 @@
         bgActive.dataset.app = "";
         nav.index = want;
         nav.setTiles(tiles, true);                     // straight to it: the first tile's picture is not drawn on the way
+        if (left && apps[nav.index]) setBackdrop(apps[nav.index], true);      // under Settings too: its wallpaper stayed behind the apps
         if (editing) markMoving();
         /* The row may have just been rearranged, with apps in it that were never
            on the screen before: they are warmed here, not only at start-up. */
@@ -1716,10 +1738,12 @@
             onFocus: onFocus,
             onSelect: function (i) { launch(i); },
             onLongPress: function (i, el) { if (!editing) openAppMenu(i, el); },
+            canHold: function () { return !calm(); },          // Simple Mode: OK held is OK
             // The tile reacts as soon as it's pressed: the remote's delay no longer shows
             onHoldStart: function (i) { if (tiles[i]) tiles[i].classList.add("is-pressed"); },
             onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
             onEdge: function (dir) {
+                if (calm()) { APL.simple.edge(dir); return; }
                 // ▲ from the dock: the "Continue Watching" cards if the app has any…
                 if (dir === "up" && mode === "shelf" && APL.widgets && APL.widgets.focusCards()) return;
                 // … otherwise full screen (only if the app has artwork)
@@ -1878,9 +1902,10 @@
     function buildList(list) {
         var favs = list.filter(function (a) { return a.favorite; });
         var FIRST = ["Vetro", "App Store", "Samsung TV Plus"];
-        var rank = function (a) { if (a.web) return -1; var i = FIRST.indexOf(a.name); return i === -1 ? 99 : i; };
+        var real = function (a) { return a.realName || a.name; };        // renamed, an app keeps its place
+        var rank = function (a) { if (a.web) return -1; var i = FIRST.indexOf(real(a)); return i === -1 ? 99 : i; };
         var rest = list.filter(function (a) { return !a.favorite; }).concat(APL.webApps ? APL.webApps() : []).sort(function (a, b) {
-            return rank(a) - rank(b) || a.name.localeCompare(b.name, APL.locale, { sensitivity: "base" });
+            return rank(a) - rank(b) || real(a).localeCompare(real(b), APL.locale, { sensitivity: "base" });
         });
         // needs: the app it goes through. when: set up on this installation only.
         // Another platform keeps the tiles it can open (android.js: no Sources, its own home for Smart Hub)
@@ -1967,7 +1992,7 @@
         var anchor = el.querySelector(".tile__card") || el;
         var items = [{ label: APL.t("Edit Home Screen"), icon: "grid", run: function () { startEdit(app.id); } }];
         if (app.folder) {
-            items.unshift({ label: APL.t("Rename"), icon: "grid", run: function () { APL.folders.askName(app.folder); } });
+            items.unshift({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.folders.askName(app.folder); } });
             items.push({ label: APL.t("Delete Folder"), icon: "trash", destructive: true, run: function () {
                 APL.folders.destroy(app.folder);
                 APL.foldersChanged();
@@ -1977,7 +2002,8 @@
             return;
         }
         items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
-        items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { chooseIcon(app); } });
+        items.push({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.appStyle.rename(app); } });
+        items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { APL.appStyle.chooseIcon(app); } });
         if (app.id !== "apl.settings") {
             items.push({ label: APL.t("Hide App"), icon: "eyeOff", run: function () { hideApp(app); } });
         }
@@ -1987,91 +2013,6 @@
             items.push({ label: APL.t("Delete App"), icon: "trash", destructive: true, run: function () { confirmDelete(app); } });
         }
         APL.contextMenu.open(el.querySelector(".tile__card") || el, items);
-    }
-
-    /* ---------- Change Icon (hold OK) ----------
-       Another picture for an app's tile, among the launcher's own: every logo of the catalogue
-       and the few tiles it draws itself. TizenTube with YouTube's own logo was asked for on
-       Reddit. Kept for the whole screen (the appIcons setting, by app id); Original gives the
-       app its own tile back. The Top Shelf stays the app's. */
-    var OWN_TILES = [
-        { name: "TizenTube", tile: "images/tile-tizentube.png" },
-        { name: "TizenBrew", tile: "images/tile-tizenbrew.png" },
-        { name: "Internet", tile: "images/tile-internet.png" },
-        { name: "Hot IPTV", tile: "images/tile-hotiptv.png" }
-    ];
-    function iconOf(app) { return app && !app.folder ? (APL.sys.pref("appIcons") || {})[app.id] || "" : ""; }
-    /* The picture a tile shows: the chosen one, else the app's own (folders.js, profiles.js). */
-    APL.tileOf = function (app) { var p = iconOf(app); return p ? asset(p) : app && app.tile; };
-
-    function iconChoices() {
-        var seen = {}, list = [];
-        (global.APL_CATALOG || []).concat(OWN_TILES).forEach(function (c) {
-            if (!c.tile || seen[c.tile]) return;
-            seen[c.tile] = true;
-            list.push({ name: APL.t(c.name || c.key || ""), tile: c.tile });     // Settings: Réglages in French
-        });
-        return list.sort(function (a, b) { return a.name.localeCompare(b.name, APL.locale, { sensitivity: "base" }); });
-    }
-
-    function chooseIcon(app) {
-        var box = document.createElement("div");
-        box.className = "ipicker";
-        box.innerHTML = '<h2 class="ipicker__title"></h2><div class="ipicker__scroll"><div class="ipicker__grid"></div></div>';
-        box.firstChild.textContent = APL.t("Icon for “{app}”", { app: app.name });
-        var grid = box.querySelector(".ipicker__grid"), items = [], now = iconOf(app), at = 0;
-        function item(name, paint, path) {
-            var it = document.createElement("div"), art = document.createElement("div"), label = document.createElement("div");
-            it.className = "ipicker__item" + (path === now ? " is-current" : "");
-            art.className = "ipicker__art";
-            label.className = "ipicker__name";
-            paint(art);
-            label.textContent = name;
-            it.appendChild(art);
-            it.appendChild(label);
-            it._path = path;
-            if (path === now) at = items.length;
-            grid.appendChild(it);
-            items.push(it);
-        }
-        // The app's own tile first, as the Home Screen draws it without a choice
-        item(APL.t("Original"), function (art) {
-            if (app.tileHtml) { art.innerHTML = app.tileHtml; return; }
-            if (app.tile) { art.style.backgroundImage = "url('" + app.tile + "')"; return; }
-            art.style.background = app.accent || "#2a2a2e";
-            if (!app.icon) { art.appendChild(letter(app.name)); return; }
-            var img = document.createElement("img");
-            img.alt = "";
-            img.src = app.icon;
-            art.appendChild(img);
-        }, "");
-        iconChoices().forEach(function (c) {
-            item(c.name, function (art) { art.style.backgroundImage = "url('" + asset(c.tile) + "')"; }, c.tile);
-        });
-        document.body.appendChild(box);
-        // The grid scrolls to keep the chosen row on screen (3rd row at the lowest): launcher.css .ipicker
-        var ROW = 204;
-        var pick = new APL.Nav({
-            onFocus: function (i, t) {
-                grid.style.transform = "translateY(" + (-Math.max(0, Math.round(t.offsetTop / ROW) - 2) * ROW) + "px)";
-            },
-            onSelect: function (i, t) {
-                var cur = APL.sys.pref("appIcons") || {}, next = {}, k;
-                for (k in cur) if (Object.prototype.hasOwnProperty.call(cur, k) && k !== app.id) next[k] = cur[k];
-                if (t._path) next[app.id] = t._path;
-                APL.sys.setPref("appIcons", next);
-                done();
-                render();
-            },
-            onBack: done
-        });
-        function done() {
-            APL.popNav(pick);
-            if (box.parentNode) box.parentNode.removeChild(box);
-        }
-        pick.setTiles(items);
-        pick.focus(at);
-        APL.pushNav(pick);
     }
 
     function chooseFolder(app, anchor) {
@@ -2284,7 +2225,7 @@
 
     /* Dock backgrounds prepared in advance: the Top Shelf changes without a hitch. */
     function preloadDock() {
-        apps.slice(0, DOCK_SIZE).forEach(layerFor);
+        if (!calm()) apps.slice(0, DOCK_SIZE).forEach(layerFor);
     }
 
     /* Appearance: light, dark, or following the sun where the screen is: the city chosen for the weather, else the

@@ -489,6 +489,16 @@
     /* Titles and values are text, never HTML: the search lists every Bluetooth device around, the neighbours' too,
        and the name anyone gives a device could run code here, in the page that gives root orders to the screen. */
     function plain(v) { return String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+    /* A pill's title goes over two lines, but one word wider than the pill was cut ("Einstellun...", "Configuraco..."):
+       it is written a little smaller instead. Measured off the page, once per title. */
+    var FIT = {}, pen = null, PILL = 146, SIZE = 24;
+    function fit(title) {
+        if (FIT[title] !== undefined) return FIT[title];
+        if (!pen) { pen = document.createElement("canvas").getContext("2d"); pen.font = "600 " + SIZE + "px " + global.getComputedStyle(document.body).fontFamily; }
+        var wide = 0;
+        String(title).split(/[\s\u00ad]+/).forEach(function (w) { wide = Math.max(wide, pen.measureText(w).width); });
+        return (FIT[title] = wide > PILL ? ' style="font-size:' + Math.max(18, Math.floor(SIZE * PILL / wide)) + 'px"' : "");
+    }
     function draw(it, t) {
         if (it.cls === "avatar") return;
         var on = it.on && it.on();
@@ -502,7 +512,7 @@
         }
         var check = it.check ? '<span class="cc__check">' + (it.check() ? APL.icon("check", 30, 2.6) : "") + '</span>' : "";
         fill(t, '<span class="cc__ico">' + APL.icon(it.icon, it.cls === "row" ? 32 : 38, 2) + '</span>' +
-            '<span class="cc__txt"><span class="cc__title">' + plain(it.title) + '</span>' +
+            '<span class="cc__txt"><span class="cc__title"' + (it.cls === "pill" ? fit(it.title) : "") + '>' + plain(it.title) + '</span>' +
             (it.sub ? '<span class="cc__sub">' + plain(it.sub()) + '</span>' : '') + '</span>' + check);
     }
 

@@ -264,37 +264,11 @@
         if (pinned().indexOf(id) !== -1 && APL.refreshHome) APL.refreshHome();
     }
     function askName(c, then) {
-        askText({ title: APL.t("Name for {port}", { port: c.port }), value: c.name, max: NAME_MAX,
-                  hint: APL.t("OK to confirm · Back to cancel · Leave it empty for the automatic name"),
-                  // The automatic name confirmed as it is stays automatic: it follows the device chosen later
-                  done: function (v) { if (v !== null) setName(c.id, v === c.auto ? "" : v); then(); } });
+        // The same box as an app's name (appstyle.js). The automatic name confirmed as it is stays automatic: it follows
+        // the device chosen later
+        APL.appStyle.ask({ title: APL.t("Name for “{app}”", { app: c.port }), value: c.name, placeholder: c.auto, max: NAME_MAX, note: APL.t("Leave it empty for the automatic name.") },
+            function (v) { setName(c.id, v === c.auto ? "" : v); then(); }, then);
     }
-    /* One line of text in the middle of the screen, on the screen's own keyboard. done(text), or done(null) with Back. */
-    function askText(o) {
-        var box = el("div", "pprompt pprompt--solid", '<div class="pprompt__box"><h2 class="pprompt__title"></h2>' +
-            '<input class="pprompt__input" type="text" maxlength="' + (+o.max || 24) + '"><p class="pprompt__hint"></p></div>');
-        box.querySelector(".pprompt__title").textContent = o.title;
-        box.querySelector(".pprompt__hint").textContent = o.hint || APL.t("OK to confirm · Back to cancel");
-        document.body.appendChild(box);
-        var input = box.querySelector("input"), over = false;
-        input.value = o.value || "";
-        function finish(ok) {
-            if (over) return;
-            over = true;
-            var v = String(input.value || "").trim();
-            box.parentNode.removeChild(box);
-            o.done(ok ? v : null);
-        }
-        input.addEventListener("keydown", function (e) {
-            // 65376 and 65385: Done and Cancel on Samsung's keyboard (as in search.js)
-            if (e.keyCode === 13 || e.keyCode === 65376) { e.preventDefault(); e.stopPropagation(); finish(true); }
-            else if (e.keyCode === 27 || e.keyCode === 10009 || e.keyCode === 65385) { e.preventDefault(); e.stopPropagation(); finish(false); }
-        });
-        // Android's keyboard can take the focus for a moment as it opens (android.js askKey): only a lasting loss counts
-        input.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== input) finish(true); }, 300); });
-        setTimeout(function () { input.focus(); try { input.select(); } catch (e) {} }, 50);
-    }
-
     var backTo = null;
     function open(opts) {
         backTo = (opts && opts.back) || null;
@@ -347,5 +321,5 @@
     var goneAt = 0;
 
     APL.sources = { open: open, close: close, isOpen: function () { return isOpen; }, homeTiles: homeTiles,
-                    list: inputs, switchTo: switchTo, askText: askText, refresh: refreshPorts };       // (2.0) the overlay's Sources, At Power-On and the remote's buttons
+                    list: inputs, switchTo: switchTo, refresh: refreshPorts };       // (2.0) the overlay's Sources, At Power-On and the remote's buttons
 })(window);

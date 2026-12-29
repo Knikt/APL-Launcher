@@ -97,17 +97,20 @@
         var ha = global.CleanFrameHA;
         return (ha && ha.dashboardUrl && ha.dashboardUrl()) || "";
     }
-    function pageHtml() {
+    /* special (2.0): a page for one thing, asked for by another file (appstyle.js, a picture for a tile) instead of
+       the sections below: { message, texts, script, html(esc), handle(message, say), closed() } */
+    function pageHtml(special) {
         var t = APL.t;
         var data = {
             app: "APL Launcher", kind: "settings", version: 1, made: new Date().toISOString(),
-            from: screenName(), launcher: sys.version, settings: sys.settingsCopy ? sys.settingsCopy() : {}
+            from: screenName(), launcher: sys.version, settings: !special && sys.settingsCopy ? sys.settingsCopy() : {}
         };
         var texts = {
             sent: t("Sent. Look at the screen."), failed: t("The screen did not answer. Is the panel still open on the screen?"),
             pick: t("Choose a copy saved from APL Launcher first."), bad: t("This file is not a copy of APL Launcher's settings."),
             empty: t("Type something first.")
-        };
+        }, k;
+        if (special) for (k in special.texts) texts[k] = special.texts[k];
         var json = JSON.stringify({ data: data, texts: texts }).replace(/</g, "\\u003c");
         function field(id, label, type, value, hint) {
             return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="' + type + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
@@ -125,7 +128,7 @@
             "button.alt{background:#3a3a3c;color:#fff}.st{min-height:1.4em;margin-top:10px;color:#30d158}.st.bad{color:#ff453a}" +
             "</style></head><body>" +
             "<h1>APL Launcher</h1><p class=\"sub\">" + esc(screenName()) + "</p>" +
-            '<section><h2>Home Assistant</h2><p>' + esc(t("The address of your Home Assistant and a long-lived access token (in Home Assistant: your profile, Security, Long-lived access tokens).")) + "</p>" +
+            (special ? special.html(esc) : '<section><h2>Home Assistant</h2><p>' + esc(t("The address of your Home Assistant and a long-lived access token (in Home Assistant: your profile, Security, Long-lived access tokens).")) + "</p>" +
             field("haUrl", t("Address"), "url", haAddress(), "http://homeassistant.local:8123") +
             field("haToken", t("Token"), "password", "", "") +
             '<button id="haSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="haSt"></div></section>' +
@@ -134,15 +137,17 @@
             '<button id="keysSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="keysSt"></div></section>' +
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
-            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' +
-            "<script>var X=" + json + ";" + PHONE_SCRIPT + "</script></body></html>";
+            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>') +
+            "<script>var X=" + json + ";" + PHONE_COMMON + (special ? special.script : PHONE_SCRIPT) + "</script></body></html>";
     }
     /* Runs on the phone */
-    var PHONE_SCRIPT = [
+    var PHONE_COMMON = [
         "function $(i){return document.getElementById(i);}",
         "function say(id,text,bad){var e=$(id);e.textContent=text;e.className='st'+(bad?' bad':'');}",
         "function send(o,id){var x=new XMLHttpRequest();x.open('POST',location.pathname.replace(/\\/$/,'')+'/send');x.setRequestHeader('Content-Type','application/json');",
-        "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}",
+        "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}"
+    ].join("");
+    var PHONE_SCRIPT = [
         "$('haSend').onclick=function(){var u=$('haUrl').value.trim(),k=$('haToken').value.trim();if(!u||!k){say('haSt',X.texts.empty,true);return;}send({type:'ha',url:u,token:k},'haSt');};",
         "$('keysSend').onclick=function(){var o={type:'keys'},n=0;['tmdb','youtube','fanart'].forEach(function(k){var v=$(k).value.replace(/\\s+/g,'');if(v){o[k]=v;n++;}});if(!n){say('keysSt',X.texts.empty,true);return;}send(o,'keysSt');};",
         "$('save').onclick=function(){var b=new Blob([JSON.stringify(X.data,null,1)],{type:'application/json'}),a=document.createElement('a');",
@@ -156,11 +161,12 @@
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    function open() {
+    function open(special) {
+        special = special && special.html ? special : null;
         var tr = transport();
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
-        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, until: Date.now() + MINUTES * 60000 };
+        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, special: special, until: Date.now() + MINUTES * 60000 };
         session = s;
         var box = document.createElement("div"), qr = document.createElement("div"), url = document.createElement("div"), status = document.createElement("div");
         box.className = "aplalert__qr phone";
@@ -170,16 +176,16 @@
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
         APL.alert({ title: APL.t("From Your Phone"),
-                    message: APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
+                    message: special ? special.message : APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
-                    onClose: function () { stop(s); } });
+                    onClose: function () { stop(s); if (special && special.closed) special.closed(); } });
         tr.start(s.code).then(function (r) {
             if (s.closed) return;
             // A home network's address first (a VPN's or a virtual one comes before it at times)
             var ips = (r && r.ips) || [], ip = ips.filter(function (a) { return /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a); })[0] || ips[0];
             if (!r || !r.port || !ip) throw new Error("no port");
             var link = "http://" + ip + ":" + r.port + "/" + s.code;
-            return tr.page(pageHtml()).then(function () {
+            return tr.page(pageHtml(special)).then(function () {
                 if (s.closed) return;
                 if (APL.qr) qr.appendChild(APL.qr.canvas(link, 360));
                 url.textContent = link.replace(/^http:\/\//, "");
@@ -220,6 +226,7 @@
     function say(s, text) { if (s && s.status) s.status.textContent = text; }
 
     function handle(s, o) {
+        if (s.special) { s.special.handle(o, function (text) { say(s, text); }); return; }
         if (o.type === "ha") {
             var ha = global.CleanFrameHA;
             if (!ha || !ha.setToken) { say(s, APL.t("Not available on this screen")); return; }
@@ -281,5 +288,5 @@
         } catch (e) {}
     }
 
-    APL.phone = { open: open, close: close, typedKeys: typedKeys };
+    APL.phone = { available: function () { return !!transport(); }, open: open, close: close, typedKeys: typedKeys };
 })(window);

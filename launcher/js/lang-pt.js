@@ -947,5 +947,35 @@ window.APL_LANG_PT = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Pré-carregar o APL TV ao ligar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória.",
+
+    /* 2.0: your own name and icon for any app */
+    "Name for “{app}”": "Nome de “{app}”",
+    "Leave it empty to give the app its own name back.": "Deixe vazio para devolver ao app o nome dele.",
+    "Use Original": "Usar original",
+    "App Icon": "Ícone do app",
+    "Logo on a Color": "Logo sobre uma cor",
+    "Your Picture": "Sua imagem",
+    "This App": "Este app",
+    "Letters and Emoji": "Letras e emojis",
+    "Letters": "Letras",
+    "Letters or an Emoji": "Letras ou um emoji",
+    "All Icons": "Todos os ícones",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Escaneie o código com a câmera do celular, na mesma rede da tela, e escolha uma imagem para “{app}”.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Escolha uma imagem: ela é cortada no formato de um bloco.",
+    "Choose a Picture": "Escolher uma imagem",
+
+    /* 2.0: Simple Mode */
+    "Simple Mode": "Modo simples",
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Uma Tela de Início tranquila para seus pais, avós ou visitas: poucos apps grandes com o nome, a hora e a data.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Só para este perfil. Nada se move sozinho, e nada pode ser movido, apagado ou alterado sem querer. A Central de Controle abre como sempre.",
+    "Apps Shown": "Apps mostrados",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Os primeiros apps da Tela de Início, na sua ordem, quatro por linha. Uma pasta conta como um app.",
+    "Simple Mode Is On": "O Modo simples está ativado",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Para sair: na Tela de Início, suba com ▲ até a engrenagem no canto superior direito e aperte as setas que a tela mostra. O Modo simples é desativado nesta página.",
+    "See the Home Screen": "Ver a Tela de Início",
+    "Stay in Settings": "Ficar nas Configurações",
+    "Open Settings?": "Abrir as Configurações?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "O Modo simples está ativado. Para abrir as Configurações, aperte estas setas do controle, uma depois da outra.",
+    "Back: return to the apps": "Voltar: retornar aos apps"
 }; };
