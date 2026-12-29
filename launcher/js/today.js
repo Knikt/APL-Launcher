@@ -193,6 +193,8 @@
         return c.filter(function (id, i) { return W[id] && c.indexOf(id) === i; });
     }
     function saveCards(c) { sys.setPref("todayCards", c); }
+    /* Choosing what a widget shows puts it on the page, if it was not there */
+    function bring(id) { if (chosen().indexOf(id) === -1) saveCards(chosen().concat(id)); }
 
     /* ---------- what each card knows now ---------- */
     var state = {};                       // id: { d: data, e: error, asked }
@@ -276,7 +278,7 @@
             var d = s.d, f = D.news.feed(), list;
             if (!d) return waiting("news", s);
             list = h("div", "tc__news");
-            d.items.slice(0, 4).forEach(function (x) { list.appendChild(h("div", "tc__line", x.t)); });
+            d.items.slice(0, 7).forEach(function (x) { list.appendChild(h("div", "tc__line", x.t)); });      // those that don't fit go to a second column, out of sight
             return [head("news", f.n), list];
         },
         home: function () {
@@ -405,6 +407,7 @@
             row.forEach(function (id) {
                 var c = cards[id], w = Math.round(room * (W[id].wide ? 2 : 1) / units), s = c.style;
                 s.left = AREA.x + x + "px"; s.top = AREA.y + y + "px"; s.width = w + "px"; s.height = AREA.h + "px";
+                c._y = AREA.y + y;                      // where it goes: offsetTop lags behind while it slides there
                 c.classList.toggle("is-large", w > (W[id].wide ? 1000 : 500));
                 x += w + AREA.gap;
             });
@@ -414,7 +417,7 @@
     }
 
     function render(keep) {
-        var had = nav.current(), hadId = had && had._id, tiles;
+        var had = nav.current(), hadId = had && had._id, tiles, at = nav.index;
         order = chosen();
         cards = {};
         board.innerHTML = "";
@@ -428,7 +431,8 @@
         layout();
         tiles.push(editBtn);
         nav.setTiles(tiles, keep);
-        if (hadId) order.forEach(function (id, i) { if (id === hadId) nav.focus(i); });
+        if (hadId && cards[hadId]) nav.focus(order.indexOf(hadId));
+        else if (hadId && order.length) nav.focus(Math.min(at, order.length - 1));         // removed: the one that took its place
         order.forEach(paint);
         header();
     }
@@ -459,8 +463,8 @@
     /* A board of more than two rows slides to the row in focus */
     function reveal(el) {
         var y = 0;
-        if (el !== editBtn && board._rows > 2 && el.offsetTop + el.offsetHeight + 60 > 1080) y = el.offsetTop + el.offsetHeight + 90 - 1080;
-        else if (el !== editBtn && el.offsetTop > AREA.y + 20 && board._rows > 2) y = Math.min(scrollY, el.offsetTop - 130);
+        if (el !== editBtn && board._rows > 2 && el._y + AREA.h + 60 > 1080) y = el._y + AREA.h + 90 - 1080;
+        else if (el !== editBtn && el._y > AREA.y + 20 && board._rows > 2) y = Math.min(scrollY, el._y - 130);
         scrollY = y;
         page.style.transform = y ? "translateY(" + -y + "px)" : "";
         hintEl.classList.toggle("is-off", y > 0 || (board._rows > 2));
@@ -565,7 +569,7 @@
     function sideKey(dir) {
         var i = nav.index, to = i + (dir === "right" ? 1 : -1);
         if (i >= order.length) return false;
-        if (to >= 0 && to < order.length && cards[order[to]].offsetTop === cards[order[i]].offsetTop) { nav.focus(to); if (APL.sound) APL.sound.tick(); return true; }
+        if (to >= 0 && to < order.length && cards[order[to]]._y === cards[order[i]]._y) { nav.focus(to); if (APL.sound) APL.sound.tick(); return true; }
         if (dir === "right" && press.fresh) { close(); return true; }
         if (APL.sound) APL.sound.edge();
         return true;
@@ -895,6 +899,7 @@
         var f = D.sports.followed(), keep = { leagues: f.leagues.slice(), teams: f.teams.slice() };
         if (change(keep) === false) return;
         sys.setPref("todayTeams", keep);
+        if (keep.leagues.length + keep.teams.length > f.leagues.length + f.teams.length) bring("sports");
     }
     function wholeLeague(l) {
         return function (on) {
@@ -949,10 +954,10 @@
         return listOf(t("News Source"), "news", function () {
             var cc = D.news.country(), rows = [], own = D.news.own();
             function feeds(c) {
-                return D.news.FEEDS[c].slice(1).map(function (f) { return check(f[0], function () { return D.news.feed().u === f[1]; }, function () { sys.setPref("todayFeed", f[1]); state.news = {}; }); });
+                return D.news.FEEDS[c].slice(1).map(function (f) { return check(f[0], function () { return D.news.feed().u === f[1]; }, function () { sys.setPref("todayFeed", f[1]); state.news = {}; bring("news"); }); });
             }
             rows = rows.concat(feeds(cc));
-            if (own) rows.push(check(own, function () { return !!D.news.feed().own; }, function () { sys.setPref("todayFeed", "own"); state.news = {}; }, t("The address sent from your phone.")));
+            if (own) rows.push(check(own, function () { return !!D.news.feed().own; }, function () { sys.setPref("todayFeed", "own"); state.news = {}; bring("news"); }, t("The address sent from your phone.")));
             rows.push(row(t("Another Address"), function () { if (APL.phone) APL.phone.open("feed"); }, t("Any site's RSS or Atom address, typed on your phone."), "phone"));
             rows.push(listOf(t("Other Countries"), "globe", function () {
                 return Object.keys(D.news.FEEDS).filter(function (c) { return c !== cc; }).map(function (c) { return menuOf(D.news.FEEDS[c][0], "globe", feeds(c)); });
@@ -969,6 +974,7 @@
                     if (on && ids.length >= MAX_HOME) { APL.toast(t("{n} accessories at most.", { n: MAX_HOME })); return; }
                     if (on) ids.push(d.id);
                     sys.setPref("todayHome", ids);
+                    if (on) bring("home");
                 });
             }
             haList().forEach(function (d) { if (!rooms[d.room]) { rooms[d.room] = []; order_.push(d.room); } rooms[d.room].push(d); });
@@ -1005,7 +1011,7 @@
             say(cal ? t("Reading the calendar…") : t("Reading the headlines…"));
             (cal ? D.calendar.add(String(o.url || "")) : D.news.setOwn(String(o.url || ""))).then(function (r) {
                 state[id] = {};
-                if (cal && chosen().indexOf(id) === -1) saveCards(chosen().concat(id));
+                bring(id);
                 changed();
                 if (APL.settings.isOpen()) APL.settings.reload();
                 say(cal ? t("“{name}” is in Today ({n} events ahead).", { name: r.name, n: r.count }) : t("Today shows the headlines of “{name}”.", { name: r.name }));
