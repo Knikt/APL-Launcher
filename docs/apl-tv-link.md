@@ -92,7 +92,7 @@ Beside them:
 
 - `profile`, `profileName`, `profileColor`, `profileKid`: the person using the launcher. APL TV opens on them and never asks Who's Watching.
 - `alert=<id>`: the opening comes from that alert, so APL TV does not say it a second time.
-- `launcher`: a JSON text, 8,000 characters at most:
+- `launcher`: a JSON text, 8,000 characters at most, only to an APL TV whose shelf says `eco: 2` (an older one is opened exactly as before):
 
 ```json
 { "v": 2, "id": "APLauncher.Home", "at": 0, "picked": 1, "alerts": 1,
@@ -112,4 +112,5 @@ On Android the launcher can also act without opening APL TV, through the provide
 - **Profiles.** Matched by the launcher's id, then by the same name; the launcher's first profile and APL TV's first one are the same person. Shared, a profile made in one app appears in the other with its name, color, picture and kids age. The latest change wins, except a kids age: the strictest of the two holds, and once shared it is raised or taken off in the launcher only. An age known to APL TV alone is never lost to a launcher that did not know it yet. A profile deleted in one app stays in the other, no longer linked, and does not come back by itself. APL TV's limits stay (three profiles without Supporter). Codes and PINs are never shared, history and favorites neither.
 - **Look.** With Follow APL Launcher on in APL TV, the launcher's language (when APL TV has it), 24-hour clock and Reduce Motion are used. Turned off, APL TV's own come back.
 - **Sleep.** One timer. The launcher's turns the TV off, APL TV's stops the picture; what was chosen last counts for both. Before the launcher's timer turns the TV off, it looks at `sleepAt` and `sleepSet` once more.
+- **Alerts.** With APL TV in front, APL TV says them. Anywhere else the launcher does, on its Home Screen and over the other apps, five a day at most and each one once; `handoff` on the Home Screen only.
 - **Kids.** On a kids profile, the launcher shows only what APL TV wrote for a kids profile of that age or younger.

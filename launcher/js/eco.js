@@ -133,7 +133,8 @@
     var sayTo = P.appData;
     P.appData = function (id) {
         var o = sayTo(id);
-        if (!o || (sys.platform === "android" && !sys.appLink)) return o;       // an older Android app refuses a long text
+        // an APL TV from before the link is opened exactly as before; an older Android app refuses a long text
+        if (!o || !kept.known || (sys.platform === "android" && !sys.appLink)) return o;
         try { o.launcher = said(); } catch (e) {}
         return o;
     };
@@ -566,7 +567,7 @@
     /* As the Control Center opens: read again, and drawn again only if the tile comes or goes */
     function ccOpen(draw) {
         // (LG over an app: this page has a storage of its own, it doesn't know yet)
-        if (!on() && !CC) return;
+        if (!on() && !(CC && !ANDROID)) return;
         var had = sig();
         function sig() { var p = playing(); return p ? p.title + p.state : ""; }
         Promise.all([refresh(), sys.runningApps ? sys.runningApps().then(function (l) {
@@ -599,12 +600,12 @@
 
     /* ---------- when ----------
        At start-up, on coming back to the launcher, and every 5 minutes while it is shown, only with an APL TV that knows the
-       link; the first time, one look at start-up. */
-    function look() { if (!document.hidden && (CC || app()) && (on() || !kept.looked)) { refresh(); kept.looked = 1; } }
+       link: its shelf says so (note), read when it is focused in the dock. */
+    function look() { if (!document.hidden && on()) refresh(); }
     if (!CC) {
         setTimeout(look, 6000);
         // (Android may have to start APL TV's process for the answer: less often)
-        setInterval(function () { if (on()) look(); }, (ANDROID ? 20 : 5) * 60000);
+        setInterval(look, (ANDROID ? 20 : 5) * 60000);
         setInterval(function () { if (!document.hidden) [].forEach.call(document.querySelectorAll(".eco-live"), words2); }, 60000);
         onChange(function () { clearTimeout(askLater); askLater = setTimeout(ask, 6000); });
     }
