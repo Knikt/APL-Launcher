@@ -931,5 +931,35 @@ window.APL_LANG_CA = function () { return {
     "Vetro Port": "Port de Vetro",
     "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automàtic troba Vetro pel seu compte. Si Connexió amb Vetro indica que no s'hi pot connectar i Vetro fa servir un altre port (que es mostra a la seva aplicació), tria'l aquí.",
     "Prestart APL TV at Power-On": "Preinicia APL TV en engegar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria.",
+
+    /* 2.0: your own name and icon for any app */
+    "Name for “{app}”": "Nom de «{app}»",
+    "Leave it empty to give the app its own name back.": "Deixa-ho buit per tornar a l'aplicació el seu nom.",
+    "Use Original": "Fes servir l'original",
+    "App Icon": "Icona de l'aplicació",
+    "Logo on a Color": "Logotip sobre un color",
+    "Your Picture": "La teva imatge",
+    "This App": "Aquesta aplicació",
+    "Letters and Emoji": "Lletres i emojis",
+    "Letters": "Lletres",
+    "Letters or an Emoji": "Lletres o un emoji",
+    "All Icons": "Totes les icones",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Escaneja el codi amb la càmera del telèfon, connectat a la mateixa xarxa que el televisor, i tria una imatge per a «{app}».",
+    "Choose a picture: it is cropped to the shape of a tile.": "Tria una imatge: es retalla a la forma d'una rajola.",
+    "Choose a Picture": "Tria una imatge",
+
+    /* 2.0: Simple Mode */
+    "Simple Mode": "Mode senzill",
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Una pantalla d'inici tranquil·la per als pares, els avis o un convidat: poques aplicacions grans amb el nom, l'hora i la data.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Només per a aquest perfil. Res no es mou sol, i res no es pot moure, suprimir ni canviar per accident. El Centre de control s'obre com sempre.",
+    "Apps Shown": "Aplicacions mostrades",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Les primeres aplicacions de la pantalla d'inici, en el teu ordre, quatre per fila. Una carpeta compta com una aplicació.",
+    "Simple Mode Is On": "El Mode senzill està activat",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Per sortir-ne: a la pantalla d'inici, puja amb ▲ fins a l'engranatge de dalt a la dreta i prem les fletxes que mostra la pantalla. El Mode senzill es desactiva en aquesta pàgina.",
+    "See the Home Screen": "Mostra la pantalla d'inici",
+    "Stay in Settings": "Queda't a Configuració",
+    "Open Settings?": "Vols obrir Configuració?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "El Mode senzill està activat. Per obrir Configuració, prem aquestes fletxes del comandament, una darrere l'altra.",
+    "Back: return to the apps": "Enrere: torna a les aplicacions"
 }; };
