@@ -199,10 +199,10 @@
     }
 
     /* ---------- Samsung: APL Overlay, over a WebSocket on this screen ----------
-       It is told to start (overlay.js), then tried a few times, then no more: never a poll. An overlay from before
-       this version does not answer, and that is said once. */
+       It is told to start (overlay.js), then tried a few times, then no more: never a poll. Turned on by hand with an
+       overlay from before this version, which does not answer: that is said, and it goes back off. */
     function samsung(address) {
-        var secret = "", ws = null, tries = 0, timer = 0, answered = false, WAITS = [400, 900, 1500, 3000, 6000];
+        var secret = "", ws = null, tries = 0, timer = 0, asked = false, WAITS = [400, 900, 1500, 3000, 6000, 15000, 30000];
         var chars = "abcdefghijkmnpqrstuvwxyz23456789", bytes = [], i;
         try { bytes = global.crypto.getRandomValues(new Uint8Array(24)); } catch (e) {}
         for (i = 0; i < 24; i++) secret += chars.charAt((bytes[i] !== undefined ? bytes[i] : Math.floor(Math.random() * 256)) & 31);
@@ -211,8 +211,9 @@
         function later() {
             clearTimeout(timer);
             if (!on() || document.hidden) return;
-            if (tries < WAITS.length) { timer = setTimeout(connect, WAITS[tries++]); return; }
-            if (answered) return;                                    // it worked before: again when the launcher comes back
+            if (tries < (asked ? 5 : WAITS.length)) { timer = setTimeout(connect, WAITS[tries++]); return; }
+            if (!asked) return;                                      // again when the launcher comes back on screen
+            asked = false;
             sys.setPref("phoneMusic", false);
             APL.toast(t("APL Overlay on this screen is too old for this. Run APL Launcher Setup again."));
         }
@@ -225,14 +226,14 @@
                 if (ws !== w) return;
                 var m;
                 try { m = JSON.parse(e.data); } catch (x) { return; }
-                answered = true; tries = 0;
+                asked = false; tries = 0;
                 receive(m);
             };
             w.onclose = function () { if (ws !== w) return; ws = null; later(); };
             w.onerror = function () {};
         }
         function follow() { close(); tries = 0; later(); }
-        sys.onPref("phoneMusic", function () { answered = false; tellOverlay(); follow(); });
+        sys.onPref("phoneMusic", function () { asked = on(); tellOverlay(); follow(); });
         ["phoneMusicOver", "dnd"].forEach(function (k) { sys.onPref(k, function () { if (on()) tellOverlay(); }); });
         document.addEventListener("visibilitychange", function () { if (document.hidden) close(); else follow(); });
         return {
