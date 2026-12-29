@@ -160,26 +160,17 @@
     }
     var HA_ICON = { light: "bulb", climate: "snow", fan: "fan", media: "speaker", "switch": "power", sensor: "sliders", scene: "moon" };
 
-    /* ---- Up Next: what widgets.js knows of Continue Watching ---- */
-    var next = { at: 0, list: null, busy: null };
+    /* ---- Up Next: every app's, the latest first, only what this profile may see (upnext.js) ---- */
     function nextUp() {
-        if (next.busy) return next.busy;
-        if (next.list && Date.now() - next.at < 5 * MIN) return Promise.resolve(next.list);
-        var w = APL.widgets, apps = w && w.hasCards ? ((APL.allApps && APL.allApps()) || []).filter(function (a) { return !a.virtual && w.hasCards(a.id); }).slice(0, 8) : [];
-        next.busy = Promise.all(apps.map(function (a) {
-            return w.cardsFor(a.id).then(function (cards) {
-                return (cards || []).filter(function (c) { return c && c.title && c.kind !== "channel"; }).slice(0, 4).map(function (c) { return { app: a, card: c }; });
-            }, function () { return []; });
-        })).then(function (all) {
-            // One of each app first, then their second ones: no app fills the row
-            var out = [], i, any = true;
-            for (i = 0; any; i++) { any = false; all.forEach(function (l) { if (l[i]) { any = true; out.push(l[i]); } }); }
-            next.busy = null; next.at = Date.now(); next.list = out.slice(0, 12);
-            return next.list;
-        });
-        return next.busy;
+        var U = APL.upNext;
+        function list() { return U.cards().filter(function (c) { return c.section === "next"; }).map(function (c) { return { app: U.appOf(c.app), card: c }; }).filter(function (it) { return it.app; }); }
+        // What is known now at once, then again once the apps were read
+        var now = list(), read = U.refresh().then(list);
+        if (!now.length) return read;
+        read.then(function (d) { if (state.upnext) { state.upnext.d = d; paint("upnext"); } });
+        return Promise.resolve(now);
     }
-    function resume(it) { close(); if (APL.widgets && APL.widgets.resume) APL.widgets.resume(it.app, it.card); }
+    function resume(it) { close(); APL.upNext.run(it.card); }
     function cardPic(c, w) {
         var u = (c.images || (c.image ? [c.image] : []))[0];
         return u ? (APL.artSize ? APL.artSize(u, w || "w780") : u) : "";

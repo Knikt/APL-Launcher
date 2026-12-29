@@ -982,11 +982,15 @@
             var started = r.duration > 0 && r.position > 0;
             var left = started ? T("{n} min left", { n: Math.max(1, Math.round((r.duration - r.position) / 60000)) }) : "";
             // Not started yet: the next episode (Nuvio writes it as "continue" too, at 0)
+            var last = Number(r.last) || 0;
             return { kind: "video", label: r.kind === 1 || !started ? T("Up Next") : T("Continue Watching"), title: String(r.title),
                      sub: [ep, r.episode, left].filter(Boolean).join(" · "),
                      image: r.image || app.bg || app.tile || "", appArt: !r.image,
                      progress: started ? Math.min(1, r.position / r.duration) : undefined,
-                     launch: { key: "watchNext", value: String(r.id) } };
+                     launch: { key: "watchNext", value: String(r.id) },
+                     // (2.0) for Up Next (js/upnext.js), as js/widgets.js says it
+                     n: { at: last > 1e12 ? last : 0, left: started ? Math.max(1, Math.round((r.duration - r.position) / 60000)) : 0, next: r.kind === 1 || !started, ep: String(r.episode || ""),
+                          s: +r.season || undefined, e: +r.number || undefined, type: r.season || r.number ? "tv" : "" } };
         });
     }
     listen("listings", function () { wnAt = 0; });          // Android's answer: read again at the next focus
@@ -1055,6 +1059,13 @@
         /* widgets.js: the cards of an app that has rows in Android TV's Watch Next */
         cardsReader: function (id) {
             return watchNext()[id] ? function () { wnAt = 0; return Promise.resolve(watchNextCards(id)); } : null;
+        },
+        /* (2.0) Up Next: the cards of every app at once, read a single time */
+        allCards: function () {
+            wnAt = 0;
+            var all = {};
+            Object.keys(watchNext()).forEach(function (id) { all[id] = watchNextCards(id); });
+            return all;
         },
         /* A new version is out (updater.js, once per version): how to get it on Android */
         updateNotice: function (v) {

@@ -2,7 +2,8 @@
    js/phone.js - From Your Phone (1.3.16, #85, #71).
 
    A page on the phone, for what is long to type with a remote: Home Assistant's
-   address and token, the API keys (TMDB, YouTube, Fanart.tv), and a copy of the
+   address and token, the API keys (TMDB, YouTube, Fanart.tv), a Jellyfin or Emby
+   server (2.0, js/mediaserver.js), and a copy of the
    launcher's settings (app order, hidden apps, profiles, appearance) to keep on
    the phone and to send back after a reset. Since 2.0, photos too (photos.js).
 
@@ -145,6 +146,10 @@
             "<section><h2>" + esc(t("Online Services")) + "</h2><p>" + esc(t("Keys for films, series and videos in the Top Shelf. Leave a box empty to keep the key the screen has.")) + "</p>" +
             field("tmdb", t("TMDB Key"), "text", "", "") + field("youtube", t("YouTube Key"), "text", "", "") + field("fanart", t("Fanart.tv Key"), "text", "", "") +
             '<button id="keysSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="keysSt"></div></section>' +
+            // (2.0) js/mediaserver.js
+            "<section id=\"media\"><h2>" + esc(t("Jellyfin or Emby")) + "</h2><p>" + esc(t("What you were watching on your own server, in Up Next. On Jellyfin the address is enough: the screen then shows a Quick Connect code.")) + "</p>" +
+            field("msUrl", t("Address"), "url", "", "192.168.1.20:8096") + field("msUser", t("User Name (optional on Jellyfin)"), "text", "", "") + field("msPw", t("Password"), "password", "", "") +
+            '<button id="msSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="msSt"></div></section>' +
             (wants === "photos" ? "" : photos) +
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
@@ -165,6 +170,7 @@
     var PHONE_SCRIPT = [
         "$('haSend').onclick=function(){var u=$('haUrl').value.trim(),k=$('haToken').value.trim();if(!u||!k){say('haSt',X.texts.empty,true);return;}send({type:'ha',url:u,token:k},'haSt');};",
         "$('keysSend').onclick=function(){var o={type:'keys'},n=0;['tmdb','youtube','fanart'].forEach(function(k){var v=$(k).value.replace(/\\s+/g,'');if(v){o[k]=v;n++;}});if(!n){say('keysSt',X.texts.empty,true);return;}send(o,'keysSt');};",
+        "$('msSend').onclick=function(){var u=$('msUrl').value.trim();if(!u){say('msSt',X.texts.empty,true);return;}send({type:'media',url:u,user:$('msUser').value.trim(),password:$('msPw').value},'msSt');$('msPw').value='';};",
         "$('save').onclick=function(){var b=new Blob([JSON.stringify(X.data,null,1)],{type:'application/json'}),a=document.createElement('a');",
         "a.href=URL.createObjectURL(b);a.download='apl-launcher-settings-'+X.data.made.slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);};",
         "$('pick').onclick=function(){$('file').click();};",
@@ -206,9 +212,10 @@
     var session = null;
 
     /* what: "photos" when it is opened to add photos (photos.js), a page for one thing (pageHtml's special),
-       the part of the usual page the phone opens on, by its id (more), or nothing */
+       the part of the usual page the phone opens on, by its id (more), { why, section }
+       the same with what the panel says (mediaserver.js), or nothing */
     function open(what) {
-        var special = what && what.html ? what : null, wants = what === "photos" ? what : "", section = typeof what === "string" && !wants ? what : "";
+        var special = what && what.html ? what : null, wants = what === "photos" ? what : "", section = typeof what === "string" && !wants ? what : (what && what.section) || "";
         var tr = transport();
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
@@ -222,7 +229,7 @@
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
         APL.alert({ title: wants ? APL.t("Add From Your Phone") : APL.t("From Your Phone"),
-                    message: special ? special.message : wants ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then choose your photos.") :
+                    message: special ? special.message : what && what.why ? what.why : wants ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then choose your photos.") :
                              section ? APL.t("Scan the code with your phone's camera, on the same network as the screen, and paste the address there.") :
                              APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
@@ -272,7 +279,16 @@
     }
     function close() { if (session) { var s = session; stop(s); if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); } }
 
-    function say(s, text) { if (s && s.status) s.status.textContent = text; }
+    /* code: something to type on another screen, in large under the text */
+    function say(s, text, code) {
+        if (!s || !s.status) return;
+        s.status.textContent = text;
+        if (!code) return;
+        var big = document.createElement("div");
+        big.className = "phone__code";
+        big.textContent = code;
+        s.status.appendChild(big);
+    }
 
     function handle(s, o) {
         if (s.special) { s.special.handle(o, function (text) { say(s, text); }); return; }
@@ -296,6 +312,18 @@
                 APL.toast(APL.t("Home Assistant is connected."), true);
                 if (APL.refreshHome) APL.refreshHome();          // the Home tile comes with the token, as after the connect screen (home-app.js)
             });
+            return;
+        }
+        if (o.type === "media") {                                  // (2.0) Jellyfin or Emby, for Up Next
+            if (!APL.mediaServer) { say(s, APL.t("Not available on this screen")); return; }
+            var turn = s.media = (s.media || 0) + 1;              // sent again: the first answer no longer counts
+            APL.mediaServer.connect({ url: o.url, user: o.user, password: o.password },
+                function (text, code) { if (s.media === turn) say(s, text, code); },
+                function () { return !s.closed && s.media === turn; }).then(function (r) {
+                var text = APL.t("{server} is connected: what {user} was watching is in Up Next.", { server: r.name, user: r.user });
+                if (s.media === turn) say(s, text);
+                APL.toast(text, true);
+            }, function (e) { if (s.media === turn) say(s, (e && e.message) || "?"); });
             return;
         }
         if (o.type === "keys") {
