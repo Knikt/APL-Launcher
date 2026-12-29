@@ -655,8 +655,8 @@
         }, "—"));
     }
 
-    /* Apps are drawn in 1920 × 1080 (the screen offers them no other mode), while the panel and
-       the videos can be 4K or 8K: both are shown. */
+    /* The panel's: apps are drawn in 1920 × 1080 (the screen offers them no other mode) while the videos can be 4K
+       or 8K. Both were written, and the row cut the end. */
     function display() {
         return new Promise(function (resolve) {
             if (PREVIEW) return resolve(APL.t("3840 × 2160 (preview)"));
@@ -666,7 +666,7 @@
             try {
                 tz.systeminfo.getPropertyValue("DISPLAY", function (d) {
                     var ui = d.resolutionWidth + " × " + d.resolutionHeight;
-                    resolve(panel && panel !== ui ? APL.t("{panel} (interface {ui})", { panel: panel, ui: ui }) : ui);
+                    resolve(panel || ui);
                 }, function () { resolve(panel || "—"); });
             } catch (e) { resolve(panel || "—"); }
         });
@@ -976,12 +976,15 @@
             global.fetch(vetroUrl(path), options).then(resolve, reject);
         });
     }
+    function vetroError(status) {
+        return new Error(status === 401 || status === 403 ? APL.t("Vetro refuses APL Launcher: run APL Launcher Setup again on the PC") : "Vetro " + status);
+    }
     function vetroGet(path) {
         return bridgeRequest("GET", path, "").then(function (r) {
-            if (r.status >= 400) throw new Error("Vetro " + r.status);
+            if (r.status >= 400) throw vetroError(r.status);
             return JSON.parse(r.body);
         }, function () {
-            return direct(path).then(function (r) { if (!r.ok) throw new Error("Vetro " + r.status); return r.json(); },
+            return direct(path).then(function (r) { if (!r.ok) throw vetroError(r.status); return r.json(); },
                 function () { throw new Error(APL.t("Vetro is not responding")); });
         });
     }

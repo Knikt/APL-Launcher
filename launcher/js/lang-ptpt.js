@@ -399,6 +399,7 @@ window.APL_LANG_PTPT = function () { return {
     "PC preview: input change not sent": "Pré-visualização no PC: mudança de entrada não enviada",
     "The screen refused the input change": "O ecrã recusou a mudança de entrada",
     "Vetro is not responding": "O Vetro não responde",
+    "Vetro refuses APL Launcher: run APL Launcher Setup again on the PC": "O Vetro recusa o APL Launcher: execute novamente o APL Launcher Setup no PC",
     "Needs Vetro": "Precisa do Vetro",
     "This needs Vetro, which isn't on this screen.": "Isto precisa do Vetro, que não está neste ecrã.",
     "Smart Hub needs Vetro. Without it, Home on the remote opens Samsung's home.": "O Smart Hub precisa do Vetro. Sem ele, o botão Início do comando abre o ecrã principal da Samsung.",

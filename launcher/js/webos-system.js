@@ -174,11 +174,11 @@
     function product() { return info; }
 
     var dev = P.device || {};
-    /* The panel (deviceInfo: 3840 x 2160 on a G5) and the interface, which LG draws in 1920 x 1080 */
+    /* The panel (deviceInfo: 3840 x 2160 on a G5); LG draws the interface in 1920 x 1080 */
     function display() {
         var ui = (global.innerWidth || 1920) + " × " + (global.innerHeight || 1080);
         var panel = dev.screenWidth ? dev.screenWidth + " × " + dev.screenHeight : "";
-        return Promise.resolve(panel && panel !== ui ? t("{panel} (interface {ui})", { panel: panel, ui: ui }) : ui);
+        return Promise.resolve(panel || ui);
     }
     /* LG's OLEDs all show Dolby Vision, HDR10 and HLG; the TV tells nothing of it to an app */
     function hdr() {

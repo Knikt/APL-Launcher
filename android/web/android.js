@@ -34,14 +34,14 @@
     if (FR) {
         var add = {
             "This needs root on Android.": "Il faut le root sur Android.",
-            "Turn on APL Launcher Home Button first (Settings › Android TV).": "Activez d'abord APL Launcher Home Button (Réglages › Android TV).",
-            "Install APL Launcher Home Button first (Settings › Android TV).": "Installez d'abord APL Launcher Home Button (Réglages › Android TV).",
+            "Turn on APL Launcher Home Button first (Settings › Android TV).": "Active d'abord APL Launcher Home Button (Réglages › Android TV).",
+            "Install APL Launcher Home Button first (Settings › Android TV).": "Installe d'abord APL Launcher Home Button (Réglages › Android TV).",
             "Get APL Launcher Home Button": "Obtenir APL Launcher Home Button",
             "Not installed": "Pas installé",
             "Home, holding Home and ⏯ over every app need a small second app, APL Launcher Home Button. It is separate because Google Play Protect blocks any app installed outside the Play Store that uses Accessibility.":
                 "Accueil, l'appui long sur Accueil et ⏯ par-dessus les apps demandent une petite seconde app, APL Launcher Home Button. Elle est à part car Google Play Protect bloque toute app installée hors du Play Store qui utilise l'accessibilité.",
             "To install it: in the Play Store, open your profile › Settings › Play Protect and turn off “Scan apps with Play Protect”. Open the address below in Downloader and install it, then turn Play Protect back on. From a PC: adb install. Then turn it on in Accessibility.":
-                "Pour l'installer : dans le Play Store, ouvrez votre profil › Paramètres › Play Protect et désactivez « Analyser les applications avec Play Protect ». Ouvrez l'adresse ci-dessous dans Downloader et installez-la, puis réactivez Play Protect. Depuis un PC : adb install. Ensuite, activez-la dans Accessibilité.",
+                "Pour l'installer : dans le Play Store, ouvre ton profil › Paramètres › Play Protect et désactive « Analyser les applications avec Play Protect ». Ouvre l'adresse ci-dessous dans Downloader et installe-la, puis réactive Play Protect. Depuis un PC : adb install. Ensuite, active-la dans Accessibilité.",
             "Open Downloader": "Ouvrir Downloader",
             "Downloader code": "Code Downloader",
             "The Control Center over the app in front needs “draw over other apps”. Without it, holding Home opens the launcher with its Control Center. From a PC: adb shell appops set com.knikt.apllauncher SYSTEM_ALERT_WINDOW allow":
@@ -58,23 +58,23 @@
             "Make APL Launcher the Home App": "Faire d'APL Launcher l'app d'accueil",
             "The app Home on the remote opens, and the one the device starts on.": "L'app qu'ouvre le bouton Accueil de la télécommande, et celle sur laquelle l'appareil démarre.",
             "Android asks which app to use: choose APL Launcher. If nothing opens, docs/android.md has the adb command.":
-                "Android demande quelle app utiliser : choisissez APL Launcher. Si rien ne s'ouvre, docs/android.md donne la commande adb.",
+                "Android demande quelle app utiliser : choisis APL Launcher. Si rien ne s'ouvre, docs/android.md donne la commande adb.",
             "APL Launcher is already the Home app.": "APL Launcher est déjà l'app d'accueil.",
             "This device has no setting for it: see docs/android.md (adb).": "Cet appareil n'a pas ce réglage : voir docs/android.md (adb).",
             "Remote Buttons": "Touches de la télécommande",
             // 2.0: remote buttons
-            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "L'APL Launcher Home Button de cet appareil date d'avant la 2.0 et ne connaît que Home et ⏯. Installez le nouveau par-dessus, depuis la même adresse : il reste activé.",
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "L'APL Launcher Home Button de cet appareil date d'avant la 2.0 et ne connaît que Home et ⏯. Installe le nouveau par-dessus, depuis la même adresse : il reste activé.",
             "How to Install It": "Comment l'installer",
             "Home Assistant isn't connected any more.": "Home Assistant n'est plus connecté.",
             "Home Assistant did not answer.": "Home Assistant n'a pas répondu.",
             "Turn On the Remote Buttons": "Activer les touches de la télécommande",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.":
-                "Dans Accessibilité, choisissez APL Launcher Home Button et activez-le. Accueil ouvre alors APL Launcher, l'appui long sur Accueil ou ⏯ ouvre le Centre de contrôle par-dessus n'importe quelle app, et la veille et la minuterie marchent.",
+                "Dans Accessibilité, choisis APL Launcher Home Button et active-le. Accueil ouvre alors APL Launcher, l'appui long sur Accueil ou ⏯ ouvre le Centre de contrôle par-dessus n'importe quelle app, et la veille et la minuterie marchent.",
             "Home Button": "Bouton Accueil",
             "Android TV and Google TV keep their own launcher on the Home button, even once APL Launcher is chosen. APL Launcher: the remote buttons (Accessibility) take it and open APL Launcher.":
                 "Android TV et Google TV gardent leur propre launcher sur le bouton Accueil, même quand APL Launcher est choisi. APL Launcher : les touches de la télécommande (Accessibilité) le prennent et ouvrent APL Launcher.",
             "Android chose APL Launcher, but this device keeps its own launcher on Home: turn on the remote buttons below.":
-                "Android a choisi APL Launcher, mais cet appareil garde son propre launcher sur Accueil : activez les touches de la télécommande, juste en dessous.",
+                "Android a choisi APL Launcher, mais cet appareil garde son propre launcher sur Accueil : active les touches de la télécommande, juste en dessous.",
             "Over Apps": "Sur les apps",
             "Accessibility": "Accessibilité",
             "Allowed": "Autorisé",
@@ -108,38 +108,38 @@
             "Updates come with a new APK, from the GitHub releases.": "Les mises à jour arrivent avec un nouvel APK, depuis les versions sur GitHub.",
             "{mb} MB freed": "{mb} Mo libérés",
             "Nothing to free: the apps in the background were already closed.": "Rien à libérer : les apps en arrière-plan étaient déjà fermées.",
-            "Opens the device's own home screen ({name}). Press Home to come back.": "Ouvre l'écran d'accueil de l'appareil ({name}). Appuyez sur Accueil pour revenir.",
+            "Opens the device's own home screen ({name}). Press Home to come back.": "Ouvre l'écran d'accueil de l'appareil ({name}). Appuie sur Accueil pour revenir.",
             "Home Screen of the device": "Accueil de l'appareil",
             "Ethernet": "Ethernet",
             "Up Next": "À suivre",
             "Continue Watching from the apps that fill Android TV's Play Next row (Nuvio, YouTube, Plex…), as cards over the Top Shelf. Android asks once to let APL Launcher read it.":
                 "Le « Continuer de regarder » des apps qui remplissent la rangée « À suivre » d'Android TV (Nuvio, YouTube, Plex…), en cartes au-dessus du Top Shelf. Android demande une fois d'autoriser APL Launcher à la lire.",
-            "Make APL Launcher Your Home Screen?": "Faire d'APL Launcher votre écran d'accueil ?",
+            "Make APL Launcher Your Home Screen?": "Faire d'APL Launcher ton écran d'accueil ?",
             "So that the remote's Home button and the device's start-up open APL Launcher. Android then asks which app to use: choose APL Launcher, then Set as default.":
-                "Pour que le bouton Accueil de la télécommande et le démarrage de l'appareil ouvrent APL Launcher. Android demande ensuite quelle app utiliser : choisissez APL Launcher, puis Définir par défaut.",
+                "Pour que le bouton Accueil de la télécommande et le démarrage de l'appareil ouvrent APL Launcher. Android demande ensuite quelle app utiliser : choisis APL Launcher, puis Définir par défaut.",
             "Continue": "Continuer",
             "Later": "Plus tard",
             "One More Step: the Remote Buttons": "Encore une étape : les touches de la télécommande",
             "This device keeps its own home screen on the Home button, even once APL Launcher is chosen. In Accessibility, choose APL Launcher Home Button and turn it on: Home then opens APL Launcher, and holding Home opens the Control Center over any app. Android then shows its usual warning about accessibility services: the module only sees the remote's buttons and which app is in front, and sends nothing anywhere.":
-                "Cet appareil garde son propre écran d'accueil sur le bouton Accueil, même quand APL Launcher est choisi. Dans Accessibilité, choisissez APL Launcher Home Button et activez-le : Accueil ouvre alors APL Launcher, et un appui long sur Accueil ouvre le Centre de contrôle par-dessus n'importe quelle app. Android affiche alors son avertissement habituel sur l'accessibilité : le module ne voit que les touches de la télécommande et l'app au premier plan, et n'envoie rien nulle part.",
+                "Cet appareil garde son propre écran d'accueil sur le bouton Accueil, même quand APL Launcher est choisi. Dans Accessibilité, choisis APL Launcher Home Button et active-le : Accueil ouvre alors APL Launcher, et un appui long sur Accueil ouvre le Centre de contrôle par-dessus n'importe quelle app. Android affiche alors son avertissement habituel sur l'accessibilité : le module ne voit que les touches de la télécommande et l'app au premier plan, et n'envoie rien nulle part.",
             "Open Accessibility": "Ouvrir Accessibilité",
             "All set: Home now opens APL Launcher.": "C'est prêt : le bouton Accueil ouvre maintenant APL Launcher.",
             "Not yet: in Accessibility, choose APL Launcher Home Button and turn it on. Settings › Android TV has it too.":
-                "Pas encore : dans Accessibilité, choisissez APL Launcher Home Button et activez-le. C'est aussi dans Réglages › Android TV.",
+                "Pas encore : dans Accessibilité, choisis APL Launcher Home Button et active-le. C'est aussi dans Réglages › Android TV.",
             "Other": "Autre",
             "Type the key, then OK. The Google TV app on your phone can type it too. Back to cancel.":
-                "Tapez la clé, puis OK. L'app Google TV de votre téléphone peut aussi la taper. Retour pour annuler.",
+                "Tape la clé, puis OK. L'app Google TV de ton téléphone peut aussi la taper. Retour pour annuler.",
             "Saved: the Top Shelf uses it now.": "Enregistrée : le Top Shelf l'utilise maintenant.",
             "This doesn't look like a key.": "Ça ne ressemble pas à une clé.",
-            "TMDB refused this key: check it on themoviedb.org.": "TMDB refuse cette clé : vérifiez-la sur themoviedb.org.",
+            "TMDB refused this key: check it on themoviedb.org.": "TMDB refuse cette clé : vérifie-la sur themoviedb.org.",
             "Films and series in What's Popular. Free on themoviedb.org › Settings › API (API Key). OK to type it.":
                 "Films et séries dans Ce qui est populaire. Gratuite sur themoviedb.org › Paramètres › API (clé d'API). OK pour la taper.",
             "Optional: trending videos in YouTube's Top Shelf (YouTube Data API v3, console.cloud.google.com). OK to type it.":
                 "Optionnelle : vidéos tendance dans le Top Shelf de YouTube (YouTube Data API v3, console.cloud.google.com). OK pour la taper.",
             "Optional: HD backgrounds for movies and shows (fanart.tv › your profile › API Key). OK to type it.":
-                "Optionnelle : fonds HD des films et séries (fanart.tv › votre profil › API Key). OK pour la taper.",
+                "Optionnelle : fonds HD des films et séries (fanart.tv › ton profil › API Key). OK pour la taper.",
             "The keys are kept on this device. Type them here, or APL Launcher Setup sends them from the PC.":
-                "Les clés restent sur cet appareil. Tapez-les ici, ou APL Launcher Setup les envoie depuis le PC.",
+                "Les clés restent sur cet appareil. Tape-les ici, ou APL Launcher Setup les envoie depuis le PC.",
             "Remove the Typed Keys": "Effacer les clés tapées",
             "The Top Shelf goes back to the keys in the app, if it has any.": "Le Top Shelf revient aux clés de l'app, si elle en a.",
             "Keys removed.": "Clés effacées."
@@ -767,7 +767,7 @@
     function screen() { return json(B.display(), {}); }
     sys.display = function () {
         var d = screen();
-        return Promise.resolve(d.panel && d.ui && d.panel !== d.ui ? T("{panel} (interface {ui})", { panel: d.panel, ui: d.ui }) : (d.panel || d.ui || "—"));
+        return Promise.resolve(d.panel || d.ui || "—");
     };
     function gb(bytes) { var n = (bytes / 1e9).toFixed(1); return T("{n} GB", { n: APL.lang === "fr" || APL.lang === "pl" || APL.lang === "tr" || APL.lang === "pt" || APL.lang === "de" || APL.lang === "es" ? n.replace(".", ",") : n }); }
     sys.storage = function () {
