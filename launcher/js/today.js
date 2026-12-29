@@ -901,7 +901,7 @@
                 addCalendar();
             }, t("Google, iCloud, Outlook and most calendars give a private iCal address (.ics). You paste it on your phone, and it stays on this screen."), "phone"));
             return rows;
-        }, t("Shown in Today. Their addresses stay on this screen, out of the copy of your settings."), function () { return String(D.calendar.list().length || ""); });
+        }, t("Shown in Today View. Their addresses stay on this screen, out of the copy of your settings."), function () { return String(D.calendar.list().length || ""); });
     }
     function follow(change) {
         var f = D.sports.followed(), keep = { leagues: f.leagues.slice(), teams: f.teams.slice() };
@@ -940,7 +940,7 @@
                 });
             });
             return rows;
-        }, t("The matches shown in Today."), function () { var f = D.sports.followed(), n = f.leagues.length + f.teams.length; return n ? String(n) : ""; });
+        }, t("The matches shown in Today View."), function () { var f = D.sports.followed(), n = f.leagues.length + f.teams.length; return n ? String(n) : ""; });
     }
     function teamRows(l, whole) {
         return D.sports.teams(l[0]).then(function (teams) {
@@ -971,7 +971,7 @@
                 return Object.keys(D.news.FEEDS).filter(function (c) { return c !== cc; }).map(function (c) { return menuOf(D.news.FEEDS[c][0], "globe", feeds(c)); });
             }));
             return rows;
-        }, t("Whose headlines Today shows."), function () { return D.news.feed().n; });
+        }, t("Whose headlines Today View shows."), function () { return D.news.feed().n; });
     }
     function homePage() {
         return listOf(t("Accessories"), "house", function () {
@@ -990,7 +990,7 @@
             if (sensors.length) { rows.push(section(t("Sensors"))); rows = rows.concat(sensors.map(one)); }
             if (!rows.length) throw new Error(t("Home Assistant hasn't answered yet."));
             return rows;
-        }, t("The accessories shown in Today, eight at most."));
+        }, t("The accessories shown in Today View, eight at most."));
     }
     /* The page of Settings: the same from the tree and from Edit. Off: nothing on the Home Screen says it exists. */
     function page_(tree) {
@@ -1004,11 +1004,11 @@
     /* ---------- the phone page (phone.js) ---------- */
     if (APL.phone && APL.phone.add) APL.phone.add({
         html: function (field, esc) {
-            return '<section id="cal"><h2>' + esc(t("Calendar")) + "</h2><p>" + esc(t("The private iCal address of a calendar, shown in Today.")) + "</p><p>" +
+            return '<section id="cal"><h2>' + esc(t("Calendar")) + "</h2><p>" + esc(t("The private iCal address of a calendar, shown in Today View.")) + "</p><p>" +
                 "<b>Google</b>" + colon() + esc(t("on a computer, Settings, your calendar, “Secret address in iCal format”.")) + "<br><b>iCloud</b>" + colon() + esc(t("Calendar app, the calendar's (i), Public Calendar, Share Link.")) +
                 "<br><b>Outlook</b>" + colon() + esc(t("Settings, Shared calendars, Publish a calendar, the ICS link.")) + "</p>" +
                 field("calUrl", t("iCal Address"), "url", "", "https://….ics") + '<button id="calSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="calSt"></div></section>' +
-                '<section id="feed"><h2>' + esc(t("Headlines")) + "</h2><p>" + esc(t("The RSS or Atom address of a site, for the headlines in Today.")) + "</p>" +
+                '<section id="feed"><h2>' + esc(t("Headlines")) + "</h2><p>" + esc(t("The RSS or Atom address of a site, for the headlines in Today View.")) + "</p>" +
                 field("feedUrl", t("Address"), "url", "", "https://…/rss.xml") + '<button id="feedSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="feedSt"></div></section>';
         },
         script: "['cal','feed'].forEach(function(k){$(k+'Send').onclick=function(){var u=$(k+'Url').value.trim();if(!u){say(k+'St',X.texts.empty,true);return;}send({type:k,url:u},k+'St');};});",
@@ -1021,7 +1021,7 @@
                 bring(id);
                 changed();
                 if (APL.settings.isOpen()) APL.settings.reload();
-                say(cal ? t("“{name}” is in Today ({n} events ahead).", { name: r.name, n: r.count }) : t("Today shows the headlines of “{name}”.", { name: r.name }));
+                say(cal ? t("“{name}” is in Today View ({n} events ahead).", { name: r.name, n: r.count }) : t("Today View shows the headlines of “{name}”.", { name: r.name }));
             }, function (e) {
                 say(e && e.code === "many" ? t("Four calendars at most.") : cal && e && (e.code === "format" || e.code === "address") ? t("This isn't an iCal address (.ics).") :
                     e && (e.code === "format" || e.code === "address") ? t("This isn't an RSS or Atom address.") : why(e));
