@@ -22,9 +22,12 @@ Créé par Knikt (Gero Corp.)
 - **L'accueil de l'Apple TV** : un Top Shelf plein écran pour l'app sur laquelle tu es, un dock en Liquid Glass, une grille d'apps, des dossiers, des animations fluides et des sons.
 - **« Continuer de regarder »** depuis tes apps (lecteurs IPTV, Stremio, [APL TV](https://github.com/Knikt/APL-TV)), et les tendances de Netflix, Prime Video, Disney+, YouTube et d'autres.
 - **Centre de contrôle**, **Recherche**, **Réglages** (avec les vrais réglages d'image de ta TV), **Sources** pour les entrées HDMI, des **profils** pour la famille, un **économiseur d'écran** avec les vues aériennes.
+- **À toi** : tes noms et tes icônes pour les apps, tes photos ou un **Ciel vivant** qui suit la météo dehors, un **Affichage du jour** avec tes widgets, et **À suivre** avec ton serveur Jellyfin ou Emby.
+- **Pour la famille** : Qui regarde ?, un code PIN par profil, des apps verrouillées, du temps d'écran pour les enfants.
+- **La télécommande fait ce que tu veux** : une autre app ou une action sur Netflix, Prime Video et les autres touches, l'image coupée avec le son qui continue, et la sonnette de Home Assistant en haut de l'écran.
 - **Home ouvre APL Launcher**, deux fois Home pour le multi-apps, et la TV démarre dessus en une seconde environ.
 - **Un debloat intégré** : pubs, pistage et apps ou services inutiles enlevés. [Plus bas](#debloat-intégré).
-- **Se met à jour tout seul**, en **français, anglais, allemand, espagnol, portugais (Brésil), polonais, turc et malais**.
+- **Se met à jour tout seul**, en **français, anglais, allemand, espagnol, portugais (Portugal et Brésil), catalan, polonais, turc et malais**.
 
 | | | |
 |---|---|---|

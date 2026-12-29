@@ -40,6 +40,17 @@ docs/                Documentation and screenshots
 | `sources.js` | Sources screen and device picker |
 | `screensaver.js` / `aerials.js` | Aerial screen saver |
 | `folders.js` | App folders on the home screen |
+| `appstyle.js` | A name and an icon of your own for any app |
+| `photos.js` / `photosaver.js` | My Photos: the household's pictures, and their screen saver |
+| `sky.js` / `skysaver.js` | Living Sky: the drawn sky, as a wallpaper and as a screen saver |
+| `wallchange.js` | The wallpaper that changes by itself |
+| `today.js` / `today-data.js` | Today View and its screen saver; the weather, calendars, scores and feeds they read |
+| `upnext.js` / `mediaserver.js` | Up Next; the Jellyfin or Emby server in it |
+| `pin.js` / `whoswatching.js` / `screentime.js` | PINs and locked apps, Who's Watching?, screen time |
+| `buttons.js` / `screenoff.js` | The remote's buttons; the picture off with the sound on |
+| `bubble.js` / `homealerts.js` / `alertrules.js` | The words at the top of the screen; Home Assistant's alerts and their rules |
+| `nowplaying.js` | Phone Music (docs/phone-music.md) |
+| `eco.js` / `alerts.js` | The link with APL TV (docs/apl-tv-link.md) and its alerts |
 | `switcher.js` | App switcher (Home pressed twice) |
 | `widgets.js` | Continue Watching cards above the dock and in the switcher |
 | `services.js` | Stops Samsung services the launcher no longer needs, and restores them |

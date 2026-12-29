@@ -22,6 +22,9 @@ Created by Knikt (Gero Corp.)
 - **The Apple TV home screen**: a full-screen Top Shelf for the app you are on, a Liquid Glass dock, a grid of apps, folders, smooth motion and sounds.
 - **Continue Watching** from your apps (IPTV players, Stremio, [APL TV](https://github.com/Knikt/APL-TV)), and what is trending on Netflix, Prime Video, Disney+, YouTube and more.
 - **Control Center**, **Search**, **Settings** (your TV's own picture settings included), **Sources** for the HDMI inputs, **profiles** for the household, an **aerial screen saver**.
+- **Yours**: your names and icons for the apps, your photos or a **Living Sky** that follows the weather outside, a **Today View** with your widgets, **Up Next** with your Jellyfin or Emby server.
+- **For the household**: Who's Watching?, a PIN per profile, locked apps, screen time for the kids.
+- **The remote does what you want**: another app or an action on Netflix, Prime Video and the other buttons, the picture off with the sound on, and Home Assistant's doorbell at the top of the screen.
 - **Home opens APL Launcher**, twice Home for the App Switcher, and the TV starts on it in about a second.
 - **A built-in debloat**: ads, tracking and useless apps or services removed. [More below](#debloat-built-in).
 - **Updates by itself**, in **English, French, German, Spanish, Portuguese (Portugal and Brazil), Catalan, Polish, Turkish and Malay**.

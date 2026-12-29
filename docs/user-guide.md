@@ -1,6 +1,6 @@
 # User guide
 
-The interface is in French, so labels are given here in French with their English meaning.
+The interface comes in ten languages. A few labels below are in French, with their English meaning.
 
 ## Remote
 
@@ -34,7 +34,9 @@ Hold **OK** on an app for half a second:
 | Choice | Effect |
 |---|---|
 | **Edit Home Screen** | The app jiggles. Move it with the arrows, then press OK or Back to drop it. The layout is saved. |
-| **Change Icon** | Another tile for the app, among the launcher's own logos: TizenTube with YouTube's logo, for example. *Original* gives the app its own tile back. |
+| **Rename** | A name of your own, shown everywhere. An empty name gives the app its own back. |
+| **Change Icon** | Another tile for the app: one of the launcher's own logos, letters or an emoji on a color, the app's own icon, or a picture from your phone. *Original* gives the app its own tile back. |
+| **Lock with PIN** | A grown-up's PIN is asked each time the app is opened from the launcher. Shown once a profile has a PIN. |
 | **Hide App** | Removes it from the Home Screen. Bring it back in *Settings › Home Screen › Show on Home Screen*. |
 | **Delete App** | Asks for confirmation (*Cancel* is selected by default), then uninstalls through Vetro. System apps cannot be deleted from here. |
 
@@ -49,6 +51,13 @@ Household profiles open from the avatar in Control Center, or from Settings. Wit
 Select **+** to add someone, and hold **OK** on a profile to choose an avatar, rename it, change its colour or delete it. Avatars are Memoji faces (and your own Memoji, see [installation](installation.md#profile-avatars-memoji)), plus 3D animal faces.
 
 Accounts *inside* apps (Netflix profiles, YouTube accounts…) are still chosen in each app.
+
+**For the household** (*Settings › Users and Accounts*), all off until you turn it on:
+- **Who's Watching?** shows the avatars in full screen when the TV comes on after a while, never between two apps.
+- **PIN:** hold OK on a profile. Forgotten? After three wrong tries it can be removed from your phone, or goes away by itself after 24 hours.
+- **Kids Profile and Screen Time:** hold OK on a profile to make it a kids one, then set a daily limit and a bedtime. A grown-up's PIN gives more time.
+
+This keeps children away, not somebody determined: a button of the remote made for one app, and *At Power-On*, still open it directly.
 
 ## Control Center
 
@@ -65,6 +74,7 @@ Open it with **⏯**, by holding **Home**, or with the red key. Glass tiles appe
 | ○ **Accessibility** | accessibility settings |
 | ○ **AirPlay et iPhone** | how to mirror an iPhone, send videos, use the iPhone as a remote, and the AirPlay code setting |
 | ○ **Sources** | the Sources screen |
+| ○ **Screen Off** | the picture goes off, the sound stays; any button brings the picture back |
 | **Brightness** | ◀ ▶ changes the real backlight (needs Vetro) |
 | **Screensaver** / **Settings** | starts the screen saver / opens Settings |
 
@@ -109,18 +119,38 @@ Apple TV–style split view: a big icon and a description on the left, the list 
 
 Rows marked with an arrow-out icon open the matching Samsung page.
 
+## Wallpaper, Up Next and Today View
+
+- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, or a gradient. *Change the Wallpaper* makes it change by itself.
+- **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
+- **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
+- **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
+
+## Remote buttons
+
+*Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
+
+- **Samsung:** needs Vetro, and APL Launcher Setup run once with 2.0.
+- **Android TV:** needs APL Launcher Home Button.
+- **LG:** the Guide button only, on a rooted TV. webOS keeps the others.
+
+## Home Alerts
+
+Home Assistant can show the doorbell, a finished machine or your own texts at the top right of the screen: [Home Alerts](home-alerts.md).
+
 ## Sources
 
 The *Sources* tile shows one tile per input (Live TV on TVs, HDMI, USB-C) plus AirPlay.
 - **OK** switches straight to the input. *Live TV* is the screen's own tuner: antenna, cable or satellite.
 - **OK held** lets you choose what is plugged in: Nintendo Switch 2, Switch, Steam Deck, PlayStation 5/4, Xbox, PC, Mac, Apple TV, NVIDIA Shield, Fire TV, Chromecast, satellite box, Freebox, Orange box. The input then shows that device's logo.
+- **OK held › Rename** gives the input a name of your own.
 - **OK held › Add to Home Screen** pins the input to the Home Screen as a tile, like an app: a *Live TV* tile, for example. Hold OK on the tile to move it.
 
 USB-C has no direct key on Samsung screens, so it opens Samsung's source list as a last resort.
 
 ## Screen saver
 
-After the delay set in *Settings › Screen Saver*, Apple's aerial videos play: daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
 
 ## Preview on a PC or phone
 

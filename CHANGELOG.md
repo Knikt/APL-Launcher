@@ -1,7 +1,33 @@
 # Changelog
 
 ## Next version
-A full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, plus contributions from klaganowski, fofmbarros and deivids84.
+The features people ask for most in a TV launcher, each drawn like the Apple screen it comes from. **Everything new is off until you turn it on:** without a change in Settings, the Home Screen stays the one of 1.4. Then a full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, with contributions from klaganowski, fofmbarros and deivids84.
+
+**Samsung: run APL Launcher Setup once.** The launcher updates itself, but Remote Buttons, Screen Off, Home Alerts and screen time over the apps, calendars and news, and many fixes below live in the parts Setup installs. On LG and Android, install the new package as usual.
+
+**New: your Home Screen**
+- **Your names and your icons.** Hold OK on an app: *Rename*, or *Change Icon* for another tile, letters or an emoji on a color, the app's own icon, or a picture sent from your phone.
+- **My Photos.** Up to 60 of your own pictures, from your phone or a USB stick (Samsung), as the wallpaper and as a screen saver. They stay on the TV. The wallpaper can change by itself, every hour or every day. *Settings > Appearance > My Photos.*
+- **Living Sky.** The sky outside your window, drawn by the launcher: the sun, the moon and the stars where they really are, with your city's weather. As the wallpaper it is a still picture and costs nothing. As a screen saver the clouds drift, the rain falls and the stars twinkle.
+- **Up Next.** One row for everything in progress, whatever app it is in: APL TV, Stremio, Nuvio, Hot Player, Android TV's Watch Next, and your own **Jellyfin or Emby** server, connected from your phone (Quick Connect on Jellyfin). Then *Tonight*, a few popular titles of the apps on your screen. *Settings > Appearance > Top Shelf.*
+- **Today View.** The iPhone's column of widgets, left of the Home Screen: clock, weather, calendar, matches, headlines, the moon, your home, Up Next. The same widgets make a screen saver on black, red at night. *Settings > Home Screen > Today View.*
+
+**New: your household**
+- **Who's Watching?** The avatars in full screen when the TV comes on after a while, never between two apps.
+- **A PIN per profile, and locked apps.** Hold OK on a profile or an app. Settings and the app store can be locked too. A forgotten PIN is removed from your phone, or goes away by itself after 24 hours.
+- **Screen Time** for kids profiles: a daily limit and a bedtime. A grown-up's PIN gives more time. *Settings > Users and Accounts.*
+- A button of the remote that opens one app, and *At Power-On*, go around these locks.
+
+**New: your remote and your TV**
+- **Remote Buttons.** Netflix, Prime Video, the colors and most others: choose what each one does, pressed or held. An app, an input, Control Center, the App Switcher, the sleep timer, a Home Assistant scene, or nothing. Samsung with Vetro, Android TV with the Home Button module; on LG, the Guide button of a rooted TV. *Settings > Remote and Devices.*
+- **Screen Off.** The picture goes off and the sound stays, for music or a podcast. Any button brings it back. In Control Center, or on a button of the remote.
+- **At Power-On:** APL Launcher, the last app, an input or any app. *Settings > General & Privacy.*
+- **Names for your inputs.** In Sources, hold OK, then Rename.
+
+**New: around the TV**
+- **Home Alerts.** The doorbell with its camera, a washing machine that has finished, a door left open, or any text from an automation: Home Assistant shows it at the top right, over the apps too. Only what you choose. *Settings > Apps > Home Alerts*, and [how an automation sends a text](docs/home-alerts.md).
+- **APL TV on the Home Screen.** The launcher's half of the link is here: favorite channels with what is on now, channels in Search, reminders and matches as alerts, one set of profiles. It turns on with an APL TV that has the other half, in one of its next versions ([the contract](docs/apl-tv-link.md)).
+- **Phone Music** is ready on the TV's side: what plays on your phone, in the Control Center. It waits for APL Remote, a phone app that is not published yet.
 
 **Languages**
 - **Catalan**, by deivids84 (#95), and **Portuguese of Portugal**, by fofmbarros (#94), also in the Android app and APL Overlay's panel.
@@ -20,6 +46,7 @@ A full review of the launcher, its helpers on the TV, the Android app and APL La
 **Speed (measured on a Smart Monitor M8)**
 - **Control Center** shows 0.18 s after the key instead of 0.38, and holds the launcher up for 0.13 s instead of 0.5. It asked the TV for its network 14 times per opening, wrote settings that had not changed, and its fade made the screen paint the whole Home Screen again.
 - **Moving along the dock** takes 60 % less drawing. The dock painted, at each step, a picture hidden under its glass.
+- **The first opening of Control Center** after a start no longer waits for the TV's Bluetooth and network: 0.13 s of work instead of up to 0.8.
 
 **Pictures, trailers and screen saver**
 - **Less memory over days.** The pictures of the Top Shelf were never given back while the launcher ran: 180 held after 20 simulated days, now 3.
@@ -34,6 +61,7 @@ A full review of the launcher, its helpers on the TV, the Android app and APL La
 - **Updates:** a connection cut in the middle of a check no longer stops the updates until a restart, a waiting version is downloaded once, and the restart waits for From Your Phone, a question, the Home app or a trailer to end.
 - **Names of Wi-Fi networks and Bluetooth devices are shown as plain text.** They were read as HTML, so a name could run code in the launcher.
 - **LG:** the volume, the inputs, the list of apps and the power button work again after the TV closed its remote-control connection in standby.
+- **When Vetro refuses the launcher**, the message says what to do. The screen's resolution is no longer cut, and French says *tu* everywhere.
 - **Samsung:** putting the screen to sleep from the launcher is no longer sent twice when the answer is lost.
 - **Samsung Services:** a blocked group can always be brought back. **Malay:** 142 more texts.
 - **Start-up:** only the language in use is loaded, and a downloaded version gives back 3 MB of memory once started (after APL Launcher Setup installs the launcher again).
@@ -41,6 +69,7 @@ A full review of the launcher, its helpers on the TV, the Android app and APL La
 **APL Overlay (Samsung)**
 - **Home after a wake** answers in seconds while Vetro is not ready to run commands yet, instead of three quarters of a minute, and also after the TV's clock was set back.
 - **Far fewer requests:** a refused brightness no longer repeats without end, the microphone key starts 6 small programs instead of 24, and inputs are not watched when Game Mode per Input is off.
+- **Light theme:** the clock and the title of a list were dark on the dark veil.
 - **Alexa plugs** are found when the TV started without a network. A stuck arrow key is released even if Vetro misses the first question.
 
 **Android**
