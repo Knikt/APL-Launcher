@@ -114,6 +114,8 @@ namespace APL
         // ---------- palette (the launcher's tvOS colours) ----------
         private Color TileColor { get { return light ? new Color(0.98f, 0.98f, 0.99f, 0.94f) : new Color(0.23f, 0.24f, 0.29f, 0.94f); } }
         private Color TextColor { get { return light ? new Color(0.11f, 0.11f, 0.12f, 1f) : new Color(1f, 1f, 1f, 1f); } }
+        // Written on the veil over the app, dark in both themes: the clock, the caption and the lists' title
+        private static readonly Color VeilText = new Color(1f, 1f, 1f, 1f);
         private Color SubColor { get { return light ? new Color(0.43f, 0.43f, 0.45f, 1f) : new Color(1f, 1f, 1f, 0.62f); } }
         private Color IconBackColor { get { return light ? new Color(0f, 0f, 0f, 0.07f) : new Color(1f, 1f, 1f, 0.14f); } }
         private static readonly Color FocusColor = new Color(0.96f, 0.96f, 0.97f, 1f);
@@ -517,8 +519,8 @@ namespace APL
             focused = null;
             scrollY = 0;
             caption.Text = "";
-            clock.TextColor = TextColor;
-            caption.TextColor = TextColor;
+            clock.TextColor = VeilText;
+            caption.TextColor = VeilText;
             if (view == "main") BuildMain();
             else if (view == "audio") BuildAudio();
             else if (view == "sources") BuildSources();
@@ -638,7 +640,7 @@ namespace APL
         {
             TextLabel head = Label(32, "bold");
             head.Text = text;
-            head.TextColor = TextColor;
+            head.TextColor = VeilText;
             head.Position2D = new Position2D(48, 128);
             head.Size2D = new Size2D(PanelWidth, 56);
             body.Add(head);
