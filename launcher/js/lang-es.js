@@ -1420,7 +1420,7 @@ window.APL_LANG_ES = function () { return {
     "Same Profiles": "Mismos perfiles",
     "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Las personas de la pantalla de inicio y las de APL TV son las mismas: nombres, imágenes, colores y edades de los niños. Los PIN, el historial y los favoritos se quedan donde están.",
     "Alerts From APL TV": "Avisos de APL TV",
-    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "En la pantalla de inicio: un programa que pediste que te recordaran, un partido de tus equipos a punto de empezar, una invitación para ver algo juntos. Unos pocos al día como mucho, ninguno con No molestar.",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "En la pantalla de inicio y sobre las demás apps: un programa que pediste que te recordaran, un partido de tus equipos a punto de empezar, una invitación para ver algo juntos. Unos pocos al día como mucho, ninguno con No molestar.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escanea este código con tu teléfono para ver qué hace APL TV y cómo instalarlo. Con él, Buscar encuentra tus canales y películas, y la pantalla de inicio muestra lo que dan ahora.",
     "Watch Together": "Ver juntos",
     "At {time}": "A las {time}",

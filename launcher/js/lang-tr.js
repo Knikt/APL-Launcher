@@ -1394,7 +1394,7 @@ window.APL_LANG_TR = function () { return {
     "Same Profiles": "Aynı profiller",
     "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Ana Ekrandaki kişilerle APL TV'dekiler aynıdır: adlar, resimler, renkler ve çocukların yaşları. PIN'ler, geçmiş ve favoriler olduğu yerde kalır.",
     "Alerts From APL TV": "APL TV uyarıları",
-    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Ana Ekranda: hatırlatılmasını istediğin bir program, takımlarının başlamak üzere olan maçı, birlikte izleme daveti. Günde en fazla birkaç tane, Rahatsız Etme açıkken hiç.",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Ana Ekranda ve diğer uygulamaların üzerinde: hatırlatılmasını istediğin bir program, takımlarının başlamak üzere olan maçı, birlikte izleme daveti. Günde en fazla birkaç tane, Rahatsız Etme açıkken hiç.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "APL TV'nin neler yaptığını ve nasıl kurulduğunu görmek için bu kodu telefonunla tara. Onunla Ara, kanallarını ve filmlerini bulur, Ana Ekran da şu anda ne oynadığını gösterir.",
     "Watch Together": "Birlikte izle",
     "At {time}": "Saat {time}",

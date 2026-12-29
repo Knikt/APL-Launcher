@@ -1402,7 +1402,7 @@ window.APL_LANG_MS = function () { return {
     "Same Profiles": "Profil yang Sama",
     "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Orang di Skrin Utama dan dalam APL TV adalah sama: nama, gambar, warna dan umur kanak-kanak. PIN, sejarah dan kegemaran kekal di tempatnya.",
     "Alerts From APL TV": "Makluman daripada APL TV",
-    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Di Skrin Utama: rancangan yang anda minta diingatkan, perlawanan pasukan anda yang akan bermula, jemputan untuk menonton bersama. Paling banyak beberapa sehari, tiada langsung dengan Jangan Ganggu.",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Di Skrin Utama dan di atas aplikasi lain: rancangan yang anda minta diingatkan, perlawanan pasukan anda yang akan bermula, jemputan untuk menonton bersama. Paling banyak beberapa sehari, tiada langsung dengan Jangan Ganggu.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Imbas kod ini dengan telefon anda untuk melihat fungsi APL TV dan cara memasangnya. Dengannya, Cari menemui saluran dan filem anda, dan Skrin Utama menunjukkan rancangan sekarang.",
     "Watch Together": "Tonton Bersama",
     "At {time}": "Pada {time}",

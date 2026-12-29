@@ -586,7 +586,7 @@
             { type: "toggle", label: T("Same Profiles"), key: "ecoShare",
               desc: T("The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.") },
             { type: "toggle", label: T("Alerts From APL TV"), key: "ecoAlerts",
-              desc: T("On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.") }
+              desc: T("On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.") }
         ] };
     }
     function present() {
