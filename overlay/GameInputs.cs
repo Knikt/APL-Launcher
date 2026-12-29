@@ -32,6 +32,14 @@ namespace APL
         private static readonly TimeSpan LearnEvery = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan WantedFor = TimeSpan.FromSeconds(60);
 
+        /// <summary>(2.0) The screen's source right now, -1 when this app may not read it (Buttons.cs, the last app).</summary>
+        public static int SourceNow()
+        {
+            int value;
+            try { return vconf_get_int(SourceKey, out value) == 0 ? value : -1; }
+            catch (Exception) { return -1; }
+        }
+
         /// <summary>From the launcher's settings (apl_game_inputs): on unless it says otherwise.</summary>
         public bool On = true;
 

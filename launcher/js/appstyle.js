@@ -67,8 +67,9 @@
         });
     }
 
-    /* A line of text typed with the screen's keyboard (the same box as a profile's name) */
-    function ask(o, then) {
+    /* A line of text typed with the screen's keyboard (the same box as a profile's name). Also for the inputs and the
+       buttons of the remote (sources.js, buttons.js); cancelled: called after Back, when something waits for the answer. */
+    function ask(o, then, cancelled) {
         var box = el("div", "pprompt pprompt--solid"), inner = el("div", "pprompt__box"), input = el("input", "pprompt__input"), done = false;
         input.type = "text";
         input.maxLength = o.max;
@@ -87,14 +88,15 @@
             done = true;
             var v = input.value.replace(/\s+/g, " ").trim();
             box.parentNode.removeChild(box);
-            if (ok) then(v);
+            if (ok) then(v); else if (cancelled) cancelled();
         }
         input.addEventListener("keydown", function (e) {
             // 65376 and 65385: Done and Cancel on Samsung's keyboard (as in search.js)
             if (e.keyCode === 13 || e.keyCode === 65376) { e.preventDefault(); e.stopPropagation(); finish(true); }
             else if (e.keyCode === 27 || e.keyCode === 10009 || e.keyCode === 65385) { e.preventDefault(); e.stopPropagation(); finish(false); }
         });
-        input.addEventListener("blur", function () { setTimeout(function () { finish(true); }, 0); });
+        // Android's keyboard can take the focus for a moment as it opens (android.js): only a lasting loss counts
+        input.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== input) finish(true); }, 300); });
         setTimeout(function () { input.focus(); try { input.select(); } catch (e) {} }, 50);
     }
 
@@ -479,7 +481,7 @@
 
     restore();
 
-    APL.appStyle = { applyNames: applyNames, rename: rename, icon: icon, chooseIcon: chooseIcon };
+    APL.appStyle = { applyNames: applyNames, rename: rename, ask: ask, icon: icon, chooseIcon: chooseIcon };
     /* The picture a tile shows: the chosen one, else the app's own (folders.js, profiles.js, switcher.js) */
     APL.tileOf = function (app) { return icon(app) || (app && app.tile); };
 })(window);

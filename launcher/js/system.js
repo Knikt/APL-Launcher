@@ -45,6 +45,7 @@
         appNames: {},               // (2.0) Rename (hold OK on an app): { app id: name } for the whole screen (appstyle.js)
         appOrder: [],
         sourceDevices: {},          // device chosen for each input (Sources screen)
+        sourceNames: {}, remoteButtons: {}, remoteSeen: {},            // (2.0) name given to an input: { "HDMI1": "Living Room Switch" } (sources.js)
         sourcePorts: null,          // the screen's HDMI ports, read through Vetro (sources.js)
         pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
         autoUpdate: true,           // launcher updates from GitHub, on their own
