@@ -938,7 +938,7 @@ window.APL_LANG_CA = function () { return {
     "{n} photos added.": "S'han afegit {n} fotos.",
     "My Photos": "Les meves fotos",
     "Your photos, as the wallpaper and the screen saver. They stay on this screen.": "Les teves fotos, com a fons de pantalla i estalvi de pantalla. Es queden en aquesta pantalla.",
-    "Use as Wallpaper": "Fes-la servir de fons de pantalla",
+    "Use as Wallpaper": "Posa-la de fons de pantalla",
     "Delete All": "Suprimeix-les totes",
     "Delete All Photos?": "Vols suprimir totes les fotos?",
     "They are deleted from this screen. The ones on your phone stay there.": "Se suprimeixen d'aquesta pantalla. Les del telèfon es queden on són.",
