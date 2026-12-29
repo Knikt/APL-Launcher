@@ -842,6 +842,7 @@
         return needsRoot();
     };
     sys.runningApps = function () { return Promise.resolve(json(B.running(), [])); };
+    sys.usedApps = B.usedApps && info.usageAccess ? function () { return json(B.usedApps(), []); } : null;      // (2.1) subscriptions.js
 
     /* Picture, Game Mode and the screen's other settings: Samsung's, through Vetro */
     sys.game = {

@@ -202,6 +202,25 @@ class Bridge(private val ctx: Context, private val host: Host) {
         return JSONArray(out.toList()).toString()
     }
 
+    /* (2.1) My Subscriptions: the apps that were in front lately and the day of each, from Android's own usage
+       statistics when that access was given (else nothing). It stays on the screen (subscriptions.js). */
+    @JavascriptInterface
+    fun usedApps(): String {
+        val out = JSONArray()
+        if (!usageAccess()) return "[]"
+        try {
+            val um = app.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val now = System.currentTimeMillis()
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            um.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 8 * 24 * 3600 * 1000L, now)
+                .filter { it.totalTimeInForeground >= 60_000L && it.lastTimeUsed > 0L && it.packageName != app.packageName }
+                .map { it.packageName to day.format(java.util.Date(it.lastTimeUsed)) }
+                .distinct().take(200)
+                .forEach { out.put(JSONArray().put(it.first).put(it.second)) }
+        } catch (e: Exception) {}
+        return out.toString()
+    }
+
     /* Free Up Memory: Android closes the given apps if they are in the background (never the one in
        front, nor what plays music in the background with a notification). Answers what was freed. */
     @JavascriptInterface

@@ -125,6 +125,7 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 - **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
+- **My Subscriptions** (*Settings › Apps*, free): what you pay for each month, and when each service was last opened on this screen. Type a price on the number pad, choose *Every Month* or *Every Year*, and the total is added up, with what could be saved at the top. Counting starts the day of the update and covers 60 days, for the whole TV; it stays on the TV, and *Forget What Was Counted* removes it in one press. It can't see what is watched on a phone, a computer or another TV. An app opened by voice or with a button of the remote is counted on Samsung with APL Overlay, and on Android when usage access was given. Once a month at most, for one day, Today View can show a subscription that hasn't been opened here for 30 days; *Monthly Card in Today View* turns that off, and a *My Subscriptions* widget can stay there all the time.
 
 ## Family Album, My Video, My Films and Series (Supporter)
 

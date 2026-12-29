@@ -179,7 +179,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|subs\.seen$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -590,6 +590,7 @@
         /* History: the last apps opened by this profile */
         noteLaunch: function (appId) {
             // (2.0) Whose Continue Watching list APL TV writes from now on (widgets.js, Up Next)
+            if (global.APL.subs) global.APL.subs.note(appId);                    // (2.1) My Subscriptions: one more opening today (subscriptions.js)
             if (profiles.appData(appId)) save("apl.wdg.who", { id: household.current, at: Date.now(), was: load("apl.wdg.who", {}).id || "" });
             var r = (pref("recentApps") || []).filter(function (x) { return x !== appId; });
             r.unshift(appId);

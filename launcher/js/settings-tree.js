@@ -365,6 +365,7 @@
                     APL.toast(APL.t("Searching for artwork in the background…"), true);
                 }, APL.t("Clears the artwork found and searches again for all apps."), "reset"),
                 info(APL.t("Installed Apps"), function () { return String(apps.length); }),
+                APL.subs ? APL.subs.page() : null,            // (2.1) what each service costs, and when it was last opened (subscriptions.js)
                 APL.eco ? APL.eco.settings() : null,          // (2.0) APL TV and this Home Screen together, or the row that presents it
                 action(APL.t("Home Assistant"), function () {
                     APL.settings.close();
