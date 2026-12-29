@@ -1702,11 +1702,6 @@
             APL.sys.setPref("smartHubTileSet", true);
             APL.sys.setPref("hiddenApps", hide);
         }
-        // (2.0) and Today's (today.js): Left from the first app opens it already
-        if (!APL.sys.pref("todayTileSet")) {
-            APL.sys.setPref("todayTileSet", true);
-            if (APL.sys.pref("hiddenApps").indexOf("apl.today") === -1) APL.sys.setPref("hiddenApps", APL.sys.pref("hiddenApps").concat("apl.today"));
-        }
         apps = allApps.filter(function (a) {
             if (APL.sys.pref("hiddenApps").indexOf(a.id) !== -1 || APL.folders.holding(a.id)) return false;
             return !a.folder || APL.folders.byId(a.folder);
@@ -1749,7 +1744,7 @@
             onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
             onEdge: function (dir) {
                 if (calm()) { APL.simple.edge(dir); return; }
-                // (2.0) ◀ from the first app: Today (today.js)
+                // (2.0) ◀ from the first app: Today View, when it is on (today.js)
                 if (dir === "left" && mode === "shelf" && APL.today && APL.today.edge()) return;
                 // ▲ from the dock: the "Continue Watching" cards if the app has any…
                 if (dir === "up" && mode === "shelf" && APL.widgets && APL.widgets.focusCards()) return;
@@ -1802,11 +1797,6 @@
               tileHtml: '<div class="vtile vtile--sources">' + APL.icon("source", 92, 1.6) + '</div>',
               shelfHtml: '<div class="brandcard__glyph vtile--sources">' + APL.icon("source", 180, 1.3) + '</div>',
               run: function () { APL.openSources(); } },
-            { id: "apl.today", name: APL.t("Today"), virtual: true, accent: "#5e5ce6", eyebrow: "SYSTÈME",
-              tileHtml: '<div class="vtile vtile--today">' + APL.icon("today", 92, 1.6) + '</div>',
-              shelfHtml: '<div class="brandcard__glyph vtile--today">' + APL.icon("today", 180, 1.3) + '</div>',
-              when: function () { return !!APL.today; },
-              run: function () { APL.today.open(); } },
             // Samsung's own home: the way out now that Vetro keeps the Home key for the launcher.
             // Hidden like any app (Settings › Home Screen › Show on Home Screen, or hold OK › Hide App).
             { id: SAMSUNG_HOME_TILE, name: "Smart Hub", virtual: true, accent: "#1428a0", eyebrow: "SYSTÈME",
@@ -2397,7 +2387,7 @@
 
     APL.toast = function (m, info) { toast(m, info); };
     APL.allApps = function () { return allApps; };
-    APL.homeBlur = function () { flushBlur(); };             // (2.0) the grid's blurred picture, for Today (today.js)
+    APL.homeBlur = function () { flushBlur(); };             // (2.0) the grid's blurred picture, for Today View (today.js)
     APL.reloadApps = function () { render(); };
     APL.openSources = function (opts) {
         if (APL.ccOverlay && APL.platform.toLauncher) { APL.platform.toLauncher("sources"); return; }    // over the apps (webos.js)

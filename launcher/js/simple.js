@@ -26,7 +26,7 @@
     var APL = global.APL, sys = APL.sys, K = APL.KEY;
     var ROW = 4, GATE_MS = 45000;
     /* Never on a simple Home Screen: the ways into settings, and the tools that act on the whole screen */
-    var KEEP_OUT = /^(apl\.(settings|samsunghome|today)$|vetrotvapp|xvvl3S1bvH\.|org\.webosbrew\.)|(^|\.)settings$/i;
+    var KEEP_OUT = /^(apl\.(settings|samsunghome)$|vetrotvapp|xvvl3S1bvH\.|org\.webosbrew\.)|(^|\.)settings$/i;
     var root, page, dateEl, clockEl, weatherEl, grid, gear, gearNav, timer = null, shown = false;
     var fromTile = null;            // on the gear: the app the focus left
 

@@ -56,12 +56,11 @@
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
-        todayCards: null,           // (2.0) Today (today.js): its widgets in order, null: the first choice
+        todayView: false,           // (2.0) Today View (today.js): Left from the first app of the dock opens it
+        todayCards: null,           //   its widgets in order, null: the first choice
         todayTeams: null,           //   { leagues: [id], teams: [{ l, i, n }] }
         todayFeed: "",              //   the headlines' address, "own": the one sent from the phone, "": the country's first
         todayHome: null,            //   Home Assistant's accessories shown there
-        todayLeft: true,            //   Left from the first app of the dock opens it
-        todayTileSet: false,        //   its tile was hidden once in this profile (it starts hidden)
         hubShelf: true,             // Top Shelf: the apps' own Smart Hub rows first (liveshelf.js)
         liveShelf: true,            //   then the content of the moment (TMDB / YouTube…), then shelfArt
         shelfFamily: true,          //   with nothing for adults in it (liveshelf.js family())
@@ -103,7 +102,7 @@
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
-                         todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayLeft: 1, todayTileSet: 1,
+                         todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1,
                          simpleMode: 1, simpleApps: 1 };
     DEFAULTS.recentApps = [];
     var COLORS = ["#ff9f0a", "#30d158", "#0a84ff", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#ac8e68"];

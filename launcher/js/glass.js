@@ -47,6 +47,7 @@
         ".status",            /* the clock and avatar pill */
         ".search-hint",       /* the magnifier across from it: the same pill */
         ".cc__t",
+        ".tglass",            /* Today View's widgets (today.js) */
         ".scard__art--glass"
     ];
 
@@ -239,7 +240,7 @@
     };
     function kindOf(el) {
         var c = el.classList;
-        if (c.contains("cc__t")) return "tile";
+        if (c.contains("cc__t") || c.contains("tglass")) return "tile";
         if (c.contains("dock")) return "dock";
         if (c.contains("scard__art--glass")) return "card";
         return "pill";
@@ -693,6 +694,7 @@
         if (all || !DIRECT) return document.querySelectorAll(TARGETS.join(","));
         var sel = ".dock,.status,.search-hint";
         if (document.querySelector(".cc.is-open")) sel += ",.cc__t";
+        if (document.querySelector(".today.is-open")) sel += ",.tglass";
         if (document.querySelector(".sources.is-open")) sel += ",.scard__art--glass";
         return document.querySelectorAll(sel);
     }
@@ -717,6 +719,7 @@
         for (i = 0; i < jobs.length; i += 2) {
             el = jobs[i];
             r = jobs[i + 1];
+            if (r.y + r.h > 1080) r.y = Math.max(0, 1080 - r.h);      /* a list that slides (today.js): never past the end of the picture */
             /* The artwork is part of the key, so a new picture re-slices even when
                the surface has not moved; the theme too, which decides the tint. */
             key = r.x + "," + r.y + "," + r.w + "," + r.h + ":" + baked.length + ":" + baked.slice(-24) + ":" + theme;

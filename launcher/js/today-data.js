@@ -564,7 +564,7 @@
         function side(c) {
             var t = c.team || {}, s = c.score && typeof c.score === "object" ? c.score.displayValue : c.score;
             return { i: String(t.id || c.id || ""), n: String(t.shortDisplayName || t.displayName || t.name || "?").slice(0, 40), b: String(t.abbreviation || "").slice(0, 5),
-                     l: String(t.logo || ((t.logos || [])[0] || {}).href || ""), s: s === undefined || s === null ? "" : String(s).slice(0, 6), w: c.winner ? 1 : 0 };
+                     l: String(t.logo || ((t.logos || [])[0] || {}).href || ""), s: s === undefined || s === null ? "" : String(s).slice(0, 6), w: c.winner ? 1 : 0, k: String(t.color || "").slice(0, 6) };
         }
         function match(e, lg, name) {
             var c = (e.competitions || [])[0], st, ty, own;

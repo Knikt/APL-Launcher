@@ -246,7 +246,7 @@
         root.classList.toggle("is-today", style === "today");
         startMoving();
         if (style === "dark") return;
-        if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today, dim
+        if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today View, as StandBy
         if (style === "aerial" && !sys.PREVIEW_NO_VIDEO) {
             root.classList.add("is-video");
             tries = 0;
