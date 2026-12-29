@@ -1630,50 +1630,6 @@
         });
     }
 
-    /* (1.3.16) Settings › Support › Support APL Launcher: the Supporter page of aplsuite.com as a code to scan with
-       a phone (Ko-fi before). */
-    var SUPPORT_PAGE = "https://aplsuite.com/supporter";
-    function showSupport(fromStart) {
-        if (global.APL_STORE) return;                 // a store's package: no address to pay
-        var qr = document.createElement("div"), url = document.createElement("div");
-        qr.className = "aplalert__qr";
-        if (APL.qr) qr.appendChild(APL.qr.canvas(SUPPORT_PAGE, 360));
-        url.className = "aplalert__qrurl";
-        url.textContent = SUPPORT_PAGE.replace(/^https?:\/\//, "");
-        qr.appendChild(url);
-        // One button only, Close: never a way to stop the reminder for good (the user's choice, 14/12)
-        APL.alert({ title: APL.t("Support APL Launcher"),
-                    message: fromStart ? APL.t("APL Launcher is free, with no ads, and made by one person in their spare time. If you like it and want it to keep going, you can become a Supporter: scan the code with your phone's camera. Thank you!")
-                                       : APL.t("Scan the code with your phone's camera. Thank you!"),
-                    node: qr,
-                    buttons: [{ label: fromStart ? APL.t("Close") : APL.t("OK") }] });
-    }
-    APL.showSupport = showSupport;
-
-    /* (1.3.16) Now and then, never often: the Supporter code over the Home Screen once a week at most, the first time a
-       week after this version starts. On every screen (Samsung only before, once per full start, with a switch to stop
-       it: gone, as the "Don't Show" button). Only with the launcher in front and nothing open over it, or it waits:
-       never over an app, a panel, a video or the screen saver. The date is the device's, not a profile's. */
-    var SUPPORT_SEEN = "apl.supportSeen", SUPPORT_EVERY = 7 * 24 * 3600 * 1000;
-    function supportReminder(tries) {
-        if (APL.sys.PREVIEW || global.APL_STORE) return;
-        function later() { if (tries > 0) setTimeout(function () { supportReminder(tries - 1); }, 20000); }
-        var seen = 0, now = Date.now();
-        // A screen starts at 1970 and gets the time once online: no date to count from until then
-        if (now < Date.UTC(2026, 0, 1)) { later(); return; }
-        try { seen = parseInt(global.localStorage.getItem(SUPPORT_SEEN), 10) || 0; } catch (e) {}
-        if (!seen || seen > now) { try { global.localStorage.setItem(SUPPORT_SEEN, String(now)); } catch (e) {} return; }
-        if (now - seen < SUPPORT_EVERY) return;
-        var busy = document.hidden || (APL.pin && APL.pin.busy()) || (APL.alert.isOpen && APL.alert.isOpen()) ||
-                   [APL.settings, APL.controlCenter, APL.search, APL.profilesUI, APL.contextMenu, APL.folders]
-                       .some(function (p) { return p && p.isOpen && p.isOpen(); }) ||
-                   (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) ||
-                   (APL.trailer && APL.trailer.playing && APL.trailer.playing());
-        if (busy) { later(); return; }
-        try { global.localStorage.setItem(SUPPORT_SEEN, String(Date.now())); } catch (e) {}
-        showSupport(true);
-    }
-
     /* After a full start (power cut, restart) the screen can come back on the TV input or Samsung TV Plus, with
        the launcher, its home app, already loaded behind it. That happens when Autorun Smart Hub is off at that
        start: Vetro's Custom launcher switches it off, and APL Overlay keeps it off during a standby that the
@@ -1886,7 +1842,7 @@
             if (APL.platform && APL.platform.prestart) APL.platform.prestart(list);   // (1.3.17) LG: Prestart APL TV at Power-On (#88)
             slowKeyRepeat(8);
             setTimeout(function () { bootCleanup(8); }, 25000);
-            setTimeout(function () { supportReminder(15); }, 8000);
+            setTimeout(function () { if (APL.supportReminder) APL.supportReminder(15); }, 8000);      // supporter.js
             global.APL_BOOT_OK = true;
             global.APL_HOME_UP = true;          // the Home Screen is there (diag.js)
             var asked = requestedAction();
@@ -2388,7 +2344,7 @@
         hideVeil();
         setTimeout(function () { bootCleanup(8); }, 25000);
         // (1.3.16) a launcher that stays loaded for weeks (a screen in standby, Android) has the weekly reminder too
-        setTimeout(function () { if (!document.hidden) supportReminder(2); }, 8000);
+        setTimeout(function () { if (!document.hidden && APL.supportReminder) APL.supportReminder(2); }, 8000);
         if (switcherOnShow) { switcherOnShow = false; if (APL.switcher) APL.switcher.open(); }
     });
     var lastHome = 0;

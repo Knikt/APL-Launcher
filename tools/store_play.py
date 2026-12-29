@@ -23,7 +23,7 @@ LANGS = ["fr", "de", "es", "pt", "pl", "tr", "ms", "ca"]
 
 # Not in a store's package: other platforms, the update from GitHub, Apple's videos
 NO_SCRIPT = {"js/aerials.js", "js/updater.js", "js/webos.js", "js/webos-system.js", "js/webos-settings.js", "js/services.js", "js/overlay.js",
-             "js/preview.js", "js/avatars.local.js",
+             "js/preview.js", "js/avatars.local.js", "js/supporter.js",
              "js/trailer.js"}                      # for all ages: no video comes from the launcher
 
 # The logos that stay, all of them on a tile that names what it opens. An app is on Google Play for Android TV; without its

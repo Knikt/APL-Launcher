@@ -83,8 +83,6 @@
   "The packages for Apps2Samsung, and the Smart Hub tile.": "The packages for another installer, and a tile on the TV's own Home."
  },
  "drop": [
-  "aplsuite.com/supporter",
-  "$2.49 a month, $14.99 a year or $29.99 for life, VAT not included",
   "The keys are kept on this device. Type them here, or APL Launcher Setup sends them from the PC.",
   "AirPlay",
   "Link to Vetro",
@@ -121,7 +119,6 @@
   "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/france/",
   "Aerial (Video)",
   "Vetro not ready",
-  "https://aplsuite.com/supporter",
   "Smart Hub needs Vetro. Without it, Home on the remote opens Samsung's home.",
   "Vetro is not responding",
   "https://rss.marketingtools.apple.com",
@@ -158,7 +155,6 @@
   "https://knikt.github.io/APL-Launcher/yt.html",
   "Nuvio",
   "APL Launcher is free and made by one person. If you like it, you can become a Supporter on aplsuite.com: OK shows a code to scan with your phone.",
-  "APL Launcher is free, with no ads, and made by one person in their spare time. If you like it and want it to keep going, you can become a Supporter: scan the code with your phone's camera. Thank you!",
   "*TizenBrew*) if [ $seen = 1 ] || [ $n -ge 12 ]; then sleep 4; input_keyevent Down; sleep 1; input_keyevent Return; break; fi;; ",
   "An app left in the background for more than 10 minutes closes on its own, TizenTube included: the screen keeps its memory and stays smooth. The app in front is never closed, nor are the Home Screen, the TV inputs and AirPlay.",
   "Closes the apps left open behind the launcher (Netflix, Disney+, Samsung's YouTube…). They reopen normally, but start over from the beginning. TizenTube stays ready.",

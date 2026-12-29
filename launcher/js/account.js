@@ -232,15 +232,13 @@
             APL.toast(T("Checking…"));
             refresh(true).then(function (p) { sayPlan(p); back(); }, function (e) { APL.toast(why(e)); back(); });
         }
-        var said = what ? T("{what} comes with Supporter.", { what: what }) + "\n" : "";
+        var act = me ? { label: T("Check Again"), run: again } : { label: T("Sign In"), run: function () { ran = true; signIn(back); } };
+        if (APL.supporterPage) { APL.supporterPage({ what: what, mail: me ? me.mail : "", act: act, back: back }); return; }
+        // A store's package has no supporter.js: no price, no address
         APL.alert({
             title: T("Supporter"),
-            message: said + (STORE ? T("Signed in with an APL account that has Supporter, it turns on here by itself.")
-                                   : T("One plan for APL Launcher and APL TV. What was free stays free.").replace(/\. (?=[^.]+\.$)/, ".\n")),     // a line each
-            node: STORE ? null : qrNode(SITE + "/supporter", [["aplalert__qrurl", "aplsuite.com/supporter"],
-                ["aplalert__fine", T("$2.49 a month, $14.99 a year or $29.99 for life, VAT not included")]]),
-            buttons: [me ? { label: T("Check Again"), run: again } : { label: T("Sign In"), run: function () { ran = true; signIn(back); } },
-                      { label: T("Not Now"), run: back }],
+            message: (what ? T("{what} comes with Supporter.", { what: what }) + "\n" : "") + T("Signed in with an APL account that has Supporter, it turns on here by itself."),
+            buttons: [act, { label: T("Not Now"), run: back }],
             onClose: function () { setTimeout(function () { if (!ran) back(); }, 0); }              // the remote's Back
         });
     }

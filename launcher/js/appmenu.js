@@ -110,7 +110,9 @@
         if (!alertRoot) buildAlert();
         alertSpec = spec;
         if (APL.toast && APL.toast.hide) APL.toast.hide();       // (2.1) a passing word would lie over the code to scan
+        alertRoot.className = "aplalert" + (spec.cls ? " " + spec.cls : "");              // (2.1.1) is-give, is-sup (supporter.js)
         alertTitle.textContent = spec.title || "";
+        alertTitle.style.display = spec.title ? "" : "none";
         alertMsg.textContent = spec.message || "";
         alertMsg.style.display = spec.message ? "" : "none";
         alertExtra.innerHTML = "";
