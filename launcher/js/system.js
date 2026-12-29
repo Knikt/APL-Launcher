@@ -77,6 +77,9 @@
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
+        ecoShare: "",               // (2.0, eco.js) the same profiles in APL TV: "" not asked yet | "on" | "off"
+        ecoAlerts: true,            //   APL TV's reminders, matches and invitations over the Home Screen (alerts.js)
+        ecoPins: [],                //   APL TV's channels on the Home Screen: { id, name, logo }
         vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)
         language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "pt-pt" | "de" | "es": read at start-up by i18n.js
     };
@@ -93,6 +96,7 @@
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
+                         ecoPins: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1 };
     DEFAULTS.recentApps = [];
     var COLORS = ["#ff9f0a", "#30d158", "#0a84ff", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#ac8e68"];
@@ -154,7 +158,7 @@
     /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|rev$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|rev$|eco$|alerts$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -776,7 +780,7 @@
         setPref("sleepAt", at);
         if (PREVIEW) return;
         var secs = Math.round(at / 1000);
-        tvExec(minutes ? "echo " + secs + " > " + SLEEP_FILE + "; (sleep " + (minutes * 60) + "; if [ \"$(cat " + SLEEP_FILE + " 2>/dev/null)\" = \"" + secs + "\" ]; then rm -f " + SLEEP_FILE +
+        tvExec(minutes ? "echo " + secs + " > " + SLEEP_FILE + "; (sleep " + (minutes * 60) + "; if [ \"$(cat " + SLEEP_FILE + " 2>/dev/null)\" = \"" + secs + "\" ]" + (APL.eco ? APL.eco.sleepShell() : "") + "; then rm -f " + SLEEP_FILE +
                          "; /usr/bin/input_keyevent XF86PowerOff; fi) >/dev/null 2>&1 &"
                        : "rm -f " + SLEEP_FILE).catch(function () {});
     }

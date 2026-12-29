@@ -433,6 +433,8 @@
                 // over the whole card, is what showed before there was a picture to use.
                 if (last && last.name) cards.push({ kind: "channel", label: APL.t("Last Channel"), title: String(last.name), image: safeUrl(last.image), logo: safeUrl(last.logo),
                                                     sub: String(last.now || ""), progress: last.progress > 0 ? Math.min(1, Number(last.progress)) : undefined, launch: pick(last.data, "channel") });
+                // (2.0) favorite channels on now, and whose lists these are, with an APL TV that says them (eco.js)
+                if (APL.eco) return APL.eco.cards(cards, shelf);
                 return cards;
             });
         });
@@ -455,13 +457,18 @@
             return a && a.image ? { image: a.image, images: [a.image, tall].filter(Boolean), titled: !!a.titled, logo: a.logo || "" } : { image: tall };
         });
     }
-    function safeUrl(u) { return /^https?:\/\/[^\s'"<>]+$/.test(String(u || "")) ? String(u) : ""; }
+    function safeUrl(u) {
+        // (2.0) or the small picture itself (docs/apl-tv-link.md)
+        if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]{16,20000}$/.test(String(u || ""))) return String(u);
+        return /^https?:\/\/[^\s'"<>]+$/.test(String(u || "")) ? String(u) : "";
+    }
     function pick(data, key) { var v = data && data[key]; return v && /^[A-Za-z0-9_.:|-]{1,80}$/.test(String(v)) ? { key: key, value: String(v) } : null; }
     /* Opens the app with one piece of app control data (APL TV: resume=<title>, channel=<channel>), plus the
        profile in use (sys.profiles.appData: APL TV opens on the same person) */
     function launchWith(app, launch) {
         var params = {}, extra = APL.sys.profiles && APL.sys.profiles.appData ? APL.sys.profiles.appData(app.id) : null;
         params[launch.key] = launch.value;              // first: an older Android launcher sends only the first one
+        Object.keys(launch.more || {}).forEach(function (k) { params[k] = launch.more[k]; });       // (2.0) eco.js open
         Object.keys(extra || {}).forEach(function (k) { params[k] = extra[k]; });
         // LG: the same data as launch parameters ({"resume": "…"}, {"channel": "…"}); Android: as Intent extras
         if ((sys.platform === "webos" || sys.platform === "android") && APL.platform && APL.platform.launch) {
@@ -547,6 +554,7 @@
     }
 
     function cardEl(c) {
+        if (c.live && APL.eco) return APL.eco.cardEl(c);      // (2.0) a favorite channel of APL TV, on now
         var card = el("div", "wdg__card wdg__card--" + c.kind);
         var pic = el("div", "wdg__pic");
         // While waiting for the picture, or if none comes: the channel's name, the icon for a video
@@ -785,6 +793,7 @@
                 onFocus: function (i, t) { slideTo(t); }
             });
         }
+        if (APL.eco && !nav._eco) { nav._eco = true; APL.eco.holdable(nav, function () { return row && row._cards; }); }      // (2.0) OK held on a channel
         nav.setTiles(tiles);
         nav.focus(0);
         APL.pushNav(nav);
@@ -832,6 +841,7 @@
     }
 
     APL.widgets = {
+        launch: launchWith,
         show: show, cardsFor: cardsFor, cardEl: cardEl, focusCards: focusCards, leaveCards: leaveCards, resume: resume,
         hasCards: function (id) { return !!readerOf(id); },
         isShowing: function () { return !!root && root.classList.contains("is-on"); }

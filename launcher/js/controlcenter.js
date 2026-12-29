@@ -342,7 +342,8 @@
 
     /* ---------- views ---------- */
     function mainItems() {
-        var list = samsungItems();
+        var list = samsungItems(), tv = APL.eco ? APL.eco.ccTile() : null;
+        if (tv) list.splice(5, 0, tv);              // (2.0) what plays in APL TV, a full row under Audio and Sleep Timer (eco.js)
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
         return APL.platform && APL.platform.ccItems ? APL.platform.ccItems(list) : list;
     }
@@ -502,6 +503,7 @@
         t.classList.toggle("is-on", !!on);
         if (it.tint) t.style.setProperty("--tint", it.tint);
         if (it.cls === "slider") { drawBacklight(t, null, null); return; }
+        if (it.draw) { it.draw(t, fill, plain); return; }
         if (it.cls === "round") { fill(t, APL.icon(it.icon, 44, 1.9)); return; }
         if (it.cls === "big") {
             fill(t, '<span class="cc__bigico">' + APL.icon(it.icon, 92, 1.7) + '</span><span class="cc__title">' + plain(it.title) + '</span>');
@@ -766,6 +768,14 @@
         refresh();
         root.classList.add("is-open");
         document.body.classList.add("has-cc");
+        // (2.0) the tile of what plays in APL TV comes or goes: the focus stays on the same button
+        if (APL.eco) APL.eco.ccOpen(function () {
+            if (!isOpen || view !== "main") return;
+            var on = nav.current() && nav.current()._item, tiles;
+            render();
+            tiles = nav.tiles;
+            for (var i = 0; on && i < tiles.length; i++) if (tiles[i]._item.title === on.title && tiles[i]._item.cls === on.cls) { nav.focus(i); break; }
+        });
         APL.pushNav(nav);
         isOpen = true;
         /* What is asked of the screen waits for the panel to have slid in: the first use of Tizen's Bluetooth alone
