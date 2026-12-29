@@ -2470,8 +2470,6 @@
     APL.addHotkey(function (code) {
         var K = APL.KEY;
         if (code === K.MEDIA_PLAY_PAUSE || code === K.RED || (APL.sys.PREVIEW && code === 67)) {
-            // (2.1) A question or an app's menu waits for its answer: the Control Center opened behind it
-            if ((APL.alert && APL.alert.isOpen()) || (APL.contextMenu && APL.contextMenu.isOpen())) return true;
             if (APL.controlCenter) APL.controlCenter.toggle();
             return true;
         }

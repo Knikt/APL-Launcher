@@ -790,7 +790,11 @@
         });
     }
 
+    /* (2.1) A question, an app's menu, a PIN or a price waits for its answer: the Control Center opened behind it,
+       by Play/Pause as by Android's Menu button or a held Home */
+    function waits() { return /(^| )has-fam( |$)/.test(document.body.className) || (!!APL.alert && APL.alert.isOpen()) || (!!APL.contextMenu && APL.contextMenu.isOpen()); }
     function open(at) {
+        if (!APL.ccOverlay && waits()) return;           // over the apps it has a page of its own
         /* Read again: on Android the platform layer (android.js) is loaded after this file, and the Samsung-only
            tiles (Adaptive Picture) showed there as Unavailable */
         P = APL.platform;
@@ -858,7 +862,7 @@
     APL.controlCenter = {
         open: open, close: close, isOpen: function () { return isOpen; },
         toggle: function () { if (isOpen) close(); else open(); },
-        openAirPlay: function () { open(); show("airplay"); },
-        openAudio: function () { open(); show("audio"); }
+        openAirPlay: function () { open(); if (isOpen) show("airplay"); },
+        openAudio: function () { open(); if (isOpen) show("audio"); }
     };
 })(window);
