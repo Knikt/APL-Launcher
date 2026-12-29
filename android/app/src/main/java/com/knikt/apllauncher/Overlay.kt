@@ -72,6 +72,7 @@ object Overlay : Bridge.Host {
             return false
         }
         shown = true
+        LiveCapsule.check()                            // (2.1) it gives its place
         web?.onResume()
         PhoneMusic.front(this, true)                   // its Now Playing tile
         web?.evaluateJavascript("window.__aplCcOpen&&__aplCcOpen()", null)
@@ -82,6 +83,7 @@ object Overlay : Bridge.Host {
     fun hide() {
         if (!shown) return
         shown = false
+        LiveCapsule.check()
         try { wm(owner!!).removeView(root) } catch (e: Exception) { Log.w(Web.TAG, "overlay hide: $e") }
         web?.evaluateJavascript("window.__aplCcClosed&&__aplCcClosed()", null)
         PhoneMusic.front(this, false)

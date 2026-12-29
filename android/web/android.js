@@ -1403,6 +1403,13 @@
         show: function (o) { return B.liveCard(JSON.stringify(o)); },
         allowed: function () { return !!fresh().overlayAllowed; }
     });
+    /* (2.1) Live Activities (activities.js) over the app in front: LiveCapsule.kt */
+    if (APL.activities && B.liveCapsule && !OVERLAY) APL.activities.attach({
+        show: function (l) { B.liveCapsule(JSON.stringify(l)); },
+        alert: function (a) { B.bubble(JSON.stringify(a)); },
+        allowed: function () { return !!fresh().overlayAllowed; },
+        ask: function () { B.openSettings("overlay"); }
+    });
     /* (2.0) APL TV's (alerts.js), the same way */
     if (APL.alerts && B.bubble && B.appAsk && !OVERLAY) APL.alerts.attach({
         over: function (a) { B.bubble(JSON.stringify(a)); },

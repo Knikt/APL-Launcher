@@ -87,6 +87,7 @@ object LiveCard : Bridge.Host {
         lp.gravity = Gravity.TOP or Gravity.START
         root = frame
         web = w
+        LiveCapsule.check()
         try { wm(c).addView(frame, lp) } catch (e: Exception) { Log.w(Web.TAG, "live card: ${e.javaClass.simpleName}"); root = null; drop(); return }
         w.requestFocus()
         rearm()
@@ -136,6 +137,7 @@ object LiveCard : Bridge.Host {
         drop()
         if (again) h.postDelayed({ if (!MainActivity.resumed) press(KeyEvent.KEYCODE_MEDIA_PLAY) }, 250)      // once the app has the remote back
         Island.flush()
+        LiveCapsule.check()
     }
     private fun drop() { web?.let { (it.parent as? FrameLayout)?.removeView(it); it.removeJavascriptInterface("APLAndroid"); it.destroy() }; web = null; ready = false }
 

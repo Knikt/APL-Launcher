@@ -35,6 +35,7 @@ object Island : Bridge.Host {
 
     override fun web() = web
     override fun isOverlay() = true
+    fun isShown() = shown
 
     /** Once, from MainActivity. */
     fun init(ctx: Context) {
@@ -110,6 +111,7 @@ object Island : Bridge.Host {
         try { wm(c).addView(web, lp) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e"); destroy(); return false }
         shown = true
         tall = card
+        LiveCapsule.check()                             // (2.1) it gives its place
         web?.onResume()
         if (!fresh) PhoneMusic.front(this, true)        // a new page asks for the song itself
         return true
@@ -119,6 +121,7 @@ object Island : Bridge.Host {
         h.removeCallbacks(removeNow)
         if (!shown) return
         shown = false
+        LiveCapsule.check()
         PhoneMusic.front(this, false)
         app?.let { try { wm(it).removeView(web) } catch (e: Exception) { Log.w(Web.TAG, "bubble: $e") } }
         web?.onPause()

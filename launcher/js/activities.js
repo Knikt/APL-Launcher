@@ -379,7 +379,7 @@
         var l = document.hidden && overApps() ? items.slice(0, 2).map(function (x) {
             if (x.kind === "match") return { kind: "match", h: { p: x.h.p, t: x.h.t, b: x.h.b }, a: { p: x.a.p, t: x.a.t, b: x.a.b }, mid: x.mid, live: x.live };
             return { kind: x.kind, icon: picture(x.icon, x.color), color: x.color, text: x.tick ? "" : words(x), end: x.tick ? x.end : 0 };
-        }) : [], key = JSON.stringify(l);
+        }) : [], key = JSON.stringify(l) + (l.length ? Math.floor(Date.now() / (5 * MIN)) : "");       // said again now and then: LiveCapsule.kt forgets a page that has gone
         if (key === said) return;
         said = key;
         over.show(l);
@@ -426,7 +426,7 @@
     function work() {
         clearTimeout(beat);
         follow();
-        if (!on()) { look(); return; }
+        if (!on() || (document.hidden && !overApps())) { look(); return; }              // this page shows again: visibilitychange
         beat = setTimeout(work, MIN);
         if (!awake()) { look(); return; }
         if (sys.pref("activityMatch") && S && S.any()) S.get().catch(function () {}).then(function () {
