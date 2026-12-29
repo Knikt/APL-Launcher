@@ -148,6 +148,7 @@ namespace APL
             try
             {
                 BuildBubble();
+                CapsuleOff();                                                  // (2.1) the Live Activities give their place
                 if (b.Live != null) { ShowLive(b.Live); return; }
                 if (b.Alert) { ShowCard(b); return; }
                 bubbleShown = b;
@@ -317,12 +318,13 @@ namespace APL
             };
             a.Play();
         }
-        private void NextBubble() { if (!IsOpen && bubbleQueue.Count > 0) ShowBubble(bubbleQueue.Dequeue()); }
+        private void NextBubble() { if (!IsOpen && bubbleQueue.Count > 0) ShowBubble(bubbleQueue.Dequeue()); else if (!IsOpen) CapsuleOn(); }
 
         /// <summary>The Control Center opens: the bubble goes at once.</summary>
         private void BubbleOff()
         {
             LiveOff();
+            CapsuleOff();
             if (!BubbleShown) return;
             bubbleTimer.Stop();
             bubbleTick.Stop();

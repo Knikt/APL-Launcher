@@ -137,6 +137,7 @@ namespace APL
             HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
                             a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms, Live = LiveRing(a) }));
             StartLive();                                        // (2.1) the doorbell live (LiveCard.cs)
+            StartActivities();                                  // (2.1) LiveCapsule.cs
             // (2.0) APL TV's reminders, matches and invitations over the other apps, given by the launcher beforehand
             TvAlerts.Init("/tmp/apl-tv-told", () => { string front = FullscreenApp(); return Autorun.ScreenOn() && front != Launcher && front != Apltv; },
                           a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Ms = 9000 }));
@@ -204,6 +205,8 @@ namespace APL
             if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
             string doorbell = Extra(e, "apl_doorbell");         // (2.1) LiveDoor.cs
             if (!string.IsNullOrEmpty(doorbell)) LiveDoor.Configure(doorbell);
+            string activities = Extra(e, "apl_activities");
+            if (!string.IsNullOrEmpty(activities)) Activities.Configure(activities);
             string tvAlerts = Extra(e, "apl_tv_alerts");
             if (!string.IsNullOrEmpty(tvAlerts)) TvAlerts.Configure(tvAlerts);
             string who = Extra(e, "apl_who");
@@ -277,6 +280,7 @@ namespace APL
             Game?.Front(front);
             HomeAlerts.Follow();
             panel.LiveFollow(front == Launcher);           // (2.1)
+            Activities.Follow(); panel.CapsuleRaise();
             TvAlerts.Follow();
             Kids?.Front(front);
             TellLauncher();
