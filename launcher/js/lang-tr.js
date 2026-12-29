@@ -925,7 +925,33 @@ window.APL_LANG_TR = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Açılışta APL TV'yi önceden yükle",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "TV tamamen açıldıktan yarım dakika sonra APL TV launcher'ın arkasında gizlice yüklenir, böylece ilk seferde hemen açılır. Ekranda hiçbir şey görünmez ve hiçbir şey çalmaz. APL TV'yi açık tut gerekir; belleği az olan bir TV'de olmaz.",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "TV tamamen açıldıktan yarım dakika sonra APL TV launcher'ın arkasında gizlice yüklenir, böylece ilk seferde hemen açılır. Ekranda hiçbir şey görünmez ve hiçbir şey çalmaz. APL TV'yi açık tut gerekir; belleği az olan bir TV'de olmaz."
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Ev bildirimleri",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "Kapı zili, çamaşır makinesi, açık kalan bir kapı: Home Assistant bunu ekranda gösterir, uygulamaların üstünde de.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "Home Assistant evde olanları birkaç saniyeliğine ekranın üstünde bildirir. Yalnızca burada seçtiklerini. Rahatsız Etme açıkken susar.",
+    "Doorbell": "Kapı zili",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "Kapı zili ya da kapıdaki bir sensör. Kamera varsa görüntüsü de çıkar.",
+    "Appliance Finished": "Cihaz bitti",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "Çamaşır makinesi, kurutucu, bulaşık makinesi, robot süpürge: bitince bir bildirim.",
+    "Left Open": "Açık kaldı",
+    "A door, a window or the garage that stays open too long.": "Çok uzun süre açık kalan bir kapı, pencere ya da garaj.",
+    "Texts From Automations": "Otomasyon metinleri",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Bir Home Assistant otomasyonu {event} olayıyla burada kendi sözlerini gösterebilir.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "Home Assistant bu olayı yalnızca yöneticilere verir: bir yönetici hesabının belirtecini kullan.",
+    "The alerts also show for a few seconds over the app in front.": "Bildirimler açık uygulamanın üstünde de birkaç saniye görünür.",
+    "Show an Example": "Örnek göster",
+    "What an alert looks like, without waiting for one.": "Beklemeden, bir bildirimin nasıl göründüğü.",
+    "Which Ones": "Hangileri",
+    "Camera": "Kamera",
+    "Its picture shows in the alert, as it was when someone rang.": "Görüntüsü, zil çaldığı andaki haliyle bildirimde çıkar.",
+    "After": "Şu süreden sonra",
+    "How long it may stay open before the alert.": "Bildirimden önce ne kadar açık kalabileceği.",
+    "Home Assistant has nothing of this kind.": "Home Assistant'ta bu türden bir şey yok.",
+    "Someone is at the door": "Kapıda biri var",
+    "It has finished": "Bitti",
+    "Open for {n} minutes": "{n} dakikadır açık",
+    "Open for more than an hour": "Bir saatten uzun süredir açık",
     /* 2.0: Phone Music */
     "Phone Music": "Telefondaki müzik",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "Telefonunda çalan (Spotify, Apple Music, YouTube Music, her uygulama) ekranın üstünde, düğmeleri Kontrol Merkezi'nde. APL Remote uygulamasıyla, yalnızca ev ağında.",
@@ -950,5 +976,7 @@ window.APL_LANG_TR = function () { return {
     "Previous Song": "Önceki şarkı",
     "Phone Volume": "Telefonun sesi",
     "Volume Up": "Sesi aç",
-    "Volume Down": "Sesi kıs"
+    "Volume Down": "Sesi kıs",
+    /* 2.0: Home Alerts */
+    "No Camera": "Kamera yok"
 }; };

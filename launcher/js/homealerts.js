@@ -202,7 +202,7 @@
         });
     }
     function kindRow(kind, label, desc, extra) {
-        return { type: "dynamic", label: label, desc: desc, get: function () { var n = chosen(kind).length; return n ? String(n) : t("None"); },
+        return { type: "dynamic", label: label, desc: desc, get: function () { var n = chosen(kind).length; return n ? String(n) : t("Off"); },
             load: function () {
                 return states().then(function (all) {
                     var l = candidates(kind, all), known = {}, rows = extra ? extra(all) : [];
@@ -221,7 +221,7 @@
         var cams = all.filter(function (s) { return RULES.CAMERA.test(String(s && s.entity_id)); }).slice(0, 40).map(function (s) { return [s.entity_id, nameOf(s)]; });
         var c = sys.pref("homeAlertsCamera");
         if (c && !cams.some(function (x) { return x[0] === c; })) cams.push([c, c]);
-        return cams.length ? [{ type: "choice", label: t("Camera"), key: "homeAlertsCamera", options: [["", t("None")]].concat(cams), desc: t("Its picture shows in the alert, as it was when someone rang.") }] : [];
+        return cams.length ? [{ type: "choice", label: t("Camera"), key: "homeAlertsCamera", options: [["", t("No Camera")]].concat(cams), desc: t("Its picture shows in the alert, as it was when someone rang.") }] : [];
     }
     function minutesRow() {
         return [{ type: "choice", label: t("After"), key: "homeAlertsMinutes", options: [2, 5, 10, 15, 30, 60].map(function (n) { return [n, n + " min"]; }), desc: t("How long it may stay open before the alert.") }];

@@ -932,7 +932,33 @@ window.APL_LANG_MS = function () { return {
     "Idle": "Tidak aktif",
     "All Off": "Semua Dimatikan",
     "{n} Playing": "{n} Dimainkan",
-    "None Playing": "Tiada Dimainkan",
+    "None Playing": "Tiada Dimainkan"
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Makluman Rumah",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "Loceng pintu, mesin basuh, pintu yang terbuka: Home Assistant menunjukkannya pada skrin, juga di atas aplikasi.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "Home Assistant memberitahu anda apa yang berlaku di rumah, di bahagian atas skrin, selama beberapa saat. Hanya yang anda pilih di sini. Jangan Ganggu menyenyapkannya.",
+    "Doorbell": "Loceng Pintu",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "Loceng pintu, atau penderia di pintu. Dengan kamera, gambarnya turut ditunjukkan.",
+    "Appliance Finished": "Peralatan Selesai",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "Mesin basuh, pengering, mesin basuh pinggan, robot vakum: makluman apabila ia selesai.",
+    "Left Open": "Dibiarkan Terbuka",
+    "A door, a window or the garage that stays open too long.": "Pintu, tingkap atau garaj yang terbuka terlalu lama.",
+    "Texts From Automations": "Teks Daripada Automasi",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Automasi Home Assistant boleh menunjukkan kata-katanya sendiri di sini, dengan peristiwa {event}.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "Home Assistant memberikan peristiwa ini kepada pentadbir sahaja: gunakan token akaun pentadbir.",
+    "The alerts also show for a few seconds over the app in front.": "Makluman juga ditunjukkan selama beberapa saat di atas aplikasi yang dibuka.",
+    "Show an Example": "Tunjuk Contoh",
+    "What an alert looks like, without waiting for one.": "Rupa sesuatu makluman, tanpa menunggunya.",
+    "Which Ones": "Yang Mana",
+    "Camera": "Kamera",
+    "Its picture shows in the alert, as it was when someone rang.": "Gambarnya ditunjukkan dalam makluman, seperti semasa loceng ditekan.",
+    "After": "Selepas",
+    "How long it may stay open before the alert.": "Berapa lama ia boleh terbuka sebelum makluman.",
+    "Home Assistant has nothing of this kind.": "Home Assistant tiada apa-apa jenis ini.",
+    "Someone is at the door": "Ada orang di pintu",
+    "It has finished": "Sudah selesai",
+    "Open for {n} minutes": "Terbuka selama {n} minit",
+    "Open for more than an hour": "Terbuka lebih daripada sejam",
     /* 2.0: Phone Music */
     "Phone Music": "Muzik Telefon",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "Apa yang dimainkan pada telefon anda (Spotify, Apple Music, YouTube Music, mana-mana aplikasi) di bahagian atas skrin, dan butangnya dalam Pusat Kawalan. Dengan aplikasi APL Remote, melalui rangkaian rumah anda sahaja.",
@@ -957,5 +983,7 @@ window.APL_LANG_MS = function () { return {
     "Previous Song": "Lagu Sebelumnya",
     "Phone Volume": "Kelantangan Telefon",
     "Volume Up": "Kuatkan",
-    "Volume Down": "Perlahankan"
+    "Volume Down": "Perlahankan",
+    /* 2.0: Home Alerts */
+    "No Camera": "Tanpa Kamera"
 }; };

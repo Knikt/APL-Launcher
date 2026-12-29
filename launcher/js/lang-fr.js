@@ -941,7 +941,33 @@ window.APL_LANG_FR = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Précharger APL TV à l'allumage",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Après un allumage complet de la TV, APL TV se charge en cachette derrière le launcher une demi-minute plus tard : il s'ouvre tout de suite la première fois. Rien ne s'affiche et rien ne joue. Demande Garder APL TV ouvert ; pas sur une TV qui manque de mémoire.",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Après un allumage complet de la TV, APL TV se charge en cachette derrière le launcher une demi-minute plus tard : il s'ouvre tout de suite la première fois. Rien ne s'affiche et rien ne joue. Demande Garder APL TV ouvert ; pas sur une TV qui manque de mémoire."
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Alertes de la maison",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "La sonnette, la machine à laver, une porte restée ouverte : Home Assistant l'affiche à l'écran, sur les applis aussi.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "Home Assistant te dit ce qui se passe à la maison, en haut de l'écran, pendant quelques secondes. Seulement ce que tu choisis ici. Ne pas déranger le fait taire.",
+    "Doorbell": "Sonnette",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "La sonnette, ou un capteur à la porte. Avec une caméra, son image s'affiche aussi.",
+    "Appliance Finished": "Appareil terminé",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "La machine à laver, le sèche-linge, le lave-vaisselle, l'aspirateur robot : une alerte quand c'est fini.",
+    "Left Open": "Resté ouvert",
+    "A door, a window or the garage that stays open too long.": "Une porte, une fenêtre ou le garage qui reste ouvert trop longtemps.",
+    "Texts From Automations": "Textes des automatisations",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Une automatisation de Home Assistant peut afficher ses propres mots ici, avec l'événement {event}.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "Home Assistant ne donne cet événement qu'aux administrateurs : utilise le jeton d'un compte administrateur.",
+    "The alerts also show for a few seconds over the app in front.": "Les alertes s'affichent aussi quelques secondes sur l'appli ouverte.",
+    "Show an Example": "Montrer un exemple",
+    "What an alert looks like, without waiting for one.": "À quoi ressemble une alerte, sans en attendre une.",
+    "Which Ones": "Lesquels",
+    "Camera": "Caméra",
+    "Its picture shows in the alert, as it was when someone rang.": "Son image s'affiche dans l'alerte, comme au moment où on a sonné.",
+    "After": "Au bout de",
+    "How long it may stay open before the alert.": "Combien de temps ça peut rester ouvert avant l'alerte.",
+    "Home Assistant has nothing of this kind.": "Home Assistant n'a rien de ce genre.",
+    "Someone is at the door": "Quelqu'un est à la porte",
+    "It has finished": "C'est fini",
+    "Open for {n} minutes": "Ouvert depuis {n} minutes",
+    "Open for more than an hour": "Ouvert depuis plus d'une heure",
     /* 2.0: Phone Music */
     "Phone Music": "Musique du téléphone",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "Ce qui joue sur ton téléphone (Spotify, Apple Music, YouTube Music, n'importe quelle appli) en haut de l'écran, et ses boutons dans le Centre de contrôle. Avec l'appli APL Remote, par ton réseau à la maison seulement.",
@@ -966,5 +992,7 @@ window.APL_LANG_FR = function () { return {
     "Previous Song": "Morceau précédent",
     "Phone Volume": "Volume du téléphone",
     "Volume Up": "Monter le volume",
-    "Volume Down": "Baisser le volume"
+    "Volume Down": "Baisser le volume",
+    /* 2.0: Home Alerts */
+    "No Camera": "Sans caméra"
 }; };

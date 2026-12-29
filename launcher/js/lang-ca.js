@@ -931,7 +931,33 @@ window.APL_LANG_CA = function () { return {
     "Vetro Port": "Port de Vetro",
     "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automàtic troba Vetro pel seu compte. Si Connexió amb Vetro indica que no s'hi pot connectar i Vetro fa servir un altre port (que es mostra a la seva aplicació), tria'l aquí.",
     "Prestart APL TV at Power-On": "Preinicia APL TV en engegar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria.",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria."
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Avisos de casa",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "El timbre, la rentadora, una porta oberta: Home Assistant ho mostra a la pantalla, també sobre les aplicacions.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "Home Assistant et diu què passa a casa, a la part superior de la pantalla, durant uns segons. Només el que triïs aquí. El mode No molestis ho silencia.",
+    "Doorbell": "Timbre",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "El timbre, o un sensor a la porta. Amb una càmera, també se'n veu la imatge.",
+    "Appliance Finished": "Aparell acabat",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "La rentadora, l'assecadora, el rentaplats, el robot aspirador: un avís quan acaba.",
+    "Left Open": "S'ha quedat obert",
+    "A door, a window or the garage that stays open too long.": "Una porta, una finestra o el garatge que es queda obert massa estona.",
+    "Texts From Automations": "Textos d'automatitzacions",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Una automatització de Home Assistant pot mostrar aquí les seves paraules, amb l'esdeveniment {event}.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "Home Assistant només dona aquest esdeveniment als administradors: fes servir el token d'un compte d'administrador.",
+    "The alerts also show for a few seconds over the app in front.": "Els avisos també es mostren uns segons sobre l'aplicació oberta.",
+    "Show an Example": "Mostra un exemple",
+    "What an alert looks like, without waiting for one.": "Com és un avís, sense esperar-ne cap.",
+    "Which Ones": "Quins",
+    "Camera": "Càmera",
+    "Its picture shows in the alert, as it was when someone rang.": "La seva imatge es veu a l'avís, tal com era quan han trucat.",
+    "After": "Després de",
+    "How long it may stay open before the alert.": "Quanta estona pot quedar obert abans de l'avís.",
+    "Home Assistant has nothing of this kind.": "Home Assistant no té res d'aquest tipus.",
+    "Someone is at the door": "Hi ha algú a la porta",
+    "It has finished": "Ha acabat",
+    "Open for {n} minutes": "Obert des de fa {n} minuts",
+    "Open for more than an hour": "Obert des de fa més d'una hora",
     /* 2.0: Phone Music */
     "Phone Music": "Música del telèfon",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "El que sona al teu telèfon (Spotify, Apple Music, YouTube Music, qualsevol aplicació) a la part superior de la pantalla, i els seus botons al centre de control. Amb l'aplicació APL Remote, només per la xarxa de casa teva.",
@@ -956,5 +982,7 @@ window.APL_LANG_CA = function () { return {
     "Previous Song": "Cançó anterior",
     "Phone Volume": "Volum del telèfon",
     "Volume Up": "Apuja el volum",
-    "Volume Down": "Abaixa el volum"
+    "Volume Down": "Abaixa el volum",
+    /* 2.0: Home Alerts */
+    "No Camera": "Sense càmera"
 }; };

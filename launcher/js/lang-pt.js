@@ -947,7 +947,33 @@ window.APL_LANG_PT = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Pré-carregar o APL TV ao ligar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória.",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória."
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Avisos da casa",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "A campainha, a máquina de lavar, uma porta aberta: o Home Assistant mostra na tela, também sobre os apps.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "O Home Assistant avisa o que acontece em casa, no alto da tela, por alguns segundos. Só o que você escolher aqui. O Não Perturbe silencia os avisos.",
+    "Doorbell": "Campainha",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "A campainha, ou um sensor na porta. Com uma câmera, a imagem dela também aparece.",
+    "Appliance Finished": "Aparelho terminou",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "A máquina de lavar, a secadora, a lava-louças, o robô aspirador: um aviso quando termina.",
+    "Left Open": "Ficou aberto",
+    "A door, a window or the garage that stays open too long.": "Uma porta, uma janela ou a garagem que fica aberta por muito tempo.",
+    "Texts From Automations": "Textos de automações",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Uma automação do Home Assistant pode mostrar as próprias palavras aqui, com o evento {event}.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "O Home Assistant só dá esse evento a administradores: use o token de uma conta de administrador.",
+    "The alerts also show for a few seconds over the app in front.": "Os avisos também aparecem por alguns segundos sobre o app aberto.",
+    "Show an Example": "Mostrar um exemplo",
+    "What an alert looks like, without waiting for one.": "Como é um aviso, sem esperar por um.",
+    "Which Ones": "Quais",
+    "Camera": "Câmera",
+    "Its picture shows in the alert, as it was when someone rang.": "A imagem dela aparece no aviso, como estava quando tocaram.",
+    "After": "Depois de",
+    "How long it may stay open before the alert.": "Quanto tempo pode ficar aberto antes do aviso.",
+    "Home Assistant has nothing of this kind.": "O Home Assistant não tem nada desse tipo.",
+    "Someone is at the door": "Tem alguém na porta",
+    "It has finished": "Terminou",
+    "Open for {n} minutes": "Aberto há {n} minutos",
+    "Open for more than an hour": "Aberto há mais de uma hora",
     /* 2.0: Phone Music */
     "Phone Music": "Música do celular",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "O que toca no seu celular (Spotify, Apple Music, YouTube Music, qualquer app) no alto da tela, e os botões na Central de Controle. Com o app APL Remote, só pela rede da sua casa.",
@@ -972,5 +998,7 @@ window.APL_LANG_PT = function () { return {
     "Previous Song": "Música anterior",
     "Phone Volume": "Volume do celular",
     "Volume Up": "Aumentar o volume",
-    "Volume Down": "Diminuir o volume"
+    "Volume Down": "Diminuir o volume",
+    /* 2.0: Home Alerts */
+    "No Camera": "Sem câmera"
 }; };

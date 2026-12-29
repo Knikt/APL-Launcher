@@ -944,7 +944,33 @@ window.APL_LANG_DE = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "APL TV beim Einschalten vorladen",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher.",
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Nach einem vollständigen Einschalten des Fernsehers lädt APL TV eine halbe Minute später unsichtbar hinter dem Launcher, damit es beim ersten Mal sofort öffnet. Nichts erscheint und nichts spielt. Braucht APL TV offen lassen; nicht auf einem Fernseher mit zu wenig Speicher."
+    /* 2.0: Home Alerts */
+    "Home Alerts": "Hausmeldungen",
+    "The doorbell, the washing machine, a door left open: Home Assistant shows it on the screen, over the apps too.": "Die Klingel, die Waschmaschine, eine offene Tür: Home Assistant zeigt es auf dem Bildschirm, auch über den Apps.",
+    "Home Assistant tells you what happens at home, at the top of the screen, for a few seconds. Only what you choose here. Do Not Disturb keeps it quiet.": "Home Assistant sagt dir oben auf dem Bildschirm ein paar Sekunden lang, was zu Hause passiert. Nur, was du hier auswählst. Mit „Nicht stören“ bleibt es still.",
+    "Doorbell": "Türklingel",
+    "The doorbell, or a sensor at the door. With a camera, its picture shows too.": "Die Klingel oder ein Sensor an der Tür. Mit einer Kamera ist auch ihr Bild zu sehen.",
+    "Appliance Finished": "Gerät fertig",
+    "The washing machine, the dryer, the dishwasher, the robot vacuum: an alert when it has finished.": "Die Waschmaschine, der Trockner, der Geschirrspüler, der Saugroboter: eine Meldung, wenn sie fertig sind.",
+    "Left Open": "Offen gelassen",
+    "A door, a window or the garage that stays open too long.": "Eine Tür, ein Fenster oder die Garage, die zu lange offen bleibt.",
+    "Texts From Automations": "Texte von Automationen",
+    "A Home Assistant automation can show its own words here, with the event {event}.": "Eine Automation in Home Assistant kann hier eigene Worte zeigen, mit dem Ereignis {event}.",
+    "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "Home Assistant gibt dieses Ereignis nur Administratoren: Nimm den Token eines Administratorkontos.",
+    "The alerts also show for a few seconds over the app in front.": "Die Meldungen erscheinen auch ein paar Sekunden über der geöffneten App.",
+    "Show an Example": "Beispiel zeigen",
+    "What an alert looks like, without waiting for one.": "Wie eine Meldung aussieht, ohne auf eine zu warten.",
+    "Which Ones": "Welche",
+    "Camera": "Kamera",
+    "Its picture shows in the alert, as it was when someone rang.": "Ihr Bild ist in der Meldung zu sehen, so wie beim Klingeln.",
+    "After": "Nach",
+    "How long it may stay open before the alert.": "Wie lange es offen bleiben darf, bevor die Meldung kommt.",
+    "Home Assistant has nothing of this kind.": "Home Assistant hat nichts dieser Art.",
+    "Someone is at the door": "Jemand ist an der Tür",
+    "It has finished": "Fertig",
+    "Open for {n} minutes": "Seit {n} Minuten offen",
+    "Open for more than an hour": "Seit über einer Stunde offen",
     /* 2.0: Phone Music */
     "Phone Music": "Musik vom Handy",
     "What plays on your phone (Spotify, Apple Music, YouTube Music, any app) at the top of the screen, and its buttons in the Control Center. With the APL Remote app, over your home network only.": "Was auf deinem Handy läuft (Spotify, Apple Music, YouTube Music, jede App) oben auf dem Bildschirm, und seine Tasten im Kontrollzentrum. Mit der App APL Remote, nur über dein Heimnetz.",
@@ -969,5 +995,7 @@ window.APL_LANG_DE = function () { return {
     "Previous Song": "Voriger Titel",
     "Phone Volume": "Handy-Lautstärke",
     "Volume Up": "Lauter",
-    "Volume Down": "Leiser"
+    "Volume Down": "Leiser",
+    /* 2.0: Home Alerts */
+    "No Camera": "Keine Kamera"
 }; };
