@@ -30,7 +30,6 @@ class MainActivity : Activity(), Bridge.Host {
         const val EXTRA_ACTION = "apl_action"
         const val EXTRA_HOME = "apl_home"          // Home pressed (APL Launcher Home Button), where Android keeps its own launcher on it
         const val REQUEST_HOME = 7
-        const val APLTV = "com.knikt.apltv"        // At Power-On (startAppAtPowerOn)
         const val REQUEST_LISTINGS = 8         // READ_TV_LISTINGS: the apps' Watch Next row (WatchNext.kt)
         @Volatile var current: MainActivity? = null
         @Volatile var resumed = false

@@ -11,6 +11,9 @@
    "dark" type: a clock on a black background.
    "photos" and "sky" (2.0): My Photos (photosaver.js) and Living Sky
    (skysaver.js), scenes that draw on a stage of their own.
+   "standby" and "museum" (2.1, Supporter): StandBy Clocks (standby.js) and
+   Museum (museumsaver.js), scenes too. "shuffle" (2.1): one of them each
+   time (saverchoice.js, which also says what plays when Supporter is over).
    On request, the clock moves from corner to corner (OLED screens).
    Any key exits the screen saver without triggering an action.
    ============================================================ */
@@ -18,7 +21,7 @@
     "use strict";
 
     var APL = global.APL, sys = APL.sys;
-    var root, layers, vids, labelEl, timeEl, stage, scene = null, going = null;
+    var root, layers, vids, labelEl, timeEl, stage, scene = null;
     /* Idle time on the page's own clock, not the date: the screen starts at 1970 and only gets the
        time once online, and that jump looked like 56 years without a key (the screen saver at boot). */
     function now() { return global.performance && performance.now ? performance.now() : Date.now(); }
@@ -233,9 +236,19 @@
     }
 
     /* ---------- start / stop ---------- */
+    /* A scene stops once the screen saver has faded out, or at once when another one starts before that */
+    var leaving = null;
+    function left() {
+        if (!leaving) return;
+        var gone = leaving;
+        leaving = null;
+        clearTimeout(gone.timer);
+        gone.scene.stop();
+    }
     function start() {
         if (active) return;
         if (!root) buildDom();
+        left();
         /* The connect form leaves the focus in a text field, and the launcher
            ignores keys while one is focused: the saver could not be closed. */
         var ae = document.activeElement;
@@ -244,24 +257,27 @@
         root.classList.toggle("no-motion", !!sys.pref("reduceMotion"));
         root.classList.add("is-active");
         clock();
-        var style = sys.pref("screensaverStyle");
-        if (APL.wallFeeds) {
-            // (2.1) the Family Album without Supporter, or without its server: My Photos, else Aerial
-            if (style === "album" && !(APL.saverScenes.album && APL.saverScenes.album.ready())) style = APL.photos && APL.photos.list().length ? "photos" : "aerial";
-            APL.wallFeeds.look();                               // a video behind the Home Screen gives the decoder back now
-        }
+        var style = APL.saverChoice ? APL.saverChoice.next() : sys.pref("screensaverStyle");
+        var wants = APL.saverScenes && APL.saverScenes[style];
+        if (!wants || !wants.start || !wants.ready()) wants = null;
+        root.classList.toggle("is-bare", !!(wants && wants.bare));                   // (2.1) it has a clock or a label of its own
+        if (APL.wallFeeds) APL.wallFeeds.look();                    // (2.1) a video behind the Home Screen gives the decoder back now
         root.classList.toggle("is-dark", style === "dark");
         root.classList.toggle("is-clock", style === "clock");
         root.classList.toggle("is-today", style === "today");
-        startMoving();
+        if (!wants || !wants.bare) startMoving();
         if (style === "dark") return;
         if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today View, as StandBy
         /* 2.0: a scene with something to show; none (every photo was deleted), or it fails: the artwork */
-        var wants = APL.saverScenes && APL.saverScenes[style];
-        if (wants && wants.start && wants.ready()) {
-            if (going) { going.stop(); going = null; }          // started again before the last one was put away: it would go on under this one
+        if (wants) {
             scene = wants;
-            scene.start(stage, function () { scene = null; if (active) startArt(); }, showLabel);
+            scene.start(stage, function () {
+                if (scene !== wants) return;
+                scene = null;
+                if (!active) return;
+                if (wants.bare) { root.classList.remove("is-bare"); startMoving(); }
+                startArt();
+            }, showLabel);
             return;
         }
         if (style === "aerial" && !sys.PREVIEW_NO_VIDEO) {
@@ -280,7 +296,7 @@
         stopMoving();
         stopVideos();
         if (APL.today) APL.today.ambientStop();
-        if (scene) { var gone = going = scene; scene = null; setTimeout(function () { if (going === gone) { going = null; gone.stop(); } }, 1300); }      // once the screen saver has faded out
+        if (scene) { leaving = { scene: scene, timer: setTimeout(left, 1300) }; scene = null; }
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");
         lastInput = now();

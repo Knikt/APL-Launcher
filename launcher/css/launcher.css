@@ -751,7 +751,7 @@ html, body {
 }
 .cc__t--row .cc__ico { width: 58px; height: 58px; }
 .cc__t--slider .cc__ico { background: none; width: 40px; }
-.cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
+.cc__t.is-on .cc__ico { background: var(--tint, var(--accent, #0a84ff)); color: #fff; }
 .cc__bigico { display: flex; }
 .cc__txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .cc__title { font-size: 25px; font-weight: 600; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -769,13 +769,13 @@ html, body {
 .cc__t--round.is-focused { transform: scale(1.1); }
 .cc__t.is-focused .cc__sub { color: #6e6e73; }
 .cc__t.is-focused .cc__ico { background: rgba(0,0,0,0.07); }
-.cc__t.is-focused.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
-.cc__t--round.is-on { background: var(--tint, #0a84ff); color: #fff; }
-.cc__t--round.is-focused.is-on { background: #f5f5f7; color: var(--tint, #0a84ff); }
+.cc__t.is-focused.is-on .cc__ico { background: var(--tint, var(--accent, #0a84ff)); color: #fff; }
+.cc__t--round.is-on { background: var(--tint, var(--accent, #0a84ff)); color: #fff; }
+.cc__t--round.is-focused.is-on { background: #f5f5f7; color: var(--tint, var(--accent, #0a84ff)); }
 .cc__t--slider.is-focused .cc__ico { background: none; }
 .cc__t.is-focused .cc__bar { background: rgba(0,0,0,0.12); }
 .cc__t.is-focused .cc__bar i { background: #1d1d1f; }
-.cc__t.is-focused .cc__check { color: #0a84ff; }
+.cc__t.is-focused .cc__check { color: var(--accent, #0a84ff); }
 
 /* ===================== SCREEN SAVER (Aerial) ===================== */
 .saver {
@@ -1272,8 +1272,8 @@ html, body {
 .theme-light .cc__t.is-focused, .theme-light.perf .cc__t.is-focused { background: #fff; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.26); }
 .theme-light .cc__sub { color: #6e6e73; }
 .theme-light .cc__ico { background: rgba(0, 0, 0, 0.07); }
-.theme-light .cc__t.is-on .cc__ico { background: var(--tint, #0a84ff); color: #fff; }
-.theme-light .cc__check { color: #0a84ff; }
+.theme-light .cc__t.is-on .cc__ico { background: var(--tint, var(--accent, #0a84ff)); color: #fff; }
+.theme-light .cc__check { color: var(--accent, #0a84ff); }
 .theme-light .cc__bar { background: rgba(0, 0, 0, 0.13); }
 .theme-light .cc__bar i { background: #1c1c1e; }
 .theme-light .cc__time, .theme-light .cc__sheethead, .theme-light .cc__caption { color: #1d1d1f; }
@@ -1459,11 +1459,11 @@ html, body {
 /* A round button that is on keeps its color (Game Mode green…), with visual effects off too: the glass
    rules above have the same weight and came later */
 .cc__t--round.is-on, .perf .cc__t--round.is-on, .theme-light .cc__t--round.is-on, .theme-light.perf .cc__t--round.is-on {
-    background: var(--tint, #0a84ff); color: #fff;
+    background: var(--tint, var(--accent, #0a84ff)); color: #fff;
 }
 .cc__t--round.is-focused.is-on, .perf .cc__t--round.is-focused.is-on,
 .theme-light .cc__t--round.is-focused.is-on, .theme-light.perf .cc__t--round.is-focused.is-on {
-    background: #f5f5f7; color: var(--tint, #0a84ff);
+    background: #f5f5f7; color: var(--tint, var(--accent, #0a84ff));
 }
 
 /* ===================== LG, 4K: NOTHING PAINTED ON A MOVE =====================

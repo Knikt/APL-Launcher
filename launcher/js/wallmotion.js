@@ -211,7 +211,7 @@
         url: function () { wantStill(); return still.url; },
         ask: function (then) { need(function () { if (conf) then(); else offer(then); }); },
         // Another video behind the Home Screen, free; a screen that shouldn't play any keeps to a picture
-        instead: function () { return calm() ? "pic:dusk" : "aerial"; }
+        instead: function () { return calm() ? "pic:dusk" : global.APL_STORE ? "sky" : "aerial"; }
     });
 
     /* ---------- choosing it ---------- */

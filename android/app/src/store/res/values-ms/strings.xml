@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Butang Utama APL Launcher</string>
+    <string name="home_service_summary">Utama membuka APL Launcher</string>
+    <string name="home_service_description">Menjadikan butang Utama pada alat kawalan membuka APL Launcher, dan Pusat Kawalannya apabila ditahan. Tidur dan Pemasa Tidur juga menggunakannya untuk mematikan peranti. Ia hanya melihat butang Utama dan membiarkan butang lain. Ia tidak membaca apa yang ada pada skrin, tidak menyimpan dan tidak menghantar apa-apa.</string>
+</resources>

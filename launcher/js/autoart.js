@@ -92,6 +92,7 @@
         return first.length >= 4 && got.indexOf(first) === 0 ? 40 : 0;
     }
     function appStore(name) {
+        if (global.APL_STORE) return Promise.resolve(null);          // (2.1) a store's package: nothing asked of Apple
         var url = "https://itunes.apple.com/search?entity=software&country=fr&limit=10&term=" + encodeURIComponent(name);
         return getJson(url).catch(function () { return jsonp(url); }).then(function (j) {
             var want = norm(name), best = null, top = 0;

@@ -121,10 +121,12 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 
 ## Wallpaper, Up Next and Today View
 
-- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, or a gradient. *Change the Wallpaper* makes it change by itself.
+- **Wallpaper** (*Settings › Appearance › Top Shelf*): your photos, **Living Sky** (the sky outside, at its time and in its weather; choose your city in *Appearance › Weather*), Aerial videos, the launcher's own pictures, a gradient, or a painting of the **Museum** (Supporter). *Change the Wallpaper* makes it change by itself.
 - **My Photos** (*Settings › Appearance*): scan a code with your phone and choose your pictures, 60 at most. They stay on this screen.
 - **Up Next** (*Settings › Appearance › Top Shelf*): everything in progress in one row, on the first app of the dock. ▲ goes into it. *Jellyfin or Emby* adds what you were watching on your own server.
 - **Today View** (*Settings › Home Screen*): ◀ from the first app brings your widgets. OK opens one, OK held moves or removes it, *Edit* adds others. A calendar needs its private iCal address (.ics), pasted from your phone.
+- **My Subscriptions** (*Settings › Apps*, free): what you pay for each month, and when each service was last opened on this screen. Type a price on the number pad, choose *Every Month* or *Every Year*, and the total is added up, with what could be saved at the top. Counting starts the day of the update and covers 60 days, for the whole TV; it stays on the TV, and *Forget What Was Counted* removes it in one press. It can't see what is watched on a phone, a computer or another TV. An app opened by voice or with a button of the remote is counted on Samsung with APL Overlay, and on Android when usage access was given. Once a month at most, for one day, Today View can show a subscription that hasn't been opened here for 30 days; *Monthly Card in Today View* turns that off, and a *My Subscriptions* widget can stay there all the time.
+- **Tonight** (*Settings › Home Screen*, Supporter): it asks how long you have (30 minutes to all evening, or until an hour you set with ◀ ▶) and proposes three titles that fit, with the hour each one ends. What you are watching comes first, counted by the time left; then the films of your Jellyfin or Emby server, then films and series of the streaming apps on this screen. A title without a known length is not proposed, nor one already seen on your server, nor the same one twice in a week. *Three Others* looks further; OK held, *Not for Me* puts a title away for this profile. A kids profile only gets titles for its age, that fit in its screen time. OK opens the title when the app allows it, otherwise the app, and the page says which. *Tile on the Home Screen* adds a tile; Search also finds it by its name. Who streams what comes from TMDB and JustWatch: it is asked by country, language and service, never with anything about you.
 
 ## Family Album, My Video, My Films and Series (Supporter)
 
@@ -138,13 +140,34 @@ Three more wallpapers, next to the free ones (*Settings › Appearance › Top S
 - **My Video** (*Settings › Appearance*): a video of your own behind the Home Screen, muted and in a loop. Send the `https` address of an MP4 file from your phone, or on a Samsung screen with Vetro choose it on a USB stick: it is copied, then the stick can go. 1080p and 150 MB at most. It stops whenever an app, a trailer or the screen saver needs the screen, and in the screen's Eco mode or with *Reduce Animations* its first picture stays instead.
 - **My Films and Series**: the wide pictures of your Jellyfin or Emby library, of your favorites there, or of what is in Up Next, each with its title. *Settings › Appearance › Top Shelf › My Films and Series* chooses which. A kids profile only sees what is rated for its age.
 
+## Styles (Supporter)
+
+*Settings › Appearance › Styles* changes the whole look in one choice: icons, color of the glass, wallpaper, screen saver and accent color. The Home Screen changes behind the row as you move along it. **OK** keeps the style, **Back** puts back what was there. Everybody can look at them; keeping one comes with Supporter.
+
+- **Icons**: the apps' own artwork, **Dark**, **Clear** (the logo in white on glass) or **Tinted** (one color, or one taken from the wallpaper). The launcher draws them on the screen, once for each app.
+- **My Style**: choose each part yourself. Three are kept. Hold **OK** on one of yours to edit, rename or delete it.
+- **Icon Pack**: your own pictures for many apps at once. Scan the code, then choose several PNG or JPEG files, or a zip of them. Each one goes to the app its file is named after (`netflix.png`, `Prime Video.png`, or an app's id). You see the list before anything changes, and *Remove Icon Pack* takes them all away. On an iPhone, choose the pictures from Files: Photos doesn't keep their names.
+
+An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
+
 ## Remote buttons
 
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
 
 - **Samsung:** needs Vetro, and APL Launcher Setup run once with 2.0.
-- **Android TV:** needs APL Launcher Home Button.
+- **Android TV:** needs APL Launcher Home Button. The app from Google Play has the Home button only (see below).
 - **LG:** the Guide button only, on a rooted TV. webOS keeps the others.
+
+## APL Launcher from Google Play
+
+For Android TV and Google TV. It is an app of its own, next to the one from GitHub.
+
+- **Home button:** at the first start it asks to become your Home Screen. If your device keeps the Home button for its own home screen, a page explains the Home Button service and waits for your answer. Agree, then turn on *APL Launcher Home button* in Android's Accessibility settings. *Settings › Android TV* (*Google TV* on a Google TV) *› Home Button Service* turns it off.
+- **Control Center over apps:** *Settings › Android TV › Over Apps*, then allow APL Launcher in Android's list. Then hold Home in any app.
+- **Sleep and the Sleep Timer** need the Home Button service.
+- **Updates** come from Google Play.
+
+The screen saver is Living Sky instead of the Aerial videos. [What else differs](android.md#the-google-play-package).
 
 ## Home Alerts
 
@@ -163,6 +186,14 @@ USB-C has no direct key on Samsung screens, so it opens Samsung's source list as
 ## Screen saver
 
 After the delay set in *Settings › Screen Saver*, Apple's aerial videos play by default (*Type* also has My Photos, the Family Album with Supporter, Living Sky, and your Today View widgets on black): daytime videos in the day, night videos at night, with the place name. Any key stops it. Without a network, it shows the app artwork instead.
+
+*Type* also has:
+
+- **Shuffle**: a different one each time, among those you tick in *Shuffle Between*.
+- **StandBy Clocks** (Supporter): the iPhone's StandBy on the whole screen, with five faces (Digital, Analog, Solar, Floating Numbers, Clock and Widgets) and nine colors, or the color of your wallpaper. The clock moves a little all the time and changes place every few minutes, so that nothing stays lit on the same spot.
+- **Museum** (Supporter): a painting at a time, with its title, its artist and its year. Choose the gallery (Masterpieces, Impressionists, Landscapes, Portraits, Japanese Prints or Everything) and how often it changes. The last paintings seen stay on this screen, for when there is no network. The pictures come from the [Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access) collection and are in the public domain (CC0). The museum doesn't sponsor or endorse APL Launcher.
+
+**Night Look** turns the clocks dim and red and makes the paintings darker, from sunset to sunrise or from an hour you choose. If Supporter ends, Aerial plays instead and your choice is kept.
 
 ## Preview on a PC or phone
 

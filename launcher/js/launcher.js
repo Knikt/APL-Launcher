@@ -712,7 +712,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam|tonight)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -819,7 +819,8 @@
             ctx.drawImage(img, 0, 0, 8, 8);
             var d = ctx.getImageData(0, 0, 1, 1).data;
             if (d[3] > 200) {
-                card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+                if (card.classList.contains("tile__card--look")) card.__own = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";      // (2.1) it wears an icon look (iconlook.js)
+                else card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
                 app.edge = "#" + [d[0], d[1], d[2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
                 // The background shown for this app takes its icon's real colour.
                 /* Never over a poster: the layer carrying the film from the catalogue
@@ -839,7 +840,7 @@
         var card = document.createElement("div");
         card.className = "tile__card";
 
-        var chosen = APL.appStyle.icon(app);
+        var chosen = APL.appStyle.icon(app) || (APL.iconPack && APL.iconPack.icon(app));         // (2.1) or the one of an icon pack
         if (chosen) {
             // Change Icon (hold OK, appstyle.js): the picture chosen for this app
             card.style.background = "#111 center / cover no-repeat url('" + chosen + "')";
@@ -875,6 +876,7 @@
         label.className = "tile__label";
         label.textContent = app.name;
 
+        if (APL.iconLook) APL.iconLook.dress(card, app);                   // (2.1) Dark, Clear, Tinted (iconlook.js)
         tile.appendChild(card);
         tile.appendChild(label);
         return tile;
@@ -1007,7 +1009,7 @@
             y = -(DOCK_TOP - GRID_DOCK_TOP);
             // Scroll if the selected row goes off the screen.
             var el = nav && nav.current();
-            if (el && el.dataset.row !== "0") {
+            if (el && el.dataset.row !== "0" && !asideMode) {
                 var visibleTop = ROWS_TOP + el.offsetTop + y;
                 var limit = 1080 - (TILE_H + 80);    // icon + name + bottom margin
                 if (visibleTop > limit) y -= (visibleTop - limit);
@@ -1020,6 +1022,17 @@
         if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
     }
     var layoutY = null;
+    /* (2.1) The page of styles (styles.js) shows the Home Screen over itself: Settings steps aside, the rows are up and at
+       rest; then everything is as it was */
+    var asideMode = "";
+    APL.homeAside = function (on) {
+        var el = nav && nav.current(), was = asideMode;
+        if (on === !!was) return;
+        asideMode = on ? mode : "";
+        APL.settings.aside(on);
+        if (el) el.classList.toggle("is-focused", !on);
+        setMode(on ? "grid" : was);
+    };
 
     /* ---------- live Top Shelf ---------- */
     var liveTimer = null, liveRotate = null;
@@ -1414,7 +1427,8 @@
         /* (1.3.16) The same mode: its classes are not taken off and put back on the page. Done on every move, that
            made the browser work out the style of the whole Home Screen again: the first frame of each move took
            3 refreshes on a TCL (Mali-470) */
-        if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
+        if (asideMode) el.classList.remove("is-focused");                 // (2.1) under the page of styles: at rest, its rows up
+        else if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
         // (2.0) On the first app, Up Next in the place of its Top Shelf once there are two things to resume (upnext.js)
         if (APL.widgets) APL.widgets.show(inDock ? (APL.upNext && APL.upNext.forHome(i, app)) || app : null, fromGrid);
@@ -1551,7 +1565,7 @@
     /* Settings › Apps: closes the apps left open behind the launcher. Only Home Screen apps
        and the big video apps: never a screen service. TizenTube stays ready (20 s from cold). */
     var KEEP_OPEN = /^(APLauncher\.|apl\.launcher\.|xvvl3S1bvH\.|xvvl3S1TT1\.|vetrotvapp)/;
-    var APLTV_ID = /^(APLTVMedia\.|com\.knikt\.apltv$)/;
+    var APLTV_ID = /^(APLTVMedia\.|com\.(knikt|aplsuite)\.apltv$)/;       // (2.1) com.aplsuite: APL TV of a store
     var VIDEO_APPS = ["org.tizen.netflix-app", "org.tizen.primevideo", "HEPsqFNie0.tvplusstandalone"];   // their tile carries a different id
     function memoryLeft() {
         if (APL.sys.memoryLeft) return APL.sys.memoryLeft();        // LG (webos-system.js)
@@ -1619,6 +1633,7 @@
        a phone (Ko-fi before). */
     var SUPPORT_PAGE = "https://aplsuite.com/supporter";
     function showSupport(fromStart) {
+        if (global.APL_STORE) return;                 // a store's package: no address to pay
         var qr = document.createElement("div"), url = document.createElement("div");
         qr.className = "aplalert__qr";
         if (APL.qr) qr.appendChild(APL.qr.canvas(SUPPORT_PAGE, 360));
@@ -1640,7 +1655,7 @@
        never over an app, a panel, a video or the screen saver. The date is the device's, not a profile's. */
     var SUPPORT_SEEN = "apl.supportSeen", SUPPORT_EVERY = 7 * 24 * 3600 * 1000;
     function supportReminder(tries) {
-        if (APL.sys.PREVIEW) return;
+        if (APL.sys.PREVIEW || global.APL_STORE) return;
         function later() { if (tries > 0) setTimeout(function () { supportReminder(tries - 1); }, 20000); }
         var seen = 0, now = Date.now();
         // A screen starts at 1970 and gets the time once online: no date to count from until then
@@ -1773,6 +1788,7 @@
             onBack: function () {
                 // Already on the first tile: stay there. Exiting left a black screen.
                 if (nav.index !== 0) { nav.focus(0); }
+                else if (APL.platform && APL.platform.leave && APL.platform.leave()) return;       // (2.1) a store's package, not the Home app yet
                 else if (APL.upNext && APL.upNext.on() && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
             }
         });
@@ -1931,7 +1947,8 @@
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : [])               // inputs pinned to the Home Screen
           .concat(APL.eco ? APL.eco.homeTiles(list) : [])                       // (2.0) and APL TV's channels
-          .concat(APL.scenes ? APL.scenes.homeTiles() : []);                    // (2.1) the scenes (scenes.js)
+          .concat(APL.scenes ? APL.scenes.homeTiles() : [])                     // (2.1) the scenes (scenes.js)
+          .concat(APL.tonight ? APL.tonight.homeTiles() : []);                  // (2.1) Tonight, for who asked for it
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
         allApps = withFolders(defaultOrder);
@@ -2330,6 +2347,7 @@
         var light = a === "light" || (a === "auto" && !isNight(new Date()));
         document.body.classList.toggle("theme-light", light);
         if (APL.overlay) APL.overlay.setTheme(light);
+        if (APL.iconLook) APL.iconLook.themed();                           // (2.1) clear icons have another glass
         // Generated backgrounds exist for both themes: the other one, already made
         if (APL.genArt && allApps && APL.genArt.retheme(allApps)) render();
     }

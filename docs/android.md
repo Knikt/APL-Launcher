@@ -142,6 +142,7 @@ Optional, with adb: `adb shell appops set com.knikt.apllauncher GET_USAGE_STATS 
 python tools/make-android.py              # your own devices: your keys, fonts and avatars (never publish it)
 python tools/make-android.py --release    # the package for GitHub Releases: no key, no SF Pro (Apple's license); the sounds, and the Memoji (tools/memoji.py)
 python tools/make-android.py --dev        # your own devices, the page can be inspected from the PC (chrome://inspect)
+python tools/make-android.py --store play # Google Play: another app, com.aplsuite.apllauncher (see below)
 ```
 
 It needs a JDK 17+, the Android SDK (platform 35, build-tools 35), Gradle 8.10, Node and Pillow (see the top of the script). The launcher is copied from `launcher/` unchanged, with the Android layer from `android/web` (`android.js`, and `cc.html` for the Control Center over apps); the Kotlin app is in `android/app`, the module in `android/homebutton`. Nothing in `launcher/` is built differently for Samsung.
@@ -156,6 +157,23 @@ SHA-256: d9:3c:e3:6b:3c:d7:01:1e:01:81:7f:f3:19:c1:ae:38:6a:8c:48:48:9d:e0:06:ef
 ```
 
 On a machine without that key, the script signs with the Android SDK's test key and names the file `-testkey` (for tests only; `--release` refuses to run then). An `.apk` signed with the test key can't update one signed with APL Launcher's key: uninstall it first.
+
+## The Google Play package
+
+`python tools/make-android.py --store play` makes `apl-launcher-vX.Y.Z-googleplay.aab` (to send) and an `.apk` of the same thing (to try). It is another app for Android, `com.aplsuite.apllauncher`: it installs next to the one from GitHub, and neither updates the other. The package from GitHub does not change.
+
+It is the same launcher, with what Google Play asks for:
+
+- **The Home button's service is inside**, so there is no second app. It is off. The launcher first offers Android's own *Set as default home app* question; where the device keeps Home for its own launcher, a full page says what the service receives and what it does with it. Only after *Agree* does Android's Accessibility page open. *Settings › Android TV* turns it off again.
+- **Fewer permissions.** No exact alarms, no usage access, no closing of other apps, no list of every app. "Display over other apps" and the TV listings are explained before Android asks.
+- **Google Play updates it.** Nothing updates itself, and there is no address or price for Supporter in it. Somebody who is a Supporter with their APL account still has it.
+- **No Aerial videos** (*Living Sky* is the screen saver), no Memoji, no artwork or charts from Apple, no icon sets from GitHub.
+
+What it does not have, next to the package from GitHub: the other buttons of the remote (⏯ over apps, *Remote Buttons*, *Home in APL TV*), *Return to the Launcher*, *Close Unused Apps*, *Free Up Memory*, *Keep APL TV Open*, and the API keys sent by APL Launcher Setup. The App Switcher lists the apps opened from the launcher, and ▲ takes one off the list instead of closing it. It needs Android 7 or later.
+
+Where it is made: `tools/store_play.py` (what goes, and the check of the finished package), `android/store/texts.json` (the sentences said another way, in every language, and the words that stop the build), `android/web/store.js` (its own pages), `android/app/src/store` (manifest, service). In `android/web/android.js`, `//#github` to `//#end` is only in the package from GitHub, and `//#store` only in this one. A script, a sentence or a permission added later that Google Play would refuse stops the build, with its place.
+
+`--try 1` makes the same version again with a higher number: Google Play refuses a number it already had.
 
 ## How it works
 

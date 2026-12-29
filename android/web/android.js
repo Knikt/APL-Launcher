@@ -637,6 +637,9 @@
         for (var tp in addPtPt) if (Object.prototype.hasOwnProperty.call(addPtPt, tp) && !Object.prototype.hasOwnProperty.call(PT, tp)) PT[tp] = addPtPt[tp];
     }
     var T = APL.t;
+    //# "//#github … //#end" and "//#store" are read by tools/store_play.py: the package of GitHub gets the lines of the
+    //# first and none of the marks, a store's package the lines of the second (store.js)
+    //#store var STORE = global.APL_PLAY({ B: B, overlay: OVERLAY, fresh: fresh, listen: listen, toast: toast, homeName: function () { return homeName; }, menu: menu, info: infoRow, action: action, opener: opener, find: find, without: without, listings: function () { wnAt = 0; } });
 
     /* ---------- the API keys ----------
        The published .apk has none (tools/make-android.py --release): they are kept by the app (Bridge.keys,
@@ -667,6 +670,7 @@
     applyKeys();
 
     /* The remote's buttons over apps, sleep and the Sleep Timer: APL Launcher Home Button (android/homebutton) */
+    //#github
     function needsService() {
         return fresh().module ? T("Turn on APL Launcher Home Button first (Settings › Android TV).") : T("Install APL Launcher Home Button first (Settings › Android TV).");
     }
@@ -687,6 +691,8 @@
         APL.alert({ title: "APL Launcher Home Button", message: T("Home, holding Home and ⏯ over every app need a small second app, APL Launcher Home Button. It is separate because Google Play Protect blocks any app installed outside the Play Store that uses Accessibility.") + " " + T("To install it: in the Play Store, open your profile › Settings › Play Protect and turn off “Scan apps with Play Protect”. Open the address below in Downloader and install it, then turn Play Protect back on. From a PC: adb install. Then turn it on in Accessibility."),
                     node: box, buttons: buttons });
     }
+    //#end
+    //#store var needsService = STORE.needsService;
     function fail(msg) { return Promise.reject(new Error(msg)); }
     function needsRoot() { return fail(T("This needs root on Android.")); }
     function toast(m, quiet) { if (APL.toast) APL.toast(m, quiet); }
@@ -842,6 +848,7 @@
         return needsRoot();
     };
     sys.runningApps = function () { return Promise.resolve(json(B.running(), [])); };
+    sys.usedApps = B.usedApps && info.usageAccess ? function () { return json(B.usedApps(), []); } : null;      // (2.1) subscriptions.js
 
     /* Picture, Game Mode and the screen's other settings: Samsung's, through Vetro */
     sys.game = {
@@ -1066,6 +1073,7 @@
         focusLayers: LITE,                    // a tile's focus shadow and sheen as layers (launcher.js focusFx), as on LG
         lightGpu: LITE,                       // the backdrop waits for the focus to settle (launcher.js onFocus)
         trailerRelay: "https://apl.app/yt.html",     // the trailer through a page with an https origin (yt.html, Web.kt; #56)
+        //#github
         /* Apple's Aerial videos (screensaver.js): relayed by the app (AerialRelay.kt), Apple's server being https only
            with a certificate most devices don't know. An older APK without it: straight from Apple. */
         aerialBase: function () {
@@ -1073,6 +1081,7 @@
             try { p = B.aerialRelay ? B.aerialRelay() : 0; } catch (e) {}
             return Promise.resolve(p ? "http://127.0.0.1:" + p + "/aerial/" : null);
         },
+        //#end
         /* An app opened with one piece of data (APL TV from the Top Shelf: resume / channel), as an Intent extra */
         launch: function (id, params) {
             var key = Object.keys(params || {})[0];
@@ -1095,6 +1104,7 @@
             Object.keys(watchNext()).forEach(function (id) { all[id] = watchNextCards(id); });
             return all;
         },
+        //#github
         /* A new version is out (updater.js, once per version): how to get it on Android */
         updateNotice: function (v) {
             APL.alert({
@@ -1103,6 +1113,7 @@
                 buttons: [{ label: T("OK") }]
             });
         },
+        //#end
         /* (2.0) The picture off (js/screenoff.js): a black page over the launcher itself; over an app, the module's black
            window (Curtain.kt), which takes the first button too */
         overApps: OVERLAY,
@@ -1145,6 +1156,7 @@
             }).map(function (it) {
                 if (it.icon === "airplayAudio") {
                     it.sub = function () { return T("Remotes and Accessories"); };
+                    //#store it.icon = "headphones";
                     it.select = function () { closeCc(); B.openSettings("bluetooth"); };
                 }
                 return it;
@@ -1182,6 +1194,7 @@
         Array.prototype.splice.apply(list, [at === -1 ? list.length : at + 1, 0].concat(items));
     }
 
+    //#github
     function androidMenu() {
         var rows = [
             infoRow(T("Home App"), function () {
@@ -1213,6 +1226,8 @@
         rows.push(infoRow("docs/android.md", function () { return ""; }, T("Setup guide: github.com/Knikt/APL-Launcher, docs/android.md.")));
         return menu(info.googleTv ? "Google TV" : "Android TV", "display", rows, T("Home app, remote buttons, the Control Center over apps."));
     }
+    //#end
+    //#store var androidMenu = STORE.menu;
 
     /* Online Services: each key is typed on the TV (Android's keyboard, or the Google TV app on a phone) */
     var KEY_LABELS = { tmdb: "TMDB Key", youtube: "YouTube Key", fanart: "Fanart.tv Key" };
@@ -1313,8 +1328,10 @@
         var remote = find(top, "Remote and Devices");
         if (remote) {
             remote.children = without(remote.children, ["Alexa (Echo Dot)", "Bluetooth"]);
+            //#github
             remote.children.push(info.module ? opener(T("Turn On the Remote Buttons"), "accessibility", T("In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work."), "remote")
                                              : action(T("Get APL Launcher Home Button"), function () { moduleHelp(); }, T("Home, holding Home and ⏯ over every app need a small second app, APL Launcher Home Button. It is separate because Google Play Protect blocks any app installed outside the Play Store that uses Accessibility."), "remote"));
+            //#end
             remote.children.push(opener(T("Remotes and Accessories"), "bluetooth", T("Bluetooth headphones, speakers, game controllers and remotes, in Android."), "bluetooth"));
         }
 
@@ -1374,6 +1391,7 @@
 
         top.splice(1, 0, androidMenu());
         root.children = top;
+        //#store STORE.tree(top);
         return root;
     };
 
@@ -1388,7 +1406,10 @@
             start: function () { if (!OVERLAY) setMusic(); tellMusic({ t: "listen" }); },
             // "Show Over Apps" needs Android's "draw over other apps": without it, the row asks for it
             over: function () { return !!fresh().overlayAllowed; },
+            //#github
             askOver: function () { B.openSettings("overlay"); }
+            //#end
+            //#store askOver: STORE.askOver
         });
     }
     /* (2.0) Home Alerts (homealerts.js): with an app in front this page goes on listening to Home Assistant, and the
@@ -1396,7 +1417,10 @@
     if (APL.homeAlerts && B.bubble && !OVERLAY) APL.homeAlerts.attach({
         over: function (a) { B.bubble(JSON.stringify(a)); },
         allowed: function () { return !!fresh().overlayAllowed; },
+        //#github
         ask: function () { B.openSettings("overlay"); }
+        //#end
+        //#store ask: STORE.askOver
     });
     /* (2.1) Quiet Hours (quiethours.js): the app does it, in front or not (QuietHours.kt); this page says what was chosen
        and shows its card */
@@ -1496,6 +1520,7 @@
         // (2.0) one of the launcher's own tiles, or an app the module couldn't open itself (a button of the remote)
         else if (a.indexOf("open:") === 0) ((APL.allApps && APL.allApps()) || []).some(function (x) { if (x.id !== a.substr(5)) return false; APL.goHome(); APL.openApp(x); return true; });
     }
+    //#github
     /* (2.0) Remote Buttons: what the page needs of the module, and the button it hears */
     var hear = null;
     listen("button", function (b) { if (hear && b && b.code) hear("k" + b.code, b.name); });
@@ -1521,6 +1546,7 @@
         }
     };
     tellButtons();
+    //#end
     listen("action", function (a) { setTimeout(function () { runAction(String(a || "")); }, 50); });
 
     /* Inputs pinned to the Home Screen: none on a device without HDMI inputs, even when the settings were copied
@@ -1545,6 +1571,7 @@
         } catch (e) {}
     });
 
+    //#github
     /* ---------- the first starts: make it the Home app, then turn on the remote buttons ----------
        Asked at start-up until Home really opens APL Launcher, three times at most ("Later" waits for the
        next start); Settings › Android TV has the same steps. Where the device's own launcher has a system
@@ -1612,6 +1639,9 @@
         sys.setPref("androidSetupAsked", n + 1);
         if (i.homeBlocked || i.chosenHome) askRemoteButtons(true); else askHome();
     }
+    //#end
+    //#store var firstStarts = STORE.first, askListings = STORE.askListings;
+    //#store STORE.start();
 
     /* Once the launcher has started: what it was opened for, otherwise the first starts' questions */
     setTimeout(function wait() {

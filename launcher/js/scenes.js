@@ -89,7 +89,7 @@
             case "pic": return samsung ? !sys.noVetro() : !android() && !!P().rooted;
             case "sound": case "game": return samsung && !sys.noVetro();
             case "out": return !!(P() && P().soundOutputs);
-            case "sleep": return !samsung || !sys.noVetro();
+            case "sleep": return android() ? !!P().knowsFront() : !samsung || !sys.noVetro();      // Android: with the remote's buttons, which turn the screen off
             case "vol": return !(sys.audio.isFixed && sys.audio.isFixed());
             default: return true;
         }

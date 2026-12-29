@@ -511,7 +511,7 @@
         if (up.url) up.old.push(up.url);
         up.url = up.text = ""; up.ids = []; up.asked = false;
         if (sys.pref("shelfWall") === "album") { sys.setPref("shelfWall", id); if (APL.restyleArt) APL.restyleArt(); }
-        if (sys.pref("screensaverStyle") === "album") sys.setPref("screensaverStyle", id === "photos" ? "photos" : "aerial");
+        if (sys.pref("screensaverStyle") === "album") sys.setPref("screensaverStyle", id === "photos" ? "photos" : global.APL_STORE ? "sky" : "aerial");
         W.get("album").settled();
         W.look();
     }

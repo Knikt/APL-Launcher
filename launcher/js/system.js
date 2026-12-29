@@ -37,7 +37,14 @@
         sleepTimer: 0,              // minutes, 0 = off
         sleepAt: 0,                 // timestamp of the scheduled sleep
         screensaverDelay: 5,        // minutes, 0 = never
-        screensaverStyle: "aerial", // "aerial" (Apple videos) | "art" (app artwork) | "dark"
+        screensaverStyle: "aerial", // "aerial" (Apple videos) | "photos" | "sky" | "art" (app artwork) | "clock" | "dark" | "today" | "shuffle"; Supporter (2.1): "standby" | "museum"
+        saverShuffle: ["aerial", "sky", "photos", "today"],     // (2.1, saverchoice.js) those that take turns in "shuffle"
+        saverNight: "sun",          // (2.1) StandBy Clocks and Museum go dim: "sun" (from sunset), an hour (20 to 23), "off"
+        standbyFace: "digital",     // (2.1, standby.js) "digital" | "analog" | "solar" | "float" | "duo"
+        standbyColor: "blue",       //   a colour of standby.js, or "wall": the wallpaper's
+        museumRoom: "best",         // (2.1, museumsaver.js) the paintings shown
+        museumEvery: 10,            //   minutes for each one
+        museumZoom: false,          //   very slowly closer
         screensaverClockMove: 0,    // minutes between two corners of the screen saver's clock, 0 = it stays put
         uiSounds: true,             // small navigation clicks, like on Apple TV
         hiddenApps: [],
@@ -54,12 +61,19 @@
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
+        style: null,                //   (2.1) the style in use (styles.js), with what was there before it
+        myStyles: [],               //   and one's own, three at most
+        iconPack: 0,                //   how many icons of one's own were sent at once (iconpack.js), kept in the page's database
         upNext: false,              // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js): the Home Screen stays as it was until asked for
         upNextHidden: {},           //   what was taken out of it: { mark of the title: when it had last been watched }
         wallChange: "off",          //   2.0: it changes on its own: "off" | "show" (each time the Home Screen shows) | "hour" | "day" (wallchange.js)
         albumShow: null,            // (2.1) the Family Album: { what: "all" | "fav" | "albums", albums: [{ id, name }] } (familyalbum.js)
         albumCaption: false,        //   the date and the place, small, at the bottom left
         filmsFrom: "",              // (2.1) My Films and Series: "library" | "favorites" | "next", "" the first there is (wallposters.js)
+        tonightTile: false,         // (2.1) Tonight (tonight.js): its tile on the Home Screen
+        tonightLast: "120", tonightUntil: 1380,        //   the time chosen last ("until": the hour, in minutes of the day)
+        tonightNo: [],              //   titles that are not for me, by their marks (300 at most)
+        tonightShown: {},           //   { mark: day }: what was proposed lately, not again within a week
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         todayView: false,           // (2.0) Today View (today.js): Left from the first app of the dock opens it
         todayCards: null,           //   its widgets in order, null: the first choice
@@ -111,8 +125,9 @@
     /* Screen settings (shared) and the settings of each profile in the household:
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
-                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
-                         ecoPins: 1,
+                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1,
+                         saverShuffle: 1, saverNight: 1, standbyFace: 1, standbyColor: 1, museumRoom: 1, museumEvery: 1, museumZoom: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
+                         ecoPins: 1, tonightTile: 1, tonightLast: 1, tonightUntil: 1, tonightNo: 1, tonightShown: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
                          todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1 };
     DEFAULTS.recentApps = [];
@@ -176,7 +191,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|quiet$|scene(Now|Ran)$|lightsWas$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|subs\.seen$|quiet$|scene(Now|Ran)$|lightsWas$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -453,7 +468,13 @@
         for (var i = 0; i < household.list.length; i++) if (household.list[i].id === household.current) return household.list[i];
         return household.list[0];
     }
+    /* (2.1) Values that answer for a while instead of those kept, and are never written: a style looked at (styles.js) */
+    var tried = null;
+    function tryPrefs(o) { tried = o || null; }
     function pref(k) {
+        return tried && Object.prototype.hasOwnProperty.call(tried, k) ? tried[k] : prefKept(k);
+    }
+    function prefKept(k) {
         if (k === "profileName") return currentProfile().name;
         var src = PROFILE_KEYS[k] ? pprefs : prefs;
         return (k in src) ? src[k] : DEFAULTS[k];
@@ -581,6 +602,7 @@
         /* History: the last apps opened by this profile */
         noteLaunch: function (appId) {
             // (2.0) Whose Continue Watching list APL TV writes from now on (widgets.js, Up Next)
+            if (global.APL.subs) global.APL.subs.note(appId);                    // (2.1) My Subscriptions: one more opening today (subscriptions.js)
             if (profiles.appData(appId)) save("apl.wdg.who", { id: household.current, at: Date.now(), was: load("apl.wdg.who", {}).id || "" });
             var r = (pref("recentApps") || []).filter(function (x) { return x !== appId; });
             r.unshift(appId);
@@ -1568,7 +1590,7 @@
     global.APL.sound = sound;
     global.APL.sys = {
         PREVIEW: PREVIEW,
-        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles,
+        pref: pref, prefKept: prefKept, tryPrefs: tryPrefs, setPref: setPref, onPref: onPref, profiles: profiles,
         setDefault: function (k, v) { DEFAULTS[k] = v; },     // another platform's defaults (android.js)
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,
         remoteKey: remoteKey, openSamsungSettings: openSamsungSettings, sleepNow: sleepNow,

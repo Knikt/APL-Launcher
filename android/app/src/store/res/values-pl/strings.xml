@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Przycisk Home w APL Launcher</string>
+    <string name="home_service_summary">Home otwiera APL Launcher</string>
+    <string name="home_service_description">Przycisk Home na pilocie otwiera APL Launcher, a przytrzymany jego Centrum sterowania. Usypianie i wyłącznik czasowy też z tego korzystają, żeby wyłączyć urządzenie. Usługa patrzy tylko na przycisk Home i nie rusza pozostałych. Nie czyta tego, co jest na ekranie, niczego nie zapisuje i niczego nie wysyła.</string>
+</resources>

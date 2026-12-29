@@ -126,6 +126,7 @@ namespace APL
             Game = new GameInputs(DirectoryInfo.Data);           // (1.3.16) Game Mode per input (#76)
             Game.Front(FullscreenApp());
             Kids = new ScreenTime(DirectoryInfo.Data, IsSamsungHome, text => panel.ShowNote(text, "timer"));     // (2.0)
+            used = new UsedApps(ReadData, WriteData);                                    // (2.1) My Subscriptions
             Kids.Front(FullscreenApp());
             autorun.Woke += () => { Timer soon = new Timer(1500); soon.Tick += delegate { TellLauncher(); return false; }; soon.Start(); };
             WatchVetroHold();
@@ -630,6 +631,8 @@ namespace APL
                 string spent = Kids == null ? "" : Kids.Take();
                 if (spent.Length > 0) request.ExtraData.Add("apl_spent", spent);
                 if (Autorun.HasSlept) request.ExtraData.Add("apl_slept", Autorun.TakeSlept().ToString());
+                string apps = used == null ? "" : used.Take();                                               // (2.1) opened by voice or with a button
+                if (apps.Length > 0) request.ExtraData.Add("apl_used", apps);
                 AppControl.SendLaunchRequest(request);
                 return;
             }

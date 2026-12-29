@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android's Accessibility settings say of HomeKeyService.kt -->
+<resources>
+    <string name="home_service_name">APL Launcher Home button</string>
+    <string name="home_service_summary">Home opens APL Launcher</string>
+    <string name="home_service_description">Makes the remote\'s Home button open APL Launcher, and its Control Center when Home is held. Sleep and the Sleep Timer also use it to turn the device off. It looks at the Home button only and leaves the other buttons alone. It does not read what is on the screen, keeps nothing and sends nothing.</string>
+</resources>

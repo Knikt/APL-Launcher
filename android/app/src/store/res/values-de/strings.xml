@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Home-Taste von APL Launcher</string>
+    <string name="home_service_summary">Home öffnet APL Launcher</string>
+    <string name="home_service_description">Die Home-Taste der Fernbedienung öffnet APL Launcher, gedrückt gehalten sein Kontrollzentrum. Ruhezustand und Einschlaftimer schalten das Gerät damit aus. Beachtet wird nur die Home-Taste, alle anderen Tasten bleiben unberührt. Der Bildschirminhalt wird nicht gelesen, nichts wird gespeichert oder gesendet.</string>
+</resources>

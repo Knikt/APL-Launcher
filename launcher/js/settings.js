@@ -95,7 +95,8 @@
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "action": return item.art || (item.get ? plain(item.get()) : "");           // (2.0) buttons.js; (2.1) art: a drawing of ours (scenepages.js)
-            case "option": return item.note ? plain(item.note) : "";                       // (2.1) "Supporter" on a choice that comes with it
+            case "option": case "check":                                                   // (2.1) "Supporter" on the right (saverchoice.js)
+                return item.note ? plain(typeof item.note === "function" ? item.note() : item.note) : "";
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -224,10 +225,26 @@
         row._item = item;
         row.appendChild(el("span", "srow__label", ""));
         row.firstChild.textContent = item.label;
+        if (item.sub) twoLines(row, item);
         row.appendChild(el("span", "srow__value"));
         row.appendChild(el("span", "srow__acc", accessory(item)));
         fillValue(row);
         return row;
+    }
+
+    /* (2.1) A row with a small second line, and an app's picture before it (subscriptions.js) */
+    function twoLines(row, item) {
+        var box = el("span", "srow__two"), pic;
+        row.classList.add("srow--two");
+        if (item.pic) {
+            pic = el("i", "srow__pic");
+            pic.style.backgroundImage = "url('" + String(item.pic).replace(/'/g, "%27").replace(/[\r\n\\]/g, "") + "')";
+            row.insertBefore(pic, row.firstChild);
+        }
+        row.insertBefore(box, row.querySelector(".srow__label"));
+        box.appendChild(box.nextSibling);
+        box.appendChild(el("span", "srow__sub"));
+        box.lastChild.textContent = item.sub();
     }
 
     function render(enterDir) {
@@ -251,6 +268,7 @@
         // Section titles ("VIDEO", "AUDIO"…): shown, never selectable
         var rows = [];
         node.children.forEach(function (item) {
+            if (item.when && !item.when()) return;             // (2.1) a row for one choice only (saverchoice.js)
             if (item.type === "section") {
                 var h = el("div", "srow__section");
                 h.textContent = item.label;
@@ -314,7 +332,11 @@
         descEl.appendChild(full);
     }
 
-    function refreshRow(row) { fillValue(row); row.querySelector(".srow__acc").innerHTML = accessory(row._item); }
+    function refreshRow(row) {
+        var sub = row.querySelector(".srow__sub");
+        fillValue(row); row.querySelector(".srow__acc").innerHTML = accessory(row._item);
+        if (sub && row._item.sub) sub.textContent = row._item.sub();
+    }
     function refreshNativeRows(row) {
         var rows = row.parentNode ? row.parentNode.children : [row];
         for (var i = 0; i < rows.length; i++) if (rows[i]._item && rows[i]._item.type === "native") refreshRow(rows[i]);
@@ -360,7 +382,7 @@
                 }
                 var picks = item.options.map(function (o, k) {
                     if (o[0] === has) hasAt = k;
-                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, note: o[2], desc: o[3] || item.desc };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: picks }, index: hasAt });
                 render("fwd");
@@ -579,6 +601,14 @@
         if (APL.backdropBack) APL.backdropBack();
     }
 
+    /* (2.1) Out of sight for a page that shows the Home Screen (styles.js), and back where it was: its keys wait under that page's */
+    function aside(on) {
+        if (!isOpen) return;
+        root.classList.toggle("is-open", !on);
+        document.body.classList.toggle("has-settings", !on);
+        if (!on) refreshAll(); else if (APL.backdropBack) APL.backdropBack();
+    }
+
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed
        behind the open page) */
     function refreshAll() {
@@ -591,6 +621,6 @@
     function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
     function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
 
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload,
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, aside: aside, openPage: openPage, reload: reload,
                      push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);
