@@ -244,7 +244,9 @@
         }
         // Chosen, but Vetro no longer has it (given back after crashes, CrashGuard.cs, or changed on Vetro's own page): what the button really does
         if (mode() === "vetro" && !rule) return labelOf("original");
-        return labelOf(shortOf(code)) + (c.l ? " / " + labelOf(c.l) : "");
+        // One value, as in every list of tvOS: what a press does, or what holding does when only that was changed
+        var press = shortOf(code);
+        return labelOf(press === "original" && c.l ? c.l : press);
     }
     function codes() {
         var t = table(), out = [];
@@ -361,7 +363,8 @@
             if (sys.noVetro()) { APL.toast(APL.t("This needs Vetro, which isn't on this screen.")); return; }
             // Said only when the screen is slow to answer
             var slow = setTimeout(function () { APL.toast(APL.t("Reading the buttons…"), true); }, 900);
-            Promise.all([readVetro().then(repair), intercepting()]).then(function (got) {
+            // Refused: said, and the page still shows, with what the buttons really do
+            Promise.all([readVetro().then(function () { return Promise.resolve(repair()).then(null, failed); }), intercepting()]).then(function (got) {
                 clearTimeout(slow);
                 show();
                 if (got[1] === false) needs(APL.t("Remote Buttons"), APL.overlay.interceptionHelp());
