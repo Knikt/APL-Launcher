@@ -79,6 +79,9 @@
             var mine = list(), kept = mine.filter(function (p) { return keys.indexOf(p.id) !== -1; });
             keys.forEach(function (k) { if (/^w[a-z0-9]+$/.test(String(k)) && !mine.some(function (p) { return p.id === k; })) kept.push({ id: String(k), name: APL.t("My Picture") }); });
             if (kept.length !== mine.length || kept.some(function (p, i) { return p.id !== mine[i].id; })) sys.setPref("userWalls", kept);
+            // The wallpaper was one of those with no picture: another one, not a black screen
+            var lost = mine.map(function (p) { return p.id; }).filter(function (id) { return keys.indexOf(id) === -1; });
+            if (lost.length && APL.wallChange) APL.wallChange.gone(lost);
         }, function () {});
     }
 
@@ -232,7 +235,7 @@
                 return jpeg(c, 0.9);
             });
         }).then(function (blob) { delete loading[id]; urls[id] = global.URL.createObjectURL(blob); return urls[id]; },
-                function (e) { delete loading[id]; throw e; });
+                function (e) { delete loading[id]; if (e && e.message === "gone") agree(); throw e; });
         return loading[id];
     }
     var missing = {};
