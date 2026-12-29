@@ -711,7 +711,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam|tonight)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -1943,7 +1943,8 @@
             if (own && v.id === "apl.tizentube") return false;
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : [])               // inputs pinned to the Home Screen
-          .concat(APL.eco ? APL.eco.homeTiles(list) : []);                      // (2.0) and APL TV's channels
+          .concat(APL.eco ? APL.eco.homeTiles(list) : [])                       // (2.0) and APL TV's channels
+          .concat(APL.tonight ? APL.tonight.homeTiles() : []);                  // (2.1) Tonight, for who asked for it
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
         allApps = withFolders(defaultOrder);

@@ -449,21 +449,25 @@
         var path = ratingPath(r), had = factGet("w" + path);
         if (had !== null) return Promise.resolve(had);
         return tmdbGet(path, "").then(function (j) {
-            var by = {};
-            (j.results || []).forEach(function (x) {
-                var v = x.rating || "", rank = 99;
-                (x.release_dates || []).forEach(function (d) {
-                    var k = RELEASE_ORDER.indexOf(d.type);
-                    if (k < 0) k = 9;
-                    if (d.certification && k < rank) { rank = k; v = d.certification; }
-                });
-                by[x.iso_3166_1] = v;
-            });
-            var worst = -1;
-            ["US", "GB", "DE", "FR", REGION].forEach(function (cc) { if (by[cc]) worst = Math.max(worst, minAge(cc, by[cc])); });
+            var worst = agesIn(j);
             factPut("w" + path, worst);
             return worst;
         });
+    }
+    /* The same among what TMDB answered: release_dates of a film, content_ratings of a series (2.1: tonight.js) */
+    function agesIn(j) {
+        var by = {}, worst = -1;
+        (j.results || []).forEach(function (x) {
+            var v = x.rating || "", rank = 99;
+            (x.release_dates || []).forEach(function (d) {
+                var k = RELEASE_ORDER.indexOf(d.type);
+                if (k < 0) k = 9;
+                if (d.certification && k < rank) { rank = k; v = d.certification; }
+            });
+            by[x.iso_3166_1] = v;
+        });
+        ["US", "GB", "DE", "FR", REGION].forEach(function (cc) { if (by[cc]) worst = Math.max(worst, minAge(cc, by[cc])); });
+        return worst;
     }
     /* The most popular ones, or on LG the most popular for all audiences (more are looked at: few are) */
     function pick(results, n) {
@@ -1104,6 +1108,9 @@
         ageKnown: ageKnown, learnAge: learnAge, tidAge: tidAge,
         learnTid: function (item) { return worstAge({ id: item.tid, _kind: item.type }); },
         minAge: function (v) { return minAge("", v); },
+        // (2.1) Tonight (tonight.js): a service's number at TMDB, whatever the Top Shelf shows; the age beyond which nothing is proposed (0: any)
+        providerOf: function (app) { return TMDB_PROVIDERS[app.key] || app.tmdbProvider || ""; }, agesIn: agesIn,
+        under: function () { return ALL_AGES ? 10 : family() ? 16 : 0; }, sameName: same,
         keys: function () { return { tmdb: !!KEYS.tmdb, tmdbServer: viaServer(), youtube: !!KEYS.youtube, fanart: !!KEYS.fanart }; },
         region: function () { return REGION; }                           // the screen's country (autoart.js too)
     };

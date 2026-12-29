@@ -135,9 +135,12 @@
         return out || (e.c.appArt ? e.app.name : e.c.sub) || "";
     }
     function card(e, section) {
-        var c = e.c;
-        return { section: section, kind: c.kind, title: e.n.title || c.title, sub: section === "channel" ? c.sub || "" : subOf(e), image: c.image || "", images: c.images, logo: section === "channel" ? c.logo || "" : "",
+        var c = e.c, out = { section: section, kind: c.kind, title: e.n.title || c.title, sub: section === "channel" ? c.sub || "" : subOf(e), image: c.image || "", images: c.images, logo: section === "channel" ? c.logo || "" : "",
                  progress: c.progress > 0 ? c.progress : undefined, app: e.app.id, launch: c.launch, link: c.link, media: c.media, at: e.at, keys: e.keys };
+        // (2.1) What the app says of it (minutes left, year, film or series), for tonight.js: apart, a card is compared by its text
+        Object.defineProperty(out, "n", { value: e.n });
+        Object.defineProperty(out, "titled", { value: !!c.titled });
+        return out;
     }
 
     /* Tonight: popular titles of the streaming apps on this screen, in turn, others every day */
@@ -453,6 +456,6 @@
 
     APL.upNext = {
         ID: ID, cards: cards, count: count, refresh: refresh, changed: function () { readAt = 0; changed(); }, on: on, appOf: appOf, forHome: forHome, open: open,
-        item: item, slide: slide, seen: seen, run: run, menu: menu
+        item: item, slide: slide, seen: seen, run: run, menu: menu, fold: fold, mark: mark, apps: apps, kidAge: kidAge
     };
 })(window);

@@ -298,5 +298,7 @@
         return out;
     }
 
-    APL.screenTime = { start: start, check: check, over: blocked, isOver: isOver, told: told, rows: rows };
+    APL.screenTime = { start: start, check: check, over: blocked, isOver: isOver, told: told, rows: rows,
+        // (2.1) The seconds this profile still has, Infinity without a limit (tonight.js)
+        left: function () { var p = P.current(); return rules(p) ? Math.min(left(p), bed(p).start) : Infinity; } };
 })(window);
