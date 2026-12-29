@@ -34,6 +34,7 @@ function Conn(socket, o) {
         self.read();
     });
     socket.on("error", function () {});
+    socket.on("end", function () { self.kill(); });               // the other side left without a word: Node keeps its half open
     socket.on("close", function () {
         self.open = false;
         self.buf = Buffer.alloc(0);
