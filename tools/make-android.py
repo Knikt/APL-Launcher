@@ -108,6 +108,12 @@ open(os.path.join(app_dir, "index.html"), "w", encoding="utf-8", newline="\n").w
 
 # js/build.js: the same scripts, with the Android layer right before launcher.js starts the launcher
 build_js = open(os.path.join(L, "js", "build.js"), encoding="utf-8").read()
+# A list older than the sources makes a package without the new scripts, and nothing says so: refused here (2.1)
+listed = open(os.path.join(ROOT, "tools", "make-build.py"), encoding="utf-8").read()
+late = [s for s in re.findall(r'"(js/[^"]+)"', listed[listed.index("SCRIPTS = ["):listed.index("\nSTYLES")])
+        if s not in build_js and ".local." not in s and s != "js/preview.js" and os.path.exists(os.path.join(L, s))]
+if late:
+    sys.exit("js/build.js doesn't know " + ", ".join(late) + ": run python tools/make-build.py first")
 m = re.search(r"window\.APL_BUILD\s*=\s*(\{.*\});", build_js, re.S)
 if not m:
     sys.exit("js/build.js: APL_BUILD not found, update tools/make-android.py")
