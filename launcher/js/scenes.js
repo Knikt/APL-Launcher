@@ -148,6 +148,8 @@
         bulbs = bulbs.filter(function (x) { return plainOnes.indexOf(x) === -1; });
         return Promise.all([order(bulbs, "light", s.on ? "turn_on" : "turn_off", data), order(plainOnes, "light", "turn_on", {}), order(rest, "homeassistant", s.on ? "turn_on" : "turn_off", {})]);
     }
+    /* Each output has its own volume: the TV says it just after, and the next step reads it */
+    function output(o) { return P().setSoundOutput(o).then(function () { return new Promise(function (ok) { setTimeout(ok, 700); }); }); }
     var DO = {
         vol: function (s) {
             var was = sys.audio.getVolume(), v = APL.quietHours && APL.quietHours.cap ? APL.quietHours.cap(s.v) : s.v;
@@ -165,7 +167,7 @@
         },
         sound: function (s) { return sys.native.get("soundMode").then(function (n) { return n === s.v ? null : sys.native.set("soundMode", s.v).then(function () { return { k: "sound", was: n, set: s.v }; }); }); },
         game: function (s) { return sys.game.get().then(function (g) { var was = !!g.on; return was === s.v ? null : sys.game.set(s.v).then(function (r) { return r && r.pending ? null : { k: "game", was: was, set: s.v }; }); }); },
-        out: function (s) { var was = sys.audio.output(); return was === s.v ? null : P().setSoundOutput(s.v).then(function () { return was ? { k: "out", was: was, set: s.v } : null; }); },
+        out: function (s) { var was = sys.audio.output(); return was === s.v ? null : output(s.v).then(function () { return was ? { k: "out", was: was, set: s.v } : null; }); },
         sleep: function (s) { sys.armSleepTimer(s.v); return { k: "sleep", at: sys.pref("sleepAt") }; },
         follow: function (s) { APL.sceneLights.scene(s.v); return { k: "follow" }; }
     };
@@ -249,7 +251,7 @@
         pic: function (b) { return sys.setPictureMode(b.was); },
         sound: function (b) { return sys.native.set("soundMode", b.was); },
         game: function (b) { return sys.game.set(b.was); },
-        out: function (b) { return P().setSoundOutput(b.was); },
+        out: function (b) { return output(b.was); },
         sleep: function () { sys.armSleepTimer(0); },
         follow: function () { return APL.sceneLights.scene(null); }
     };
