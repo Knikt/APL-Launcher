@@ -88,6 +88,21 @@
                 [new T.ApplicationControlData("apl_action", ["stay"]), new T.ApplicationControlData("apl_screen_time", [value])]), OVERLAY, function () {}, function () {});
         } catch (e) {}
     }
+    /* (2.1) Quiet Hours: told apart, as soon as something changes, for the same reason (quiethours.js, overlay/QuietHours.cs) */
+    function sendQuiet(value) {
+        if (!installed || sys.PREVIEW) return;
+        can("quiet").then(function (yes) {
+            if (!yes) return;                                         // an older one takes a launch it doesn't know for a press of the remote
+            var T = global.tizen;
+            T.application.launchAppControl(new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                [new T.ApplicationControlData("apl_action", ["stay"]), new T.ApplicationControlData("apl_quiet", [value])]), OVERLAY, function () {}, function () {});
+        }).catch(function () {});
+    }
+    /* A small file of the overlay's data folder: what it says there */
+    function dataFile(name) {
+        if (!installed || sys.PREVIEW || !/^[a-z-]+$/.test(name)) return Promise.resolve("");
+        return sys.exec("cat /opt/usr/home/owner/apps_rw/" + OVERLAY.replace(/\.Overlay$/, "") + "/data/" + name + " 2>/dev/null; true").then(function (r) { return String((r && r.output) || ""); });
+    }
     var screenTime = {
         ahead: true,
         arm: function (o) { sendTime([o.id, o.left, o.bed, o.warn, o.text].join(";")); },
@@ -329,6 +344,7 @@
             heard();
             if (installed && APL.screenTime) APL.screenTime.check();         // its limits, now that there is somebody to count
             if (installed && APL.phoneMusic) APL.phoneMusic.overlayReady();
+            if (installed && APL.quietHours) sendQuiet(APL.quietHours.overlayExtra());
         });
     }
 
@@ -357,6 +373,7 @@
         setUpButtons: setUpButtonsNow,
         giveHomeBack: giveHomeBackNow,
         isInstalled: function () { return installed; },
-        screenTime: screenTime
+        screenTime: screenTime,
+        quiet: sendQuiet, data: dataFile                                 // (2.1) quiethours.js
     };
 })(window);

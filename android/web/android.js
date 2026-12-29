@@ -1398,6 +1398,17 @@
         allowed: function () { return !!fresh().overlayAllowed; },
         ask: function () { B.openSettings("overlay"); }
     });
+    /* (2.1) Quiet Hours (quiethours.js): the app does it, in front or not (QuietHours.kt); this page says what was chosen
+       and shows its card */
+    if (APL.quietHours && B.quiet && !OVERLAY) {
+        listen("quiet", function (d) { if (d && /^(start|over|allowed|fixed)$/.test(d.what)) APL.quietHours.heard(d.what, +d.end || 0, d.state); });
+        APL.quietHours.attach({
+            always: true,
+            tell: function () { B.quiet(JSON.stringify(APL.quietHours.abroad())); },
+            now: function () { return json(B.quietState(), null); },
+            fixed: function () { return !!json(B.volume(), {}).fixed; }
+        });
+    }
     /* (2.0) APL TV's (alerts.js), the same way */
     if (APL.alerts && B.bubble && B.appAsk && !OVERLAY) APL.alerts.attach({
         over: function (a) { B.bubble(JSON.stringify(a)); },

@@ -454,6 +454,10 @@ class Bridge(private val ctx: Context, private val host: Host) {
 
     @JavascriptInterface fun sleepAt(): Double = SleepReceiver.at(app).toDouble()
     @JavascriptInterface fun setSleepAt(at: Double) { SleepReceiver.schedule(app, at.toLong()) }
+    /* (2.1) Quiet Hours (QuietHours.kt): the hours, the limit and the sentences, and what was allowed for tonight */
+    @JavascriptInterface fun quiet(json: String) { try { if (json.length < 4000) QuietHours.configure(app, json) } catch (e: Exception) { Log.w(Web.TAG, "quiet hours: $e") } }
+    @JavascriptInterface fun quietState(): String = QuietHours.state(app)
+
     /* (2.0) A kids profile's screen time, and how long the screen was off (ScreenTime.kt) */
     @JavascriptInterface fun timeArm(json: String) { try { ScreenTime.arm(app, json) } catch (e: Exception) { Log.w(Web.TAG, "screen time: $e") } }
     @JavascriptInterface fun timeOff() { ScreenTime.off(app) }
