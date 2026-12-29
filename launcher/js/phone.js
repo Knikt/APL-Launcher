@@ -4,7 +4,7 @@
    A page on the phone, for what is long to type with a remote: Home Assistant's
    address and token, the API keys (TMDB, YouTube, Fanart.tv), and a copy of the
    launcher's settings (app order, hidden apps, profiles, appearance) to keep on
-   the phone and to send back after a reset.
+   the phone and to send back after a reset. Since 2.0, photos too (photos.js).
 
    The launcher's own service on the screen opens a small web server while this
    panel is open, 15 minutes at most: Samsung's bridge (bridge/service.js, or the
@@ -13,16 +13,13 @@
    with a random code that changes every time, and keeps what the phone sends to
    /<code>/send until the launcher reads it. Nothing goes through the Internet.
 
-   A forgotten PIN (2.0, pin.js) opens the same panel with a page of its own: it
-   removes that PIN, and nothing else is given or taken.
-
    ES5: the screens' browsers are old.
    ============================================================ */
 (function (global) {
     "use strict";
 
     var APL = global.APL, sys = APL.sys;
-    var MINUTES = 15, POLL_MS = 1500, PART = 3000;
+    var MINUTES = 15, POLL_MS = 1500, BUSY_MS = 120, PART = 3000;
     var KEY_NAMES = ["tmdb", "youtube", "fanart"];
     var TYPED = "apl.keysTyped";                 // the keys sent from the phone, on Samsung and LG (not in the settings copy)
 
@@ -100,7 +97,34 @@
         var ha = global.CleanFrameHA;
         return (ha && ha.dashboardUrl && ha.dashboardUrl()) || "";
     }
-    function pageTop() {
+    /* special (2.0): a page for one thing, asked for by another file (appstyle.js, a picture for a tile) instead of
+       the sections below: { message, texts, script, html(esc), handle(message, say), closed() }, and alert: the
+       question to show the code in instead of APL.alert (pin.js, over its pad)
+       wants (2.0): "photos" when it was opened to add photos: their section comes first */
+    function pageHtml(special, wants) {
+        var t = APL.t, P = special ? null : APL.photos;
+        var data = {
+            app: "APL Launcher", kind: "settings", version: 1, made: new Date().toISOString(),
+            from: screenName(), launcher: sys.version, settings: !special && sys.settingsCopy ? sys.settingsCopy() : {}
+        };
+        var texts = {
+            sent: t("Sent. Look at the screen."), failed: t("The screen did not answer. Is the panel still open on the screen?"),
+            pick: t("Choose a copy saved from APL Launcher first."), bad: t("This file is not a copy of APL Launcher's settings."),
+            empty: t("Type something first."),
+            sending: t("Sending photo {n} of {total}…"), sentAll: t("Photos sent: {n}. Look at the screen."),
+            unread: t("Photos that could not be read: {n}."), room: t("There is only room for {n} more: the first ones were sent."),
+            full: t("The screen has no room for more photos. Delete some on the screen first.")
+        }, k;
+        if (special) for (k in special.texts) texts[k] = special.texts[k];
+        var json = JSON.stringify({ data: data, texts: texts, left: P ? P.left() : 0 }).replace(/</g, "\\u003c");
+        function field(id, label, type, value, hint) {
+            return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="' + type + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
+                   esc(value || "") + '"' + (hint ? ' placeholder="' + esc(hint) + '"' : "") + ">";
+        }
+        // 2.0: first on the page when it was opened for them (My Photos), else after the keys
+        var photos = !P ? "" : "<section><h2>" + esc(t("Your Photos")) + "</h2><p>" + esc(t("For the wallpaper and the screen saver. They go straight to the screen and stay there.")) + "</p>" +
+            '<button id="photoPick">' + esc(t("Choose Photos")) + '</button><input id="photoFiles" type="file" accept="image/*" multiple style="display:none">' +
+            '<div class="bar" id="photoBar"><i></i></div><div class="st" id="photoSt"></div></section>';
         return '<!DOCTYPE html><html lang="' + esc(APL.lang || "en") + '"><head><meta charset="utf-8">' +
             '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">' +
             "<title>APL Launcher</title><style>" +
@@ -111,36 +135,10 @@
             "input{box-sizing:border-box;width:100%;font:inherit;color:#fff;background:#2c2c2e;border:0;border-radius:12px;padding:12px}" +
             "button{font:inherit;font-weight:600;color:#000;background:#fff;border:0;border-radius:14px;padding:12px 18px;margin:14px 8px 0 0}" +
             "button.alt{background:#3a3a3c;color:#fff}.st{min-height:1.4em;margin-top:10px;color:#30d158}.st.bad{color:#ff453a}" +
+            ".bar{display:none;height:6px;border-radius:3px;background:#3a3a3c;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#30d158;border-radius:3px}button:disabled{opacity:.4}" +
             "</style></head><body>" +
-            "<h1>APL Launcher</h1><p class=\"sub\">" + esc(screenName()) + "</p>";
-    }
-    /* (2.0) A forgotten PIN: this alone, the address of the screen's settings has no place here */
-    function pinHtml(name) {
-        var t = APL.t, texts = { sent: t("Sent. Look at the screen."), failed: t("The screen did not answer. Is the panel still open on the screen?") };
-        return pageTop() +
-            "<section><h2>" + esc(t("Forgot the PIN?")) + "</h2><p>" + esc(name ? t("Removes {name}'s PIN from the screen. A new one is then chosen there.", { name: name })
-                                                                                : t("Removes the grown-ups' PINs from the screen. New ones are then chosen there.")) + "</p>" +
-            '<button id="pin">' + esc(t("Remove the PIN")) + '</button><div class="st" id="pinSt"></div></section>' +
-            "<script>var X=" + JSON.stringify({ texts: texts }).replace(/</g, "\\u003c") + ";" + PHONE_SEND +
-            "$('pin').onclick=function(){send({type:'pin'},'pinSt');};</script></body></html>";
-    }
-    function pageHtml() {
-        var t = APL.t;
-        var data = {
-            app: "APL Launcher", kind: "settings", version: 1, made: new Date().toISOString(),
-            from: screenName(), launcher: sys.version, settings: sys.settingsCopy ? sys.settingsCopy() : {}
-        };
-        var texts = {
-            sent: t("Sent. Look at the screen."), failed: t("The screen did not answer. Is the panel still open on the screen?"),
-            pick: t("Choose a copy saved from APL Launcher first."), bad: t("This file is not a copy of APL Launcher's settings."),
-            empty: t("Type something first.")
-        };
-        var json = JSON.stringify({ data: data, texts: texts }).replace(/</g, "\\u003c");
-        function field(id, label, type, value, hint) {
-            return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="' + type + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
-                   esc(value || "") + '"' + (hint ? ' placeholder="' + esc(hint) + '"' : "") + ">";
-        }
-        return pageTop() +
+            "<h1>APL Launcher</h1><p class=\"sub\">" + esc(screenName()) + "</p>" +
+            (special ? special.html(esc) : (wants === "photos" ? photos : "") +
             '<section><h2>Home Assistant</h2><p>' + esc(t("The address of your Home Assistant and a long-lived access token (in Home Assistant: your profile, Security, Long-lived access tokens).")) + "</p>" +
             field("haUrl", t("Address"), "url", haAddress(), "http://homeassistant.local:8123") +
             field("haToken", t("Token"), "password", "", "") +
@@ -148,19 +146,24 @@
             "<section><h2>" + esc(t("Online Services")) + "</h2><p>" + esc(t("Keys for films, series and videos in the Top Shelf. Leave a box empty to keep the key the screen has.")) + "</p>" +
             field("tmdb", t("TMDB Key"), "text", "", "") + field("youtube", t("YouTube Key"), "text", "", "") + field("fanart", t("Fanart.tv Key"), "text", "", "") +
             '<button id="keysSend">' + esc(t("Send to the Screen")) + '</button><div class="st" id="keysSt"></div></section>' +
+            (wants === "photos" ? "" : photos) +
             "<section><h2>" + esc(t("Back Up Your Settings")) + "</h2><p>" + esc(t("Keep a copy of the app order, hidden apps, folders, profiles and appearance on your phone. After a reset, send it back from here.")) + "</p>" +
             '<button id="save">' + esc(t("Save a Copy")) + '</button><button class="alt" id="pick">' + esc(t("Send a Copy Back")) + "</button>" +
-            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' +
-            "<script>var X=" + json + ";" + PHONE_SCRIPT + "</script></body></html>";
+            '<input id="file" type="file" accept=".json,application/json" style="display:none"><div class="st" id="copySt"></div></section>' + more.map(function (m) { return m.html(field, esc); }).join("")) +
+            "<script>var X=" + json + ";" + PHONE_COMMON + (special ? special.script : PHONE_SCRIPT + (P ? PHONE_PHOTOS : "") + more.map(function (m) { return m.script; }).join("") +
+                "if(location.hash){var h=$(location.hash.slice(1));if(h)h.scrollIntoView();}") + "</script></body></html>";
     }
+    /* (2.0) What other files add to the page: { html(field, esc) its section, script (run on the phone),
+       handle(message, say) true if the message was its own } (today.js) */
+    var more = [];
     /* Runs on the phone */
-    var PHONE_SEND = [
+    var PHONE_COMMON = [
         "function $(i){return document.getElementById(i);}",
         "function say(id,text,bad){var e=$(id);e.textContent=text;e.className='st'+(bad?' bad':'');}",
         "function send(o,id){var x=new XMLHttpRequest();x.open('POST',location.pathname.replace(/\\/$/,'')+'/send');x.setRequestHeader('Content-Type','application/json');",
         "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}"
     ].join("");
-    var PHONE_SCRIPT = PHONE_SEND + [
+    var PHONE_SCRIPT = [
         "$('haSend').onclick=function(){var u=$('haUrl').value.trim(),k=$('haToken').value.trim();if(!u||!k){say('haSt',X.texts.empty,true);return;}send({type:'ha',url:u,token:k},'haSt');};",
         "$('keysSend').onclick=function(){var o={type:'keys'},n=0;['tmdb','youtube','fanart'].forEach(function(k){var v=$(k).value.replace(/\\s+/g,'');if(v){o[k]=v;n++;}});if(!n){say('keysSt',X.texts.empty,true);return;}send(o,'keysSt');};",
         "$('save').onclick=function(){var b=new Blob([JSON.stringify(X.data,null,1)],{type:'application/json'}),a=document.createElement('a');",
@@ -171,16 +174,46 @@
         "send({type:'restore',copy:d},'copySt');};r.readAsText(f);this.value='';};"
     ].join("");
 
+    /* Photos, on the phone too: each one made the screen's size there (Safari reads its own HEIC), the same cut as
+       photos.js framed(), then sent in pieces of base64, one at a time. 429: the screen hasn't taken the last ones yet,
+       the same piece again a moment later. */
+    var PHONE_PHOTOS = [
+        "var PIECE=200000,busy=false;function fill(t,o){return t.replace(/\\{(\\w+)\\}/g,function(a,k){return o[k];});}",
+        "function bar(p){$('photoBar').style.display=p<0?'none':'block';$('photoBar').firstChild.style.width=Math.round(100*p)+'%';}",
+        "function shrink(file,then){var u=URL.createObjectURL(file),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);then(null);};im.onload=function(){",
+        "var w=im.naturalWidth,h=im.naturalHeight,r=w/h,sx=0,sy=0,sw=w,sh=h,W=1920,H=1080;",
+        "if(r>=1.25&&r<=2.2){if(r>W/H){sw=h*W/H;sx=(w-sw)/2;}else{sh=w*H/W;sy=(h-sh)*0.42;}}",
+        "var k=Math.min(1,W/sw,H/sh),c=document.createElement('canvas'),x,q=0.88,d='';c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));",
+        "try{x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);",
+        "do{d=c.toDataURL('image/jpeg',q);q-=0.1;}while(d.length>1200000&&q>0.4);}catch(e){}URL.revokeObjectURL(u);c.width=c.height=1;d=d.split(',')[1]||'';then(d.length>100?d:null);};im.src=u;}",
+        "function post(o,tries,then){var x=new XMLHttpRequest();x.open('POST',location.pathname.replace(/\\/$/,'')+'/send');x.setRequestHeader('Content-Type','application/json');x.timeout=30000;",
+        "var again=function(){if(tries>40)then(false);else setTimeout(function(){post(o,tries+1,then);},700);};",
+        "x.onload=function(){if(x.status==200)then(true);else if(x.status==429)again();else then(false);};",
+        "x.onerror=x.ontimeout=function(){if(tries>4)then(false);else{tries+=8;again();}};x.send(JSON.stringify(o));}",
+        "function sendAll(files){var n=0,sent=0,bad=0,cut=files.length>X.left,of=Math.min(files.length,X.left);busy=true;$('photoPick').disabled=true;",
+        "function end(text,wrong){busy=false;$('photoPick').disabled=false;bar(-1);X.left-=sent;say('photoSt',text,wrong);}",
+        "function next(){if(n>=of){end([fill(X.texts.sentAll,{n:sent}),bad?fill(X.texts.unread,{n:bad}):'',cut?fill(X.texts.room,{n:of}):''].join(' ').trim(),!sent);return;}",
+        "var f=files[n++];say('photoSt',fill(X.texts.sending,{n:n,total:of}));bar((n-1)/of);",
+        "shrink(f,function(d){var data=d||'',parts=Math.max(1,Math.ceil(data.length/PIECE)),p=0,id=Date.now().toString(36)+'-'+n;if(!d)bad++;",
+        "(function piece(){if(p>=parts){if(d)sent++;bar(n/of);next();return;}",
+        "post({type:'photo',id:id,name:f.name,n:n,of:of,part:p,parts:parts,data:data.substr(p*PIECE,PIECE)},0,function(ok){if(!ok){end(X.texts.failed,true);return;}p++;bar((n-1+p/parts)/of);piece();});})();});}",
+        "next();}",
+        "$('photoPick').onclick=function(){if(X.left<1){say('photoSt',X.texts.full,true);return;}$('photoFiles').click();};",
+        "$('photoFiles').onchange=function(){var l=[].slice.call(this.files||[]);this.value='';if(l.length&&!busy)sendAll(l);};",
+        "window.onbeforeunload=function(){if(busy)return X.texts.failed;};"
+    ].join("");
+
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    /* pin (2.0, pin.js): { name, done, alert: the question to show it in, over the PIN pad } */
-    function open(pin) {
+    /* what: "photos" when it is opened to add photos (photos.js), a page for one thing (pageHtml's special),
+       the part of the usual page the phone opens on, by its id (more), or nothing */
+    function open(what) {
+        var special = what && what.html ? what : null, wants = what === "photos" ? what : "", section = typeof what === "string" && !wants ? what : "";
         var tr = transport();
-        if (typeof pin !== "object") pin = null;
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
-        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, pin: pin, panel: null, until: Date.now() + MINUTES * 60000 };
+        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, special: special, wants: wants, until: Date.now() + MINUTES * 60000 };
         session = s;
         var box = document.createElement("div"), qr = document.createElement("div"), url = document.createElement("div"), status = document.createElement("div");
         box.className = "aplalert__qr phone";
@@ -189,20 +222,21 @@
         status.textContent = APL.t("Starting…");
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
-        s.panel = (pin ? pin.alert : APL.alert)({ title: APL.t("From Your Phone"),
-                    message: pin ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then remove the PIN there.") :
+        s.panel = ((special && special.alert) || APL.alert)({ title: wants ? APL.t("Add From Your Phone") : APL.t("From Your Phone"),
+                    message: special ? special.message : wants ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then choose your photos.") :
+                             section ? APL.t("Scan the code with your phone's camera, on the same network as the screen, and paste the address there.") :
                              APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
-                    onClose: function () { stop(s); } });
+                    onClose: function () { stop(s); if (special && special.closed) special.closed(); } });
         tr.start(s.code).then(function (r) {
             if (s.closed) return;
             // A home network's address first (a VPN's or a virtual one comes before it at times)
             var ips = (r && r.ips) || [], ip = ips.filter(function (a) { return /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a); })[0] || ips[0];
             if (!r || !r.port || !ip) throw new Error("no port");
             var link = "http://" + ip + ":" + r.port + "/" + s.code;
-            return tr.page(pin ? pinHtml(pin.name) : pageHtml()).then(function () {
+            return tr.page(pageHtml(special, wants)).then(function () {
                 if (s.closed) return;
-                if (APL.qr) qr.appendChild(APL.qr.canvas(link, 360));
+                if (APL.qr) qr.appendChild(APL.qr.canvas(link + (section ? "#" + section : ""), 360));
                 url.textContent = link.replace(/^http:\/\//, "");
                 status.textContent = APL.t("Waiting for your phone…");
                 poll(s);
@@ -219,14 +253,15 @@
         s.timer = setTimeout(function () {
             s.tr.poll().then(function (r) {
                 if (s.closed) return;
+                s.busy = !!(r && (r.more || (r.msgs && r.msgs.length)));       // 2.0: photos come one behind the other
                 ((r && r.msgs) || []).forEach(function (m) {
                     var o = null;
                     try { o = typeof m === "string" ? JSON.parse(m) : m; } catch (e) {}
                     if (o) handle(s, o);
                 });
                 poll(s);
-            }, function () { poll(s); });
-        }, POLL_MS);
+            }, function () { s.busy = false; poll(s); });
+        }, s.busy ? BUSY_MS : POLL_MS);
     }
 
     function stop(s) {
@@ -236,14 +271,23 @@
         s.tr.stop();
         if (session === s) session = null;
     }
-    function shut(s) { if (s.pin) { if (s.panel) s.panel.close(); } else if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); }
+    function shut(s) { if (s.special && s.special.alert) s.panel.close(); else if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); }
     function close() { if (session) { var s = session; stop(s); shut(s); } }
 
     function say(s, text) { if (s && s.status) s.status.textContent = text; }
 
     function handle(s, o) {
-        // A forgotten PIN: that message only, and only from its own page
-        if (s.pin) { if (o.type === "pin") { stop(s); shut(s); s.pin.done(); } return; }
+        if (s.special) { s.special.handle(o, function (text) { say(s, text); }); return; }
+        if (o.type === "photo" && APL.photos) {
+            if (APL.screensaver) APL.screensaver.touch();                      // somebody is there: no screen saver over this
+            APL.photos.receive(o, function (text, over) {
+                say(s, text);
+                // The page again, with the places left now, for a phone that opens it once more
+                if (over && !s.closed) s.tr.page(pageHtml(null, s.wants)).catch(function () {});
+            });
+            return;
+        }
+        if (more.some(function (m) { return m.handle(o, function (text) { if (s.closed) APL.toast(text); else say(s, text); }); })) return;
         if (o.type === "ha") {
             var ha = global.CleanFrameHA;
             if (!ha || !ha.setToken) { say(s, APL.t("Not available on this screen")); return; }
@@ -305,5 +349,5 @@
         } catch (e) {}
     }
 
-    APL.phone = { open: open, close: close, available: function () { return !!transport(); }, typedKeys: typedKeys };
+    APL.phone = { add: function (m) { more.push(m); }, available: function () { return !!transport(); }, open: open, close: close, typedKeys: typedKeys };
 })(window);

@@ -85,7 +85,7 @@
     /* offline: Find Logos and Artwork Online is off, only the app's own icon on the screen (no icon sets) */
     function findLogo(app, art, offline) {
         var own = app.icon && !/^https?:/.test(app.icon) ? app.icon : null;
-        var name = slug(app.name);
+        var name = slug(app.realName || app.name);           // its own name, not the one given to it (appstyle.js)
         var sets = name.length >= 4 && !offline ? ICON_SETS.map(function (s) { return s + name + ".png"; }) : [];
         return firstGood([own], GOOD_ICON).then(function (i) {
             return i || firstGood([art && art.exact && art.icon, art && art.providerLogo].concat(sets), 96);
@@ -511,7 +511,7 @@
 
     /* tile: the catalog's tile, read for a second color (its main one is the catalog's). */
     function paint(app, img, tile) {
-        var hue = hashHue(app.name || app.id), sat = 66, lit = null, base, logo, mode = bgMode(), known = hexHsl(app.accent), st = null;
+        var hue = hashHue(app.realName || app.name || app.id), sat = 66, lit = null, base, logo, mode = bgMode(), known = hexHsl(app.accent), st = null;
         var out = { mode: mode };
         // An app with its tile and its color already (catalog): only the sheets, nothing to look at
         if (!img && known && (app.tile || app.tileHtml)) {
@@ -529,6 +529,7 @@
             base = hslToRgb(hue, 58, 26);
             logo = { text: app.name || "", font: fontName(), colour: "#fff" };
         }
+        out.named = img ? "" : app.name || "";                         // the name drawn on it: again when the app is renamed
         if (known) { hue = known.h; sat = known.s; lit = known.l; }
         out.tile = paintTile(base, logo);
         out.accent = rgb(hslToRgb(hue, sat, 50));
@@ -550,7 +551,7 @@
     function bgOf(r) { return r.bgDark ? (lightTheme() ? r.bgLight : r.bgDark) : r.bg; }
     function use(app, r) {
         var changed = false;
-        if (!app.tile && !app.tileHtml && r.tile) { app.tile = r.tile; app.madeTile = true; changed = true; }
+        if (!app.tile && !app.tileHtml && r.tile) { app.tile = r.tile; app.madeTile = true; app.tileText = r.named; changed = true; }
         if (!app.bg && !app.shelfHtml && (r.bg || r.bgDark)) {
             app.bg = bgOf(r); app.madeBg = true; changed = true;
             if (r.bgDark) { app.bgBlur = app.bg; app.sheets = r; }                     // already blurred: the grid uses it as is
@@ -621,7 +622,35 @@
         } catch (e) {}
     }
 
-    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme };
+    /* (2.0) An app without any logo has its name drawn on its tile (and on its backdrop, Large Logo): the name given
+       to it (appstyle.js) goes there too. A tile made before 2.0 does not say what it shows: its own name is drawn
+       again, and the same picture means that is what it is. */
+    function renamed(app) {
+        var r = app.madeTile && app.tileText !== "" ? stored(app) : null;
+        function named(name) { return paint({ id: app.id, name: name, realName: app.realName, accent: app.accent }, null, null); }
+        try {
+            if (!r || !r.tile || r.named === "" || r.named === app.name) return false;
+            if (r.named === undefined && named(app.realName).tile !== r.tile) { r.named = app.tileText = ""; put(app, r); return false; }
+            var out = named(app.name);
+            r.tile = app.tile = out.tile;
+            r.named = app.tileText = out.named;
+            if (r.bg && out.bg) { r.bg = out.bg; if (app.madeBg) app.bg = r.bg; }
+            put(app, r);
+            return true;
+        } catch (e) { return false; }
+    }
+
+    /* (2.0) appstyle.js draws the same logo on another colour: the tile's own logo cut out, else the app's icon */
+    function logoOf(app, art, offline) {
+        return (app.tile ? load(app.tile) : findLogo(app, art, offline)).then(function (img) {
+            if (!img) return null;
+            var st = study(img);
+            return st.logoMode && st.box ? cutOut(img, st) : { icon: img };
+        });
+    }
+
+    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme, renamed: renamed,
+                   logoOf: logoOf, loadPicture: load, study: study, drawLogo: drawLogo, fontName: fontName };
 })(window);
 
 /* ---------- Wallpapers: Settings › Appearance › Top Shelf › Wallpaper ----------
@@ -645,46 +674,16 @@
 
     function t(s) { return APL.t ? APL.t(s) : s; }
 
-    /* The user's own pictures (30/11, "choose my own wallpaper on the TV", the most asked for in every launcher):
-       taken from a USB stick on Samsung (Vetro reads the stick), made the size of the screen, and kept in the
-       page's own database. Their names are in the settings (userWalls); a picture is read from the database
-       only when it is the one chosen, and shown from a blob: URL (one file in /tmp while it is shown). */
-    var WALL_DB = "apl-walls", WALL_STORE = "pics", WALL_MAX = 12;
-    var userUrls = {}, loading = {};
     function sys() { return APL.sys; }
-    function userWalls() { var u = sys() && sys().pref("userWalls"); return (u && typeof u.length === "number") ? u : []; }
-    function wallDb(then) {
-        if (!global.indexedDB) { then(null); return; }
-        var req;
-        try { req = global.indexedDB.open(WALL_DB, 1); } catch (e) { then(null); return; }
-        req.onupgradeneeded = function () { if (!req.result.objectStoreNames.contains(WALL_STORE)) req.result.createObjectStore(WALL_STORE); };
-        req.onsuccess = function () { then(req.result); };
-        req.onerror = function () { then(null); };
-    }
-    /* The chosen user picture, read from the database once, then the Top Shelf drawn again with it */
-    function ensure(id) {
-        if (userUrls[id] || loading[id]) return;
-        loading[id] = true;
-        wallDb(function (db) {
-            if (!db) { delete loading[id]; return; }
-            var r;
-            try { r = db.transaction(WALL_STORE, "readonly").objectStore(WALL_STORE).get(id); } catch (e) { delete loading[id]; return; }
-            r.onsuccess = function () {
-                delete loading[id];
-                if (!r.result || !r.result.blob) return;
-                try { userUrls[id] = global.URL.createObjectURL(r.result.blob); } catch (e) { return; }
-                if (APL.restyleArt) APL.restyleArt();
-            };
-            r.onerror = function () { delete loading[id]; };
-        });
-    }
 
     function list() {
-        var out = [], i, b, extra = ((global.APL_KEYS && global.APL_KEYS.ha) || {}).backdrops, mine = userWalls();
-        for (i = 0; i < mine.length; i++) {
-            if (!mine[i] || !mine[i].id) continue;
-            out.push({ id: "user:" + mine[i].id, name: String(mine[i].name || t("My Picture")), url: userUrls[mine[i].id] || "", user: mine[i].id });
-        }
+        var out = [], i, b, extra = ((global.APL_KEYS && global.APL_KEYS.ha) || {}).backdrops;
+        /* 2.0: the user's photos (photos.js) are one wallpaper, in turn (wallchange.js); one chosen on its own in the page
+           of photos has its line while it is the wallpaper. Then the sky drawn as it is outside (sky.js). */
+        var one = /^user:(.+)$/.exec((sys() && sys().pref("shelfWall")) || "");
+        if (one && APL.photos) APL.photos.list().forEach(function (p) { if (p.id === one[1]) out.push({ id: "user:" + p.id, name: String(p.name || t("My Picture")), user: p.id }); });
+        if (APL.photos) out.push({ id: "photos", name: t("My Photos") });
+        if (APL.sky) out.push({ id: "sky", name: t("Living Sky") });
         /* Apple's Aerial videos behind the Home Screen (screensaver.js APL.homeAerial plays them): the layers are
            see-through, and the glass, with no picture to slice, takes its tint */
         out.push({ id: "aerial", name: t("Aerial (Video)"), video: true, css: "transparent" });
@@ -705,8 +704,14 @@
     }
 
     function current() {
-        var want = (APL.sys && APL.sys.pref("shelfWall")) || DEFAULT, all = list(), i;
-        for (i = 0; i < all.length; i++) if (all[i].id === want) { if (all[i].user && !all[i].url) ensure(all[i].user); return all[i]; }
+        var want = (APL.sys && APL.sys.pref("shelfWall")) || DEFAULT, all, i;
+        if (want === "sky" && APL.sky) return APL.sky.wall();
+        if (APL.photos && (want === "photos" || /^user:/.test(want))) {
+            var photo = want === "photos" ? APL.wallChange.photo() : want.slice(5);
+            if (photo && APL.photos.has(photo)) return { id: want, name: "", url: APL.photos.wallUrl(photo) };       // "" until it is read: black, then the Top Shelf is drawn again
+        } else if (APL.wallChange) want = APL.wallChange.own(want);
+        all = list();
+        for (i = 0; i < all.length; i++) if (all[i].id === want) return all[i];
         for (i = 0; i < all.length; i++) if (all[i].id === DEFAULT) return all[i];
         return all[0];
     }
@@ -731,27 +736,8 @@
                 });
             });
     }
-    /* The screen's own size, the picture covering it (as the Top Shelf shows it) */
-    function fit(blob, then, fail) {
-        var url = global.URL.createObjectURL(blob), im = new global.Image();
-        im.onload = function () {
-            var W = 1920, H = 1080, c = document.createElement("canvas"), x, s, w, h;
-            c.width = W; c.height = H;
-            x = c.getContext("2d");
-            s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-            w = im.naturalWidth * s; h = im.naturalHeight * s;
-            x.imageSmoothingEnabled = true;
-            if ("imageSmoothingQuality" in x) x.imageSmoothingQuality = "high";
-            x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-            global.URL.revokeObjectURL(url);
-            if (c.toBlob) c.toBlob(function (b) { if (b) then(b); else fail(); }, "image/jpeg", 0.9);
-            else fail();
-        };
-        im.onerror = function () { global.URL.revokeObjectURL(url); fail(); };
-        im.src = url;
-    }
-    /* One picture of the stick: read, made the screen's size, kept, and chosen as the wallpaper */
-    function importPicture(file) {
+    /* One picture of the stick, as its bytes (photos.js makes it the screen's size and keeps it) */
+    function readUsb(file) {
         return sys().exec("f=" + quote(file.path) + "; s=$(stat -c %s \"$f\" 2>/dev/null || echo 0); " +
                           "if [ \"$s\" -gt 15000000 ]; then echo TOOBIG; else base64 \"$f\"; fi").then(function (r) {
             var out = String(r.output || "");
@@ -760,39 +746,11 @@
             try { bin = global.atob(out.replace(/[^A-Za-z0-9+\/=]/g, "")); } catch (e) { throw new Error(t("The picture could not be read.")); }
             var bytes = new global.Uint8Array(bin.length), i;
             for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return new Promise(function (resolve, reject) {
-                fit(new global.Blob([bytes]), resolve, function () { reject(new Error(t("This picture's format isn't supported here."))); });
-            });
-        }).then(function (blob) {
-            var id = "w" + Date.now().toString(36);
-            return new Promise(function (resolve, reject) {
-                wallDb(function (db) {
-                    if (!db) { reject(new Error(t("The picture could not be kept."))); return; }
-                    try {
-                        var tx = db.transaction(WALL_STORE, "readwrite");
-                        tx.objectStore(WALL_STORE).put({ blob: blob, t: Date.now() }, id);
-                        tx.oncomplete = function () { resolve({ id: id, blob: blob, db: db }); };
-                        tx.onerror = function () { reject(new Error(t("The picture could not be kept."))); };
-                    } catch (e) { reject(new Error(t("The picture could not be kept."))); }
-                });
-            });
-        }).then(function (kept) {
-            var mine = userWalls().slice(), name = file.name.replace(/[.][^.]+$/, "").slice(0, 40), gone;
-            mine.unshift({ id: kept.id, name: name });
-            /* Twelve at most: the oldest goes, from the database too */
-            while (mine.length > WALL_MAX) {
-                gone = mine.pop();
-                try { kept.db.transaction(WALL_STORE, "readwrite").objectStore(WALL_STORE)["delete"](gone.id); } catch (e) {}
-                if (userUrls[gone.id]) { try { global.URL.revokeObjectURL(userUrls[gone.id]); } catch (e) {} delete userUrls[gone.id]; }
-            }
-            sys().setPref("userWalls", mine);
-            try { userUrls[kept.id] = global.URL.createObjectURL(kept.blob); } catch (e) {}
-            sys().setPref("shelfWall", "user:" + kept.id);
-            sys().setPref("shelfArt", "wall");
-            if (APL.restyleArt) APL.restyleArt();
-            return name;
+            return bytes;
         });
     }
+    /* The launcher's own wallpapers, for the ones that take turns (wallchange.js) */
+    function own() { return list().map(function (w) { return w.id; }).filter(function (id) { return /^(pic|grad):/.test(id); }); }
 
-    APL.wallpapers = { list: list, current: current, isVideo: isVideo, canImport: canImport, usbList: usbList, importPicture: importPicture };
+    APL.wallpapers = { list: list, current: current, isVideo: isVideo, own: own, canImport: canImport, usbList: usbList, readUsb: readUsb };
 })(window);

@@ -408,17 +408,32 @@
         var d = new Date(ts), h = d.getHours(), m = ("0" + d.getMinutes()).slice(-2);
         return sys.pref("clock24") ? ("0" + h).slice(-2) + ":" + m : ((h % 12) || 12) + ":" + m + (h < 12 ? " AM" : " PM");
     }
+    /* The phone's page for it (phone.js): one button, and that message only. The usual page's copy of the settings
+       has no place on it. */
+    function phonePage(name, done) {
+        var t = APL.t, over = false;
+        return {
+            alert: sheet, texts: {}, script: "$('pin').onclick=function(){send({type:'pin'},'pinSt');};",
+            message: t("Scan the code with your phone's camera, on the same network as the screen, then remove the PIN there."),
+            html: function (esc) {
+                return "<section><h2>" + esc(t("Forgot the PIN?")) + "</h2><p>" + esc(name ? t("Removes {name}'s PIN from the screen. A new one is then chosen there.", { name: name })
+                                                                                          : t("Removes the grown-ups' PINs from the screen. New ones are then chosen there.")) + "</p>" +
+                       '<button id="pin">' + esc(t("Remove the PIN")) + '</button><div class="st" id="pinSt"></div></section>';
+            },
+            handle: function (o) { if (over || o.type !== "pin") return; over = true; APL.phone.close(); done(); }
+        };
+    }
     function forgotten(who, one, done) {
         var main = grownUps()[0], lines = [], buttons = [];
         if (who !== "grown" && main && main.id !== who) lines.push(APL.t("{name}'s PIN opens this profile too.", { name: main.name }));
         lines.push(L.free ? APL.t("The PIN goes away by itself tomorrow at {time}. The right PIN entered before then cancels it.", { time: when(L.free.at) })
                           : APL.t("Remove it from your phone, on the same network. Without a phone, it can go away by itself after 24 hours."));
         if (APL.phone && APL.phone.available()) buttons.push({ label: APL.t("Use My Phone"), run: function () {
-            APL.phone.open({ alert: sheet, name: one ? one.name : "", done: function () {
+            APL.phone.open(phonePage(one ? one.name : "", function () {
                 forgetPins(who);
                 APL.toast(APL.t("The PIN is removed. Choose a new one in the profile's menu."), true);
                 done();
-            } });
+            }));
         } });
         if (!L.free) buttons.push({ label: APL.t("Remove It in 24 Hours"), run: function () {
             if (!clockSet()) { APL.toast(APL.t("The screen doesn't have the time yet. Try again in a minute.")); return; }

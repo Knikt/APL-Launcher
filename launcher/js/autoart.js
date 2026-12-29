@@ -158,8 +158,8 @@
         var c = cacheGet(app.id);
         if (c && c.v === 2) return Promise.resolve(c);
         return Promise.all([
-            needArt ? appStore(app.name) : Promise.resolve(null),
-            providers().then(function (l) { return matchProvider(app.name, l); }).catch(function () { return null; })
+            needArt ? appStore(app.realName || app.name) : Promise.resolve(null),
+            providers().then(function (l) { return matchProvider(app.realName || app.name, l); }).catch(function () { return null; })
         ]).then(function (r) {
             var store = r[0], prov = r[1];
             var art = {
@@ -248,6 +248,7 @@
 
     APL.autoArt = {
         run: run,
+        known: cacheGet,                                           // what was found for this app (appstyle.js)
         applyCached: applyCached,
         refresh: function (apps, onChange) {
             clearCache();
