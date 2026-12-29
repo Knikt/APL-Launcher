@@ -1761,3 +1761,6 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 
 /* (2.1) Scenes: the colors a tile can have (scenepages.js) */
 .srow__swatch { width: 74px; height: 40px; border-radius: 10px; display: block; }
+/* Their page in the Control Center: one row is often all there is, and its shadow was cut square by the panel */
+.cc__body--scenes { padding-bottom: 40px; }
+.cc__body--scenes .cc__t.is-focused { transform: scale(1.03); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26); }

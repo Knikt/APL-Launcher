@@ -154,7 +154,7 @@
                     push(tickPage(t("Lights"), l, S.LIGHTS, function () { return s.ids; }, function (v) { s.ids = v; S.save(); }, t("OK to add it to the scene or take it off.")));
                 });
             }, { next: true, get: function () { return s.ids.length ? (s.ids.length === 1 ? s.ids[0].name : String(s.ids.length)) : t("Choose…"); }, desc: explain("lights") })];
-            out.push({ type: "pick", label: t("Turn Them"), options: [[true, t("On")], [false, t("Off")]], get: function () { return s.on; },
+            out.push({ type: "pick", label: t("Turned On"), options: [[true, t("On")], [false, t("Off")]], get: function () { return s.on; },
                        set: function (v) { s.on = v; S.save(); APL.settings.again(); }, desc: "" });
             if (s.on) {
                 out.push({ type: "pick", label: t("Brightness"), options: [[0, t("As It Is")]].concat([1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (n) { return [n, n + "%"]; })),
@@ -237,10 +237,10 @@
     function scenePage(s) {
         var node = page(s.name, "", function () {
             var full = s.steps.length >= S.STEPS, out = [
-                row(S.isOn(s.id) ? t("Put It Back") : t("Start Now"), function () { S.start(s.id); }, { desc: t("The scene once more puts back what it changed, except what somebody changed since.") }),
+                row(S.isOn(s.id) ? t("Put Everything Back") : t("Start Now"), function () { S.start(s.id); }, { desc: t("The scene once more puts back what it changed, except what somebody changed since.") }),
                 { type: "section", label: t("Actions") }];
             s.steps.forEach(function (x) { out.push(row(t(S.TITLE[x["do"]]), function () { edit(s, x); }, { next: true, get: function () { return S.can(x["do"]) ? valueOf(x) : t("Not on This Screen"); }, desc: explain(x["do"]) })); });
-            if (!full) out.push(row(t("Add Action"), function () { push(addPage(s)); }, { next: true, desc: S.can("lights") ? t("They run in this order.") : t("They run in this order. With Home Assistant connected (Settings, Connection), your lights can be part of it.") }));
+            if (!full) out.push(row(t("Add Action"), function () { push(addPage(s)); }, { next: true, desc: S.can("lights") ? t("They run in this order.") : t("They run in this order. With Home Assistant connected (Settings, Apps), your lights can be part of it.") }));
             out.push({ type: "section", label: t("Look") });
             out.push(row(t("Name"), function (done) {
                 APL.appStyle.ask({ title: t("Name of the Scene"), value: s.name, placeholder: s.name, max: 40 }, function (v) { v = S.text(v, 40); if (v) { s.name = v; S.save(); APL.settings.replace(scenePage(s)); } else done(); });

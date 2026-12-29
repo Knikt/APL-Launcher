@@ -339,7 +339,7 @@
     }
     document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else { plan(); setTimeout(look, 2500); } });
     if (APL.account) APL.account.onChange(function () { plan(); if (APL.refreshHome && list.length) APL.refreshHome(); if (APL.sceneLights) APL.sceneLights.look(); });
-    setTimeout(plan, 5000);
+    setTimeout(look, 5000);
 
     /* ---------- the tile, and the Control Center ---------- */
     function paint(c) { return "background:linear-gradient(180deg," + COLORS[c][0] + "," + COLORS[c][1] + ");color:#fff"; }

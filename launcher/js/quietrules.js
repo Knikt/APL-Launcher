@@ -107,7 +107,7 @@
             if (r.say) o.say(r.say, w[1]);
             if (!glide) timer = setTimeout(look, Math.max(50, r.wait + 20));
         }
-        /* Softly: ten steps at most, in about a second. A volume that is none of ours is somebody's: it stops there. */
+        /* Softly: ten steps at most, in a second and a half. A volume that is none of ours is somebody's: it stops there. */
         function down(to, w) {
             var from = vol, n = Math.min(10, from - to), i = 0, mine = {};
             glide = { mine: mine, timer: 0, from: from };
@@ -127,7 +127,7 @@
                 mine[v] = 1;
                 glide.last = v;
                 o.set(v);
-                glide.timer = setTimeout(one, 110);
+                glide.timer = setTimeout(one, 160);                 // LG sends a volume 120 ms after it is asked: faster, only the last one would go
             })();
         }
         return {
