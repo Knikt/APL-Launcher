@@ -41,6 +41,20 @@ object Variant {
         } catch (e: Exception) { emptyList() }
     }
 
+    /* (2.1) My Subscriptions: each app that was in front for a minute or more in the last eight days, and the day */
+    fun usedDays(ctx: Context): List<Pair<String, String>> {
+        if (!usageAccess(ctx)) return emptyList()
+        return try {
+            val um = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val now = System.currentTimeMillis()
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            um.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 8 * 24 * 3600 * 1000L, now)
+                .filter { it.totalTimeInForeground >= 60_000L && it.lastTimeUsed > 0L && it.packageName != ctx.packageName }
+                .map { it.packageName to day.format(java.util.Date(it.lastTimeUsed)) }
+                .distinct().take(200)
+        } catch (e: Exception) { emptyList() }
+    }
+
     /* ---------- an app in the background closed ---------- */
     // Android 14: killBackgroundProcesses only for the app's own processes
     val canClose get() = Build.VERSION.SDK_INT < 34

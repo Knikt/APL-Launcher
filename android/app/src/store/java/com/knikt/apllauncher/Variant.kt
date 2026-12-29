@@ -34,6 +34,7 @@ object Variant {
 
     fun usageAccess(@Suppress("UNUSED_PARAMETER") ctx: Context) = false
     fun usedLately(@Suppress("UNUSED_PARAMETER") ctx: Context) = emptyList<String>()
+    fun usedDays(@Suppress("UNUSED_PARAMETER") ctx: Context) = emptyList<Pair<String, String>>()
 
     val canClose get() = false
     fun close(@Suppress("UNUSED_PARAMETER") am: ActivityManager, @Suppress("UNUSED_PARAMETER") pkg: String) = false
