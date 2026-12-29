@@ -497,25 +497,34 @@
         if (!asked) { asked = true; global.setTimeout(function () { asked = false; draw(); }, 1200); }
         return { id: "sky", name: "", css: first.css, stops: first.stops };
     }
+    /* Nobody at the remote: making the picture of the canvas is one step that can't be cut (0.45 s with a processor six
+       times slower than a PC's), and a move in the dock would wait for it. Thirty seconds at most, then all the same */
+    var lastKey = 0;
+    document.addEventListener("keydown", function () { lastKey = Date.now(); }, true);
+    function quiet(then, tries) {
+        if (Date.now() - lastKey > 2500 || tries > 30) then();
+        else global.setTimeout(function () { quiet(then, (tries || 0) + 1); }, 1000);
+    }
     function draw() {
         // Not under the screen saver: it is drawn when it stops (screensaver.js)
         if (busy || document.hidden || !walls() || (APL.screensaver && APL.screensaver.isActive())) return;
         busy = true;
-        var s = state(), alive = function () { if (!document.hidden && walls()) return true; busy = false; return false; };
-        paint(s, function (c) {
-            c.toBlob(function (blob) {
-                var old = url;
-                busy = false;
-                c.width = c.height = 1;                                            // its 8 MB, at once
-                if (!blob || !walls()) return;
-                url = global.URL.createObjectURL(blob);
-                made = { at: Date.now(), code: codeNow(), sun: s.sun.alt };
-                if (old) {
-                    APL.wallChange.repaint();
-                    global.setTimeout(function () { global.URL.revokeObjectURL(old); }, 6000);
-                } else if (APL.restyleArt) APL.restyleArt();
-            }, "image/jpeg", 0.93);
-        }, alive);
+        var s = state(), code = codeNow(), alive = function () { if (!document.hidden && walls()) return true; busy = false; return false; };
+        quiet(function () { if (alive()) paint(s, function (c) { quiet(function () { keepPicture(c, s, code); }); }, alive); });
+    }
+    function keepPicture(c, s, code) {
+        c.toBlob(function (blob) {
+            var old = url;
+            busy = false;
+            c.width = c.height = 1;                                                // its 8 MB, at once
+            if (!blob || !walls()) return;
+            url = global.URL.createObjectURL(blob);
+            made = { at: Date.now(), code: code, sun: s.sun.alt };                 // the weather it was drawn in, not the one of now
+            if (old) {
+                APL.wallChange.repaint();
+                global.setTimeout(function () { global.URL.revokeObjectURL(old); }, 6000);
+            } else if (APL.restyleArt) APL.restyleArt();
+        }, "image/jpeg", 0.93);
     }
     function codeNow() { var w = APL.weather && APL.weather.now ? APL.weather.now() : null; return w ? w.code : null; }
     function tick() {
