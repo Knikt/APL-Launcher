@@ -854,9 +854,25 @@
         B.setNativePref("homeReturn", sys.pref("homeReturn") ? "1" : "0");
         B.setNativePref("catchHome", sys.pref("catchHome") ? "1" : "0");
         B.setNativePref("apltvHome", sys.pref("apltvHome") !== false ? "1" : "0");
-        B.setNativePref("startApp", sys.pref("startApp") === "apltv" ? "apltv" : "launcher");
+        // (2.0) an app, an input or the last app too (MainActivity.kt). The Control Center's own page has no buttons.js: not its business
+        if (APL.buttons) B.setNativePref("startApp", APL.buttons.powerOnValue());
         B.setNativePref("keepApltv", sys.pref("keepApltv") !== false ? "1" : "0");     // (1.3.16) #88
     }
+    /* (2.0) The remote's buttons (js/buttons.js), for APL Launcher Home Button. Only when there is something to say or to
+       take back: with nothing chosen, nothing is sent and nothing is kept. */
+    var told = "";
+    function tellButtons() {
+        if (OVERLAY || !B.setButtons || !APL.buttons) return;
+        var h = APL.buttons.handover();
+        if (h.buttons + h.ha === told || (h.buttons === "{}" && !B.nativePref("buttons"))) return;
+        told = h.buttons + h.ha;
+        B.setButtons(h.buttons === "{}" ? "" : h.buttons, h.ha === "0" ? "" : h.ha, JSON.stringify({
+            timer: T("Sleep Timer") + " · {n} min", timerOff: T("Sleep Timer") + " · " + T("Off"), refused: T("This screen refused to turn its picture off."),
+            homeOff: T("Home Assistant isn't connected any more."), homeSilent: T("Home Assistant did not answer.") }));
+    }
+    sys.onPref("remoteButtons", tellButtons);
+    // Leaving the launcher: Home Assistant's address or token may have changed since
+    document.addEventListener("visibilitychange", function () { if (document.hidden) tellButtons(); });
     ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome", "startApp", "keepApltv"].forEach(function (k) { sys.onPref(k, syncNative); });
     syncNative();
 
@@ -1018,6 +1034,15 @@
                 buttons: [{ label: T("OK") }]
             });
         },
+        /* (2.0) The picture off (js/screenoff.js): a black page over the launcher itself; over an app, the module's black
+           window (Curtain.kt), which takes the first button too */
+        overApps: OVERLAY,
+        screenOff: function () {
+            if (!OVERLAY) return Promise.resolve("curtain");
+            return B.screenOff && B.screenOff() ? Promise.resolve("") : fail(T("This screen refused to turn its picture off."));
+        },
+        inputsHere: function (list) { return hasInputs() ? list.filter(function (i) { return i.type === "HDMI" && tvInputs().some(function (p) { return p.number === i.sourceType - 12; }); }) : []; },
+        knowsFront: function () { return !!info.accessibility; },
         /* Delete App: Android's own Uninstall? question (B.uninstall, through the launcher's /components/action) */
         canDelete: function () { return !!B.uninstall; },
         /* Sources (sources.js): the TV's HDMI ports, null without any */
@@ -1361,7 +1386,34 @@
         else if (a === "screensaver") { if (APL.screensaver) APL.screensaver.start(); }
         else if (a === "profiles") { if (APL.profilesUI) APL.profilesUI.open(); }
         else if (a === "switcher") { if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open(); }
+        // (2.0) one of the launcher's own tiles, or an app the module couldn't open itself (a button of the remote)
+        else if (a.indexOf("open:") === 0) ((APL.allApps && APL.allApps()) || []).some(function (x) { if (x.id !== a.substr(5)) return false; APL.goHome(); APL.openApp(x); return true; });
     }
+    /* (2.0) Remote Buttons: what the page needs of the module, and the button it hears */
+    var hear = null;
+    listen("button", function (b) { if (hear && b && b.code) hear("k" + b.code, b.name); });
+    APL.platform.buttons = {
+        ready: function () {
+            var i = fresh();
+            if (!i.module) { moduleHelp(); return false; }
+            if (!i.moduleButtons || !B.setButtons) {
+                APL.alert({ title: "APL Launcher Home Button", message: T("APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on."),
+                            buttons: [{ label: T("How to Install It"), run: function () { moduleHelp(); } }, { label: T("Later") }] });
+                return false;
+            }
+            if (i.accessibility) return true;
+            APL.alert({ title: T("Turn On the Remote Buttons"), message: T("In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work."),
+                        buttons: [{ label: T("Open Accessibility"), run: function () { setupWait = "accessibility"; B.openSettings("accessibility"); } }, { label: T("Later") }] });
+            return false;
+        },
+        learn: function (ms, fn) {
+            hear = ms ? fn : null;
+            if (B.learnButton(ms || 0)) return true;
+            if (ms) toast(needsService());
+            return false;
+        }
+    };
+    tellButtons();
     listen("action", function (a) { setTimeout(function () { runAction(String(a || "")); }, 50); });
 
     /* Inputs pinned to the Home Screen: none on a device without HDMI inputs, even when the settings were copied

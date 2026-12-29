@@ -42,16 +42,26 @@
         pause: 244
     };
     var ANDROID = {
-        known: { "183": APL.t("Red Button"), "184": APL.t("Green Button"), "185": APL.t("Yellow Button"), "186": APL.t("Blue Button"), "172": APL.t("Guide Button"), "178": APL.t("Input Button"),
-                 "165": APL.t("Info Button"), "176": APL.t("Settings Button"), "82": APL.t("Menu Button"), "219": APL.t("Assistant Button"), "231": APL.t("Assistant Button") },
-        shown: [], kept: [3, 4, 19, 20, 21, 22, 23, 24, 25, 26, 66, 111, 160, 164, 177, 223, 224, 276], pause: 85
+        // "k" before Android's codes: settings copied from a Samsung screen have other numbers for the same buttons
+        known: { "k183": APL.t("Red Button"), "k184": APL.t("Green Button"), "k185": APL.t("Yellow Button"), "k186": APL.t("Blue Button"), "k172": APL.t("Guide Button"), "k178": APL.t("Input Button"),
+                 "k165": APL.t("Info Button"), "k176": APL.t("Settings Button"), "k82": APL.t("Menu Button"), "k219": APL.t("Assistant Button"), "k231": APL.t("Assistant Button") },
+        // The module says no again (Buttons.kt, kept): moving, typing, volume, power, a game controller
+        shown: [], kept: [3, 4, 79, 91, 111, 112, 160, 164, 177, 179, 181, 223, 224, 276].concat(upTo(7, 26), upTo(29, 56), [61, 62, 66, 67], upTo(96, 110), upTo(144, 153)), pause: 85
     };
+    function upTo(a, b) { var l = []; for (; a <= b; a++) l.push(a); return l; }
+    function num(code) { return +String(code).replace(/^k/, ""); }
+    function isHere(code) { return (mode() === "android" ? /^k\d+$/ : mode() === "webos" ? /^guide$/ : /^\d+$/).test(code); }
     var LG = { known: { "guide": APL.t("Guide Button") }, shown: ["guide"], kept: [], pause: 0 };
     function table() { var m = mode(); return m === "android" ? ANDROID : m === "webos" ? LG : VETRO; }
     // What APL Launcher Setup already gives three of them when nothing else was chosen (overlay/Program.cs)
     var BUILT_IN = { "497": ["controlcenter", ""], "560": ["AquaPlay", "AquaPlay02.AquaPlay"], "221": ["TizenTube", "xvvl3S1bvH.TizenBrewStandalone"] };
 
-    function map() { return sys.pref(KEY) || {}; }
+    // This platform's buttons only (settings copied from another screen may hold others)
+    function map() {
+        var all = sys.pref(KEY) || {}, out = {};
+        Object.keys(all).forEach(function (c) { if (isHere(c) && all[c] && typeof all[c] === "object") out[c] = all[c]; });
+        return out;
+    }
     function seen() { return sys.pref(SEEN) || {}; }
     function copy(o) { var c = {}; Object.keys(o || {}).forEach(function (k) { c[k] = o[k]; }); return c; }
     function nameOf(code) {
@@ -75,7 +85,10 @@
         return ((APL.allApps && APL.allApps()) || []).filter(function (a) { return !a.folder && a.id && !(simple && a.virtual); });
     }
     function inputs() {
-        try { return (APL.sources && APL.sources.list ? APL.sources.list() : []).filter(function (i) { return i.sourceType >= 0; }); } catch (e) { return []; }
+        try {
+            var list = (APL.sources && APL.sources.list ? APL.sources.list() : []).filter(function (i) { return i.sourceType >= 0; });
+            return P() && P().inputsHere ? P().inputsHere(list) : list;         // Android: a box has no input, a TV its HDMI ports
+        } catch (e) { return []; }
     }
     // Home Assistant's scenes and devices, once it is connected
     function homeItems() {
@@ -234,9 +247,9 @@
     function codes() {
         var t = table(), out = [];
         // The ones found by pressing them first; the others keep their place whatever is chosen for them
-        var found = Object.keys(seen()).concat(Object.keys(map())).filter(function (c) { return t.shown.indexOf(c) === -1; });
+        var found = Object.keys(seen()).concat(Object.keys(map())).filter(function (c) { return isHere(c) && t.shown.indexOf(c) === -1; });
         found.concat(t.shown).forEach(function (c) {
-            if (out.indexOf(c) === -1 && t.kept.indexOf(+c) === -1 && +c !== t.pause) out.push(c);
+            if (out.indexOf(c) === -1 && t.kept.indexOf(num(c)) === -1 && num(c) !== t.pause) out.push(c);
         });
         return out;
     }
@@ -381,7 +394,10 @@
             message: APL.t("Press the button of your remote you want to change. If its app opens, come back here with Home."),
             buttons: [{ label: APL.t("Cancel") }], onClose: function () { if (ear === mine && !mine.away) deaf(); } });
         var m = mode();
-        if (m === "android") { P().buttons.learn(LISTEN_MS, heard); mine.timer = setTimeout(late, LISTEN_MS); }
+        if (m === "android") {
+            if (!P().buttons.learn(LISTEN_MS, heard)) { APL.alert.close(); return; }
+            mine.timer = setTimeout(late, LISTEN_MS);
+        }
         else if (m === "preview") mine.timer = setTimeout(function () { heard("226", ""); }, 2500);
         else {
             APL.overlay.ask("learn");                        // the buttons it already has do nothing meanwhile
@@ -432,8 +448,8 @@
         if (!ear) return true;
         var t = table();
         code = String(code);
-        if (t.kept.indexOf(+code) !== -1) { if (!/^(28|13|23|66)$/.test(code)) ear.said.textContent = APL.t("This one always keeps its own job. Another?"); return false; }
-        if (+code === t.pause) { ear.said.textContent = APL.t("Play/Pause has its own row, just above Remote Buttons."); return false; }
+        if (t.kept.indexOf(num(code)) !== -1) { if (!/^(28|13|k23|k66)$/.test(code)) ear.said.textContent = APL.t("This one always keeps its own job. Another?"); return false; }
+        if (num(code) === t.pause) { ear.said.textContent = APL.t("Play/Pause has its own row, just above Remote Buttons."); return false; }
         var here = ear.here, away = ear.away;
         deaf();
         if (!t.known[code] && !seen()[code]) { var s = copy(seen()); s[code] = readable(raw) || APL.t("Button {code}", { code: code }); sys.setPref(SEEN, s); }
@@ -490,6 +506,8 @@
        an app gone or an input that says nothing leaves the launcher on the screen. */
     function powerOnOptions() {
         var now = sys.pref("startApp"), list = [["launcher", "APL Launcher"], ["last", APL.t("The Last App")], ["apltv", "APL TV"]];
+        // Android tells which app was in front to the Home Button module only
+        if (P() && P().knowsFront && !P().knowsFront()) list.splice(1, 1);
         inputs().forEach(function (i) { list.push(["source:" + i.id, i.name + (i.name === i.port ? "" : " (" + i.port + ")")]); });
         ((APL.allApps && APL.allApps()) || []).forEach(function (a) {
             if (!a.folder && !a.virtual && !/^(APLTVMedia\.TV|com\.knikt\.apltv)$/.test(a.id)) list.push(["app:" + a.id, a.name]);

@@ -155,6 +155,10 @@
     }
     global.addEventListener("keydown", swallow, true);
     global.addEventListener("keyup", swallow, true);
+    /* Home reaches the page as another event, and an app opened over the launcher as none at all: the black page
+       must not be there any more when the launcher shows again */
+    global.addEventListener("appcontrol", function () { wake(); }, true);
+    document.addEventListener("visibilitychange", function () { if (document.hidden && mode === "curtain") wake(); });
 
     APL.screenOff = { start: start, wake: wake, isOff: function () { return off; } };
 })(window);
