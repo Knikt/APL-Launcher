@@ -156,7 +156,7 @@
         /* The rows of js/settings-tree.js that this package does not have */
         function tree(top) {
             var home = sub(top, ["Home Screen"]), remote = sub(top, ["Remote and Devices"]), saver = sub(top, ["Screen Saver"]), users = sub(top, ["Users and Accounts"]),
-                online = sub(top, ["Appearance", "Top Shelf", "Online Services"]), type;
+                online = sub(top, ["Appearance", "Top Shelf", "Online Services"]);
             if (home) home.children = kit.without(home.children, ["Return to the Launcher", "Home in APL TV"]);
             if (remote) remote.children = kit.without(remote.children, ["Remote Buttons", "Home in APL TV", "Play/Pause Button"]);
             // What these pages hold here
@@ -164,11 +164,7 @@
              ["Apps", T("Artwork found online, Home Assistant, installed apps.")], ["General & Privacy", T("Language, clock, start-up, accessibility.")], ["Support", T("Version, about.")]]
                 .forEach(function (d) { var it = kit.find(top, d[0]); if (it) it.desc = d[1]; });
             if (online) online.desc = T("The keys are kept on this device. Type them here or on your phone.");
-            if (saver) {
-                saver.children = kit.without(saver.children, ["Aerial Themes"]);
-                type = kit.find(saver.children, "Type");
-                if (type) { type.options = type.options.filter(function (o) { return o[0] !== "aerial"; }); type.desc = T("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."); }
-            }
+            if (saver) saver.children = kit.without(saver.children, ["Aerial Themes"]);          // the type itself: saverchoice.js
             if (users && APL.account && APL.account.signedIn()) users.children.push(kit.action(T("Delete My Account"), function () {
                 code(T("Delete My Account"), T("Scan this code with your phone and sign in: the account and all its data can be deleted there."), "https://aplsuite.com/account");
             }, T("Your APL account and everything kept with it, on the web."), "trash"));

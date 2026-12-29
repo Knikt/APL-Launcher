@@ -73,7 +73,12 @@
   "The iPhone's Today View: weather, calendar, matches, headlines and your home, left of the Home Screen.": "Weather, calendar, matches, headlines and your home, left of the Home Screen.",
   "TMDB, YouTube, App Store, Apple Music": "TMDB, YouTube, Open-Meteo",
   "OK: return to the app · ▲: close it · Back: Home": "OK: return to the app · ▲: take it off the list · Back: Home",
-  "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}": "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 system-ui,'Segoe UI',Roboto,sans-serif}"
+  "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}": "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 system-ui,'Segoe UI',Roboto,sans-serif}",
+  "With none of them, Aerial plays.": "With none of them, Living Sky plays.",
+  "Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. On an iPhone, choose them from Files, which keeps their names.": "Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. If your phone changes the names of your photos, choose them from its files instead.",
+  "The iPhone's StandBy, on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot.": "A clock on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot.",
+  "What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).": "What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs APL Launcher as the Home app.",
+  "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Can't be read right now."
  },
  "drop": [
   "aplsuite.com/supporter",
@@ -148,7 +153,6 @@
   "Vetro ",
   "Bridge: Vetro refused",
   "Bridge works, Vetro unreachable",
-  "Install APL Launcher again with APL Launcher Setup to read this on your screen.",
   "https://knikt.github.io/APL-Launcher/yt.html",
   "Nuvio",
   "APL Launcher is free and made by one person. If you like it, you can become a Supporter on aplsuite.com: OK shows a code to scan with your phone.",
@@ -159,7 +163,8 @@
   "NuvioTV001",
   "NuvioTV001.NuvioTV",
   "NuvioTVH01",
-  "NuvioTVH01.NuvioTVHosted"
+  "NuvioTVH01.NuvioTVHosted",
+  "Aerial"
  ],
  "texts": {
   "Agree": [
@@ -781,6 +786,46 @@
    "Tamam: uygulamaya dön · ▲: listeden çıkar · Geri: Ana Ekran",
    "OK: kembali ke aplikasi · ▲: buang daripada senarai · Kembali: Utama",
    "OK: torna a l'aplicació · ▲: treu-la de la llista · Enrere: Inici"
+  ],
+  "With none of them, Living Sky plays.": [
+   "Sans aucun choix, c'est le Ciel vivant qui passe.",
+   "Ist keiner ausgewählt, läuft Lebendiger Himmel.",
+   "Si no eliges ninguno, se muestra Cielo vivo.",
+   "Sem nenhum escolhido, passa o Céu Vivo.",
+   "Gdy nic nie wybrano, odtwarza się Żywe niebo.",
+   "Hiçbiri seçili değilse Yaşayan Gökyüzü oynar.",
+   "Tanpa pilihan, Langit Hidup dimainkan.",
+   "Si no en tries cap, es mostra Cel viu."
+  ],
+  "Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. If your phone changes the names of your photos, choose them from its files instead.": [
+   "Plusieurs images, ou un zip qui les contient. Chacune va à l'app dont son fichier porte le nom : netflix.png, Prime Video.png. Si ton téléphone change le nom des photos, choisis-les plutôt dans ses fichiers.",
+   "Mehrere Bilder oder ein ZIP davon. Jedes geht an die App, nach der seine Datei benannt ist: netflix.png, Prime Video.png. Wenn dein Handy die Namen der Fotos ändert, wähle sie stattdessen aus seinen Dateien.",
+   "Varias imágenes, o un zip con ellas. Cada una va a la app que da nombre a su archivo: netflix.png, Prime Video.png. Si tu teléfono cambia el nombre de las fotos, elígelas desde sus archivos.",
+   "Várias imagens, ou um zip com elas. Cada uma vai para o app que dá nome ao arquivo: netflix.png, Prime Video.png. Se o seu celular muda o nome das fotos, escolha-as nos arquivos dele.",
+   "Kilka obrazów albo plik zip z nimi. Każdy trafia do aplikacji, której nazwę nosi jego plik: netflix.png, Prime Video.png. Jeśli telefon zmienia nazwy zdjęć, wybierz je z jego plików.",
+   "Birkaç resim ya da onların zip dosyası. Her biri, dosyasının adını taşıdığı uygulamaya gider: netflix.png, Prime Video.png. Telefonun fotoğrafların adını değiştiriyorsa onları dosyalarından seç.",
+   "Beberapa gambar, atau fail zip gambar itu. Setiap satu pergi kepada aplikasi yang sama nama dengan failnya: netflix.png, Prime Video.png. Jika telefon anda menukar nama foto, pilih daripada failnya.",
+   "Diverses imatges, o un zip que les contingui. Cadascuna va a l'app que dona nom al seu fitxer: netflix.png, Prime Video.png. Si el teu telèfon canvia el nom de les fotos, tria-les des dels seus fitxers."
+  ],
+  "A clock on the whole screen: large numbers, a dial, the sun's path or widgets beside the clock. Everything keeps moving a little, so nothing stays lit on the same spot.": [
+   "Une horloge en grand : de gros chiffres, un cadran, la course du soleil ou des widgets à côté de l'heure. Tout bouge un peu en permanence, donc rien ne reste allumé au même endroit.",
+   "Eine Uhr auf dem ganzen Bildschirm: große Ziffern, ein Zifferblatt, der Lauf der Sonne oder Widgets neben der Uhr. Alles bewegt sich ständig ein wenig, damit nichts an derselben Stelle leuchtet.",
+   "Un reloj en toda la pantalla: números grandes, una esfera, el recorrido del sol o widgets junto al reloj. Todo se mueve un poco sin parar, así nada queda encendido en el mismo sitio.",
+   "Um relógio na tela inteira: números grandes, um mostrador, o percurso do sol ou widgets ao lado do relógio. Tudo se move um pouco o tempo todo, então nada fica aceso no mesmo lugar.",
+   "Zegar na całym ekranie: duże cyfry, tarcza, droga słońca albo widżety obok zegara. Wszystko stale lekko się przesuwa, więc nic nie świeci w tym samym miejscu.",
+   "Tüm ekranda bir saat: büyük rakamlar, bir kadran, güneşin yolu ya da saatin yanında araç takımları. Her şey sürekli biraz hareket eder, böylece hiçbir şey aynı noktada yanık kalmaz.",
+   "Jam pada seluruh skrin: nombor besar, muka jam, laluan matahari atau widget di sebelah jam. Semuanya sentiasa bergerak sedikit, jadi tiada apa yang terus menyala di tempat yang sama.",
+   "Un rellotge a tota la pantalla: números grans, una esfera, el recorregut del sol o ginys al costat del rellotge. Tot es mou una mica sense parar, així res no queda encès al mateix lloc."
+  ],
+  "What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs APL Launcher as the Home app.": [
+   "Ce que montre l'écran quand on l'allume (pas après une veille) : APL Launcher, la dernière app, une entrée ou n'importe quelle app, avec le launcher déjà chargé derrière. Il faut qu'APL Launcher soit l'app d'accueil.",
+   "Was der Bildschirm beim Einschalten zeigt (nicht nach Standby): APL Launcher, die letzte App, einen Eingang oder eine beliebige App, mit dem Launcher schon geladen dahinter. Braucht APL Launcher als Home-App.",
+   "Lo que muestra la pantalla al encenderla (no al salir del reposo): APL Launcher, la última app, una entrada o cualquier app, con el launcher ya cargado detrás. Requiere APL Launcher como app de inicio.",
+   "O que a tela mostra ao ser ligada (não ao sair do modo de espera): o APL Launcher, o último aplicativo, uma entrada ou qualquer aplicativo, com o launcher já carregado atrás. Precisa do APL Launcher como app de início.",
+   "Co pokazuje ekran po włączeniu (nie po czuwaniu): APL Launcher, ostatnią aplikację, wejście lub dowolną aplikację, z launcherem już wczytanym w tle. Wymaga APL Launcher jako aplikacji głównej.",
+   "Ekran açıldığında ne gösterir (beklemeden sonra değil): APL Launcher, son uygulama, bir giriş ya da herhangi bir uygulama; launcher arkada yüklü durur. Ana ekran uygulaması olarak APL Launcher gerekir.",
+   "Apa yang ditunjukkan skrin apabila dihidupkan (bukan selepas tunggu sedia): APL Launcher, aplikasi terakhir, satu input atau mana-mana aplikasi, dengan launcher sudah dimuatkan di belakangnya. Memerlukan APL Launcher sebagai aplikasi utama.",
+   "Què mostra el televisor quan s'encén (no en sortir del repòs): APL Launcher, l'última aplicació, una entrada o qualsevol aplicació, amb el launcher ja carregat al darrere. Cal APL Launcher com a aplicació d'inici."
   ]
  },
  "translations": {

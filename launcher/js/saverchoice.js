@@ -22,24 +22,25 @@
     var APL = global.APL, sys = APL.sys;
     var STORE = "apl.saverTurn", PLUS = { standby: 1, museum: 1, album: 1 }, OWN = { standby: 1, museum: 1 };     // OWN: no clock in the corner
     var ALL = ["aerial", "sky", "photos", "album", "today", "standby", "museum"];           // those that can take turns
+    var BASE = global.APL_STORE ? "sky" : "aerial";                // what plays when nothing else can: a store's package has no Aerial videos
 
     function T(s, v) { return APL.t(s, v); }
     function plus() { return !!(APL.account && APL.account.supporter()); }
     function name(id) {
         return { aerial: "Aerial", sky: T("Living Sky"), photos: T("My Photos"), today: T("Widgets on black"), standby: T("StandBy Clocks"), museum: T("Museum"), album: APL.familyAlbum ? APL.familyAlbum.name() : "" }[id];
     }
-    function here(id) { return id === "aerial" || (id === "today" ? !!APL.today : id === "album" ? !!APL.familyAlbum : !!(APL.saverScenes && APL.saverScenes[id])); }
-    function ready(id) { return here(id) && (!PLUS[id] || plus()) && (id === "aerial" || id === "today" || APL.saverScenes[id].ready()); }
+    function here(id) { return id === "aerial" ? BASE === id : (id === "today" ? !!APL.today : id === "album" ? !!APL.familyAlbum : !!(APL.saverScenes && APL.saverScenes[id])); }
+    function ready(id) { return here(id) && (!PLUS[id] || plus()) && (id === BASE || id === "today" || APL.saverScenes[id].ready()); }
 
     /* What is chosen, as it plays: a Supporter one without Supporter is Aerial, the family's album the photos of this screen */
     function shown() {
         var v = sys.pref("screensaverStyle");
-        return !PLUS[v] || plus() ? v : v === "album" && ready("photos") ? "photos" : "aerial";
+        return !PLUS[v] || plus() ? v : v === "album" && ready("photos") ? "photos" : BASE;
     }
 
     function turn() {
         var all = (sys.pref("saverShuffle") || []).filter(function (id) { return ALL.indexOf(id) !== -1 && ready(id); }), s = null, left, i, j, x;
-        if (!all.length) return "aerial";
+        if (!all.length) return BASE;
         try { s = JSON.parse(global.localStorage.getItem(STORE) || "null"); } catch (e) {}
         s = s && typeof s === "object" ? s : {};
         left = (Array.isArray(s.left) ? s.left : []).filter(function (id) { return all.indexOf(id) !== -1 && id !== s.last; });
@@ -68,7 +69,7 @@
 
     /* types: the ones of before, [value, name]; desc: what is said of them; chosen(value): what one of them needs */
     function rows(types, desc, chosen) {
-        var list = types.map(function (o) { return [o[0], o[1], o[2], desc]; }), at = list.length;
+        var list = types.filter(function (o) { return o[0] !== "aerial" || BASE === o[0]; }).map(function (o) { return [o[0], o[1], o[2], desc]; }), at = list.length;
         list.forEach(function (o, i) { if (o[0] === "sky") at = i + 1; });                // the new ones after Living Sky
         function add(id, text) { if (here(id)) list.splice(at++, 0, [id, name(id), note(id), text]); }
         add("album", desc);
