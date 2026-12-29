@@ -75,17 +75,18 @@
         });
     }
 
-    /* On or off, at each drawing of the Home Screen (launcher.js render) */
+    /* On or off, at each drawing of the Home Screen (launcher.js render); true when it has just gone off */
     function show(yes) {
         if (yes) build();
-        if (yes === shown) return;
+        if (yes === shown) return false;
         shown = yes;
         document.body.classList.toggle("is-simple", yes);
         clearInterval(timer);
         timer = null;
-        if (!yes) { leaveGear(); return; }
+        if (!yes) { leaveGear(); return true; }
         tick();
         timer = setInterval(function () { if (!document.hidden) tick(); }, 10000);
+        return false;
     }
     document.addEventListener("visibilitychange", function () { if (shown && !document.hidden) tick(); });
 
@@ -219,6 +220,7 @@
             buttons: [{ label: APL.t("See the Home Screen"), run: function () { APL.settings.close(); APL.goHome(); } }, { label: APL.t("Stay in Settings") }]
         });
     }
+    sys.onPref("clock24", function () { if (shown) tick(); });
     ["simpleMode", "simpleApps"].forEach(function (k) {
         sys.onPref(k, function () { if (APL.allApps && APL.allApps().length) APL.reloadApps(); });
     });

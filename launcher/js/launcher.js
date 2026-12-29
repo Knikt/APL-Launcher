@@ -1706,7 +1706,7 @@
         });
         var simple = calm();
         calmUp = false;
-        if (APL.simple) APL.simple.show(simple);
+        var left = !!APL.simple && APL.simple.show(simple);        // true: Simple Mode has just been turned off
         if (simple) apps = APL.simple.pick(apps);
         dom.row0.innerHTML = "";
         dom.rows.innerHTML = "";
@@ -1723,6 +1723,7 @@
         bgActive.dataset.app = "";
         nav.index = want;
         nav.setTiles(tiles, true);                     // straight to it: the first tile's picture is not drawn on the way
+        if (left && apps[nav.index]) setBackdrop(apps[nav.index], true);      // under Settings too: its wallpaper stayed behind the apps
         if (editing) markMoving();
         /* The row may have just been rearranged, with apps in it that were never
            on the screen before: they are warmed here, not only at start-up. */

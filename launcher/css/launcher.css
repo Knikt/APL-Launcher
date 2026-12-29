@@ -1155,6 +1155,7 @@ html, body {
 /* Change Icon (hold OK on an app, appstyle.js): the tile as it will be on the left, what it can show on the right */
 .istyle { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 44; color: #fff;
     background: linear-gradient(120deg, #20232c 0%, #0d0f14 62%); }
+.istyle.is-under .istyle__left, .istyle.is-under .istyle__wrap { visibility: hidden; }
 .istyle__left { position: absolute; left: 110px; top: 0; bottom: 0; width: 500px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .istyle__title { height: 128px; margin-bottom: 44px; display: flex; align-items: flex-end; justify-content: center; font-size: 46px; font-weight: 700; line-height: 1.18; overflow: hidden; overflow-wrap: anywhere; }
 .istyle__tile { position: relative; width: 500px; height: 300px; border-radius: 40px; overflow: hidden; display: flex; align-items: center; justify-content: center;

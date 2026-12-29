@@ -98,7 +98,7 @@
         return (ha && ha.dashboardUrl && ha.dashboardUrl()) || "";
     }
     /* special (2.0): a page for one thing, asked for by another file (appstyle.js, a picture for a tile) instead of
-       the sections below: { message, texts, script, html(esc), handle(message, say) } */
+       the sections below: { message, texts, script, html(esc), handle(message, say), closed() } */
     function pageHtml(special) {
         var t = APL.t;
         var data = {
@@ -178,7 +178,7 @@
         APL.alert({ title: APL.t("From Your Phone"),
                     message: special ? special.message : APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
-                    onClose: function () { stop(s); } });
+                    onClose: function () { stop(s); if (special && special.closed) special.closed(); } });
         tr.start(s.code).then(function (r) {
             if (s.closed) return;
             // A home network's address first (a VPN's or a virtual one comes before it at times)

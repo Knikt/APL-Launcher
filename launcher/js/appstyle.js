@@ -414,7 +414,9 @@
         }
         /* A picture of the phone's: its page crops it to a tile before sending it (phone.js), so nothing big travels */
         function fromPhone() {
-            APL.phone.open(photoPage(app, function (url) { apply("photo:" + Date.now(), url); }));
+            root.classList.add("is-under");                        // the code is easier to read without the sheet behind it
+            APL.phone.open(photoPage(app, function (url) { apply("photo:" + Date.now(), url); },
+                                     function () { root.classList.remove("is-under"); }));
         }
 
         nav = new APL.Nav({ onFocus: onFocus, onSelect: pick, onBack: back });
@@ -445,7 +447,7 @@
         "i.onerror=function(){say('photoSt',X.texts.photo,true);};i.src=u;};",
         "$('photoSend').onclick=function(){if(shot)send({type:'photo',data:shot},'photoSt');};"
     ].join("");
-    function photoPage(app, got) {
+    function photoPage(app, got, closed) {
         return {
             message: APL.t("Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.", { app: app.name }),
             texts: { photo: APL.t("The picture could not be read.") },
@@ -468,7 +470,8 @@
                     APL.phone.close();
                     got(url);
                 });
-            }
+            },
+            closed: closed
         };
     }
 
