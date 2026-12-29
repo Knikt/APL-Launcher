@@ -124,8 +124,8 @@ function connect(url, o, done) {
         if (over || res.headers["sec-websocket-accept"] !== sha(key)) { socket.destroy(); end(new Error("not a WebSocket")); return; }
         o.client = true;
         var c = new Conn(socket, o);
-        if (head && head.length) socket.unshift(head);
         end(null, c);
+        if (head && head.length) socket.unshift(head);        // its first words can come with the answer: after done(), which reads them
     });
     req.on("response", function (res) { res.resume(); end(new Error("HTTP " + res.statusCode)); });
     req.on("error", function (e) { end(e); });

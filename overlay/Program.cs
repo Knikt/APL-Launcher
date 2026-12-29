@@ -123,6 +123,9 @@ namespace APL
             // (2.0) The phone's music over the apps; with the launcher in front, its page shows it itself. Nothing
             // runs until the launcher turns it on.
             PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn && FullscreenApp() != Launcher));
+            // (2.0) Home Assistant's alerts over the apps, the same way
+            HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn && FullscreenApp() != Launcher,
+                            a => panel.ShowBubble(new Panel.Bubble { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms }));
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
             OnFullscreenChanged();
@@ -183,6 +186,8 @@ namespace APL
             if (!string.IsNullOrEmpty(gameInputs) && Game != null) Game.On = gameInputs == "1";
             string phoneMusic = Extra(e, "apl_phone_music");
             if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
+            string homeAlerts = Extra(e, "apl_home_alerts");
+            if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
             string keepApltv = Extra(e, "apl_keep_apltv");
             if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
             if (action == "stay") return;                  // started by the launcher, to be ready
@@ -235,6 +240,7 @@ namespace APL
             idleApps.Front(front);
             memoryGuard?.FrontChanged();
             Game?.Front(front);
+            HomeAlerts.Follow();
             if (samsungHomeWanted)
             {
                 if (IsSamsungHome(front)) return;          // the one the tile opened

@@ -7,17 +7,18 @@ using Tizen.NUI.BaseComponents;
 namespace APL
 {
     /// <summary>
-    /// The launcher's one bubble (launcher/js/bubble.js), drawn natively at the top centre over the app in front,
-    /// like Apple's Dynamic Island: a new song or a pause on the phone (PhoneMusic.cs), an alert of the house
-    /// (HomeAlerts.cs). It opens for a few seconds and goes: a film is never covered for long, and an alert takes
-    /// the place of the music. In the same window as the Control Center and Alexa's glow, without taking the remote.
+    /// The launcher's bubble (launcher/js/bubble.js), drawn natively over the app in front, in its two looks: like
+    /// Apple's Dynamic Island at the top centre for a new song or a pause on the phone (PhoneMusic.cs), and a card at
+    /// the top right for an alert of the house (HomeAlerts.cs), as tvOS shows a HomeKit doorbell. It opens for a few
+    /// seconds and goes: a film is never covered for long, and an alert takes the place of the music. In the same
+    /// window as the Control Center and Alexa's glow, without taking the remote.
     /// </summary>
     internal partial class Panel
     {
         internal sealed class Bubble
         {
             public string Eyebrow = "", Title = "", Text = "", Picture = "", Icon = "music", Tint = "";
-            public bool Alert, Wide;                                         // Wide: a camera's 16:9 picture
+            public bool Alert, Wide;                                         // Alert: the card. Wide: a camera's 16:9 picture
             public int Ms = 5000;
             public PhoneMusic.Song Song;                                     // its progress bar
         }
@@ -33,7 +34,13 @@ namespace APL
         private int wordsW, trackW;
 
         private bool VoiceShown { get { return voice != null && voice.Visibility; } }
-        private bool BubbleShown { get { return bubble != null && bubble.Visibility; } }
+        private bool BubbleShown { get { return (bubble != null && bubble.Visibility) || (card != null && card.Visibility); } }
+
+        // The card of an alert
+        private const int CardW = 560, ShotH = 299;
+        private View card, cardBadge;
+        private ImageView cardShot, cardIcon;
+        private TextLabel cardTitle, cardText;
 
         private void BuildBubble()
         {
@@ -81,6 +88,29 @@ namespace APL
             bubbleFill.BackgroundColor = new Color(1f, 1f, 1f, 1f);
             bubbleTrack.Add(bubbleFill);
 
+            card = new View();
+            card.PositionUsesPivotPoint = true;
+            card.ParentOrigin = ParentOrigin.TopRight;
+            card.PivotPoint = PivotPoint.TopRight;
+            card.CornerRadius = 46f;
+            win.Add(card);
+            cardShot = new ImageView();
+            cardShot.CornerRadius = 33f;
+            card.Add(cardShot);
+            Place(cardShot, 14, 14, CardW - 28, ShotH);
+            cardBadge = new View();
+            cardBadge.CornerRadius = 38f;
+            card.Add(cardBadge);
+            cardIcon = new ImageView();
+            cardBadge.Add(cardIcon);
+            Place(cardIcon, 17, 17, 42, 42);
+            cardTitle = Label(30, "bold");
+            card.Add(cardTitle);
+            cardText = Label(25, "regular");
+            cardText.LineWrapMode = LineWrapMode.Word;
+            card.Add(cardText);
+            card.Hide();
+
             bubbleTimer = new Timer(5000);
             bubbleTimer.Tick += delegate { HideBubble(); return false; };
             bubbleTick = new Timer(1000);
@@ -116,12 +146,13 @@ namespace APL
             try
             {
                 BuildBubble();
+                if (b.Alert) { ShowCard(b); return; }
                 bubbleShown = b;
                 Color tint = Tinted(b.Tint);
 #if !TIZEN6
                 bubble.BoxShadow = new Shadow(70f, new Color(tint.R, tint.G, tint.B, 0.45f));
 #endif
-                int pictureW = b.Wide && b.Picture.Length > 0 ? 256 : 144, left = 26 + pictureW + 28;
+                int pictureW = 144, left = 26 + pictureW + 28;
                 bubblePicture.Size2D = new Size2D(pictureW, 144);
                 bubbleImage.Size2D = new Size2D(pictureW, 144);
                 if (b.Picture.Length > 0)
@@ -145,7 +176,7 @@ namespace APL
                 bubbleTitle.Text = b.Title;
                 bubbleTitle.TextColor = new Color(1f, 1f, 1f, 1f);
                 bubbleText.Text = b.Text;
-                bool bar = b.Song != null, lines = !bar && b.Text.Length > (b.Wide ? 36 : 44);
+                bool bar = b.Song != null, lines = !bar && b.Text.Length > 44;
                 // With the bar: four lines from the top. Without: the words in the middle, the text on one line or two
                 int y = bar ? 22 : b.Text.Length == 0 ? 48 : lines ? 22 : 38;
                 Place(bubbleEyebrow, 0, y, wordsW, 34);
@@ -170,13 +201,59 @@ namespace APL
             catch (Exception ex) { Program.Note("bubble: " + ex.Message); }
         }
 
+        /// <summary>An alert: its camera's picture on top when there is one, then its icon and its words. It slides in from the right.</summary>
+        private void ShowCard(Bubble b)
+        {
+            Animation old = bubbleAnim;
+            bubbleAnim = null;
+            if (old != null) old.Stop();
+            bubble.Hide();                                                    // the music gives its place
+            bubbleTick.Stop();
+            bubbleShown = b;
+            bool shot = b.Wide && b.Picture.Length > 0;
+            int lines = b.Text.Length == 0 ? 0 : Math.Min(3, 1 + (b.Text.Length - 1) / 32), wordsH = 44 + (lines == 0 ? 0 : lines * 32 + 8), lineH = Math.Max(120, wordsH + 36), top = shot ? 14 + ShotH : 0;
+            card.Size2D = new Size2D(CardW, top + lineH);
+            card.Position2D = new Position2D(-42, 40);
+            card.BackgroundColor = light ? new Color(0.965f, 0.965f, 0.973f, 0.98f) : new Color(0.18f, 0.18f, 0.196f, 0.98f);
+            if (shot) { cardShot.ResourceUrl = b.Picture; cardShot.Show(); } else cardShot.Hide();
+            Place(cardBadge, 22, top + (lineH - 76) / 2, 76, 76);
+            cardBadge.BackgroundColor = Tinted(b.Tint);
+            cardIcon.ResourceUrl = IconFile(b.Icon);
+            int y = top + (lineH - wordsH) / 2;
+            Place(cardTitle, 120, y, CardW - 120 - 30, 44);
+            cardTitle.Text = b.Title;
+            cardTitle.TextColor = TextColor;
+            Place(cardText, 120, y + 42, CardW - 120 - 30, lines * 32 + 10);
+            cardText.MultiLine = lines > 1;
+            cardText.VerticalAlignment = lines > 1 ? VerticalAlignment.Top : VerticalAlignment.Center;
+            cardText.Text = b.Text;
+            cardText.TextColor = SubColor;
+
+            if (!VoiceShown) { root.Opacity = 0f; dim.Opacity = 0f; }
+            win.SetAcceptFocus(false);
+            win.Show();
+            card.Opacity = 0f;
+            card.PositionX = 28f;
+            card.Show();
+            Animation a = new Animation(420);
+            a.AnimateTo(card, "Opacity", 1f, 0, 240);
+            a.AnimateTo(card, "PositionX", -42f, new AlphaFunction(AlphaFunction.BuiltinFunctions.EaseOut));
+            bubbleAnim = a;
+            a.Play();
+            bubbleTimer.Stop();
+            bubbleTimer.Interval = (uint)b.Ms;
+            bubbleTimer.Start();
+            bubbleRaise.Stop();
+            bubbleRaise.Start();
+        }
+
         /// <summary>Out of a small pill, as the Dynamic Island does.</summary>
         private void RevealBubble(int ms)
         {
             Animation old = bubbleAnim;
             bubbleAnim = null;
             if (old != null) old.Stop();
-            bool shown = BubbleShown && bubble.Opacity > 0.5f;
+            bool shown = bubble.Visibility && bubble.Opacity > 0.5f;
             if (!VoiceShown) { root.Opacity = 0f; dim.Opacity = 0f; }
             win.SetAcceptFocus(false);
             win.Show();
@@ -220,14 +297,17 @@ namespace APL
             bubbleTick.Stop();
             Animation a = new Animation(300);
             bubbleAnim = a;
-            a.AnimateTo(bubble, "Opacity", 0f);
+            View shown = card.Visibility ? card : bubble;
+            a.AnimateTo(shown, "Opacity", 0f);
             a.Finished += delegate
             {
                 if (bubbleAnim != a) return;                                  // shown again meanwhile
                 bubbleAnim = null;
                 bubble.Hide();
+                card.Hide();
                 bubbleShown = null;
                 bubbleImage.ResourceUrl = "";                                 // its picture leaves the memory
+                cardShot.ResourceUrl = "";
                 if (!IsOpen && !VoiceShown) win.Hide();
                 if (!VoiceShown) win.SetAcceptFocus(true);
                 NextBubble();
@@ -246,6 +326,7 @@ namespace APL
             bubbleAnim = null;
             if (old != null) old.Stop();
             bubble.Hide();
+            card.Hide();
             bubbleShown = null;
             win.SetAcceptFocus(true);
         }
