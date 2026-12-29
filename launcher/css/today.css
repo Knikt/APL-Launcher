@@ -177,6 +177,7 @@ body.glass .today__edit.is-focused .cg__glass::after { background: #f5f5f7; box-
 /* Up Next */
 .tc__pic { position: relative; display: flex; align-items: center; justify-content: center; background: var(--t-fill) center / cover no-repeat; color: var(--t-3); }
 .tcard--upnext .tc__pic { position: absolute; left: -25px; right: -25px; top: -24px; bottom: -24px; border-radius: 44px; overflow: hidden; }
+.tcard--upnext .tcard__lit { z-index: 2; background: rgba(255,255,255,0.08); }
 .tc__over { position: absolute; left: 0; right: 0; bottom: 0; padding: 90px 28px 38px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.82)); color: #fff; --t-2: rgba(255,255,255,0.76); }
 .tc__nextt { font-size: 25px; line-height: 32px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc__bar { position: absolute; left: 28px; right: 28px; bottom: 22px; z-index: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.3); overflow: hidden; }
