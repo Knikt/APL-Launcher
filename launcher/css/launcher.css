@@ -87,6 +87,12 @@ html, body {
     will-change: opacity, transform;                 /* layer ready in advance: the fade redraws nothing */
 }
 .bg.is-active { opacity: 1; }
+/* What fades or slides when the Control Center opens, and the title and the dock at each move, on layers of their own:
+   the clock's fade alone made the screen paint the whole Home Screen again, and the panel showed 0.38 s after the key,
+   0.23 now (traces on an M8). They are small, a few MB in all. */
+.status, .hint, .cc__dim { will-change: opacity; }
+.cc__panel { will-change: transform, opacity; }
+.shelfinfo, .dock { will-change: transform; }
 /* LG draws the page in 4K: a layer kept ready is 32 MB there (8 on Samsung), and its browser gets 250 MB
    for all of them (--force-gpu-mem-available-mb). One per app visited went past it after eight apps (431 MB
    measured on a G5), and the TV left squares of the screen undrawn, black. Only the backdrop on screen is
@@ -1354,6 +1360,10 @@ html, body {
         linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%),
         rgba(26, 28, 36, 0.72);
 }
+/* Under its pane, which is opaque, a surface's own fill is never seen (glass.js cover): only its rim and shadow are drawn */
+.dock.is-covered, .perf .dock.is-covered, .theme-light .dock.is-covered, .theme-light.perf .dock.is-covered,
+.cc__t.is-covered:not(.is-focused):not(.is-on), .perf .cc__t.is-covered:not(.is-focused):not(.is-on),
+.theme-light .cc__t.is-covered:not(.is-focused):not(.is-on), .theme-light.perf .cc__t.is-covered:not(.is-focused):not(.is-on) { background: none; }
 /* The focused tile stays the bright Apple one, with its shadow */
 .cc__t.is-focused, .perf .cc__t.is-focused { box-shadow: 0 20px 44px rgba(0,0,0,0.38); }
 .cc__t.is-focused::before { opacity: 0; }

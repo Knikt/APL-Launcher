@@ -783,10 +783,16 @@
         APL.pushNav(nav);
         isOpen = true;
         if (APL.phoneMusic) APL.phoneMusic.onChange(musicChanged);
-        btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
-        gameRefresh();
-        if (!P) adaptRefresh();
-        sys.readSleepTimer().then(function () { if (isOpen && view === "main") refresh(); });
+        /* What is asked of the screen waits for the panel to have slid in: the first use of Tizen's Bluetooth alone
+           blocked the page for 0.1 s in the middle of the animation (an M8). */
+        global.clearTimeout(askAt);
+        askAt = global.setTimeout(function () {
+            if (!isOpen) return;
+            btRefresh(false).then(function () { if (isOpen && view === "main") refresh(); });
+            gameRefresh();
+            if (!P) adaptRefresh();
+            sys.readSleepTimer().then(function () { if (isOpen && view === "main") refresh(); });
+        }, 380);
     }
 
     function close() {
@@ -802,7 +808,7 @@
         if (CC && P.ccQuit) P.ccQuit();          // over the apps: the window goes with it
     }
 
-    var goneAt = 0;
+    var goneAt = 0, askAt = 0;
     setInterval(function () { if (isOpen) refresh(); }, 15000);
 
     APL.controlCenter = {

@@ -61,7 +61,7 @@
                         // (2.0) Phone Music, on or off, over the apps or not, and what lets this page listen to it (nowplaying.js)
                         new T.ApplicationControlData("apl_phone_music", [APL.phoneMusic ? APL.phoneMusic.overlayExtra() : ""]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
-                        new T.ApplicationControlData("apl_lang", [APL.lang || "en"])];
+                        new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
             T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
         } catch (e) {}
