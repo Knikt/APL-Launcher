@@ -63,7 +63,7 @@
 .tonight__bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: center / cover no-repeat; opacity: 0; transition: opacity 420ms ease; will-change: opacity; }
 .tonight__bg.is-on { opacity: 1; }
 .tonight__shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 300ms ease;
-    background: linear-gradient(0deg, rgba(5, 6, 10, 0.94) 0%, rgba(5, 6, 10, 0.72) 36%, rgba(5, 6, 10, 0) 66%), linear-gradient(90deg, rgba(5, 6, 10, 0.78) 0%, rgba(5, 6, 10, 0.4) 42%, rgba(5, 6, 10, 0) 70%), linear-gradient(180deg, rgba(5, 6, 10, 0.5) 0%, rgba(5, 6, 10, 0) 18%); }
+    background: linear-gradient(0deg, rgba(5, 6, 10, 0.94) 0%, rgba(5, 6, 10, 0.72) 36%, rgba(5, 6, 10, 0) 66%), linear-gradient(90deg, rgba(5, 6, 10, 0.78) 0%, rgba(5, 6, 10, 0.4) 42%, rgba(5, 6, 10, 0) 70%), linear-gradient(180deg, rgba(5, 6, 10, 0.5) 0%, rgba(5, 6, 10, 0) 18%), radial-gradient(760px 300px at 100% 0%, rgba(5, 6, 10, 0.82) 0%, rgba(5, 6, 10, 0.62) 45%, rgba(5, 6, 10, 0) 100%); }
 .tonight.is-ready .tonight__shade { opacity: 1; }
 .tonight__top { position: absolute; left: 90px; top: 58px; font-size: 32px; line-height: 40px; }
 .tonight__top b { font-weight: 700; }
