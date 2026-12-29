@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.1.1
-A small one, a day after 2.1. The launcher updates itself: nothing to install again.
+A small one, a day after 2.1. On Samsung the launcher updates itself, nothing to install again. On LG and Android, install the new package as usual: your settings stay.
 
 **New with Supporter**
 - **New Style Every Day** (asked for on Reddit). The Home Screen changes its style each day: the launcher's and your own take turns. One you choose yourself stays until the next day, and choosing Default turns it off. With One Home Screen, every TV wears the same one. *Settings > Appearance > New Style Every Day.*
