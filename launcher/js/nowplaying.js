@@ -145,7 +145,8 @@
         if (!on()) return Promise.resolve(out);
         out.push({ type: "action", label: t("Add a Phone"), icon: "phone", run: addPhone,
                    desc: t("Shows a code for APL Remote, the phone app. It works for 5 minutes at most, only while it is on screen.") });
-        out.push({ type: "toggle", label: t("Show Over Apps"), key: "phoneMusicOver", desc: t("A new song also shows for a few seconds over the app in front.") });
+        if (link && link.over && !link.over()) out.push({ type: "action", label: t("Allow Over Other Apps"), icon: "sliders", run: link.askOver, desc: t("A new song also shows for a few seconds over the app in front.") });
+        else out.push({ type: "toggle", label: t("Show Over Apps"), key: "phoneMusicOver", desc: t("A new song also shows for a few seconds over the app in front.") });
         var phones = (status && status.phones) || [];
         if (phones.length) out.push({ type: "section", label: t("Phones") });
         phones.forEach(function (p) {

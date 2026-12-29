@@ -114,7 +114,7 @@ open(os.path.join(app_dir, "js", "build.js"), "w", encoding="utf-8", newline="\n
 shutil.copy2(os.path.join(WEB, "android.js"), os.path.join(app_dir, "js", "android.js"))
 shutil.copy2(os.path.join(WEB, "android.css"), os.path.join(app_dir, "css", "android.css"))
 CC = ["js/lang-fr.js", "js/lang-ms.js", "js/lang-pl.js", "js/lang-tr.js", "js/lang-pt.js", "js/lang-ptpt.js", "js/lang-de.js", "js/lang-es.js", "js/lang-ca.js", "js/i18n.js", "js/system.js", "js/icons.js", "js/navigation.js"] + \
-     (["js/avatars.local.js"] if have_avatars else []) + ["js/profiles.js", "js/controlcenter.js", "js/android.js"]
+     (["js/avatars.local.js"] if have_avatars else []) + ["js/bubble.js", "js/nowplaying.js", "js/profiles.js", "js/controlcenter.js", "js/android.js"]
 for s in CC:
     if not os.path.exists(os.path.join(app_dir, s)):
         sys.exit("cc.html needs " + s + ", which is missing")
@@ -124,6 +124,8 @@ if "<!-- SCRIPTS" not in cc:
     sys.exit("android/web/cc.html: the SCRIPTS line is missing")
 cc = re.sub(r"<!-- SCRIPTS[^>]*-->", tags, cc)
 open(os.path.join(app_dir, "cc.html"), "w", encoding="utf-8", newline="\n").write(cc)
+# The bubble over the apps (Island.kt): its page lists its three scripts itself
+shutil.copy2(os.path.join(WEB, "island.html"), os.path.join(app_dir, "island.html"))
 
 # ---- icons and the Android TV banner (tools/brand.py, from the logos in tools/brand)
 import brand

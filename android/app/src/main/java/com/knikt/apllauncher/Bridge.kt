@@ -46,6 +46,17 @@ class Bridge(private val ctx: Context, private val host: Host) {
     @JavascriptInterface fun overlay() = host.isOverlay()
     @JavascriptInterface fun log(msg: String) { Log.i(Web.TAG, "page: $msg") }
 
+    /* ---------- (2.0) the phone's music (PhoneMusic.kt), and the bubble over the apps (Island.kt) ---------- */
+    @JavascriptInterface
+    fun phoneMusic(message: String) {
+        if (message.length < 10_000) PhoneMusic.fromPage(host, host === Island, message) { Web.event(host.web(), "phoneMusic", it) }
+    }
+    /** An alert over the app in front, as APL.bubble.show takes it. False: it could not be shown. */
+    @JavascriptInterface
+    fun bubble(json: String): Boolean =
+        host !== Island && json.length < 20_000 && (try { Island.alert(JSONObject(json).toString().replace("\u2028", " ").replace("\u2029", " ")) } catch (e: Exception) { false })
+    @JavascriptInterface fun bubbleState(s: String) { if (host === Island) Island.state(s) }
+
     /* ---------- the device ---------- */
     @JavascriptInterface
     fun info(): String {
