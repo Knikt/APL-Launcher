@@ -705,7 +705,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -1742,6 +1742,8 @@
             onHoldStart: function (i) { if (tiles[i]) tiles[i].classList.add("is-pressed"); },
             onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
             onEdge: function (dir) {
+                // (2.0) ◀ from the first app: Today View, when it is on (today.js)
+                if (dir === "left" && mode === "shelf" && APL.today && APL.today.edge()) return;
                 // ▲ from the dock: the "Continue Watching" cards if the app has any…
                 if (dir === "up" && mode === "shelf" && APL.widgets && APL.widgets.focusCards()) return;
                 // … otherwise full screen (only if the app has artwork)
@@ -2405,6 +2407,7 @@
 
     APL.toast = function (m, info) { toast(m, info); };
     APL.allApps = function () { return allApps; };
+    APL.homeBlur = function () { flushBlur(); };             // (2.0) the grid's blurred picture, for Today View (today.js)
     APL.reloadApps = function () { render(); };
     APL.openSources = function (opts) {
         if (APL.ccOverlay && APL.platform.toLauncher) { APL.platform.toLauncher("sources"); return; }    // over the apps (webos.js)
