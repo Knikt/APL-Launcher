@@ -526,7 +526,7 @@
         var list = document.querySelectorAll(TARGETS.join(",")), i, l;
         for (i = 0; i < list.length; i++) {
             l = list[i].__cgLayer;
-            if (l) { l.classList.remove("is-on"); l.__src = ""; }
+            if (l) { l.classList.remove("is-on"); l.__src = ""; uncover(list[i]); }
         }
     }
 
@@ -538,7 +538,7 @@
         wanted = "";
         for (i = 0; i < list.length; i++) {
             l = list[i].__cgLayer;
-            if (l) l.classList.remove("is-on");
+            if (l) { l.classList.remove("is-on"); uncover(list[i]); }
             list[i].__cgKey = "";
         }
         notify();
@@ -574,6 +574,25 @@
         el.__cgKey = "";
         return l;
     }
+    /* A surface whose pane is up doesn't draw its own fill under it (launcher.css is-covered): the pane is opaque, and
+       the dock painted a whole picture and three gradients nobody saw at each move, 60 % of the drawing on an M8.
+       Only once the pane's picture is there, so the surface is never bare. Without its pane, the dock takes back the
+       frosted copy launcher.js kept for it meanwhile (__frost). */
+    function cover(el, pic) {
+        if (el.__cgCovered) return;
+        if (!pic.complete || !pic.naturalWidth) {
+            if (!pic.onload) pic.onload = function () { pic.onload = null; if (el.__cgLayer && el.__cgLayer.classList.contains("is-on")) cover(el, pic); };
+            return;
+        }
+        el.__cgCovered = true;
+        el.classList.add("is-covered");
+    }
+    function uncover(el) {
+        if (!el.__cgCovered) return;
+        el.__cgCovered = false;
+        if (el.__frost) el.style.setProperty("--glass-img", el.__frost);
+        el.classList.remove("is-covered");
+    }
     /* The direct pane: the picture's place and the shade are two style writes, the picture one src. */
     function paintDirect(l, el, r) {
         var pic = l.__pic, pos = r.x + "," + r.y;
@@ -589,6 +608,7 @@
             pic.src = quickUrl[baked] || baked;
         }
         l.classList.add("is-on");
+        cover(el, pic);
     }
 
     /* Stage rectangle from layout offsets. A focused tile is scaled and a

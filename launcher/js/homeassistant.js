@@ -44,7 +44,10 @@
 
     function name() {
         var c = conf(), n = c && String(c.name || "").trim();
-        return n || APL.t("Home");
+        /* "Home" is the shared English default written into keys.local.js.
+           Translate it, but keep a name the user actually customized. */
+        if (!n || n === "Home") return APL.t("Home");
+        return n;
     }
 
     function open() {
