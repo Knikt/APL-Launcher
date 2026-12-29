@@ -35,7 +35,7 @@
 
 /* A folder opens on the same page: the same large tiles, over the wallpaper (it takes the place of the apps) */
 .is-simple .folder { background: none; color: #fff; --tile-w: 400px; --tile-h: 240px; --radius: 36px; }
-.is-simple .folder__grid { grid-template-columns: repeat(4, 400px); column-gap: 50px; row-gap: 110px; }
+.is-simple .folder__grid { grid-template-columns: repeat(4, 400px); column-gap: 50px; row-gap: 120px; }
 .is-simple .folder .tile__label { top: calc(100% + 20px); max-width: 430px; overflow: hidden; text-overflow: ellipsis; font-size: 36px; font-weight: 500; line-height: 46px;
     color: rgba(255, 255, 255, 0.94); opacity: 1; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); transition: transform 300ms var(--ease); }
 .is-simple .folder .tile__letter { font-size: 116px; }
