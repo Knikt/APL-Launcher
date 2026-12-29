@@ -216,6 +216,7 @@ class MainActivity : Activity(), Bridge.Host {
         ScreenTime.back(this)
         Overlay.hide()
         Island.launcherInFront()
+        LiveCard.launcherInFront()                // (2.1) the live doorbell
         if (web == null) makePage()
         web?.onResume()
         PhoneMusic.front(this, true)

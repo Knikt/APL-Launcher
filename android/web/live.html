@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920, user-scalable=no">
+    <title>APL Launcher live doorbell</title>
+    <!-- The live doorbell over the app in front (LiveCard.kt): the card of bubble.js and livecard.js alone on a
+         transparent page, with the remote. Everything it shows comes from the launcher's page (doorbell.js).
+         tools/make-android.py copies it next to index.html. -->
+    <style>
+        /* The launcher's fonts (launcher.css), without the rest of its page */
+        @font-face { font-family: "SF Pro Display"; font-weight: 500; src: local("SF Pro Display Medium"), url("fonts/SFPRODISPLAYMEDIUM.OTF") format("opentype"); }
+        @font-face { font-family: "SF Pro Display"; font-weight: 700; src: local("SF Pro Display Bold"), url("fonts/SFPRODISPLAYBOLD.OTF") format("opentype"); }
+        @font-face { font-family: "Inter Display"; font-weight: 500; size-adjust: 96.9%; src: url("fonts/InterDisplay-Medium.woff2") format("woff2"); }
+        @font-face { font-family: "Inter Display"; font-weight: 700; size-adjust: 96.9%; src: url("fonts/InterDisplay-Bold.woff2") format("woff2"); }
+        html, body { margin: 0; background: transparent; overflow: hidden; font-family: "SF Pro Display", "Inter Display", sans-serif; font-weight: 500; }
+    </style>
+    <script>window.APL = {}; window.APL_ISLAND_PAGE = true;</script>
+</head>
+<body>
+    <script src="js/icons.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/bubble.js"></script>
+    <script src="js/livecard.js"></script>
+    <script>
+        (function () {
+            var B = window.APLAndroid, card = null, isPaused = false;
+            if (!B) return;
+            /* The remote: Android gives each key with Samsung's codes, as to the launcher's page (android.js) */
+            window.__aplKey = function (type, code, repeat) {
+                var e = document.createEvent("Event");
+                e.initEvent(type, true, true);
+                ["keyCode", "which"].forEach(function (k) { Object.defineProperty(e, k, { get: function () { return code; } }); });
+                Object.defineProperty(e, "repeat", { get: function () { return !!repeat; } });
+                document.body.dispatchEvent(e);
+            };
+            window.__aplEvent = function (name, data) {
+                if (name === "live" && data && !card) {
+                    document.body.classList.toggle("theme-light", !!data.light);
+                    data.paused = isPaused;
+                    data.closed = function (why) { setTimeout(function () { B.liveState(why); }, 480); };       // once it has slid out
+                    card = APL.liveCard.show(data);
+                    if (!card) B.liveState("gone");
+                }
+                else if (name === "again" && card && card.key === data) card.again();
+                else if (name === "paused") { isPaused = !!data; if (card) card.paused(isPaused); }
+            };
+            B.liveState("ready");
+        })();
+    </script>
+</body>
+</html>

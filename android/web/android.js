@@ -1398,6 +1398,11 @@
         allowed: function () { return !!fresh().overlayAllowed; },
         ask: function () { B.openSettings("overlay"); }
     });
+    /* (2.1) The live doorbell (doorbell.js) over the app in front: LiveCard.kt */
+    if (APL.doorbell && B.liveCard && !OVERLAY) APL.doorbell.attach({
+        show: function (o) { return B.liveCard(JSON.stringify(o)); },
+        allowed: function () { return !!fresh().overlayAllowed; }
+    });
     /* (2.0) APL TV's (alerts.js), the same way */
     if (APL.alerts && B.bubble && B.appAsk && !OVERLAY) APL.alerts.attach({
         over: function (a) { B.bubble(JSON.stringify(a)); },
