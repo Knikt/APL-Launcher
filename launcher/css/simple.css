@@ -13,7 +13,7 @@
 
 .simple { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; color: #fff; --tile-w: 400px; --tile-h: 240px; --radius: 36px; }
 .is-simple .simple { display: block; }
-.has-cc .simple, .has-settings .simple, .has-search .simple, .has-sources .simple, .has-profiles .simple { opacity: 0; }
+.has-cc .simple, .has-settings .simple, .has-search .simple, .has-sources .simple, .has-profiles .simple, .has-folder .simple { opacity: 0; }
 .simple__page { position: absolute; top: 0; left: 0; width: 1920px; transition: transform 320ms var(--ease); }
 
 .simple__head { padding-top: 58px; text-align: center; transition: opacity 200ms ease; }
@@ -33,11 +33,20 @@
 .simple .tile__letter { font-size: 116px; }
 .simple .vtile { transform: scale(1.6); }
 
+/* A folder opens on the same page: the same large tiles, over the wallpaper (it takes the place of the apps) */
+.is-simple .folder { background: none; color: #fff; --tile-w: 400px; --tile-h: 240px; --radius: 36px; }
+.is-simple .folder__grid { grid-template-columns: repeat(4, 400px); column-gap: 50px; row-gap: 110px; }
+.is-simple .folder .tile__label { top: calc(100% + 20px); max-width: 430px; overflow: hidden; text-overflow: ellipsis; font-size: 36px; font-weight: 500; line-height: 46px;
+    color: rgba(255, 255, 255, 0.94); opacity: 1; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); transition: transform 300ms var(--ease); }
+.is-simple .folder .tile__letter { font-size: 116px; }
+.is-simple .folder .vtile { transform: scale(1.6); }
+
 /* The app the remote is on: unmistakable from across the room, so a ring, unlike the usual Home Screen */
-.simple .tile.is-focused { transform: scale(1.07); }
-.simple .tile.is-focused .tile__card, .is-webos .simple .tile.is-focused .tile__card { box-shadow: 0 0 0 7px #fff, 0 26px 44px rgba(0, 0, 0, 0.45); }
-.simple .tile.is-focused .tile__label { color: #fff; font-weight: 700; transform: translateX(-50%) translateY(4px); }
-.simple .tile.is-pressed { transform: scale(1.02); }
+.simple .tile.is-focused, .is-simple .folder .tile.is-focused { transform: scale(1.07); }
+.simple .tile.is-focused .tile__card, .is-webos .simple .tile.is-focused .tile__card,
+.is-simple .folder .tile.is-focused .tile__card, .is-webos .is-simple .folder .tile.is-focused .tile__card { box-shadow: 0 0 0 7px #fff, 0 26px 44px rgba(0, 0, 0, 0.45); }
+.simple .tile.is-focused .tile__label, .is-simple .folder .tile.is-focused .tile__label { color: #fff; font-weight: 700; transform: translateX(-50%) translateY(4px); }
+.simple .tile.is-pressed, .is-simple .folder .tile.is-pressed { transform: scale(1.02); }
 
 /* Up to four apps: one row, in the middle, under a larger clock */
 .simple.is-one-row .simple__head { padding-top: 150px; }
