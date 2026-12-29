@@ -124,8 +124,8 @@
                         APL.t("What you were watching on your own server, in Up Next. The screen talks to your server only.")) : null,
                     toggle(APL.t("What's Popular"), "liveShelf",
                         APL.t("Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).")),
-                    // LG: always on (webos.js allAges)
-                    APL.platform && APL.platform.allAges ? null : toggle(APL.t("Family Friendly"), "shelfFamily",
+                    // LG (webos.js allAges) and Google Play: always on
+                    window.APL_STORE || (APL.platform && APL.platform.allAges) ? null : toggle(APL.t("Family Friendly"), "shelfFamily",
                         APL.t("What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.")),
                     choice(APL.t("Otherwise"), "shelfArt",
                         [["sheets", APL.t("Sheets of Light")], ["logo", APL.t("Large Logo")], ["wall", APL.t("Wallpaper")], ["black", APL.t("Black")]],

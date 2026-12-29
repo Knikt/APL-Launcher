@@ -30,6 +30,9 @@
         /* Samsung's services (js/services.js) are not in the package: Settings asks for their list */
         if (!APL.services) APL.services = { groups: [] };
         if (sys.setDefault) sys.setDefault("screensaverStyle", "sky");
+        /* All ages: Family Friendly is always on (Settings has no switch for it), whatever comes from another TV */
+        var plain = sys.pref;
+        sys.pref = function (k) { return k === "shelfFamily" ? true : plain.apply(sys, arguments); };
         // Settings copied from another screen can still name the Aerial videos
         if (sys.pref("screensaverStyle") === "aerial") sys.setPref("screensaverStyle", "sky");
         if (sys.pref("shelfWall") === "aerial") sys.setPref("shelfWall", "sky");

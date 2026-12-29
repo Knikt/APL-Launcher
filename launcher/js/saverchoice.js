@@ -84,7 +84,7 @@
             choice(["standby"], T("Clock Face"), "standbyFace", [["digital", T("Digital")], ["analog", T("Analog")], ["solar", T("Solar")], ["float", T("Floating Numbers")], ["duo", T("Clock and Widgets")]],
                 T("Solar: the sun on its path of the day. Clock and Widgets: beside the clock, in turn, the month, the weather and your next events.")),
             choice(["standby"], T("Color"), "standbyColor", [["wall", T("From the Wallpaper")], ["red", T("Red")], ["orange", T("Orange")], ["yellow", T("Yellow")], ["green", T("Green")], ["mint", T("Mint")], ["blue", T("Blue")], ["purple", T("Purple")], ["pink", T("Pink")], ["silver", T("Silver")]], ""),
-            choice(["museum"], T("Gallery"), "museumRoom", [["best", T("Masterpieces")], ["impressionists", T("Impressionists")], ["landscapes", T("Landscapes")], ["portraits", T("Portraits")], ["japan", T("Japanese Prints")], ["all", T("Everything")]],
+            choice(["museum"], T("Gallery"), "museumRoom", [["best", T("Masterpieces")], ["impressionists", T("Impressionists")], ["landscapes", T("Landscapes")], ["portraits", T("Portraits")], ["japan", T("Japanese Prints")]].concat(global.APL_STORE ? [] : [["all", T("Everything")]]),
                 T("From the Cleveland Museum of Art. The last ones seen stay on this screen, for when there is no network."), function () { APL.museum.prepare(); }),
             choice(["museum"], T("Change the Painting"), "museumEvery", [[2, T("Every 2 minutes")], [5, T("Every 5 minutes")], [10, T("Every 10 minutes")], [30, T("Every 30 minutes")], [60, T("Every hour")]], ""),
             { type: "toggle", label: T("Slow Zoom"), key: "museumZoom", desc: T("Very slowly gets closer to the painting. Off with Reduce Motion."), when: when(["museum"]) },

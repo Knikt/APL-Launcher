@@ -417,7 +417,7 @@
        rating TMDB knows for it, in the screen's country and in the big ones (US, UK, Germany, France), is
        Tous publics, U, G, PG, FSK 0 or 6. Nothing rated -10, -12, PG-13, 12A, FSK 12 and above, nothing with no
        rating. The same rule as APL TV's screen saver (its js/meta.js, allAges). */
-    var ALL_AGES = !!(APL.platform && APL.platform.allAges);
+    var ALL_AGES = !!(global.APL_STORE || (APL.platform && APL.platform.allAges));      // Google Play too
     /* Family Friendly (pref shelfFamily, per profile, on unless turned off): on every screen, What's Popular
        leaves out what is for adults - films and series rated 16 and above (or not rated), music videos and
        age-restricted videos on YouTube, explicit videos on Dailymotion. Asked on 2 December: YouTube's
@@ -912,6 +912,8 @@
         // Family Friendly: the top albums rather than the music videos
         if (app.live === "youtube-music") return KEYS.youtube && !family() ? { id: "youtube-10", load: function () { return youtube("10"); } }
                                                               : { id: "music-" + REGION, load: appleCharts };
+        // a store's package is for all ages, and the best-selling games are not: the tile keeps its own artwork
+        if (global.APL_STORE && (app.live === "games" || app.live === "gamepass" || app.consoleKey || /^console:/.test(app.live || ""))) return null;
         if (app.live === "games") return { id: "games-steam", load: games };
         if (app.live === "gamepass") return { id: "gamepass", load: gamepass };
         // a console: an input's tile with its device chosen (sources.js), or a game app shown as one (live: "console:ps5")

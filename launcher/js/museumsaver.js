@@ -32,7 +32,7 @@
     var scenes = APL.saverScenes = APL.saverScenes || {};
     var API = "https://openaccess-api.clevelandart.org/api/artworks/";
     var CDN = "https://openaccess-cdn.clevelandart.org/", ADDRESS = /^https:\/\/openaccess-cdn\.clevelandart\.org\/([\w.-]{1,60}\/[\w.-]{1,80}\.jpg)$/;
-    var FIELDS = "id,accession_number,share_license_status,title,creation_date,creators,culture,images";
+    var FIELDS = "id,accession_number,share_license_status,title,creation_date,creators,culture,images,description";
     var MUSEUM = "The Cleveland Museum of Art";
     var MIN = 60000, DAY = 86400000, W = 1920, H = 1080, PICS = 24, FADE = 2600;
     var PATIENCE = 25000, LIST_TIME = 60000, PIC_TIME = 40000, SIDE = 10;           // SIDE: minutes on one side of the wall
@@ -60,8 +60,12 @@
         if (skip) q.push("skip=" + skip);
         return API + "?" + q.join("&");
     }
-    /* The same choice as for the Top Shelf (Family Friendly): the titles that say it are left out */
-    var GROWN = /\b(nudes?|naked|bathers?|bathing|venus|leda|susanna|erotic|courtesans?|lovers?|love-?making|rape|consort|nymphs?|satyrs?|brothel|beheading|beheaded|massacre|martyrdom)\b|\bdana[e\u00eb]/i;
+    /* The same choice as for the Top Shelf (Family Friendly): what the title says is left out, and what only the museum's
+       own text says ("In the Waves" is a nude, and its title does not tell) */
+    var GROWN = /\b(nudes?|naked|bathers?|bathing|venus|leda|susanna|erotic|courtesans?|lovers?|love-?making|rape|consort|nymphs?|satyrs?|brothel|beheading|beheaded|massacre|martyrdom|cupid|psyche|eve|three graces|lucretia|bacchan\w*|bacchus|diana|actaeon|judith|holofernes|salome|odalisques?|in the waves|pleasures?|yoshiwara|flirtatious|abalone|bath|bathhouse|cleaning combs|crucifixion|sacrifice of isaac|perseus|wrestlers|suicide|murder\w*)\b|\bdana[e\u00eb]/i;
+    var TOLD = /\b(nudes?|nudity|naked|undress\w*|erotic\w*|sexual\w*|genitals?|prostitut\w*|courtesans?|brothels?|behead\w*|massacre\w*|tortur\w*|murder\w*|corpses?|suicide|rape[ds]?)\b/i;
+    function grown(i) { return !!i.g || GROWN.test(i.t); }
+    if (global.APL_STORE) delete ROOMS.all;          // a store's package is for all ages: nobody has looked at those 4,000
 
     /* Prints and leaves of a book have borders and writing up to their edges: whole, always */
     var LEAF = /\b(folio|leaf|page|album|scroll|screen)\b/i;
@@ -84,7 +88,7 @@
             who.push(q && q !== "and" ? q.charAt(0).toUpperCase() + q.slice(1) + " " + d : d);
         });
         if (only && (!who.length || !only.test(who[0]) || /imitator|copy|follower/i.test(who[0]))) return null;
-        return { i: words(x.id, 20), t: title, n: !!(room && room.whole) || LEAF.test(title), a: who.join("\n") || words(Array.isArray(x.culture) ? x.culture[0] : x.culture, 90), d: words(x.creation_date, 60), r: ratio, w: web,
+        return { i: words(x.id, 20), t: title, g: TOLD.test(String(x.description || "")) ? 1 : 0, n: !!(room && room.whole) || LEAF.test(title), a: who.join("\n") || words(Array.isArray(x.culture) ? x.culture[0] : x.culture, 90), d: words(x.creation_date, 60), r: ratio, w: web,
                  p: print && print.s <= 9e6 && Math.abs(print.w / print.h / ratio - 1) < 0.03 ? print : null };
     }
     function shuffled(l) {
@@ -367,7 +371,7 @@
         function one(rec) {
             if (up !== s) throw new Error("off");
             var item = rec.items[rec.pos % rec.items.length], skips = 0, family = sys.pref("shelfFamily");
-            while (skips++ < rec.items.length && ((family && GROWN.test(item.t)) || (s.item && s.item.i === item.i && rec.items.length > 1))) { rec.pos++; item = rec.items[rec.pos % rec.items.length]; }
+            while (skips++ < rec.items.length && ((family && grown(item)) || (s.item && s.item.i === item.i && rec.items.length > 1))) { rec.pos++; item = rec.items[rec.pos % rec.items.length]; }
             rec.pos = (rec.pos + 1) % rec.items.length;
             put("rooms", id, rec);
             return picture(item, id, s.mine).then(function (i) { done(i, item); }, function (e) { if (up !== s || ++tries >= 3) throw e; return one(rec); });
@@ -376,7 +380,7 @@
             if (up !== s) return null;
             return kept().then(function (all) {
                 var here = all.filter(function (p) { return p.room === id; }), l = (here.length > 1 ? here : all).filter(function (p) { return !s.item || p.item.i !== s.item.i; });
-                l = l.filter(function (p) { return !sys.pref("shelfFamily") || !GROWN.test(p.item.t); }).sort(function (a, b) { return a.at - b.at; });
+                l = l.filter(function (p) { return !sys.pref("shelfFamily") || !grown(p.item); }).sort(function (a, b) { return a.at - b.at; });
                 if (!l.length) throw new Error("nothing");
                 return ofBlob(l[0].blob).then(function (i) { put("pics", l[0].item.i, { item: l[0].item, room: l[0].room, blob: l[0].blob, at: Date.now() }); done(i, l[0].item); });
             });
@@ -455,7 +459,7 @@
     /* The wallpaper (museumwall.js): the one after another, among those that fill the screen, as a file. From the room of
        Settings when it has a few of them (portraits don't), else from the landscapes. */
     function wide(id) {
-        function full(rec) { return rec.items.filter(function (i) { return place(i).how === "full" && !(sys.pref("shelfFamily") && GROWN.test(i.t)); }); }
+        function full(rec) { return rec.items.filter(function (i) { return place(i).how === "full" && !(sys.pref("shelfFamily") && grown(i)); }); }
         function blob(item, from) {
             return get("pics", item.i).then(function (p) {
                 if (p && p.blob) return p.blob;
