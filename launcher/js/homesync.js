@@ -42,7 +42,7 @@
         // how this person reads a screen, whichever it is
         { id: "person", each: true, keys: ["appearance", "clock24", "reduceMotion", "showHint"] },
         // what this person wants to find on it
-        { id: "shelf", each: true, keys: ["hubShelf", "liveShelf", "shelfFamily", "upNext"] },
+        { id: "shelf", each: true, keys: ["hubShelf", "liveShelf", "shelfFamily", "upNext", "tonightTile"] },
         { id: "saver", each: true, keys: ["screensaverStyle", "saverShuffle", "saverNight", "aerialHidden", "standbyFace", "standbyColor",
                                           "museumRoom", "museumEvery", "museumZoom"] },
         { id: "today", each: true, keys: ["todayView", "todayCards", "todayTeams", "todayFeed"] }
@@ -53,10 +53,10 @@
          rules            PINs, locked apps, kids ages, limits, bedtimes and the time used, Search Hidden Apps, Who's Watching: a rule
                           is made in front of the TV it is for. What a child does elsewhere must not loosen it (see layHome)
          pictures         photos, one's own icons and wallpapers, the Family Album, My Video, My Films: files of this screen
-         history          the apps opened, what was taken out of Up Next: the server would hold somebody's evenings
+         history          the apps opened, My Subscriptions, what Tonight showed, what was taken out of Up Next: the server would hold somebody's evenings
          the screen's own picture, sound, network, performance (glass, motion of the background, unused apps), how long a still
                           picture may stay (screensaverDelay, screensaverClockMove: an OLED TV and a monitor differ), inputs and their
-                          names, the remote's buttons, start-up, Samsung's and LG's services, updates, the language, the town of the
+                          names, the scenes, Quiet Hours, the remote's buttons, start-up, Samsung's and LG's services, updates, the language, the town of the
                           weather, Do Not Disturb, the sleep timer, Home Assistant's accessories, APL TV's channels */
 
     var LIVE = false;                 // true once the server has /v1/home: the row then shows signed out too (nobody is asked anything before)
@@ -96,10 +96,10 @@
         if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         return s.replace(/[\s!-\/:-@\[-`{-~\u00a0-\u00bf\u2000-\u206f\u2122]+/g, "").slice(0, 60);
     }
-    /* null: a tile that only means something here (an input, a channel of APL TV) */
+    /* null: a tile that only means something here (an input, a channel of APL TV, a scene: its lights and picture mode) */
     function keyOf(a, idx) {
         var id = String(a.id), n = plain(a.realName || a.name);
-        if (/^apl\.(source|tv)\./.test(id)) return null;
+        if (/^apl\.(source|tv|scene)\./.test(id)) return null;
         if (has(idx, id)) return idx[id];
         if (n === "tizentube") return "apl:tizentube";                    // the tile, or its own app in the tile's place
         if (/^apl\./.test(id)) return "apl:" + id.slice(4);
