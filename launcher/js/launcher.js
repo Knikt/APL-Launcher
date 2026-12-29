@@ -2232,11 +2232,13 @@
         render();
     });
 
-    /* The list again, the focus kept: an input pinned or unpinned in Sources. */
-    APL.refreshHome = function () {
+    /* The list again, the focus kept: an input pinned or unpinned in Sources. other: the order of another TV (homesync.js).
+       A focus in the top row then stays there: followed to its app's new place, a TV that comes on would show the end of the list. */
+    APL.refreshHome = function (other) {
         APL.loadApps(true).then(function (list) {
             if (editing) saveOrder();
             buildList(list);
+            if (other === true && nav && nav.index < DOCK_SIZE) nav.index = -1;
             render();
         });
     };

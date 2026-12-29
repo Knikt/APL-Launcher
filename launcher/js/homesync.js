@@ -502,7 +502,7 @@
             if (changed.shelfWall && sys.pref("shelfWall") === "sky" && APL.sky && APL.sky.chosen) APL.sky.chosen();
             if (APL.restyleArt) APL.restyleArt();
         }
-        if (changed.appOrder || changed.folders || changed.hiddenApps || changed.appNames) { if (APL.refreshHome) APL.refreshHome(); }
+        if (changed.appOrder || changed.folders || changed.hiddenApps || changed.appNames) { if (APL.refreshHome) APL.refreshHome(!!changed.appOrder); }
         else if (changed.appIcons && APL.reloadApps) APL.reloadApps();
         return any ? changed : null;
     }
