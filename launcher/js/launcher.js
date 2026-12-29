@@ -504,6 +504,11 @@
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
         return (p && p.src) || "";
     }
+    /* (2.0) The picture on the screen, for the backdrop of the household's full screens (pin.js); null when it has none */
+    APL.homePicture = function () {
+        var p = bgActive && bgActive.querySelector("img:not(.brandcard__icon)");
+        return p && p.complete && p.naturalWidth ? p : null;
+    };
     /* Crossfade without a dip to black (two half-faded pictures over black): of the two layers, the
        upper one in the page does the fading and the lower one stays whole underneath. The new one fades
        in over the old one, or appears at once under it while the old one fades out. Nothing moves and
@@ -705,7 +710,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today|fam)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -1409,7 +1414,8 @@
            3 refreshes on a TCL (Mali-470) */
         if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
-        if (APL.widgets) APL.widgets.show(inDock ? app : null, fromGrid);
+        // (2.0) On the first app, Up Next in the place of its Top Shelf once there are two things to resume (upnext.js)
+        if (APL.widgets) APL.widgets.show(inDock ? (APL.upNext && APL.upNext.forHome(i, app)) || app : null, fromGrid);
         if (!inDock) flushBlur();
         // In the grid, as on tvOS: the Top Shelf artwork freezes and becomes
         // the blurred background; it no longer changes from one app to the next (and nothing to decode).
@@ -1466,6 +1472,7 @@
     }
 
     function launch(i) {
+        if (APL.pin && APL.pin.app(apps[i], function () { launch(i); })) return;         // (2.0) locked, a kids profile, or no screen time left
         var el = tiles[i];
         el.classList.add("is-pressed");
         setTimeout(function () { el.classList.remove("is-pressed"); }, 160);
@@ -1638,7 +1645,7 @@
         try { seen = parseInt(global.localStorage.getItem(SUPPORT_SEEN), 10) || 0; } catch (e) {}
         if (!seen || seen > now) { try { global.localStorage.setItem(SUPPORT_SEEN, String(now)); } catch (e) {} return; }
         if (now - seen < SUPPORT_EVERY) return;
-        var busy = document.hidden || (APL.alert.isOpen && APL.alert.isOpen()) ||
+        var busy = document.hidden || (APL.pin && APL.pin.busy()) || (APL.alert.isOpen && APL.alert.isOpen()) ||
                    [APL.settings, APL.controlCenter, APL.search, APL.profilesUI, APL.contextMenu, APL.folders]
                        .some(function (p) { return p && p.isOpen && p.isOpen(); }) ||
                    (APL.screensaver && APL.screensaver.isActive && APL.screensaver.isActive()) ||
@@ -1763,6 +1770,7 @@
             onBack: function () {
                 // Already on the first tile: stay there. Exiting left a black screen.
                 if (nav.index !== 0) { nav.focus(0); }
+                else if (APL.upNext && APL.upNext.on() && mode === "shelf") APL.upNext.open(apps[0]);      // (2.0) and from there, up to Up Next
             }
         });
         nav.attach();
@@ -1861,7 +1869,11 @@
             setTimeout(function () { supportReminder(15); }, 8000);
             global.APL_BOOT_OK = true;
             global.APL_HOME_UP = true;          // the Home Screen is there (diag.js)
-            if (requestedAction()) runAction(requestedAction());   // opened for a specific reason: TizenTube, App Switcher…
+            var asked = requestedAction();
+            if (asked) runAction(asked);        // opened for a specific reason: TizenTube, App Switcher…
+            // (2.0) Who's Watching?, or the end of a kid's screen time: up before the start-up picture leaves
+            // (never in the way of the Home Screen: something damaged in what they keep must not hold the start)
+            [APL.who, APL.screenTime].forEach(function (m) { try { if (m) m.start(asked); } catch (e) { global.console.error("2.0 start: " + e.message); } });
             hideBoot();
         });
     }
@@ -2005,6 +2017,8 @@
         items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
         items.push({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.appStyle.rename(app); } });
         items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { APL.appStyle.chooseIcon(app); } });
+        var lock = APL.pin && !app.unpin && APL.pin.menuItem(app);             // (2.0) Lock with PIN, Remove the Lock
+        if (lock) items.push(lock);
         if (app.unpin) {
             items.push({ label: APL.t("Remove from Home Screen"), icon: "eyeOff", run: app.unpin });       // (2.0) a channel (eco.js)
         } else if (app.id !== "apl.settings") {
@@ -2013,7 +2027,10 @@
         // Deleted through Vetro; on another TV system, through its own way when it has one (LG, rooted: the apps LG lets you delete)
         var P = APL.platform;
         if (!app.virtual && !PROTECTED.test(app.id) && (!P || (P.canDelete && P.canDelete(app)))) {
-            items.push({ label: APL.t("Delete App"), icon: "trash", destructive: true, run: function () { confirmDelete(app); } });
+            items.push({ label: APL.t("Delete App"), icon: "trash", destructive: true, run: function () {
+                // (2.0) from a kids profile, a grown-up's PIN first
+                if (!APL.pin || !APL.pin.manage(null, function () { confirmDelete(app); })) confirmDelete(app);
+            } });
         }
         APL.contextMenu.open(el.querySelector(".tile__card") || el, items);
     }
@@ -2040,6 +2057,7 @@
 
     /* Open an app as the Home Screen knows it (folder, App Switcher…). */
     APL.openApp = function (app) {
+        if (APL.pin && APL.pin.app(app, function () { APL.openApp(app); })) return;
         if (app.virtual) { app.run(); return; }
         APL.sys.profiles.noteLaunch(app.id);
         showVeil();
@@ -2176,6 +2194,7 @@
     /* Open an app from elsewhere (a profile's recent apps) */
     APL.launchById = function (id) {
         for (var i = 0; i < apps.length; i++) if (apps[i].id === id) { nav.focus(i); launch(i); return; }
+        if (APL.pin && APL.pin.app({ id: id }, function () { APL.launchById(id); })) return;
         APL.sys.profiles.noteLaunch(id);
         APL.launchApp(id).catch(function (err) { toast(err.message || APL.t("Couldn't open the app")); });
     };
@@ -2350,7 +2369,8 @@
         return "";
     }
     function runAction(action) {
-        if (action === "boot") return;           // APL Boot putting the launcher on screen after a start-up: nothing to open
+        // APL Boot putting the launcher on screen after a start-up; a kid's screen time over (2.0: screentime.js sees it): nothing to open
+        if (action === "boot" || action === "timeup" || action === "stay") return;
         if (action === "controlcenter") { if (APL.controlCenter) APL.controlCenter.toggle(); return; }
         if (APL.controlCenter && APL.controlCenter.isOpen()) APL.controlCenter.close();
         if (action === "switcher") {

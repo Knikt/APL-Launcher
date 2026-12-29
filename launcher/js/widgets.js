@@ -23,6 +23,11 @@
                  artwork, no "Last Channel" card
    Netflix, Prime Video and YouTube leave nothing readable on the screen:
    no card for them. No backslashes in the commands: Vetro doubles them.
+
+   (2.0) Up Next (upnext.js) mixes all these cards in one row, drawn by this file too (NEXT below).
+   For it, each card also says what its text says, in "n": { at: last watched (ms), left: minutes,
+   s, e: season and episode, type: "tv" | "movie", year, imdb, title: a tidier one }; and a card marked "extra" is only
+   for that row, not for the app's own Top Shelf.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -39,13 +44,15 @@
     var ART_KEY = "apl.wdg.art2";             // 2: pictures with the title drawn on them (liveshelf.js keyArt)
     var root = null, row = null, shownFor = null, shownApp = null, cache = {}, pending = {};
     var MAX_CARDS = 6;                                   // a row that slides past two (slideTo)
+    var NEXT = "apl.upnext";                             // Up Next, drawn here like an app's cards (upnext.js)
 
     /* ---------- names and pictures: kept on the screen, they don't change ---------- */
     var art = {};
     try { art = JSON.parse(global.localStorage.getItem(ART_KEY) || "{}") || {}; } catch (e) {}
     function saveArt(key, value) {
         var keys = Object.keys(art);
-        if (keys.length > 60) art = {};
+        // Up Next looks at more titles: the oldest ones go, not all of them at once
+        if (keys.length > 140) keys.slice(0, 50).forEach(function (k) { delete art[k]; });
         art[key] = value;
         try { global.localStorage.setItem(ART_KEY, JSON.stringify(art)); } catch (e) {}
         return value;
@@ -68,24 +75,35 @@
         var m = /(?:\(|-\s*)((?:19|20)[0-9]{2})\)?\s*$/.exec(String(name || ""));
         return m ? m[1] : "";
     }
+    function minutes(position, duration) { return Math.max(1, Math.round((duration - position) / 60)); }
     function minutesLeft(position, duration) {
-        return APL.t("{n} min left", { n: Math.max(1, Math.round((duration - position) / 60)) });
+        return APL.t("{n} min left", { n: minutes(position, duration) });
+    }
+    /* A date as an app keeps it: milliseconds, seconds or text. 0 when it says nothing sure. */
+    function whenOf(v) {
+        var n = Number(v);
+        if (n > 1e12) return Math.round(n);
+        if (n > 1e9) return Math.round(n * 1000);
+        var d = isNaN(n) ? Date.parse(String(v || "")) : 0;
+        return d > 1e12 ? d : 0;
     }
 
     /* ---------- Hot Player ---------- */
     function hotCards() {
         var db = "/tmp/apl-hot.db";
         // A copy: the database stays with Hot Player. [current_time]: without brackets, SQLite reads it as the current time.
-        return sys.exec("cp '" + HOT_DB + "' " + db + " 2>/dev/null; sqlite3 -separator '|' " + db + " \"select type,total_time,[current_time],title from WatchHistory order by date desc limit 2\"; rm -f " + db).then(function (r) {
+        return sys.exec("cp '" + HOT_DB + "' " + db + " 2>/dev/null; sqlite3 -separator '|' " + db + " \"select type,total_time,[current_time],date,title from WatchHistory order by date desc limit 2\"; rm -f " + db).then(function (r) {
             var rows = String(r.output || "").trim().split("\n").map(function (l) { return l.split("|"); }).filter(function (w) {
                 var total = parseFloat(w[1]), at = parseFloat(w[2]);
-                return w.length >= 4 && /^(series|movie|vod)$/.test(w[0]) && total > 0 && at / total < DONE_AT;
+                return w.length >= 5 && /^(series|movie|vod)$/.test(w[0]) && total > 0 && at / total < DONE_AT;
             });
             if (!rows[0]) return [];
             var w = rows[0], total = parseFloat(w[1]) / 1000, at = parseFloat(w[2]) / 1000;
             var app = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return a.id === HOT; })[0] || {};
-            return [{ kind: "video", label: APL.t("Continue Watching"), title: w[3] || app.name || "Hot Player", image: app.bg || app.tile || "", appArt: true,
-                      progress: at / total, sub: minutesLeft(at, total) }];
+            var title = w.slice(4).join("|"), ep = /[\s\-|]S\s?([0-9]{1,2})\s?E\s?([0-9]{1,3})\b.*$/i.exec(title);
+            return [{ kind: "video", label: APL.t("Continue Watching"), title: title || app.name || "Hot Player", image: app.bg || app.tile || "", appArt: true,
+                      progress: at / total, sub: minutesLeft(at, total), n: { at: whenOf(w[3]), left: minutes(at, total), type: w[0] === "series" ? "tv" : "movie", year: yearOf(title),
+                                                                         title: cleanTitle(ep ? title.slice(0, ep.index) : title), s: ep ? +ep[1] : undefined, e: ep ? +ep[2] : undefined } }];
         });
     }
 
@@ -189,8 +207,20 @@
                 var sub = [a ? APL.live.noteOf(a) : "", episode ? "S" + episode.s + " E" + episode.n : "",
                            resume ? minutesLeft(resume.p / 1000, resume.d / 1000) : episode ? "" : key.charAt(0) === "s" ? APL.t("TV Show") : APL.t("content|Movie")].filter(Boolean).join(" · ");
                 return { kind: "video", label: APL.t("Continue Watching"), title: title, image: a ? a.image : "", titled: !!(a && a.titled), logo: a ? a.logo || "" : "",
-                         progress: resume ? resume.p / resume.d : undefined, sub: sub };
+                         progress: resume ? resume.p / resume.d : undefined, sub: sub,
+                         n: { at: resume ? resume.t : 0, left: resume ? minutes(resume.p / 1000, resume.d / 1000) : 0, year: year,
+                              s: episode ? +episode.s : undefined, e: episode ? +episode.n : undefined, type: key.charAt(0) === "s" ? "tv" : "movie" } };
             });
+        });
+    }
+    /* A movie from its resume point alone: its name and where it stopped. */
+    function aquaResume(best) {
+        var title = cleanTitle(best.n), key = "aqua2:" + title;
+        var image = art[key] ? Promise.resolve(art[key]) : APL.live.searchArt(title).then(function (a) { return a ? saveArt(key, a) : null; });
+        return image.then(function (a) {
+            var sub = [a ? APL.live.noteOf(a) : "", minutesLeft(best.p / 1000, best.d / 1000)].filter(Boolean).join(" · ");
+            return { kind: "video", label: APL.t("Continue Watching"), title: title, image: a ? a.image : "", titled: !!(a && a.titled), logo: a ? a.logo || "" : "",
+                     progress: best.p / best.d, sub: sub, n: { at: best.t, left: minutes(best.p / 1000, best.d / 1000), year: yearOf(best.n) } };
         });
     }
 
@@ -288,15 +318,12 @@
             var resume = program.charAt(0) === "v" ? resumes[program] : episode ? resumes[episode.e] || resumes["e" + episode.e] : null;
             work.push(aquaProgram(program, resume || null, episode));
         }
-        else if (best) {
-            var title = cleanTitle(best.n), key = "aqua2:" + title;
-            var image = art[key] ? Promise.resolve(art[key]) : APL.live.searchArt(title).then(function (a) { return a ? saveArt(key, a) : null; });
-            work.push(image.then(function (a) {
-                var sub = [a ? APL.live.noteOf(a) : "", minutesLeft(best.p / 1000, best.d / 1000)].filter(Boolean).join(" · ");
-                return { kind: "video", label: APL.t("Continue Watching"), title: title, image: a ? a.image : "", titled: !!(a && a.titled), logo: a ? a.logo || "" : "",
-                         progress: best.p / best.d, sub: sub };
-            }));
-        }
+        else if (best) work.push(aquaResume(best));
+        // Up Next: the other movies left unfinished, the latest first
+        Object.keys(resumes).filter(function (k) { return /^v[0-9]+$/.test(k) && k !== program && resumes[k] !== best && resumes[k].n; })
+            .sort(function (a, b) { return resumes[b].t - resumes[a].t; }).slice(0, 4).forEach(function (k) {
+                work.push(aquaResume(resumes[k]).then(function (c) { c.extra = true; return c; }));
+            });
         return Promise.all(work).then(function (cards) { return cards.filter(Boolean); });
     }
 
@@ -329,12 +356,23 @@
         var key = "stremio:" + item.id;
         var found = art[key] ? Promise.resolve(art[key]) : APL.live.findImdb(item.id).then(function (a) { return a ? saveArt(key, a) : null; });
         return found.then(function (a) {
+            a = a || imdbArt(item.id, item.name);
             var at = parseInt(item.timeOffset, 10) / 1000, total = (parseInt(item.duration, 10) || 0) / 1000;
             var episode = /:([0-9]+):([0-9]+)$/.exec(item.video_id || "");
             var sub = [a ? APL.live.noteOf(a) : "", episode ? "S" + episode[1] + " E" + episode[2] : "", total ? minutesLeft(at, total) : ""].filter(Boolean).join(" · ");
             return { kind: "video", label: APL.t("Continue Watching"), title: a ? a.title : item.name, image: a ? a.image : (item.poster || ""),
-                     titled: !!(a && a.titled), logo: a ? a.logo || "" : "", progress: total ? at / total : undefined, sub: sub };
+                     images: a && a.wide && item.poster ? [a.image, item.poster] : undefined,
+                     titled: !!(a && a.titled), logo: a ? a.logo || "" : "", progress: total ? at / total : undefined, sub: sub,
+                     n: { at: whenOf(item.lastWatched), left: total ? minutes(at, total) : 0, imdb: imdbOf(item.id), type: item.type === "series" ? "tv" : item.type === "movie" ? "movie" : "",
+                          s: episode ? +episode[1] : undefined, e: episode ? +episode[2] : undefined } };
         });
+    }
+    function imdbOf(id) { var m = /^(?:imdb:)?(tt[0-9]+)/.exec(String(id || "")); return m ? m[1] : ""; }
+    /* Without a TMDB key an IMDb id finds nothing there: the wide picture and the title's logo Stremio itself shows for
+       that id (metahub, no key), instead of a poster cut through its middle */
+    function imdbArt(id, name) {
+        var tt = imdbOf(id), base = "https://images.metahub.space/";
+        return tt && name ? { title: name, image: base + "background/medium/" + tt + "/img", logo: base + "logo/medium/" + tt + "/img", wide: true } : null;
     }
 
     /* ---------- Nuvio ---------- */
@@ -397,12 +435,16 @@
             : imdb ? APL.live.findImdb(imdb[1]).then(function (a) { return a ? saveArt(key, a) : null; }, function () { return null; })
             : Promise.resolve(null);
         return found.then(function (a) {
+            a = a || imdbArt(id, item.title || item.name);
             var at = (Number(item.positionMs) || 0) / 1000, total = (Number(item.durationMs) || 0) / 1000;
             var sub = [a ? APL.live.noteOf(a) : "", item.season != null && item.episode != null ? "S" + item.season + " E" + item.episode : "",
                        total ? minutesLeft(at, total) : ""].filter(Boolean).join(" · ");
             return { kind: "video", label: APL.t("Continue Watching"), title: (a && a.title) || item.title || item.name || "Nuvio",
                      image: a ? a.image : (item.poster || item.background || ""), titled: !!(a && a.titled), logo: a ? a.logo || "" : "",
-                     progress: nuvioFraction(item), sub: sub };
+                     images: a && a.wide ? [a.image, item.background, item.poster].filter(Boolean) : undefined,
+                     progress: nuvioFraction(item), sub: sub,
+                     n: { at: whenOf(item.updatedAt), left: total ? minutes(at, total) : 0, imdb: imdb ? imdb[1] : "", type: item.contentType === "series" || item.contentType === "tv" ? "tv" : item.contentType === "movie" ? "movie" : "",
+                          s: item.season != null ? +item.season : undefined, e: item.episode != null ? +item.episode : undefined } };
         });
     }
 
@@ -423,16 +465,22 @@
     function apltvCards() {
         return apltvShelf().then(function (shelf) {
             if (!shelf || (shelf.app !== APLTV && shelf.app !== APLTV_LG)) throw new Error("nothing to read");
-            var c = (shelf.continueWatching || [])[0], last = shelf.lastChannel;
-            return (c && c.title ? apltvArt(c) : Promise.resolve(null)).then(function (a) {
-                var cards = [];
-                if (a) cards.push({ kind: "video", label: APL.t("Continue Watching"), title: String(c.title), image: a.image, images: a.images, titled: !!a.titled, logo: a.logo || "",
-                                    sub: String(c.sub || ""), progress: c.progress > 0 ? Math.min(1, Number(c.progress)) : undefined, launch: pick(c.data, "resume") });
+            var list = (shelf.continueWatching || []).filter(function (c) { return c && c.title; }).slice(0, 8), last = shelf.lastChannel;
+            var who = sys.profiles && sys.profiles.shelfOf ? sys.profiles.shelfOf(shelf) : "";      // whose list it is (system.js)
+            return Promise.all(list.map(apltvArt)).then(function (arts) {
+                // The first one, as before; the others for Up Next only
+                var cards = list.map(function (c, i) {
+                    var a = arts[i], ep = /S\s?([0-9]{1,3})\s*[^A-Za-z0-9]?\s*E\s?([0-9]{1,4})/i.exec(String(c.sub || "")), pos = Number(c.pos) || 0, dur = Number(c.dur) || 0;
+                    return { kind: "video", label: APL.t("Continue Watching"), title: String(c.title), image: a.image, images: a.images, titled: !!a.titled, logo: a.logo || "",
+                             sub: String(c.sub || ""), progress: c.progress > 0 ? Math.min(1, Number(c.progress)) : undefined, launch: pick(c.data, "resume"), extra: i > 0 || undefined,
+                             n: { at: whenOf(c.at), left: pos > 0 && dur > pos ? minutes(pos, dur) : 0, next: !!c.next, who: who, type: c.kind === "series" ? "tv" : c.kind === "movie" ? "movie" : "",
+                                  s: ep ? +ep[1] : undefined, e: ep ? +ep[2] : undefined, year: /^(19|20)[0-9]{2}$/.test(String(c.sub || "")) ? String(c.sub) : "" } };
+                });
                 // The picture of what is on now (APL TV's Favorite Channels row shows the same one), the small
                 // logo on top of it, like the other cards' artwork and titled picture; the logo alone, stretched
                 // over the whole card, is what showed before there was a picture to use.
                 if (last && last.name) cards.push({ kind: "channel", label: APL.t("Last Channel"), title: String(last.name), image: safeUrl(last.image), logo: safeUrl(last.logo),
-                                                    sub: String(last.now || ""), progress: last.progress > 0 ? Math.min(1, Number(last.progress)) : undefined, launch: pick(last.data, "channel") });
+                                                    sub: String(last.now || ""), progress: last.progress > 0 ? Math.min(1, Number(last.progress)) : undefined, launch: pick(last.data, "channel"), n: { who: who } });
                 // (2.0) favorite channels on now, and whose lists these are, with an APL TV that says them (eco.js)
                 if (APL.eco) return APL.eco.cards(cards, shelf);
                 return cards;
@@ -466,6 +514,7 @@
     /* Opens the app with one piece of app control data (APL TV: resume=<title>, channel=<channel>), plus the
        profile in use (sys.profiles.appData: APL TV opens on the same person) */
     function launchWith(app, launch) {
+        if (APL.pin && APL.pin.app(app, function () { launchWith(app, launch); })) return;      // (2.0) a locked app, or no screen time left
         var params = {}, extra = APL.sys.profiles && APL.sys.profiles.appData ? APL.sys.profiles.appData(app.id) : null;
         params[launch.key] = launch.value;              // first: an older Android launcher sends only the first one
         Object.keys(launch.more || {}).forEach(function (k) { params[k] = launch.more[k]; });       // (2.0) eco.js open
@@ -540,10 +589,11 @@
         return pending[id];
     }
 
+    function own(cards) { return (cards || []).filter(function (c) { return !c.extra; }); }        // not the ones for Up Next
     function cardsFor(id) {
         if (!readerOf(id) || sys.PREVIEW) return Promise.resolve([]);
         var read = readCards(id), last = lastKnown(id);
-        return last ? Promise.resolve(last) : read.then(function (cards) { return cards || []; });
+        return last ? Promise.resolve(own(last)) : read.then(own);
     }
 
     function el(tag, cls, text) {
@@ -666,7 +716,8 @@
         watchFade();
     }
 
-    function addCard(c) {
+    function addCard(c, i, list) {
+        if (shownFor === NEXT) { row.appendChild(APL.upNext.item(c, i, list || [])); return; }
         var item = el("div", "wdg__item");
         item.appendChild(el("div", "wdg__heading", c.label));
         item.appendChild(cardEl(c));
@@ -690,6 +741,7 @@
     function render(cards) {
         row.innerHTML = "";
         row._cards = cards;
+        root.classList.toggle("wdg--next", shownFor === NEXT);
         cards.forEach(addCard);
         var video = cards.filter(function (c) { return c.kind === "video" && c.image; })[0];
         // A blurred logo shows nothing: for a channel, the colours of the app's background
@@ -714,14 +766,24 @@
         if (!root) build();
         clearTimeout(showTimer);
         clearTimeout(readTimer);
+        guest = null;
+        if (id === NEXT) {
+            // Up Next in the place of the first app's Top Shelf: from what is already known, read again on the side
+            if (!same) setShown(false);
+            showTimer = setTimeout(function () {
+                paint(NEXT, APL.upNext.cards());
+                readTimer = setTimeout(APL.upNext.refresh, READ_LATER_MS);
+            }, fromGrid ? FROM_GRID_MS : same ? 0 : SETTLE_MS);
+            return;
+        }
         if (!same) setShown(false);
         if (!readerOf(id) || sys.PREVIEW) return;
         if ((sys.pref("continueStyle") || "cards") !== "cards") { setShown(false); return; }   // on the wall, or off (#56, #66)
         showTimer = setTimeout(function () {
             var last = lastKnown(id);
-            if (last) paint(id, last);
+            if (last) paint(id, own(last));
             readTimer = setTimeout(function () {
-                readCards(id).then(function (cards) { if (cards && shownFor === id) paint(id, cards); });
+                readCards(id).then(function (cards) { if (cards && shownFor === id) paint(id, own(cards)); });
             }, last ? READ_LATER_MS : 0);
         }, fromGrid ? FROM_GRID_MS : SETTLE_MS);
     }
@@ -739,7 +801,7 @@
         painted = text;
         render(cards);
         // No card: the Top Shelf, with its movie and its rating. Two cards: the row is full.
-        if (cards.length !== 1) return;
+        if (cards.length !== 1 || id === NEXT) return;
         trendCard().then(function (c) {
             if (!c || painted !== text || document.hidden) return;
             addCard(c);
@@ -769,7 +831,7 @@
 
     /* Back from an app: what was just watched counts right away. */
     document.addEventListener("visibilitychange", function () {
-        if (document.hidden || APL.ccOverlay || !readerOf(shownFor)) return;
+        if (document.hidden || APL.ccOverlay || (shownFor !== NEXT && !readerOf(shownFor))) return;
         delete cache[shownFor];
         trendN++;
         painted = "";
@@ -784,13 +846,17 @@
         if (!nav) {
             nav = new APL.Nav({
                 onSelect: function (i) {
-                    var a = shownApp, c = row && row._cards && row._cards[i];
+                    var a = shownApp, c = row && row._cards && row._cards[i], mixed = shownFor === NEXT;
                     leaveCards();
+                    if (mixed) { APL.upNext.run(c); return; }
                     if (a && c && c.launch) launchWith(a, c.launch); else if (a) APL.openApp(a);
                 },
                 onBack: leaveCards,
                 onEdge: function (dir) { if (dir === "down") leaveCards(); },
-                onFocus: function (i, t) { slideTo(t); }
+                onFocus: function (i, t) { slideTo(t); },
+                // Hold OK on an Up Next card: its menu (upnext.js). An app's own cards have none, OK acts at once
+                canHold: function () { return shownFor === NEXT; },
+                onLongPress: function (i, t) { if (shownFor === NEXT) APL.upNext.menu(row._cards[i], t); }
             });
         }
         if (APL.eco && !nav._eco) { nav._eco = true; APL.eco.holdable(nav, function () { return row && row._cards; }); }      // (2.0) OK held on a channel
@@ -808,6 +874,7 @@
     function slideTo(card) {
         var item = card && card.parentNode;
         if (!item || !row) return;
+        if (shownFor === NEXT) { rowShift = APL.upNext.slide(row, item, rowShift); markOut(rowShift); return; }
         var right = 90 + item.offsetLeft + item.offsetWidth, shift = Math.max(0, right - SAFE_RIGHT);
         row.style.transform = shift ? "translateX(" + (-shift) + "px)" : "";
         rowShift = shift;
@@ -821,6 +888,7 @@
             var left = 90 + item.offsetLeft - shift, right = left + item.offsetWidth;
             item.classList.toggle("is-out", left < 0 || right > SAFE_RIGHT + 1);
         });
+        if (shownFor === NEXT) APL.upNext.seen(row, shift);
     }
     function leaveCards() {
         if (!focused) return false;
@@ -832,7 +900,37 @@
         if (c) c.classList.remove("is-focused");
         APL.popNav(nav);
         document.body.classList.remove("wdg-focus");
+        if (guest) show(guest);                                  // opened over an app's Top Shelf: that one is back
+        else if (shownFor === NEXT) show(shownApp);              // what was read meanwhile
         return true;
+    }
+
+    /* ---------- Up Next (upnext.js) ---------- */
+    var guest = null;            /* the app whose Top Shelf Up Next was opened over */
+    /* Opened by a press, over the Top Shelf of the app in focus; that one comes back when the cards are left */
+    function openNext(app, next, cards) {
+        if (!root) build();
+        if (focused || !cards.length) return false;
+        clearTimeout(showTimer);
+        clearTimeout(readTimer);
+        if (shownFor !== NEXT) { shownFor = NEXT; shownApp = next; guest = app; }
+        painted = "";
+        paint(NEXT, cards);
+        return focusCards();
+    }
+    /* The list changed. redraw: under the focus too (a card just taken out), which stays at the same place. */
+    function updateNext(cards, redraw) {
+        if (shownFor !== NEXT) return;
+        if (!focused) { if (root.classList.contains("is-on")) paint(NEXT, cards); return; }
+        if (!redraw) return;
+        if (!cards.length) { leaveCards(); return; }
+        var at = nav.index, shift = rowShift;
+        painted = NEXT + JSON.stringify(cards.map(light));
+        render(cards);
+        row.style.transform = shift ? "translateX(" + (-shift) + "px)" : "";
+        rowShift = shift;
+        nav.setTiles(Array.prototype.slice.call(root.querySelectorAll(".wdg__card")), true);
+        nav.focus(Math.min(at, cards.length - 1));
     }
 
     /* OK on a Continue Watching title shown full screen on the wall (liveshelf.js continueSource) */
@@ -844,6 +942,13 @@
         launch: launchWith,
         show: show, cardsFor: cardsFor, cardEl: cardEl, focusCards: focusCards, leaveCards: leaveCards, resume: resume,
         hasCards: function (id) { return !!readerOf(id); },
+        /* For Up Next: what is known of an app's cards, a new reading of them, and cards read elsewhere (Android: all at once) */
+        known: function (id) { return lastKnown(id) || []; },
+        reads: function (id) { return !!READERS[id]; },
+        read: function (id) { delete cache[id]; return readCards(id); },
+        put: function (id, cards) { cache[id] = { cards: cards, at: Date.now() }; remember(id, cards); },
+        drop: function (id) { if (known[id]) { delete cache[id]; delete known[id]; try { global.localStorage.setItem(KNOWN_KEY, JSON.stringify(known)); } catch (e) {} } },
+        openNext: openNext, updateNext: updateNext, launchWith: launchWith, showingNext: function () { return shownFor === NEXT && !!root && root.classList.contains("is-on"); },
         isShowing: function () { return !!root && root.classList.contains("is-on"); }
     };
 })(window);

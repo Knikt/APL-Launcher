@@ -784,6 +784,7 @@
         return fail(needsService());
     };
     sys.sleepNow = function () { return B.sleep() ? Promise.resolve() : fail(needsService()); };
+    sys.canSleep = function () { return !!fresh().accessibility; };        // (2.0) screentime.js: Turn Off the Screen
     sys.openSamsungSettings = function (path) { B.openSettings("settings"); return Promise.resolve(path); };
     sys.registerKeys = function () {};
 
@@ -1000,11 +1001,15 @@
             var started = r.duration > 0 && r.position > 0;
             var left = started ? T("{n} min left", { n: Math.max(1, Math.round((r.duration - r.position) / 60000)) }) : "";
             // Not started yet: the next episode (Nuvio writes it as "continue" too, at 0)
+            var last = Number(r.last) || 0;
             return { kind: "video", label: r.kind === 1 || !started ? T("Up Next") : T("Continue Watching"), title: String(r.title),
                      sub: [ep, r.episode, left].filter(Boolean).join(" · "),
                      image: r.image || app.bg || app.tile || "", appArt: !r.image,
                      progress: started ? Math.min(1, r.position / r.duration) : undefined,
-                     launch: { key: "watchNext", value: String(r.id) } };
+                     launch: { key: "watchNext", value: String(r.id) },
+                     // (2.0) for Up Next (js/upnext.js), as js/widgets.js says it
+                     n: { at: last > 1e12 ? last : 0, left: started ? Math.max(1, Math.round((r.duration - r.position) / 60000)) : 0, next: r.kind === 1 || !started, ep: String(r.episode || ""),
+                          s: +r.season || undefined, e: +r.number || undefined, type: r.season || r.number ? "tv" : "" } };
         });
     }
     listen("listings", function () { wnAt = 0; });          // Android's answer: read again at the next focus
@@ -1048,6 +1053,15 @@
 
     APL.platform = {
         name: "android",
+        /* (2.0) A kids profile's screen time and the time the screen was off (ScreenTime.kt; an older APK has neither) */
+        sleptMs: B.sleptMs ? function (since) { return +B.sleptMs(since) || 0; } : null,
+        screenTime: B.timeArm ? {
+            ahead: true,
+            can: function () { return !!B.timeCan(); },
+            arm: function (o) { B.timeArm(JSON.stringify(o)); },
+            off: function () { B.timeOff(); },
+            spent: function (id) { var sec = +B.timeSpent(id); return Promise.resolve(sec >= 0 ? Math.round(sec) : null); }
+        } : null,
         applyKeys: applyKeys,                 // (1.3.16) keys sent from the phone page (js/phone.js)
         focusLayers: LITE,                    // a tile's focus shadow and sheen as layers (launcher.js focusFx), as on LG
         lightGpu: LITE,                       // the backdrop waits for the focus to settle (launcher.js onFocus)
@@ -1073,6 +1087,13 @@
         /* widgets.js: the cards of an app that has rows in Android TV's Watch Next */
         cardsReader: function (id) {
             return watchNext()[id] ? function () { wnAt = 0; return Promise.resolve(watchNextCards(id)); } : null;
+        },
+        /* (2.0) Up Next: the cards of every app at once, read a single time */
+        allCards: function () {
+            wnAt = 0;
+            var all = {};
+            Object.keys(watchNext()).forEach(function (id) { all[id] = watchNextCards(id); });
+            return all;
         },
         /* A new version is out (updater.js, once per version): how to get it on Android */
         updateNotice: function (v) {

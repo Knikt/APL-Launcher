@@ -443,6 +443,12 @@ class Bridge(private val ctx: Context, private val host: Host) {
 
     @JavascriptInterface fun sleepAt(): Double = SleepReceiver.at(app).toDouble()
     @JavascriptInterface fun setSleepAt(at: Double) { SleepReceiver.schedule(app, at.toLong()) }
+    /* (2.0) A kids profile's screen time, and how long the screen was off (ScreenTime.kt) */
+    @JavascriptInterface fun timeArm(json: String) { try { ScreenTime.arm(app, json) } catch (e: Exception) { Log.w(Web.TAG, "screen time: $e") } }
+    @JavascriptInterface fun timeOff() { ScreenTime.off(app) }
+    @JavascriptInterface fun timeSpent(id: String): Double = ScreenTime.spent(app, id)
+    @JavascriptInterface fun timeCan(): Boolean = ScreenTime.can(app)
+    @JavascriptInterface fun sleptMs(since: Double): Double = ScreenTime.sleptMs(app, since.toLong())
 
     @JavascriptInterface
     fun globalAction(name: String): Boolean {

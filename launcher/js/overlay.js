@@ -29,7 +29,8 @@
     var IDLE_MINUTES = 10;          // an app in the background for this long is closed
     function alexaList() {
         return ((APL.allApps && APL.allApps()) || []).filter(function (a) {
-            return !a.folder && a.id !== "apl.settings" && a.id !== "apl.sources";
+            // (2.0) an app locked with a PIN is not for the Echo to open
+            return !a.folder && a.id !== "apl.settings" && a.id !== "apl.sources" && !(APL.pin && APL.pin.locked(a.id));
         }).slice(0, ALEXA_APPS).map(function (a) {
             return String(a.name).replace(/[;=]/g, " ") + "=app:" + a.id;
         }).join(";");
@@ -59,6 +60,7 @@
                         new T.ApplicationControlData("apl_keep_apltv", [sys.pref("keepApltv") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
+                        new T.ApplicationControlData("apl_who", [+sys.pref("whoWatching") ? "1" : "0"]),
                         new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
             // (2.0) the remote's buttons, the inputs with their names, Home Assistant while a button uses it (buttons.js)
             var more = APL.buttons.handover();
@@ -68,6 +70,33 @@
             T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
         } catch (e) {}
     }
+
+    /* (2.0) A kids profile's screen time (screentime.js): the overlay counts while an app is in front, and comes back
+       with the launcher at the end (overlay/ScreenTime.cs). It is told before an app opens: this page is stopped then. */
+    function sendTime(value) {
+        if (!installed || sys.PREVIEW) return;
+        try {
+            var T = global.tizen;
+            T.application.launchAppControl(new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                [new T.ApplicationControlData("apl_action", ["stay"]), new T.ApplicationControlData("apl_screen_time", [value])]), OVERLAY, function () {}, function () {});
+        } catch (e) {}
+    }
+    var screenTime = {
+        ahead: true,
+        arm: function (o) { sendTime([o.id, o.left, o.bed, o.warn, o.text].join(";")); },
+        off: function () { sendTime("off"); }
+    };
+    /* What it has to say comes with its requests to open the launcher: the seconds an app was in front (apl_spent), and
+       how long the screen slept (apl_slept, for whoswatching.js) */
+    function heard() {
+        var data = [];
+        try { data = global.tizen.application.getCurrentApplication().getRequestedAppControl().appControl.data || []; } catch (e) {}
+        data.forEach(function (d) {
+            if (d.key === "apl_spent" && APL.screenTime) APL.screenTime.told(d.value[0]);
+            if (d.key === "apl_slept" && APL.who) APL.who.slept(+d.value[0]);
+        });
+    }
+    if (!APL.ccOverlay && !APL.platform) global.addEventListener("appcontrol", heard);
 
     /* The Smart Hub tile: the overlay opens Samsung's home and leaves it on screen until something
        else comes in front (overlay/Program.cs, apl_action samsung_home). */
@@ -290,6 +319,8 @@
             installed = i !== -1;
             if (installed) OVERLAY = OVERLAY_IDS[i];
             if (installed) send(); else checkHomeRule();
+            heard();
+            if (installed && APL.screenTime) APL.screenTime.check();         // its limits, now that there is somebody to count
         });
     }
 
@@ -302,6 +333,7 @@
     sys.onPref("pauseKey", send);
     sys.onPref("apltvHome", send);
     sys.onPref("startApp", send);
+    sys.onPref("whoWatching", send);
     ["remoteButtons", "sourceNames", "sourceDevices", "sourcePorts"].forEach(function (k) { sys.onPref(k, send); });      // (2.0)
 
     APL.overlay = {
@@ -316,6 +348,7 @@
         ask: ask, can: can, intercepting: intercepting, interceptionHelp: interceptionHelp, id: function () { return OVERLAY; },      // (2.0)
         setUpButtons: setUpButtonsNow,
         giveHomeBack: giveHomeBackNow,
-        isInstalled: function () { return installed; }
+        isInstalled: function () { return installed; },
+        screenTime: screenTime
     };
 })(window);

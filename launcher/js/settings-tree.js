@@ -117,6 +117,11 @@
                     choice(APL.t("Continue Watching"), "continueStyle",
                         [["cards", APL.t("Cards")], ["wall", APL.t("Full Screen")], ["off", APL.t("Off")]],
                         APL.t("What you were watching in Stremio, Nuvio, APL TV and the IPTV apps: as cards over the Top Shelf, in full screen on the wall (◀ ▶ through them, OK to resume), or not at all.")),
+                    // (2.0) js/upnext.js, js/mediaserver.js
+                    toggle(APL.t("Up Next on the Home Screen"), "upNext",
+                        APL.t("With two things in progress at least, the first app shows them all in one row, whatever app they come from, instead of its own Top Shelf. Back on the first app opens Up Next at any time. Per profile.")),
+                    APL.mediaServer ? dynamic(APL.t("Jellyfin or Emby"), APL.mediaServer.rows,
+                        APL.t("What you were watching on your own server, in Up Next. The screen talks to your server only.")) : null,
                     toggle(APL.t("What's Popular"), "liveShelf",
                         APL.t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).")),
                     // LG: always on (webos.js allAges)
@@ -222,6 +227,14 @@
             menu(APL.t("Users and Accounts"), "person", [
                 action(APL.t("Household Profiles"), function () { APL.settings.close(); if (APL.profilesUI) APL.profilesUI.open(); },
                     APL.t("Choose, add, rename or delete a profile. Each one keeps its own Home Screen, preferences and recent apps."), "person"),
+                // (2.0) whoswatching.js, screentime.js, pin.js
+                APL.who ? choice(APL.t("Who's Watching?"), "whoWatching",
+                    [[0, APL.t("Off")], [30, APL.t("After 30 Minutes Away")], [60, APL.t("After 1 Hour Away")], [240, APL.t("After 4 Hours Away")]],
+                    APL.t("The household's avatars in full screen when the screen comes on after a while, never between two apps. Needs two profiles.")) : null,
+                APL.screenTime ? dynamic(APL.t("Screen Time"), function () { return Promise.resolve(APL.screenTime.rows()); },
+                    APL.t("A daily limit and a bedtime for each kids profile. A grown-up's PIN gives more time.")) : null,
+                APL.pin ? dynamic(APL.t("Locked Apps"), function () { return Promise.resolve(APL.pin.lockRows()); },
+                    APL.t("Apps that ask for a grown-up's PIN each time, Settings and the app store too. Also: hold OK on an app. A profile's own PIN: hold OK on it in Household Profiles.")) : null,
                 info(APL.t("Current Profile"), function () { return sys.pref("profileName") || "—"; }, APL.t("The profile chosen at the top right."))
             ], APL.t("Household profiles.")),
 

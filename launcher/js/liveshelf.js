@@ -398,6 +398,7 @@
                     rating: both[1].rating,
                     ratingFrom: both[1].ratingFrom,
                     year: String(r.release_date || r.first_air_date || "").substr(0, 4),
+                    tid: r.id,                                             // (2.0) its TMDB number: its age rating (upnext.js)
                     type: r._kind === "tv" ? "tv" : "movie"                // translated when shown (metaOf): kept 6 h, the language may change
                 };
             });
@@ -434,11 +435,19 @@
         return isNaN(n) ? -1 : n;
     }
     var RELEASE_ORDER = [3, 2, 4, 5, 1, 6];          // the cinema release's rating first, then the others
+    function ratingPath(r) { return r._kind === "tv" ? "/tv/" + r.id + "/content_ratings" : "/movie/" + r.id + "/release_dates"; }
     function ageOk(r) {
         if (r.adult) return Promise.resolve(false);
-        var path = r._kind === "tv" ? "/tv/" + r.id + "/content_ratings" : "/movie/" + r.id + "/release_dates";
-        var key = "a" + (ALL_AGES ? "10" : "16") + path, known = factGet(key);        // (1.4.2) kept 30 days
+        var key = "a" + (ALL_AGES ? "10" : "16") + ratingPath(r), known = factGet(key);        // (1.4.2) kept 30 days
         if (known !== null) return Promise.resolve(known === 1);
+        return worstAge(r).then(function (worst) {
+            return worst >= 0 && worst < (ALL_AGES ? 10 : 16);
+        }).catch(function () { return false; });
+    }
+    /* The highest age among those ratings, -1 with none; kept too (2.0: a kids profile's Up Next, upnext.js) */
+    function worstAge(r) {
+        var path = ratingPath(r), had = factGet("w" + path);
+        if (had !== null) return Promise.resolve(had);
         return tmdbGet(path, "").then(function (j) {
             var by = {};
             (j.results || []).forEach(function (x) {
@@ -452,10 +461,9 @@
             });
             var worst = -1;
             ["US", "GB", "DE", "FR", REGION].forEach(function (cc) { if (by[cc]) worst = Math.max(worst, minAge(cc, by[cc])); });
-            var ok = worst >= 0 && worst < (ALL_AGES ? 10 : 16);
-            factPut(key, ok ? 1 : 0);
-            return ok;
-        }).catch(function () { return false; });
+            factPut("w" + path, worst);
+            return worst;
+        });
     }
     /* The most popular ones, or on LG the most popular for all audiences (more are looked at: few are) */
     function pick(results, n) {
@@ -918,7 +926,9 @@
     var inflight = {};
     function itemsFor(app) {
         var src = sourceFor(app);
-        if (!src) return Promise.resolve(null);
+        return src ? itemsOf(src) : Promise.resolve(null);
+    }
+    function itemsOf(src) {
         var cached = cacheGet(src.id, false, src.ttl);
         if (cached) return Promise.resolve(cached);
         if (!inflight[src.id]) {
@@ -1017,6 +1027,49 @@
         }).catch(function () { return null; });
     }
 
+    /* ---------- for Up Next (2.0, upnext.js) ----------
+       What is popular on a streaming app, never its own rows nor what you were watching. Nothing with What's
+       Popular turned off, nor for an app that is not a film and series service. */
+    function popularSource(app) {
+        return APL.sys.pref("liveShelf") && (TMDB_PROVIDERS[app.key] || app.tmdbProvider) ? publicSource(app) : null;
+    }
+    function isService(app) { return !!popularSource(app); }
+    function popularNow(app) { var src = popularSource(app); return (src && cacheGet(src.id, true)) || null; }       // already on the screen, whatever its age
+    function popular(app) { var src = popularSource(app); return src ? itemsOf(src) : Promise.resolve(null); }
+    /* The highest age rating of a title known only by its name (what an app was playing), for a kids profile: every
+       film or series of that exact name counts, so a namesake never lets one through. -1: not sure. undefined: not
+       looked up yet (learnAge does it, kept 30 days). */
+    function ageKey(title, year, type) { return "n|" + String(title || "").toLowerCase().slice(0, 80) + "|" + (year || "") + "|" + (type || ""); }
+    function ageKnown(title, year, type) { var v = factGet(ageKey(title, year, type)); return v === null ? undefined : v; }
+    function learnAge(title, year, type) {
+        if (!hasTmdb() || !title) return Promise.resolve(-1);
+        return tmdbGet("/search/multi", "language=" + (APL.contentLocale || APL.locale) + "&query=" + encodeURIComponent(title)).then(function (d) {
+            var hits = (d.results || []).filter(function (r) {
+                if ((r.media_type !== "tv" && r.media_type !== "movie") || (type && r.media_type !== type)) return false;
+                if (year && r.media_type === "movie" && Math.abs(parseInt(String(r.release_date || "0"), 10) - year) > 1) return false;
+                return same(r.name || r.title, title) || same(r.original_name || r.original_title, title);
+            }).slice(0, 4);
+            return Promise.all(hits.map(function (r) { r._kind = r.media_type; return r.adult ? -1 : worstAge(r); }));
+        }).then(function (ages) {
+            var v = !ages.length || ages.indexOf(-1) !== -1 ? -1 : Math.max.apply(null, ages);
+            factPut(ageKey(title, year, type), v);
+            return v;
+        });
+    }
+    function tidAge(item) { var v = item.tid ? factGet("w" + ratingPath({ id: item.tid, _kind: item.type })) : -1; return v === null ? undefined : v; }
+    /* What an app shares with Samsung's home as "Continue Watching" (Plex…): its rows of that name only, in the
+       words of the launcher's languages, each with the link that resumes it. */
+    var HUB_CONTINUE = /continue watching|on deck|continuer|reprendre|weiter(schauen|sehen)|fortsetzen|seguir viendo|continuar (viendo|assistindo|a ver)|kontynuuj|devam|sambung|teruskan|continua (a guardare|mirant)|segueix mirant|verder kijken|resume/i;
+    function hubContinue(app) {
+        var pkg = hubPackage(app);
+        if (APL.sys.PREVIEW || APL.platform || !pkg || !APL.sys.pref("hubShelf")) return Promise.resolve([]);
+        if (!hubPackages) return Promise.resolve(null);                  // not read yet: nobody knows
+        if (!hubPackages[pkg]) return Promise.resolve([]);
+        return smartHub(pkg).then(function (rows) {
+            return rows.filter(function (r) { return HUB_CONTINUE.test(r.sub) && r.title; });
+        });
+    }
+
     // Once Vetro is up (system.js checks it at 4 s): the first app in focus already has its own rows
     if (!APL.sys.PREVIEW) setTimeout(refreshHub, 6000);
 
@@ -1029,6 +1082,10 @@
         noteOf: noteOf,
         metaOf: metaOf,
         hasSource: function (app) { return !!sourceFor(app); },
+        isService: isService, popularNow: popularNow, popular: popular, hubContinue: hubContinue,
+        ageKnown: ageKnown, learnAge: learnAge, tidAge: tidAge,
+        learnTid: function (item) { return worstAge({ id: item.tid, _kind: item.type }); },
+        minAge: function (v) { return minAge("", v); },
         keys: function () { return { tmdb: !!KEYS.tmdb, tmdbServer: viaServer(), youtube: !!KEYS.youtube, fanart: !!KEYS.fanart }; },
         region: function () { return REGION; }                           // the screen's country (autoart.js too)
     };

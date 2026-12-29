@@ -95,6 +95,7 @@
             var name = el("span", "pitem__name");
             name.textContent = p.name;
             t.appendChild(name);
+            if (APL.pin && APL.pin.has(p.id)) name.insertAdjacentHTML("afterbegin", APL.icon("lock", 22, 2.2));
             t._profile = p;
             t._run = function () { choose(p); };
             if (p.id === (focusId || cur.id)) focus = tiles.length;
@@ -124,7 +125,11 @@
         nav.focus(focus);
     }
 
+    /* (2.0) A PIN stands in the way (pin.js): true, and run comes after it. The Control Center over the apps has
+       no pin.js (it opens nothing here). */
+    function asks(p, run) { return !!APL.pin && APL.pin.manage(p, run); }
     function choose(p) {
+        if (APL.pin && APL.pin.profile(p, function () { choose(p); })) return;
         if (p.id !== P.current().id) {
             P.switchTo(p.id);
             APL.toast(APL.t("Hello, {name}!", { name: p.name }), true);
@@ -133,13 +138,14 @@
     }
 
     function addProfile() {
+        if (asks(null, addProfile)) return;
         var p = P.add();
         render(p.id);
-        rename(p, function () { chooseAvatar(p); });
+        rename(p, function () { chooseAvatar(p, function () { if (APL.who) APL.who.offer(); }); });
     }
 
     /* Choose an avatar: your Memoji, Apple's, then 3D animals */
-    function chooseAvatar(p) {
+    function chooseAvatar(p, then) {
         var box = el("div", "apicker", '<h2 class="apicker__title">' + APL.t("Choose Your Avatar") + '</h2><div class="apicker__scroll"><div class="apicker__grid"></div></div>');
         var g = box.querySelector(".apicker__grid"), tiles = [], at = 0;
         AVATARS.forEach(function (k, i) {
@@ -169,6 +175,7 @@
             if (box.parentNode) box.parentNode.removeChild(box);
             if (isOpen) render(p.id);
             paintStatus();
+            if (then) then();
         }
         pick.setTiles(tiles);
         pick.focus(at);
@@ -206,9 +213,12 @@
         var items = [0, 7, 12, 15].map(function (age) {
             return { label: kidLabel(age), icon: (+p.kid || 0) === age ? "check" : "person", run: function () { P.update(p.id, { kid: age }); render(p.id); paintStatus(); } };
         });
-        APL.contextMenu.open(t.querySelector(".pitem__avatar") || t, items);
+        APL.contextMenu.open(t, items);
     }
     function menu(p, t) {
+        if (asks(p, function () { menu(p, t); })) return;
+        function again() { if (isOpen) render(p.id); }
+        var was = P.current().id;
         var items = [
             { label: APL.t("Choose Avatar"), icon: "person", run: function () { chooseAvatar(p); } },
             { label: APL.t("Rename"), icon: "sliders", run: function () { rename(p); } },
@@ -219,16 +229,21 @@
             // Kids profile: APL TV (and later the other apps of the suite) open in their kids mode for this person
             { label: APL.t("Kids Profile") + " · " + kidLabel(p.kid), icon: "person", run: function () { kidsMenu(p, t); } }
         ];
+        if (APL.pin) items = items.concat(APL.pin.profileItems(p, again));
         if (P.list().length > 1) items.push({ label: APL.t("Delete Profile"), icon: "trash", destructive: true, run: function () {
             APL.alert({
                 title: APL.t("Delete “{name}”?", { name: p.name }),
                 message: APL.t("Its Home Screen layout, preferences and history will be erased."),
-                buttons: [{ label: APL.t("Delete"), destructive: true, run: function () { P.remove(p.id); render(); paintStatus(); } },
+                buttons: [{ label: APL.t("Delete"), destructive: true, run: function () {
+                    P.remove(p.id); render(); paintStatus();
+                    // (2.0) the profile in use is gone, and the one that takes over has a PIN: somebody has to choose
+                    if (was === p.id && APL.who && APL.pin.has(P.current().id)) { close(); APL.who.open(); }
+                } },
                           { label: APL.t("Cancel") }],
                 focus: 1
             });
         } });
-        APL.contextMenu.open(t.querySelector(".pitem__avatar") || t, items);
+        APL.contextMenu.open(t, items);
     }
 
     function open() {

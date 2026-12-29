@@ -61,6 +61,17 @@ namespace APL
             if (lastState == 1 && File.Exists(offFlag)) PutBack("left off by a power cut or a restart");
         }
 
+        // (2.0) Who's Watching? (launcher/js/whoswatching.js): how long the screen slept, told to the launcher once
+        private const int SleptMinS = 25 * 60;                                   // it asks after 30 minutes at least
+        private DateTime sleptAt = DateTime.MaxValue;
+        private static int slept;
+        /// <summary>The screen is on (unreadable counts as on).</summary>
+        internal static bool ScreenOn() { return State() < 3; }
+        internal static bool HasSlept { get { return slept > 0; } }
+        internal static int TakeSlept() { int s = slept; slept = 0; return s; }
+        /// <summary>The screen has just come back.</summary>
+        public event Action Woke;
+
         private static int State()
         {
             try { int value; return vconf_get_int(StateKey, out value) == 0 ? value : -1; }
@@ -76,11 +87,16 @@ namespace APL
             if (now >= 3 && was < 3)
             {
                 sawSleep = true;
+                sleptAt = DateTime.UtcNow;
                 if (File.Exists(resumesFlag)) TurnOff();
             }
             else if (now == 1 && was >= 3)
             {
                 WokeAt = DateTime.UtcNow;
+                double s = (WokeAt - sleptAt).TotalSeconds;
+                slept = s >= SleptMinS ? (int)Math.Min(s, 30 * 86400) : 0;
+                sleptAt = DateTime.MaxValue;
+                Woke?.Invoke();
                 if (sawSleep && !File.Exists(resumesFlag))
                 {
                     try { File.WriteAllText(resumesFlag, DateTime.Now.ToString("s")); } catch (Exception) { }

@@ -18,7 +18,8 @@
     --t-red: #d70015;
 }
 .today.is-open { pointer-events: auto; }
-.has-today .home, .has-today .shelfinfo, .has-today .status, .has-today .hint, .has-today .search-hint { opacity: 0; }
+.has-today .home, .has-today .shelfinfo, .has-today .status, .has-today .hint, .has-today .search-hint, .has-today .wdg__row { opacity: 0; }
+/* .wdg__row: Up Next and the cards of the Top Shelf, whose titles showed through the widgets */
 /* An app without artwork has its name in large at the centre: the column came to touch it. It moves to the middle of what is left */
 .brandcard { transition: transform 260ms var(--spring, ease); }
 .has-today .brandcard { transform: translateX(290px) scale(0.8); }
