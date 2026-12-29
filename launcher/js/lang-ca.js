@@ -1382,5 +1382,27 @@ window.APL_LANG_CA = function () { return {
     "Someone is at the door": "Hi ha algú a la porta",
     "It has finished": "Ha acabat",
     "Open for {n} minutes": "Obert des de fa {n} minuts",
-    "Open for more than an hour": "Obert des de fa més d'una hora"
+    "Open for more than an hour": "Obert des de fa més d'una hora",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Els mateixos perfils a APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "Les persones de la pantalla d'inici i les d'APL TV passen a ser les mateixes: noms, imatges, colors i edats dels infants. Els PIN, l'historial i els preferits es queden on són. Ho pots canviar a Configuració › Aplicacions › APL TV.",
+    "Share Profiles": "Comparteix els perfils",
+    "Profiles are shared the next time APL TV opens": "Els perfils es compartiran la propera vegada que s'obri APL TV",
+    "Continue From {device}": "Continua des de {device}",
+    "From {device}": "Des de {device}",
+    "Watch Live": "Mira en directe",
+    "Channels": "Canals",
+    "Movies and Series": "Pel·lícules i sèries",
+    "Search in APL TV": "Cerca a APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "L'aplicació de televisió dels creadors d'APL Launcher: els teus canals, pel·lícules i sèries, amb la programació en aquesta pantalla d'inici.",
+    "What APL TV and this Home Screen do together.": "El que APL TV i aquesta pantalla d'inici fan plegats.",
+    "Same Profiles": "Els mateixos perfils",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Les persones de la pantalla d'inici i les d'APL TV són les mateixes: noms, imatges, colors i edats dels infants. Els PIN, l'historial i els preferits es queden on són.",
+    "Alerts From APL TV": "Avisos d'APL TV",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "A la pantalla d'inici i per damunt de les altres apps: un programa que has demanat que et recordin, un partit dels teus equips a punt de començar, una invitació per mirar junts. Uns quants al dia com a molt, cap amb No molestis.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escaneja aquest codi amb el telèfon per veure què fa APL TV i com instal·lar-lo. Amb ell, Cerca troba els teus canals i pel·lícules, i la pantalla d'inici mostra què fan ara.",
+    "Watch Together": "Mirar junts",
+    "At {time}": "A les {time}",
+    "alert|Now": "Ara"
 }; };

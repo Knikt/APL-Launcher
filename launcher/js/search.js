@@ -9,8 +9,9 @@
    the full screen Top Shelf (▲ from the dock, then ▲ again), or from the
    Control Center. A magnifier at the top left of the Home Screen, across
    from the status pill, shows it's up there; in full screen it reads
-   "▲ Search". Apps only for now: those in folders too, and the hidden ones
-   with Settings › Home Screen › Search Hidden Apps.
+   "▲ Search". The apps in folders too, and the hidden ones with Settings ›
+   Home Screen › Search Hidden Apps. (2.0) Under them, APL TV's channels,
+   movies and series (eco.js), with an APL TV that knows how.
    ============================================================ */
 (function (global) {
     "use strict";
@@ -76,7 +77,7 @@
         fieldEl.addEventListener("input", refresh);
         fieldEl.addEventListener("keydown", function (e) {
             var c = e.keyCode;
-            if (c === K.ENTER || c === IME_DONE || (c === K.DOWN && found.length)) { e.preventDefault(); e.stopPropagation(); done(); }
+            if (c === K.ENTER || c === IME_DONE || (c === K.DOWN && nav.tiles.length > 1)) { e.preventDefault(); e.stopPropagation(); done(); }
             else if (c === IME_CANCEL || c === BACK || c === ESC) {
                 e.preventDefault(); e.stopPropagation();
                 if (fieldEl.value) done(); else close();
@@ -90,8 +91,11 @@
             onSelect: function (i) {
                 var t = nav.tiles[i];
                 if (t === fieldEl) { type(); return; }
-                if (t._app) { var app = t._app; close(); APL.openApp(app); }
+                if (t._app) { var app = t._app; close(); APL.openApp(app); return; }
+                if (t._run) { var run = t._run; close(); run(); }
             },
+            canHold: function (i) { return !!(nav.tiles[i] && nav.tiles[i]._hold); },
+            onLongPress: function (i, t) { t._hold(); },
             onBack: close,
             onKey: function (code, e) {
                 // The remote's digits and a keyboard (PC preview): straight into the field
@@ -116,7 +120,7 @@
     function done() {
         fieldEl.blur();
         root.classList.remove("is-typing");
-        nav.focus(found.length ? 1 : 0);
+        nav.focus(nav.tiles.length > 1 ? 1 : 0);
     }
 
     /* The apps again; the focus stays where it is (on the field while typing). */
@@ -124,6 +128,9 @@
         var query = fieldEl.value;
         var q = norm(query).replace(/\s+/g, " ").replace(/^ /, "");
         found = match(q);
+        // (2.0) a channel pinned to the Home Screen comes with the other channels, not among the apps
+        if (q) found = found.filter(function (a) { return a.id.indexOf("apl.tv.") !== 0; });
+        var was = nav.index > 0 ? nav.tiles[nav.index] : null;
         resultsEl.innerHTML = "";
         var tiles = found.map(function (app) {
             var t = APL.makeTile(app, 1);
@@ -131,10 +138,16 @@
             resultsEl.appendChild(t);
             return t;
         });
+        // (2.0) under them, what APL TV has; drawn again when its answer comes
+        var more = APL.eco && q ? APL.eco.results(q, function () { if (isOpen) refresh(); }) : null;
+        if (more) { more.nodes.forEach(function (n) { resultsEl.appendChild(n); }); tiles = tiles.concat(more.tiles); }
         emptyEl.textContent = !q ? (found.length ? APL.t("Recently Used") : "") :
-            found.length ? "" : APL.t("No apps found for “{q}”", { q: query.trim() });
+            found.length ? (more && more.found ? APL.t("Apps") : "") : more && more.found ? "" : APL.t("No apps found for “{q}”", { q: query.trim() });
+        resultsEl.classList.toggle("is-up", !found.length && !!(more && more.found));
         root.classList.toggle("has-recent", !q && found.length > 0);
         var at = nav.index > 0 && !root.classList.contains("is-typing") ? Math.min(nav.index, tiles.length) : 0;
+        // the last row is still the last one, however many came before it
+        if (at && was && was._last) at = tiles.length;
         nav.setTiles([fieldEl].concat(tiles));
         nav.focus(at);
     }

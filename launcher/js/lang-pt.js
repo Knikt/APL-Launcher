@@ -1398,5 +1398,27 @@ window.APL_LANG_PT = function () { return {
     "Someone is at the door": "Tem alguém na porta",
     "It has finished": "Terminou",
     "Open for {n} minutes": "Aberto há {n} minutos",
-    "Open for more than an hour": "Aberto há mais de uma hora"
+    "Open for more than an hour": "Aberto há mais de uma hora",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Mesmos perfis no APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "As pessoas da Tela de Início e as do APL TV passam a ser as mesmas: nomes, imagens, cores e idades das crianças. PINs, histórico e favoritos ficam onde estão. Você pode mudar isso em Configurações › Aplicativos › APL TV.",
+    "Share Profiles": "Compartilhar perfis",
+    "Profiles are shared the next time APL TV opens": "Os perfis serão compartilhados na próxima vez que o APL TV abrir",
+    "Continue From {device}": "Continuar de {device}",
+    "From {device}": "De {device}",
+    "Watch Live": "Assistir ao vivo",
+    "Channels": "Canais",
+    "Movies and Series": "Filmes e séries",
+    "Search in APL TV": "Buscar no APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "O aplicativo de TV dos criadores do APL Launcher: seus canais, filmes e séries, com a programação nesta Tela de Início.",
+    "What APL TV and this Home Screen do together.": "O que o APL TV e esta Tela de Início fazem juntos.",
+    "Same Profiles": "Mesmos perfis",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "As pessoas da Tela de Início e as do APL TV são as mesmas: nomes, imagens, cores e idades das crianças. PINs, histórico e favoritos ficam onde estão.",
+    "Alerts From APL TV": "Alertas do APL TV",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Na Tela de Início e sobre os outros apps: um programa do qual você pediu um lembrete, um jogo dos seus times prestes a começar, um convite para assistir junto. Poucos por dia, nenhum com Não Perturbe.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escaneie este código com o celular para ver o que o APL TV faz e como instalá-lo. Com ele, Buscar encontra seus canais e filmes, e a Tela de Início mostra o que está passando agora.",
+    "Watch Together": "Assistir junto",
+    "At {time}": "Às {time}",
+    "alert|Now": "Agora"
 }; };

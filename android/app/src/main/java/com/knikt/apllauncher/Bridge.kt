@@ -124,13 +124,13 @@ class Bridge(private val ctx: Context, private val host: Host) {
     @JavascriptInterface
     fun launchWithData(pkg: String, json: String): Boolean {
         val o = try { org.json.JSONObject(json) } catch (e: Exception) { return false }
-        if (o.length() < 1 || o.length() > 8) return false
+        if (o.length() < 1 || o.length() > 12) return false
         val i = AppList.launchIntent(app, pkg) ?: return false
         val keys = o.keys()
         while (keys.hasNext()) {
             val k = keys.next()
             val v = o.optString(k, "")
-            if (!Regex("^[A-Za-z]{1,20}$").matches(k) || v.length > 80 || v.any { it.isISOControl() }) return false
+            if (!Regex("^[A-Za-z]{1,20}$").matches(k) || v.length > (if (k == "launcher") 8000 else 120) || v.any { it.isISOControl() }) return false
             i.putExtra(k, v)
         }
         return start(i)
@@ -160,6 +160,10 @@ class Bridge(private val ctx: Context, private val host: Host) {
             if (c.moveToFirst()) (c.getString(0) ?: "").take(60000) else ""
         } ?: ""
     } catch (e: Exception) { Log.w(Web.TAG, "APL TV shelf: $e"); "" }
+
+    /* (2.0) The rest of what APL TV writes for the launcher, and a word to it without opening it (AplTv.kt) */
+    @JavascriptInterface fun appAsk(part: String, q: String, n: Int): Boolean = AplTv.ask(app, part, q, n) { Web.event(host.web(), "appSaid", it) }
+    @JavascriptInterface fun appDo(what: String): Boolean = AplTv.say(app, what)
 
     /* Android's own "Uninstall this app?" */
     @JavascriptInterface

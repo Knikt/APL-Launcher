@@ -70,6 +70,9 @@
             var more = APL.buttons.handover();
             data.push(new T.ApplicationControlData("apl_buttons", [more.buttons]),
                       new T.ApplicationControlData("apl_inputs", [more.inputs]), new T.ApplicationControlData("apl_ha", [more.ha]));
+            // (2.0) what APL TV has to say in the next hours, for the overlay to show over another app (alerts.js). Only with an APL TV that knows the link.
+            var said = APL.alerts ? APL.alerts.overlayExtra() : "";
+            if (said) data.push(new T.ApplicationControlData("apl_tv_alerts", [said]));
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
             T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
         } catch (e) {}

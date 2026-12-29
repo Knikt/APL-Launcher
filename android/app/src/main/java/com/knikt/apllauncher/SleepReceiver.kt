@@ -14,8 +14,17 @@ class SleepReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val at = Bridge.prefs(c).getLong("sleepAt", 0L)
         if (at == 0L || System.currentTimeMillis() < at - 60 * 1000L) return
+        val set = Bridge.prefs(c).getLong("sleepSet", 0L)
         Bridge.prefs(c).edit().remove("sleepAt").apply()
-        if (!HomeButton.sleep(c)) Log.w(Web.TAG, "sleep timer: APL Launcher Home Button is not on")
+        // (2.0) one timer with APL TV (AplTv.kt): the last choice counts, asked away from the main thread
+        val done = goAsync()
+        Thread {
+            try {
+                val later = AplTv.newerSleep(c, set, at)
+                if (later != null) { if (later > System.currentTimeMillis()) schedule(c, later) }
+                else if (!HomeButton.sleep(c)) Log.w(Web.TAG, "sleep timer: APL Launcher Home Button is not on")
+            } finally { done.finish() }
+        }.start()
     }
 
     companion object {
@@ -26,7 +35,7 @@ class SleepReceiver : BroadcastReceiver() {
 
         fun schedule(c: Context, at: Long) {
             val app = c.applicationContext
-            if (at > 0) Bridge.prefs(app).edit().putLong("sleepAt", at).apply() else Bridge.prefs(app).edit().remove("sleepAt").apply()
+            if (at > 0) Bridge.prefs(app).edit().putLong("sleepAt", at).putLong("sleepSet", System.currentTimeMillis()).apply() else Bridge.prefs(app).edit().remove("sleepAt").apply()
             val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
             val pi = PendingIntent.getBroadcast(app, 1, Intent(app, SleepReceiver::class.java), flags)

@@ -1396,5 +1396,27 @@ window.APL_LANG_PL = function () { return {
     "Someone is at the door": "Ktoś jest przy drzwiach",
     "It has finished": "Praca zakończona",
     "Open for {n} minutes": "Otwarte od {n} min",
-    "Open for more than an hour": "Otwarte od ponad godziny"
+    "Open for more than an hour": "Otwarte od ponad godziny",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Te same profile w APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "Osoby na ekranie głównym i w APL TV stają się te same: imiona, obrazki, kolory i wiek dzieci. Kody PIN, historia i ulubione zostają tam, gdzie są. Możesz to zmienić w Ustawienia › Aplikacje › APL TV.",
+    "Share Profiles": "Udostępnij profile",
+    "Profiles are shared the next time APL TV opens": "Profile zostaną udostępnione przy następnym otwarciu APL TV",
+    "Continue From {device}": "Kontynuuj z {device}",
+    "From {device}": "Z {device}",
+    "Watch Live": "Oglądaj na żywo",
+    "Channels": "Kanały",
+    "Movies and Series": "Filmy i seriale",
+    "Search in APL TV": "Szukaj w APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "Aplikacja TV od twórców APL Launcher: twoje kanały, filmy i seriale, z ich programem na tym ekranie głównym.",
+    "What APL TV and this Home Screen do together.": "Co APL TV i ten ekran główny robią razem.",
+    "Same Profiles": "Te same profile",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Osoby na ekranie głównym i w APL TV są te same: imiona, obrazki, kolory i wiek dzieci. Kody PIN, historia i ulubione zostają tam, gdzie są.",
+    "Alerts From APL TV": "Powiadomienia z APL TV",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Na ekranie głównym i nad innymi aplikacjami: program, o którym chcesz pamiętać, mecz twoich drużyn tuż przed początkiem, zaproszenie do wspólnego oglądania. Najwyżej kilka dziennie, żadnych z włączonym Nie przeszkadzać.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Zeskanuj ten kod telefonem, aby zobaczyć, co robi APL TV i jak je zainstalować. Dzięki niemu Szukaj znajduje twoje kanały i filmy, a ekran główny pokazuje, co właśnie leci.",
+    "Watch Together": "Wspólne oglądanie",
+    "At {time}": "O {time}",
+    "alert|Now": "Teraz"
 }; };

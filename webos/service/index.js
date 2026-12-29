@@ -60,7 +60,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on())) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on()) || (tvAlerts && tvAlerts.busy())) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -184,20 +184,22 @@ service.register("sleep", guard(function (message) {
     setSleep(parseInt((message.payload || {}).minutes, 10) || 0);
     message.respond({ returnValue: true, at: sleepAt });
 }));
-function setSleep(minutes) {
-    var min = Math.max(0, Math.min(600, minutes));
+function setSleep(minutes) { armSleep(Math.max(0, Math.min(600, minutes)) * 60000); }
+function armSleep(ms) {
     if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
-    sleepAt = min ? Date.now() + min * 60000 : 0;
-    if (min) {
-        stayAwake();
-        sleepTimer = setTimeout(function () {
-            sleepTimer = null; sleepAt = 0;
+    sleepAt = ms ? Date.now() + ms : 0;
+    if (!ms) { maybeSleep(); return; }
+    var set = Date.now(), at = sleepAt;
+    stayAwake();
+    sleepTimer = setTimeout(function () {
+        sleepTimer = null; sleepAt = 0;
+        /* (2.0) One timer with APL TV (docs/apl-tv-link.md): chosen there after this one, that one counts */
+        readLink(function (o) {
+            if (o && +o.sleepSet > set + 1000 && Math.abs((+o.sleepAt || 0) - at) > 90000) { armSleep(Math.max(0, (+o.sleepAt || 0) - Date.now())); return; }
             tv().request("ssap://system/turnOff", {}).catch(function () {});
             maybeSleep();
-        }, min * 60000);
-    } else {
-        maybeSleep();
-    }
+        });
+    }, ms);
 }
 
 service.register("status", guard(function (message) {
@@ -581,7 +583,7 @@ service.register("homeKey", function (message) {
    launcher in front (tried again every 30 s, 8 times). A TV that shows it anyway (APL TV in front within 5 s): the
    launcher comes back at once, APL TV stays open behind it, and this TV is not asked again (PRESTART-shows). */
 var PRESTART_DONE = "/tmp/apl-prestart-apltv", PRESTART_SHOWS = ROOT_DIR + "/PRESTART-shows";
-var PRESTART_WAIT = 30000, PRESTART_KEYS = /^(profile|profileName|profileColor|profileKid)$/, prestartAt = 0;
+var PRESTART_WAIT = 30000, PRESTART_KEYS = /^(profile|profileName|profileColor|profileKid|launcher)$/, prestartAt = 0;
 function memInfo() {
     var m = { total: 0, free: 0 };
     try {
@@ -626,7 +628,7 @@ service.register("prestart", guard(function (message) {
     // what APL TV is opened with: the launcher's profile, its Home tab (no start channel, nothing played)
     var params = {}, given = p.params && typeof p.params === "object" ? p.params : {};
     Object.keys(given).forEach(function (k) {
-        if (PRESTART_KEYS.test(k) && typeof given[k] === "string" && given[k].length <= 120) params[k] = given[k];
+        if (PRESTART_KEYS.test(k) && typeof given[k] === "string" && given[k].length <= (k === "launcher" ? 8000 : 120)) params[k] = given[k];
     });
     params.tab = "home";
     params.prestart = "1";
@@ -758,6 +760,29 @@ var alerts = service.register("homeAlerts", guard(function (message) {
 }));
 alerts.on("cancel", function (message) { delete alertPages[message.uniqueToken]; delete listeners[message.uniqueToken]; followAlerts(); maybeSleep(); });
 
+/* ---------- APL TV's alerts (2.0): tvalerts.js ----------
+   The page gives the plan and holds the subscription while it is on screen, as for Home Alerts. Without a plan it asks
+   what was told since. */
+var alertsHere = {}, tvAlerts = require("./tvalerts.js").create({
+    toast: function (text) { if (!key) return false; toastOver(text, ""); },
+    // rooted, the TV says which app is in front; otherwise APL TV says it itself
+    apltv: function (done) { if (ROOT && frontApp) done(frontApp === APLTV); else readLink(function (o) { done(!!(o && o.front)); }); },
+    changed: function () { maybeSleep(); }
+});
+var tellTv = service.register("tvAlerts", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (message.isSubscription) { alertsHere[t] = true; listeners[t] = message; stayAwake(); }
+    if (message.isSubscription || p.plan === undefined) tvAlerts.listen(false);         // the page is on screen: it speaks
+    if (p.plan !== undefined) tvAlerts.plan(p.plan);
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription, told: tvAlerts.told() });
+}));
+tellTv.on("cancel", function (message) {
+    delete alertsHere[message.uniqueToken];
+    delete listeners[message.uniqueToken];
+    // the page gives a new plan with a new subscription: only a page that has gone leaves the word to this service
+    setTimeout(function () { var gone = !Object.keys(alertsHere).length; if (gone) stayAwake(); tvAlerts.listen(gone); maybeSleep(); }, 500);
+});
+
 /* (2.0) Today: a calendar or a news feed the page may not read itself, text.js */
 var webText = require("./text.js");
 service.register("text", guard(function (message) {
@@ -792,9 +817,61 @@ service.register("shelf", guard(function (message) {
             message.respond({ returnValue: true, shelf: {
                 app: s.app, at: s.at,
                 continueWatching: Array.isArray(s.continueWatching) ? s.continueWatching.slice(0, 4) : [],
-                lastChannel: s.lastChannel || null
+                lastChannel: s.lastChannel || null,
+                // (2.0) an APL TV that knows the link: whose lists these are, and the channels on now
+                eco: s.eco, who: s.who, favorites: s.favorites,
+                channels: s.eco >= 2 && Array.isArray(s.channels) ? s.channels.slice(0, 16) : undefined
             } });
         });
+    });
+}));
+/* (2.0) The rest of what APL TV writes for the launcher (docs/apl-tv-link.md): link, what plays, the alerts and
+   the shared profiles; find, the names of its channels, movies and series, never sent whole: only the first line
+   and the lines where every word asked begins a word. */
+var LINK_FILE = "/tmp/apltv-link.json", FIND_FILE = "/tmp/apltv-find.txt", FIND_MAX = 9000000, FOUND = 120;
+function readLink(done) {
+    fs.stat(LINK_FILE, function (err, st) {
+        if (err || !st.isFile() || st.size > 100000) { done(null); return; }
+        fs.readFile(LINK_FILE, "utf8", function (e, txt) {
+            var o = null;
+            try { o = JSON.parse(txt); } catch (x) {}
+            done(!e && o && typeof o === "object" ? o : null);
+        });
+    });
+}
+service.register("link", guard(function (message) {
+    readLink(function (o) { message.respond(o ? { returnValue: true, link: o } : { returnValue: false, errorText: "no link" }); });
+}));
+service.register("find", guard(function (message) {
+    var words = String((message.payload || {}).q || "").slice(0, 80).split(" ").filter(Boolean).slice(0, 5);
+    if (!words.length) { message.respond({ returnValue: false, errorText: "no words" }); return; }
+    fs.stat(FIND_FILE, function (err, st) {
+        if (err || !st.isFile() || st.size > FIND_MAX) { message.respond({ returnValue: false, errorText: "no names" }); return; }
+        // read by pieces: the file can be 3 MB, and this service has little memory
+        var rest = "", out = [], size = 0, over = false, input = fs.createReadStream(FIND_FILE, { encoding: "utf8" });
+        function line(l) {
+            if (!out.length) { out.push(l); return; }
+            var bar = l.indexOf("|"), name = " " + l.slice(0, bar), i;
+            if (bar < 1) return;
+            for (i = 0; i < words.length; i++) if (name.indexOf(" " + words[i]) < 0) return;
+            size += l.length;
+            if (out.length > FOUND || size > 90000) { over = true; return; }
+            out.push(l);
+        }
+        function end() {
+            if (!input) return;
+            input = null;
+            message.respond({ returnValue: true, text: /^#\|/.test(out[0] || "") ? out.join("\n") : "" });
+        }
+        input.on("data", function (d) {
+            if (!input || over) return;
+            var l = (rest + d).split("\n"), i;
+            rest = l.pop();
+            for (i = 0; i < l.length && !over; i++) line(l[i]);
+            if (over) { input.destroy(); end(); }
+        });
+        input.on("end", function () { if (rest && !over) line(rest); end(); });
+        input.on("error", end);
     });
 }));
 

@@ -866,5 +866,19 @@ window.APL_LANG_PTPT = function () { return {
     "Camera": "Câmara",
     "No Camera": "Sem câmara",
     "Home Assistant has nothing of this kind.": "O Home Assistant não tem nada deste tipo.",
-    "Someone is at the door": "Está alguém à porta"
+    "Someone is at the door": "Está alguém à porta",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "As pessoas do ecrã principal e as do APL TV passam a ser as mesmas: nomes, imagens, cores e idades das crianças. Os PIN, o histórico e os favoritos ficam onde estão. Pode alterar isto em Definições › Aplicações › APL TV.",
+    "Share Profiles": "Partilhar perfis",
+    "Profiles are shared the next time APL TV opens": "Os perfis serão partilhados na próxima vez que o APL TV abrir",
+    "Continue From {device}": "Continuar a partir de {device}",
+    "Watch Live": "Ver em direto",
+    "Search in APL TV": "Pesquisar no APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "A aplicação de TV dos criadores do APL Launcher: os seus canais, filmes e séries, com a programação neste ecrã principal.",
+    "What APL TV and this Home Screen do together.": "O que o APL TV e este ecrã principal fazem em conjunto.",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "As pessoas do ecrã principal e as do APL TV são as mesmas: nomes, imagens, cores e idades das crianças. Os PIN, o histórico e os favoritos ficam onde estão.",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "No ecrã principal e por cima das outras apps: um programa de que pediu para ser lembrado, um jogo das suas equipas prestes a começar, um convite para ver em conjunto. Poucos por dia, nenhum com Não incomodar.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Leia este código com o telemóvel para ver o que o APL TV faz e como o instalar. Com ele, Pesquisar encontra os seus canais e filmes, e o ecrã principal mostra o que está a dar agora.",
+    "Watch Together": "Ver em conjunto"
 }; };

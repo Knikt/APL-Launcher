@@ -1376,5 +1376,27 @@ window.APL_LANG_TR = function () { return {
     "Someone is at the door": "Kapıda biri var",
     "It has finished": "Bitti",
     "Open for {n} minutes": "{n} dakikadır açık",
-    "Open for more than an hour": "Bir saatten uzun süredir açık"
+    "Open for more than an hour": "Bir saatten uzun süredir açık",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "APL TV'de aynı profiller mi?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "Ana Ekrandaki kişilerle APL TV'dekiler aynı olur: adlar, resimler, renkler ve çocukların yaşları. PIN'ler, geçmiş ve favoriler olduğu yerde kalır. Bunu Ayarlar › Uygulamalar › APL TV bölümünde değiştirebilirsin.",
+    "Share Profiles": "Profilleri paylaş",
+    "Profiles are shared the next time APL TV opens": "Profiller, APL TV bir sonraki açılışında paylaşılır",
+    "Continue From {device}": "{device} cihazından devam et",
+    "From {device}": "{device} cihazından",
+    "Watch Live": "Canlı izle",
+    "Channels": "Kanallar",
+    "Movies and Series": "Filmler ve diziler",
+    "Search in APL TV": "APL TV'de ara",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "APL Launcher'ın yapımcılarından TV uygulaması: kanalların, filmlerin ve dizilerin, yayın akışlarıyla bu Ana Ekranda.",
+    "What APL TV and this Home Screen do together.": "APL TV ile bu Ana Ekranın birlikte yaptıkları.",
+    "Same Profiles": "Aynı profiller",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Ana Ekrandaki kişilerle APL TV'dekiler aynıdır: adlar, resimler, renkler ve çocukların yaşları. PIN'ler, geçmiş ve favoriler olduğu yerde kalır.",
+    "Alerts From APL TV": "APL TV uyarıları",
+    "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Ana Ekranda ve diğer uygulamaların üzerinde: hatırlatılmasını istediğin bir program, takımlarının başlamak üzere olan maçı, birlikte izleme daveti. Günde en fazla birkaç tane, Rahatsız Etme açıkken hiç.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "APL TV'nin neler yaptığını ve nasıl kurulduğunu görmek için bu kodu telefonunla tara. Onunla Ara, kanallarını ve filmlerini bulur, Ana Ekran da şu anda ne oynadığını gösterir.",
+    "Watch Together": "Birlikte izle",
+    "At {time}": "Saat {time}",
+    "alert|Now": "Şimdi"
 }; };

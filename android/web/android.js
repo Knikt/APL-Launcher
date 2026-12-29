@@ -945,6 +945,24 @@
         var shelf = json(B.appShelf(), null);
         return shelf ? Promise.resolve(shelf) : fail("nothing to read");
     };
+    /* (2.0) The rest of the link with APL TV (js/eco.js, docs/apl-tv-link.md): asked away from the page, the answer is
+       the event "appSaid". An APK from before it has neither: nothing of it shows then. */
+    if (B.appAsk) (function () {
+        var waits = {}, n = 0;
+        listen("appSaid", function (r) { var w = r && waits[r.n]; if (w) { delete waits[r.n]; w(String(r.text || "")); } });
+        function ask(part, q) {
+            return new Promise(function (resolve, reject) {
+                var id = ++n;
+                waits[id] = resolve;
+                setTimeout(function () { if (waits[id]) { delete waits[id]; reject(new Error("no answer")); } }, 8000);
+                if (!B.appAsk(part, String(q || ""), id)) { delete waits[id]; reject(new Error("not asked")); }
+            });
+        }
+        sys.appLink = function () { return ask("link"); };
+        sys.appFind = function (q) { return ask("find", q).then(function (t) { return t.split("\n"); }); };
+        sys.appDo = function (what) { return !!B.appDo(what); };
+    })();
+    if (APL.eco) APL.eco.timers();            // the sleep timer above is in place: one with APL TV's
     APL.isInstalled = function (id) { return Promise.resolve(!!B.installed(String(id))); };
     APL.openUrl = function (url) { return B.openUrl(String(url)) ? Promise.resolve() : fail(T("Can't open Internet")); };
     APL.launchDeepLink = function () { return fail(T("Can't launch the app")); };
@@ -1379,6 +1397,11 @@
         over: function (a) { B.bubble(JSON.stringify(a)); },
         allowed: function () { return !!fresh().overlayAllowed; },
         ask: function () { B.openSettings("overlay"); }
+    });
+    /* (2.0) APL TV's (alerts.js), the same way */
+    if (APL.alerts && B.bubble && B.appAsk && !OVERLAY) APL.alerts.attach({
+        over: function (a) { B.bubble(JSON.stringify(a)); },
+        allowed: function () { return !!fresh().overlayAllowed; }
     });
 
     /* ---------- the Control Center over the apps (cc.html) ---------- */

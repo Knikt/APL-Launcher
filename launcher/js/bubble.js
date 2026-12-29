@@ -13,7 +13,8 @@
    Overlay draws the same bubble (overlay/PanelBubble.cs).
 
      APL.bubble.show({ key, level, ms, mini (ms, small afterwards), color, eyebrow, title, text,
-                       picture (an address), wide (a camera: 16:9), icon (js/icons.js), bar: { pos, dur, at, playing, speed } })
+                       picture (an address), wide (a camera: 16:9), fit (a logo, shown whole), icon (js/icons.js),
+                       ok (true: the OK key opens it, and the card says so; the caller takes the key), bar: { pos, dur, at, playing, speed } })
      APL.bubble.update(...)   the same, only if that key is the one shown: its words change, its time does not
      APL.bubble.hide(key)
    Every word is set as text, never as HTML.
@@ -45,6 +46,9 @@
         ".bub__line{display:flex;align-items:center;min-height:120px;box-sizing:border-box;padding:20px 34px 20px 22px}" +
         ".bub__badge{flex:none;width:76px;height:76px;margin-right:22px;border-radius:50%;overflow:hidden;background:var(--bub-color,#0a84ff);display:flex;align-items:center;justify-content:center}" +
         ".bub__badge.is-picture{border-radius:20px;background:#1c1c1e}" +
+        ".bub__badge.is-fit{padding:9px;box-sizing:border-box;background:#23262f}.bub__badge.is-fit img{object-fit:contain}" +
+        ".bub__ok{display:none;flex:none;margin-left:20px;height:46px;padding:0 15px;border-radius:14px;line-height:46px;font-size:21px;font-weight:700;background:rgba(255,255,255,.16)}" +
+        ".bub.has-ok .bub__ok{display:block}.theme-light .bub__ok{background:rgba(0,0,0,.08)}" +
         ".bub__line .bub__eyebrow{font-size:21px;line-height:26px}" +
         ".bub__line .bub__title{font-size:30px;line-height:38px;margin-top:0}" +
         ".bub__line .bub__text{font-size:25px;line-height:31px;max-height:93px;-webkit-line-clamp:3}" +
@@ -109,6 +113,7 @@
         el.cardEyebrow = make("div", "bub__eyebrow", words);
         el.cardTitle = make("div", "bub__title", words);
         el.cardText = make("div", "bub__text", words);
+        make("div", "bub__ok", line).textContent = "OK";
         document.body.appendChild(root);
     }
     function say(node, words) { node.textContent = words || ""; node.style.display = words ? "" : "none"; }
@@ -161,7 +166,7 @@
             say(el.cardText, o.text);
             if (o.wide && o.picture) { fill(o, el.shot, 84); fill({ icon: o.icon }, el.badge, 42); }
             else fill(o, el.badge, 42);
-            el.badge.className = "bub__badge" + (o.picture && !o.wide ? " is-picture" : "");
+            el.badge.className = "bub__badge" + (o.picture && !o.wide ? " is-picture" + (o.fit ? " is-fit" : "") : "");
             return;
         }
         say(el.eyebrow, o.eyebrow);
@@ -184,7 +189,7 @@
     }
     function classes() {
         root.className = "bub" + (cur.level > 1 ? " is-alert" : " is-music") + (state ? " is-" + state : "") + (cur.wide && cur.picture ? " is-wide" : "") +
-                         (cur.bar ? " has-bar" : "") + (cur.bar && cur.bar.playing ? " is-playing" : "");
+                         (cur.bar ? " has-bar" : "") + (cur.bar && cur.bar.playing ? " is-playing" : "") + (cur.ok ? " has-ok" : "");
     }
     function step(name, ms, then) {
         state = name;

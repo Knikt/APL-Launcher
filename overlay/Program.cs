@@ -135,6 +135,9 @@ namespace APL
             // (2.0) Home Assistant's alerts over the apps, the same way
             HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
                             a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms }));
+            // (2.0) APL TV's reminders, matches and invitations over the other apps, given by the launcher beforehand
+            TvAlerts.Init("/tmp/apl-tv-told", () => { string front = FullscreenApp(); return Autorun.ScreenOn() && front != Launcher && front != Apltv; },
+                          a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Ms = 9000 }));
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
             OnFullscreenChanged();
@@ -197,6 +200,8 @@ namespace APL
             if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
             string homeAlerts = Extra(e, "apl_home_alerts");
             if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
+            string tvAlerts = Extra(e, "apl_tv_alerts");
+            if (!string.IsNullOrEmpty(tvAlerts)) TvAlerts.Configure(tvAlerts);
             string who = Extra(e, "apl_who");
             if (!string.IsNullOrEmpty(who)) tellSlept = who == "1";
             string screenTime = Extra(e, "apl_screen_time");
@@ -267,6 +272,7 @@ namespace APL
             memoryGuard?.FrontChanged();
             Game?.Front(front);
             HomeAlerts.Follow();
+            TvAlerts.Follow();
             Kids?.Front(front);
             TellLauncher();
             LastAppFront(front);                           // (2.0) At Power-On, The Last App
