@@ -1059,7 +1059,7 @@
     function tidAge(item) { var v = item.tid ? factGet("w" + ratingPath({ id: item.tid, _kind: item.type })) : -1; return v === null ? undefined : v; }
     /* What an app shares with Samsung's home as "Continue Watching" (Plex…): its rows of that name only, in the
        words of the launcher's languages, each with the link that resumes it. */
-    var HUB_CONTINUE = /continue watching|on deck|continuer|reprendre|weiter(schauen|sehen)|fortsetzen|seguir viendo|continuar (viendo|assistindo|a ver)|kontynuuj|devam|sambung|teruskan|continua a guardare|verder kijken|resume/i;
+    var HUB_CONTINUE = /continue watching|on deck|continuer|reprendre|weiter(schauen|sehen)|fortsetzen|seguir viendo|continuar (viendo|assistindo|a ver)|kontynuuj|devam|sambung|teruskan|continua (a guardare|mirant)|segueix mirant|verder kijken|resume/i;
     function hubContinue(app) {
         var pkg = hubPackage(app);
         if (APL.sys.PREVIEW || APL.platform || !pkg || !APL.sys.pref("hubShelf")) return Promise.resolve([]);
