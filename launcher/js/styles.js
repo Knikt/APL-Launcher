@@ -42,7 +42,7 @@
     var LOOKS = [["default", "Default"], ["dark", "Dark"], ["clear", "Clear Glass"], ["tinted", "Tinted"]];
     var TINTS = ["ff9f0a", "ff6b5e", "ff8ad0", "bf8cff", "8fa8ff", "64d2ff", "5ee0c8", "8fdc8a", "ffd84a", "e5e5ea"];
     var ACCENTS = ["0a84ff", "5e5ce6", "a550dc", "f0386b", "e5352b", "f58a07", "2fb350", "12a5a5", "8e8e93"];
-    var SAVERS = [["aerial", "Aerial (Apple videos)", "photo"], ["photos", "My Photos", "photo"], ["sky", "Living Sky", "cloud"], ["art", "App artwork", "apps"], ["clock", "Large clock over the artwork", "clock"], ["dark", "Clock on black", "moon"]];
+    var SAVERS = [["aerial", "Aerial (Apple videos)", "photo"], ["photos", "My Photos", "photo"], ["sky", "Living Sky", "cloud"], ["art", "App artwork", "apps"], ["clock", "Large Clock", "clock"], ["dark", "Clock on black", "moon"]];
 
     function el(cls, text) { var e = document.createElement("div"); e.className = cls; if (text) e.textContent = text; return e; }
     function copy(s, k, v) { var o = {}; Object.keys(s).forEach(function (n) { o[n] = s[n]; }); if (k) o[k] = v; return o; }
@@ -94,6 +94,12 @@
         v = l[Math.floor(l.length * 0.2)] / 255;                       // a fifth of it is at least this light
         return { tint: all / l.length < 0.05 ? "e5e5ea" : col.hex(col.rgb(best * 20 + 10, 0.86, 0.68)), pale: Math.max(0, Math.min(1, (v - 0.62) / 0.14)) };
     }
+    /* The same, small enough to be read back in no time */
+    function tiny(img) {
+        var c = APL.iconLook.canvas(48, 27);
+        c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, 48, 27);
+        return c;
+    }
     var PLAIN = { tint: "e5e5ea", pale: 0 };
     /* The color of the wallpaper: its strongest hue, as a tint that reads on dark, one in eighteen so that a sky that
        changes with the hour doesn't have every tile drawn again each time */
@@ -101,7 +107,7 @@
         var w = sys.pref("shelfArt") === "wall" && APL.wallpapers ? APL.wallpapers.current() : null, key = w && (w.url || (w.stops || []).join("|"));
         if (!key) { then(PLAIN); return; }
         if (colours[key]) { then(colours[key]); return; }
-        var c = APL.iconLook.canvas(48, 27), x = c.getContext("2d");
+        var c = APL.iconLook.canvas(48, 27), x = c.getContext("2d", { willReadFrequently: true });
         function done() { colours[key] = hueOf(c); then(colours[key]); }
         if (!w.url) { fillStops(x, w.stops, 48, 27); done(); return; }
         APL.genArt.loadPicture(w.url).then(function (img) { if (img) x.drawImage(img, 0, 0, 48, 27); done(); }, function () { then(PLAIN); });
@@ -207,7 +213,7 @@
         var x = c.getContext("2d");
         c.width = PW * S; c.height = PH * S;
         wallPic(wallOf(s), function (w) {
-            var c1 = w.video ? PLAIN : hueOf(w), tint = s.look === "tinted" ? s.tint === "wall" ? c1.tint : s.tint : "";
+            var c1 = w.video ? PLAIN : w.hue || (w.hue = hueOf(tiny(w))), tint = s.look === "tinted" ? s.tint === "wall" ? c1.tint : s.tint : "";
             function go(t) {
                 x.setTransform(S, 0, 0, S, 0, 0);
                 x.drawImage(w, 0, 0, PW, PH);
@@ -326,7 +332,8 @@
     function saverName(id) { var n = ""; SAVERS.forEach(function (s) { if (s[0] === id) n = T(s[1]); }); return n; }
     function noteOf(s) {
         if (s.id === "default") return T("The apps' own artwork, and your own wallpaper");
-        return [BITS.look(s), T("Wallpaper") + ": " + wallName(s.wall), T("Screen Saver") + ": " + saverName(s.saver)].join("  ·  ");
+        var colon = APL.lang === "fr" ? " : " : ": ";
+        return [BITS.look(s), T("Wallpaper") + colon + wallName(s.wall), T("Screen Saver") + colon + saverName(s.saver)].join("  ·  ");
     }
 
     /* The row of styles: ours, one's own, and what makes more */
@@ -387,7 +394,7 @@
             tryOn(d);
             var list = [{ name: T("Icons"), icon: "apps", value: T(LOOKS.filter(function (o) { return o[0] === d.look; })[0][1]), run: function () { icons(); } }];
             if (d.look === "tinted") list.push({ name: T("Icon Color"), icon: "drop", value: d.tint === "wall" ? T("From the Wallpaper") : "", dot: hex(d.tint), run: function () { colour("tint"); } });
-            list.push({ name: T("Glass"), icon: "bulb", value: d.glass === "icons" ? T("As the Icons") : d.glass ? "" : T("None"), dot: hex(d.glass), run: function () { colour("glass"); } },
+            list.push({ name: T("Glass"), icon: "bulb", value: d.glass === "icons" ? T("As the Icons") : d.glass ? "" : T("No Color"), dot: hex(d.glass), run: function () { colour("glass"); } },
                       { name: T("Wallpaper"), icon: "photo", value: wallName(d.wall), run: walls },
                       { name: T("Screen Saver"), icon: "moon", value: saverName(d.saver), run: savers },
                       { name: T("Accent Color"), icon: "sliders", value: "", dot: d.accent, run: function () { colour("accent"); } },
@@ -416,7 +423,7 @@
         function colour(key) {
             var list = (key === "accent" ? ACCENTS : TINTS).map(function (c) { return { name: "", v: c, disc: c }; });
             if (key === "tint") list.unshift({ name: T("From the Wallpaper"), v: "wall", disc: "wall" });
-            if (key === "glass") list.unshift({ name: T("None"), v: "", disc: "", icon: "minus" }, { name: T("As the Icons"), v: "icons", disc: "", icon: "apps" });
+            if (key === "glass") list.unshift({ name: T("No Color"), v: "", disc: "", icon: "minus" }, { name: T("As the Icons"), v: "icons", disc: "", icon: "apps" });
             part(key === "accent" ? T("Accent Color") : key === "tint" ? T("Icon Color") : T("Glass"), key, list, true);
         }
         function done() {

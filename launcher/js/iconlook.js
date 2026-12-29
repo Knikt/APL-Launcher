@@ -624,7 +624,7 @@
         if (failed[key]) { wear(el, "", soft); if (!app.lookSrc) el.classList.add("is-drawn"); return; }
         el.__want = key;
         queue.push(el);
-        run();
+        if (!busy) rest(0);                 // not at once: a tile being made isn't in the page yet, and would lose its turn
     }
 
     /* One tile at a time, in steps the page can breathe between; nothing while keys are pressed or the page is hidden */

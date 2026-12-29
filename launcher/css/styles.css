@@ -32,8 +32,8 @@
 .tile__card.is-turning { animation: look-turn 340ms ease-in-out; }
 @keyframes look-turn {
     0% { opacity: 1; }
-    30% { opacity: 0; }
-    42% { opacity: 0; }
+    30% { opacity: 0.12; }
+    42% { opacity: 0.12; }
     100% { opacity: 1; }
 }
 .reduce-motion .tile__card.is-turning { animation: none; }

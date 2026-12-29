@@ -1030,6 +1030,7 @@
     }
 
     function start() {
+        if (APL.styles) APL.styles.apply();                         // (2.1) loaded before this file: the color of its glass
         apply();
         /* The pref store and the screen settle at their own pace, and this used
            to bail out here for good if the class was not on the body yet: one
