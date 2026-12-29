@@ -12,7 +12,9 @@
 
    Kept: one connection per profile, "apl.media.conn" { profile: { kind, url,
    token, uid, user, server } }. The token stays on this screen: never in the
-   settings copy (system.js EXPORT_SKIP), never logged. Disconnect gives it back.
+   settings copy (system.js EXPORT_SKIP), never logged, never in an address (a
+   header only, and no redirection is followed), pictures are asked without it.
+   Disconnect gives it back.
 
    OK on a card opens the app: Jellyfin on Android goes straight to that film or
    episode; its Samsung and LG apps take no such order and open on their Home,
@@ -57,6 +59,7 @@
         if (stop) opts.signal = stop.signal;
         opts.cache = "no-store";
         opts.credentials = "omit";
+        opts.redirect = "error";                 // sent elsewhere, an old browser would give the token to that other address too
         return Promise.race([
             global.fetch(url, opts).then(function (r) {
                 if (!r.ok) { var e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
@@ -134,6 +137,7 @@
             // The server no longer knows this screen: said in Settings, and its old list goes
             if (e.status !== 401 || conns[who] !== c) throw e;
             c.lost = true;
+            c.token = "";
             delete lists[who];
             saveConns(); saveLists();
         });
@@ -183,7 +187,8 @@
         var m = /^\s*(https?:\/\/)?([A-Za-z0-9._\-]+|\[[0-9A-Fa-f:]+\])(:[0-9]{1,5})?(\/[^?#\s]*)?/i.exec(String(text || ""));
         if (!m) return [];
         var path = (m[4] || "").replace(/\/web(\/.*)?$/i, "").replace(/\/+$/, ""), host = m[2] + (m[3] || "");
-        if (m[1]) return [m[1].toLowerCase() + host + path];
+        // http typed for a server that only answers in https: it sends to the other address (ask refuses to follow)
+        if (m[1]) return [m[1].toLowerCase() + host + path].concat(/^http:/i.test(m[1]) ? ["https://" + host + path] : []);
         if (m[3]) return ["http://" + host + path, "https://" + host + path];
         return ["http://" + host + ":8096" + path, "https://" + host + path, "http://" + host + path];      // Jellyfin's and Emby's own port first
     }
