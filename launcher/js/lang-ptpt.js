@@ -296,7 +296,7 @@ window.APL_LANG_PTPT = function () { return {
     "What You're Watching": "O que está a ver",
     "Continue Watching from Plex, your Spotify mixes… for the apps that share them with Samsung's home screen.": "Continuar a ver do Plex, as suas misturas do Spotify… para as aplicações que os partilham com o ecrã principal da Samsung.",
     "What's Popular": "Mais populares",
-    "Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).": "Filmes, séries e vídeos em destaque em cada serviço, álbuns mais ouvidos, jogos, desporto. Os filmes e as séries precisam de uma chave do TMDB, os vídeos de uma chave do YouTube (veja Serviços online).",
+    "Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).": "Filmes, séries e vídeos em destaque em cada serviço, álbuns mais ouvidos, jogos, desporto. Os vídeos precisam de uma chave do YouTube (veja Serviços online).",
     "Large Logo": "Logótipo grande",
     "Online Services": "Serviços online",
     "Films and series in What's Popular. Set it in APL Launcher Setup.": "Filmes e séries em Mais populares. Defina-a no APL Launcher Setup.",

@@ -381,7 +381,7 @@ window.APL_LANG_MS = function () { return {
     "What You're Watching": "Apa Yang Anda Tonton",
     "Continue Watching from Plex, your Spotify mixes… for the apps that share them with Samsung's home screen.": "Sambung Tonton dari Plex, adunan Spotify anda… untuk aplikasi yang berkongsinya dengan skrin utama Samsung.",
     "What's Popular": "Apa Yang Popular",
-    "Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).": "Filem, siri dan video sohor di setiap perkhidmatan, album teratas, permainan, sukan. Filem dan siri memerlukan kunci TMDB, video memerlukan kunci YouTube (lihat Perkhidmatan Dalam Talian).",
+    "Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).": "Filem, siri dan video sohor di setiap perkhidmatan, album teratas, permainan, sukan. Video memerlukan kunci YouTube (lihat Perkhidmatan Dalam Talian).",
     "Otherwise": "Jika tidak",
     "Sheets of Light": "Lembaran Cahaya",
     "Large Logo": "Logo Besar",

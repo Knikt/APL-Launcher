@@ -358,7 +358,7 @@ window.APL_LANG_CA = function () { return {
     "What You're Watching": "El que estàs mirant",
     "Continue Watching from Plex, your Spotify mixes… for the apps that share them with Samsung's home screen.": "Continua mirant contingut de Plex, les teves mescles de Spotify... en les aplicacions que ho comparteixen amb la pantalla d'inici de Samsung.",
     "What's Popular": "Tendències",
-    "Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).": "Pel·lícules, sèries i vídeos populars de cada servei, àlbums més escoltats, jocs i esports. Per a les pel·lícules i sèries cal una clau de TMDB; per als vídeos, una clau de YouTube (consulta Serveis en línia).",
+    "Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).": "Pel·lícules, sèries i vídeos populars de cada servei, àlbums més escoltats, jocs i esports. Per als vídeos cal una clau de YouTube (consulta Serveis en línia).",
     "Otherwise": "Altrament",
     "Sheets of Light": "Làmines de llum",
     "Large Logo": "Logotip gran",

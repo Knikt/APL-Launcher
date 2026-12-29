@@ -123,7 +123,7 @@
                     APL.mediaServer ? dynamic(APL.t("Jellyfin or Emby"), APL.mediaServer.rows,
                         APL.t("What you were watching on your own server, in Up Next. The screen talks to your server only.")) : null,
                     toggle(APL.t("What's Popular"), "liveShelf",
-                        APL.t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).")),
+                        APL.t("Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).")),
                     // LG: always on (webos.js allAges)
                     APL.platform && APL.platform.allAges ? null : toggle(APL.t("Family Friendly"), "shelfFamily",
                         APL.t("What's Popular leaves out what is for adults: films and series rated 16 and above, music videos and age-restricted videos. Per profile.")),

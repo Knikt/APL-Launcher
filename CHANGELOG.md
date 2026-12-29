@@ -10,7 +10,7 @@ The features people ask for most in a TV launcher, each drawn like the Apple scr
 - **My Photos.** Up to 60 of your own pictures, from your phone or a USB stick (Samsung), as the wallpaper and as a screen saver. They stay on the TV. The wallpaper can change by itself, every hour or every day. *Settings > Appearance > My Photos.*
 - **Living Sky.** The sky outside your window, drawn by the launcher: the sun, the moon and the stars where they really are, with your city's weather. As the wallpaper it is a still picture and costs nothing. As a screen saver the clouds drift, the rain falls and the stars twinkle.
 - **Up Next.** One row for everything in progress, whatever app it is in: APL TV, Stremio, Nuvio, Hot Player, Android TV's Watch Next, and your own **Jellyfin or Emby** server, connected from your phone (Quick Connect on Jellyfin). Then *Tonight*, a few popular titles of the apps on your screen. *Settings > Appearance > Top Shelf.*
-- **Today View.** The iPhone's column of widgets, left of the Home Screen: clock, weather, calendar, matches, headlines, the moon, your home, Up Next. The same widgets make a screen saver on black, red at night. *Settings > Home Screen > Today View.*
+- **Today View.** The iPhone's column of widgets, left of the Home Screen: clock, weather, calendar, matches, headlines, your home, Up Next. The same widgets make a screen saver on black, red at night. *Settings > Home Screen > Today View.*
 
 **New: your household**
 - **Who's Watching?** The avatars in full screen when the TV comes on after a while, never between two apps.
@@ -61,7 +61,7 @@ The features people ask for most in a TV launcher, each drawn like the Apple scr
 - **Updates:** a connection cut in the middle of a check no longer stops the updates until a restart, a waiting version is downloaded once, and the restart waits for From Your Phone, a question, the Home app or a trailer to end.
 - **Names of Wi-Fi networks and Bluetooth devices are shown as plain text.** They were read as HTML, so a name could run code in the launcher.
 - **LG:** the volume, the inputs, the list of apps and the power button work again after the TV closed its remote-control connection in standby.
-- **When Vetro refuses the launcher**, the message says what to do. The screen's resolution is no longer cut, and French says *tu* everywhere.
+- **When Vetro refuses the launcher**, the message says what to do. What's Popular no longer asks for a TMDB key, not needed since 1.4.2. The screen's resolution is no longer cut, and French says *tu* everywhere.
 - **Samsung:** putting the screen to sleep from the launcher is no longer sent twice when the answer is lost.
 - **Samsung Services:** a blocked group can always be brought back. **Malay:** 142 more texts.
 - **Start-up:** only the language in use is loaded, and a downloaded version gives back 3 MB of memory once started (after APL Launcher Setup installs the launcher again).

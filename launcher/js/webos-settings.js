@@ -64,7 +64,7 @@
         } else if (item.type === "action" && item.label === t("Control Center")) {
             item.desc = t("Also opens with the red button or Play/Pause on the remote, on the Home Screen.");
         } else if (item.type === "toggle" && item.key === "liveShelf") {
-            item.desc = t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).");
+            item.desc = t("Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).");
         } else if (item.type === "choice" && item.key === "language") {
             item.desc = t("Automatic follows the TV's language. The launcher restarts to apply it.");
         } else if (item.type === "tv" && item.id === "backlight" && P.oled) {

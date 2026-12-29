@@ -36,7 +36,7 @@ Hold **OK** on an app for half a second:
 | **Edit Home Screen** | The app jiggles. Move it with the arrows, then press OK or Back to drop it. The layout is saved. |
 | **Rename** | A name of your own, shown everywhere. An empty name gives the app its own back. |
 | **Change Icon** | Another tile for the app: one of the launcher's own logos, letters or an emoji on a color, the app's own icon, or a picture from your phone. *Original* gives the app its own tile back. |
-| **Lock with PIN** | A grown-up's PIN is asked each time the app is opened from the launcher. Shown once a profile has a PIN. |
+| **Lock with PIN** | A grown-up's PIN is asked each time the app is opened from the launcher. The first lock has you choose that PIN. |
 | **Hide App** | Removes it from the Home Screen. Bring it back in *Settings › Home Screen › Show on Home Screen*. |
 | **Delete App** | Asks for confirmation (*Cancel* is selected by default), then uninstalls through Vetro. System apps cannot be deleted from here. |
 

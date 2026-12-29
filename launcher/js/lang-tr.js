@@ -436,7 +436,7 @@ window.APL_LANG_TR = function () { return {
     "What You're Watching": "İzledikleriniz",
     "Continue Watching from Plex, your Spotify mixes… for the apps that share them with Samsung's home screen.": "Plex'ten İzlemeye devam et, Spotify mikslerin… bunları Samsung ana ekranıyla paylaşan uygulamalar için.",
     "What's Popular": "Popüler olanlar",
-    "Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).": "Her hizmette trend olan filmler, diziler ve videolar, en iyi albümler, oyunlar, spor. Filmler ve diziler için TMDB anahtarı, videolar için YouTube anahtarı gerekir (bkz. Çevrimiçi hizmetler).",
+    "Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).": "Her hizmette trend olan filmler, diziler ve videolar, en iyi albümler, oyunlar, spor. Videolar için YouTube anahtarı gerekir (bkz. Çevrimiçi hizmetler).",
     "Otherwise": "Diğer durumda",
     "Sheets of Light": "Işık katmanları",
     "Large Logo": "Büyük logo",

@@ -528,7 +528,7 @@ window.APL_LANG_PL = function () { return {
     "What You're Watching": "To, co oglądasz",
     "Continue Watching from Plex, your Spotify mixes… for the apps that share them with Samsung's home screen.": "Kontynuuj oglądanie z Plexa, Twoje miksy ze Spotify… w aplikacjach, które udostępniają je ekranowi głównemu Samsunga.",
     "What's Popular": "Popularne",
-    "Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).": "Popularne filmy, seriale i wideo w każdym serwisie, najlepsze albumy, gry, sport. Filmy i seriale wymagają klucza TMDB, a wideo – klucza YouTube (zobacz Usługi online).",
+    "Trending films, series and videos on each service, top albums, games, sports. Videos need a YouTube key (see Online Services).": "Popularne filmy, seriale i wideo w każdym serwisie, najlepsze albumy, gry, sport. Wideo wymaga klucza YouTube (zobacz Usługi online).",
     "Otherwise": "W pozostałych przypadkach",
     "Sheets of Light": "Smugi światła",
     "Large Logo": "Duże logo",
