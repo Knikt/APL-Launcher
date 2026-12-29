@@ -259,6 +259,15 @@
         dom.bgBlur.appendChild(blurCanvas);
         return blurCanvas;
     }
+    /* How bright a picture is on average, 0 to 1, from 16 x 9 points of it */
+    function brightness(pic) {
+        var c = document.createElement("canvas"), x, d, i, sum = 0;
+        c.width = 16; c.height = 9;
+        x = c.getContext("2d");
+        try { x.drawImage(pic, 0, 0, 16, 9); d = x.getImageData(0, 0, 16, 9).data; } catch (e) { return 0; }      // a picture from elsewhere can't be read
+        for (i = 0; i < d.length; i += 4) sum += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+        return sum / (d.length / 4) / 255;
+    }
     function setBlur(src, app, decoded) {
         if (!dom.bgBlur) return;
         var token = ++blurToken;
@@ -288,6 +297,15 @@
             var r = Math.max((w + 2 * m) / img.naturalWidth, (h + 2 * m) / img.naturalHeight);
             var dw = img.naturalWidth * r, dh = img.naturalHeight * r;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            /* 2.0: a bright photo (snow) or the sky at noon goes down to where a white name still reads on it. The
+               launcher's own wallpapers were made for this, and stay as they are */
+            var wp = document.body.classList.contains("theme-light") ? null : wallpaper();
+            var bright = wp && /^(photos|sky|user:)/.test(wp.id) ? brightness(c) : 0;
+            if (bright > 0.56) {
+                if (c._filters) ctx.filter = "none";
+                ctx.fillStyle = "rgba(4, 5, 10, " + (1 - 0.56 / bright).toFixed(3) + ")";
+                ctx.fillRect(0, 0, w, h);
+            }
             /* LG: the grid's darkening is drawn here, and the full-screen scrim fades out over the grid
                (launcher.css): one 4K layer less to blend on every frame of the grid's slide */
             if (APL.platform && APL.platform.gridTint) {
@@ -476,8 +494,11 @@
         /* (1.3.16) Reduce Animations: the new picture in place at once, the old one gone in the same frame. The CSS
            fade was already 0 ms, but both full-screen layers stayed up for the fade's length (a TCL: a slow frame) */
         if (reduceMotion()) { fadeTo(next, true, true); return; }
-        fadeTo(next);
+        var still = wallStill;                                       // 2.0: a wallpaper that changes on its own fades in place, no slide
+        wallStill = false;
+        fadeTo(next, still);
     }
+    var wallStill = false;
     function reduceMotion() { return dom.body.classList.contains("reduce-motion"); }
     function layerPic(l) {
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
@@ -684,7 +705,7 @@
     /* The backdrop is left alone while something is over it: the Control Center,
        a drawer, search, Settings, profiles. */
     function overlayOpen() {
-        return /(^| )has-(cc|sources|search|settings|profiles|wdg)( |$)/.test(document.body.className);
+        return /(^| )has-(cc|sources|search|settings|profiles|wdg|today)( |$)/.test(document.body.className);
     }
     /* The trailer is over (trailer.js knows its length): the wall slides on to the
        next title of the same app, exactly as the ten-second timer would have. */
@@ -811,10 +832,10 @@
         var card = document.createElement("div");
         card.className = "tile__card";
 
-        var chosen = iconOf(app);
+        var chosen = APL.appStyle.icon(app);
         if (chosen) {
-            // Change Icon (hold OK): the picture chosen for this app
-            card.style.background = "#111 center / cover no-repeat url('" + asset(chosen) + "')";
+            // Change Icon (hold OK, appstyle.js): the picture chosen for this app
+            card.style.background = "#111 center / cover no-repeat url('" + chosen + "')";
         } else if (app.tileHtml) {
             card.innerHTML = app.tileHtml;
         } else if (app.tile) {
@@ -1462,7 +1483,7 @@
             APL.launchDeepLink(id, shown.link).catch(function () { APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); }); });
             return;
         }
-        if (TUBE.test(apps[i].name)) { launchTube(id); return; }
+        if (TUBE.test(apps[i].realName || apps[i].name)) { launchTube(id); return; }
         APL.launchApp(id).catch(function (err) { hideVeil(); toast(err.message || APL.t("Couldn't open the app")); });
     }
 
@@ -1677,6 +1698,7 @@
     function render() {
         var keep = nav && nav.index >= 0 ? apps[nav.index] && apps[nav.index].id : null;
         dropLayers();
+        APL.appStyle.applyNames(allApps);              // (2.0) the names given to the apps (hold OK, Rename)
         allApps.forEach(function (a) { var f = a.folder && APL.folders.byId(a.folder); if (f) { a.name = f.name; a.tileHtml = APL.folders.tileHtml(f); } });   // renamed, or filled, since
         // The Smart Hub tile starts hidden, once per profile: shown from Settings › Home Screen › Show on Home Screen
         if (!APL.sys.pref("smartHubTileSet")) {
@@ -1720,6 +1742,8 @@
             onHoldStart: function (i) { if (tiles[i]) tiles[i].classList.add("is-pressed"); },
             onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
             onEdge: function (dir) {
+                // (2.0) ◀ from the first app: Today View, when it is on (today.js)
+                if (dir === "left" && mode === "shelf" && APL.today && APL.today.edge()) return;
                 // ▲ from the dock: the "Continue Watching" cards if the app has any…
                 if (dir === "up" && mode === "shelf" && APL.widgets && APL.widgets.focusCards()) return;
                 // … otherwise full screen (only if the app has artwork)
@@ -1878,9 +1902,10 @@
     function buildList(list) {
         var favs = list.filter(function (a) { return a.favorite; });
         var FIRST = ["Vetro", "App Store", "Samsung TV Plus"];
-        var rank = function (a) { if (a.web) return -1; var i = FIRST.indexOf(a.name); return i === -1 ? 99 : i; };
+        var real = function (a) { return a.realName || a.name; };        // renamed, an app keeps its place
+        var rank = function (a) { if (a.web) return -1; var i = FIRST.indexOf(real(a)); return i === -1 ? 99 : i; };
         var rest = list.filter(function (a) { return !a.favorite; }).concat(APL.webApps ? APL.webApps() : []).sort(function (a, b) {
-            return rank(a) - rank(b) || a.name.localeCompare(b.name, APL.locale, { sensitivity: "base" });
+            return rank(a) - rank(b) || real(a).localeCompare(real(b), APL.locale, { sensitivity: "base" });
         });
         // needs: the app it goes through. when: set up on this installation only.
         // Another platform keeps the tiles it can open (android.js: no Sources, its own home for Smart Hub)
@@ -1967,7 +1992,7 @@
         var anchor = el.querySelector(".tile__card") || el;
         var items = [{ label: APL.t("Edit Home Screen"), icon: "grid", run: function () { startEdit(app.id); } }];
         if (app.folder) {
-            items.unshift({ label: APL.t("Rename"), icon: "grid", run: function () { APL.folders.askName(app.folder); } });
+            items.unshift({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.folders.askName(app.folder); } });
             items.push({ label: APL.t("Delete Folder"), icon: "trash", destructive: true, run: function () {
                 APL.folders.destroy(app.folder);
                 APL.foldersChanged();
@@ -1977,7 +2002,8 @@
             return;
         }
         items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
-        items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { chooseIcon(app); } });
+        items.push({ label: APL.t("Rename"), icon: "pencil", run: function () { APL.appStyle.rename(app); } });
+        items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { APL.appStyle.chooseIcon(app); } });
         if (app.id !== "apl.settings") {
             items.push({ label: APL.t("Hide App"), icon: "eyeOff", run: function () { hideApp(app); } });
         }
@@ -1987,91 +2013,6 @@
             items.push({ label: APL.t("Delete App"), icon: "trash", destructive: true, run: function () { confirmDelete(app); } });
         }
         APL.contextMenu.open(el.querySelector(".tile__card") || el, items);
-    }
-
-    /* ---------- Change Icon (hold OK) ----------
-       Another picture for an app's tile, among the launcher's own: every logo of the catalogue
-       and the few tiles it draws itself. TizenTube with YouTube's own logo was asked for on
-       Reddit. Kept for the whole screen (the appIcons setting, by app id); Original gives the
-       app its own tile back. The Top Shelf stays the app's. */
-    var OWN_TILES = [
-        { name: "TizenTube", tile: "images/tile-tizentube.png" },
-        { name: "TizenBrew", tile: "images/tile-tizenbrew.png" },
-        { name: "Internet", tile: "images/tile-internet.png" },
-        { name: "Hot IPTV", tile: "images/tile-hotiptv.png" }
-    ];
-    function iconOf(app) { return app && !app.folder ? (APL.sys.pref("appIcons") || {})[app.id] || "" : ""; }
-    /* The picture a tile shows: the chosen one, else the app's own (folders.js, profiles.js). */
-    APL.tileOf = function (app) { var p = iconOf(app); return p ? asset(p) : app && app.tile; };
-
-    function iconChoices() {
-        var seen = {}, list = [];
-        (global.APL_CATALOG || []).concat(OWN_TILES).forEach(function (c) {
-            if (!c.tile || seen[c.tile]) return;
-            seen[c.tile] = true;
-            list.push({ name: APL.t(c.name || c.key || ""), tile: c.tile });     // Settings: Réglages in French
-        });
-        return list.sort(function (a, b) { return a.name.localeCompare(b.name, APL.locale, { sensitivity: "base" }); });
-    }
-
-    function chooseIcon(app) {
-        var box = document.createElement("div");
-        box.className = "ipicker";
-        box.innerHTML = '<h2 class="ipicker__title"></h2><div class="ipicker__scroll"><div class="ipicker__grid"></div></div>';
-        box.firstChild.textContent = APL.t("Icon for “{app}”", { app: app.name });
-        var grid = box.querySelector(".ipicker__grid"), items = [], now = iconOf(app), at = 0;
-        function item(name, paint, path) {
-            var it = document.createElement("div"), art = document.createElement("div"), label = document.createElement("div");
-            it.className = "ipicker__item" + (path === now ? " is-current" : "");
-            art.className = "ipicker__art";
-            label.className = "ipicker__name";
-            paint(art);
-            label.textContent = name;
-            it.appendChild(art);
-            it.appendChild(label);
-            it._path = path;
-            if (path === now) at = items.length;
-            grid.appendChild(it);
-            items.push(it);
-        }
-        // The app's own tile first, as the Home Screen draws it without a choice
-        item(APL.t("Original"), function (art) {
-            if (app.tileHtml) { art.innerHTML = app.tileHtml; return; }
-            if (app.tile) { art.style.backgroundImage = "url('" + app.tile + "')"; return; }
-            art.style.background = app.accent || "#2a2a2e";
-            if (!app.icon) { art.appendChild(letter(app.name)); return; }
-            var img = document.createElement("img");
-            img.alt = "";
-            img.src = app.icon;
-            art.appendChild(img);
-        }, "");
-        iconChoices().forEach(function (c) {
-            item(c.name, function (art) { art.style.backgroundImage = "url('" + asset(c.tile) + "')"; }, c.tile);
-        });
-        document.body.appendChild(box);
-        // The grid scrolls to keep the chosen row on screen (3rd row at the lowest): launcher.css .ipicker
-        var ROW = 204;
-        var pick = new APL.Nav({
-            onFocus: function (i, t) {
-                grid.style.transform = "translateY(" + (-Math.max(0, Math.round(t.offsetTop / ROW) - 2) * ROW) + "px)";
-            },
-            onSelect: function (i, t) {
-                var cur = APL.sys.pref("appIcons") || {}, next = {}, k;
-                for (k in cur) if (Object.prototype.hasOwnProperty.call(cur, k) && k !== app.id) next[k] = cur[k];
-                if (t._path) next[app.id] = t._path;
-                APL.sys.setPref("appIcons", next);
-                done();
-                render();
-            },
-            onBack: done
-        });
-        function done() {
-            APL.popNav(pick);
-            if (box.parentNode) box.parentNode.removeChild(box);
-        }
-        pick.setTiles(items);
-        pick.focus(at);
-        APL.pushNav(pick);
     }
 
     function chooseFolder(app, anchor) {
@@ -2274,6 +2215,28 @@
         render();
     };
 
+    /* 2.0: the wallpaper changed on its own (wallchange.js): the same tiles, another picture behind them; restyleArt()
+       makes every tile again. False: not now, something covers it. */
+    APL.repaintWall = function () {
+        var app = nav && apps[nav.index];
+        if (!app || document.hidden || mode === "full" || overlayOpen()) return false;
+        var film = !!bgActive.dataset.poster;                        // a film is on the wall: only the next pictures change
+        dropLayers();
+        keepDock();
+        if (film) return true;
+        bgActive.dataset.app = "";
+        wallStill = true;
+        setBackdrop(app);
+        return true;
+    };
+    /* Settings closes: a wallpaper or a Top Shelf style chosen there is drawn now. setBackdrop() leaves the picture alone
+       under Settings, and nothing drew the new one before the next arrow. */
+    APL.backdropBack = function () {
+        var app = nav && apps[nav.index];
+        if (app && !bgActive.dataset.app && !overlayOpen()) setBackdrop(app);
+    };
+    APL.sunPlace = sunPlace;                                         // for Living Sky (sky.js)
+
     APL.resetHomeOrder = function () {
         APL.sys.setPref("appOrder", []);
         allApps = withFolders(defaultOrder.filter(function (d) {
@@ -2444,6 +2407,7 @@
 
     APL.toast = function (m, info) { toast(m, info); };
     APL.allApps = function () { return allApps; };
+    APL.homeBlur = function () { flushBlur(); };             // (2.0) the grid's blurred picture, for Today View (today.js)
     APL.reloadApps = function () { render(); };
     APL.openSources = function (opts) {
         if (APL.ccOverlay && APL.platform.toLauncher) { APL.platform.toLauncher("sources"); return; }    // over the apps (webos.js)

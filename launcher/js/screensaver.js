@@ -9,6 +9,8 @@
    type: the apps' artwork slowly scrolling by, and it tries again the
    next time.
    "dark" type: a clock on a black background.
+   "photos" and "sky" (2.0): My Photos (photosaver.js) and Living Sky
+   (skysaver.js), scenes that draw on a stage of their own.
    On request, the clock moves from corner to corner (OLED screens).
    Any key exits the screen saver without triggering an action.
    ============================================================ */
@@ -16,7 +18,7 @@
     "use strict";
 
     var APL = global.APL, sys = APL.sys;
-    var root, layers, vids, labelEl, timeEl;
+    var root, layers, vids, labelEl, timeEl, stage, scene = null;
     /* Idle time on the page's own clock, not the date: the screen starts at 1970 and only gets the
        time once online, and that jump looked like 56 years without a key (the screen saver at boot). */
     function now() { return global.performance && performance.now ? performance.now() : Date.now(); }
@@ -36,6 +38,8 @@
             v.preload = "auto";
             root.appendChild(v);
         });
+        stage = el("div", "saver__stage");
+        root.appendChild(stage);
         root.appendChild(el("div", "saver__shade"));
         timeEl = el("div", "saver__time");
         labelEl = el("div", "saver__label");
@@ -243,8 +247,17 @@
         var style = sys.pref("screensaverStyle");
         root.classList.toggle("is-dark", style === "dark");
         root.classList.toggle("is-clock", style === "clock");
+        root.classList.toggle("is-today", style === "today");
         startMoving();
         if (style === "dark") return;
+        if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today View, as StandBy
+        /* 2.0: a scene with something to show; none (every photo was deleted), or it fails: the artwork */
+        var wants = APL.saverScenes && APL.saverScenes[style];
+        if (wants && wants.start && wants.ready()) {
+            scene = wants;
+            scene.start(stage, function () { scene = null; if (active) startArt(); });
+            return;
+        }
         if (style === "aerial" && !sys.PREVIEW_NO_VIDEO) {
             root.classList.add("is-video");
             tries = 0;
@@ -260,9 +273,12 @@
         clearInterval(slideTimer);
         stopMoving();
         stopVideos();
+        if (APL.today) APL.today.ambientStop();
+        if (scene) { var gone = scene; scene = null; setTimeout(function () { if (!scene) gone.stop(); }, 1300); }      // once the screen saver has faded out
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");
         lastInput = now();
+        if (APL.wallChange) setTimeout(APL.wallChange.tick, 1400);      // 2.0: Living Sky, an hour later
     }
 
     // Any key: resets the idle time; if the screen saver is running, exits it without acting.

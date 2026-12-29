@@ -26,8 +26,9 @@
         return p && typeof p.lat === "number" && typeof p.lon === "number" ? p : null;
     }
     function keyOf(p) { return p.lat.toFixed(2) + "," + p.lon.toFixed(2); }
-    /* °F where the city is in the United States (Open-Meteo gives the country), °C elsewhere */
-    function unit(p) { return p.cc === "US" ? "fahrenheit" : "celsius"; }
+    /* °F where the city's country counts in it (Open-Meteo gives the country): the United States, its islands and
+       a few others; °C elsewhere */
+    function unit(p) { return /^(US|PR|GU|VI|AS|MP|BS|BZ|KY|PW|FM|MH|LR)$/.test(p.cc || "") ? "fahrenheit" : "celsius"; }
 
     function read() { try { return JSON.parse(global.localStorage.getItem(STORE) || "null"); } catch (e) { return null; } }
     function save(w) { try { global.localStorage.setItem(STORE, JSON.stringify(w)); } catch (e) {} }
@@ -72,7 +73,8 @@
 
     function load(force) {
         var p = place();
-        if (!sys.pref("weather") || !p) { paint(null); return; }
+        // 2.0: Living Sky (sky.js) needs it too, shown next to the clock or not
+        if (!p || (!sys.pref("weather") && !(APL.sky && APL.sky.used()))) { paint(null); return; }
         var kept = read();
         if (kept && kept.key === keyOf(p)) paint(kept);
         if (!force && kept && kept.key === keyOf(p) && Date.now() - kept.at < EVERY) return;
@@ -83,6 +85,7 @@
             var w = { key: keyOf(p), at: Date.now(), temp: c.temperature_2m, code: c.weather_code, day: c.is_day !== 0 };
             save(w);
             paint(w);
+            if (APL.sky) APL.sky.weather();
         }, function () {});
     }
 
@@ -192,16 +195,17 @@
     function choose(f) {
         if (!f) return;
         sys.setPref("weatherPlace", { name: f.name, region: f.region, cc: f.cc, lat: f.lat, lon: f.lon });
-        sys.setPref("weather", true);
+        if (!quiet) sys.setPref("weather", true);              // (2.0) from Today (today.js): the clock pill stays as it was
         close();
-        start();                      // loads it (or setPref("weather") above did, through its listener): one request
+        if (quiet) load(true); else start();                   // loads it (or setPref("weather") above did, through its listener): one request
         APL.toast(APL.t("Weather for {city}", { city: f.name }), true);
         if (APL.settings && APL.settings.refresh) APL.settings.refresh();
     }
 
-    var asked = 0;
-    function pickCity() {
+    var asked = 0, quiet = false;
+    function pickCity(opts) {
         if (open) return;
+        quiet = !!(opts && opts.quiet);
         asked++;
         if (!root) build();
         open = true;
@@ -227,6 +231,9 @@
     APL.weather = {
         pickCity: pickCity,
         place: place,
+        unit: unit,
+        icon: iconFor,
+        now: function () { var w = read(), p = place(); return w && p && w.key === keyOf(p) && Date.now() - w.at < 3 * 3600000 ? w : null; },      // for Living Sky
         refresh: function () { start(); load(true); }
     };
 

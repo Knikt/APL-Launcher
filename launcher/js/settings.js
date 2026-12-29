@@ -88,10 +88,10 @@
             case "game":
                 return sys.game.get().then(function (g) { return onOff(g.on); }, function () { return APL.t("Unavailable"); });
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
+            case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
-            case "dynamic": return item.get ? plain(item.get()) : "";                 // (2.0) how many were chosen in it
             default: return "";
         }
     }
@@ -173,6 +173,7 @@
         if (needsVetro(item)) return "";
         if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
         if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
+        if (item.type === "check") return item.get() ? APL.icon("check", 28, 2.6) : "";     // (2.0) on or off by a tick: long lists (today.js)
         if (item.type === "samsung") return APL.icon("external", 24, 2);
         if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
         return "";
@@ -225,7 +226,8 @@
         var L = cur(), node = L.node;
         titleEl.textContent = node.label;
         // Top level of Settings: Apple's large Settings icon, as on tvOS.
-        if (levels.length === 1) {
+        var top = levels.length === 1 && !L.page;
+        if (top) {
             // Apple's real Settings icon (fallback: the drawn version)
             var src = global.APL_ASSET ? global.APL_ASSET("images/settings-icon.png") : "images/settings-icon.png";
             cardEl.innerHTML = '<img class="settings__appicon" alt="" src="' + src + '">';
@@ -233,7 +235,7 @@
         } else {
             cardEl.innerHTML = APL.icon(node.icon || "gear", 250, 1.3);
         }
-        cardEl.classList.toggle("is-app", levels.length === 1);
+        cardEl.classList.toggle("is-app", top);
         listEl.innerHTML = "";
         listY = 0;
         listEl.style.transform = "translateY(0)";
@@ -324,19 +326,23 @@
                 var sel = sys.pref(item.key), selIndex = 0;
                 var opts = optionsOf(item).map(function (o, k) {
                     if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
                 render("fwd");
                 break;
             case "option":
-                sys.setPref(item.key, item.v);
+                if (!item.asks) sys.setPref(item.key, item.v);            // 2.0: My Photos as the wallpaper, with none yet, is refused
                 if (item.apply) item.apply(item.v);
                 back();
                 break;
             case "toggle":
                 sys.setPref(item.key, !sys.pref(item.key));
                 refreshRow(row);
+                break;
+            case "check":
+                item.set(!item.get());
+                refreshAll();                                    // one of a few: the tick leaves the others
                 break;
             case "flag":
                 var off = sys.pref("aerialHidden").slice(), at = off.indexOf(item.token);
@@ -368,7 +374,7 @@
                 item.load().then(function (children) {
                     if (slot) refreshRow(row);
                     if (!asked()) return;
-                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children, id: item.id, load: item.load }, index: 0 });
+                    levels.push({ node: { label: item.label, icon: item.icon || L.node.icon, children: children, id: item.id, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
                     if (slot) refreshRow(row);
@@ -462,6 +468,35 @@
     }
 
     /* ---------- open / close ---------- */
+    /* (2.0) One page of its own, over what is on the screen (Today's options): Back closes it.
+       page: a menu, or a "dynamic" row, whose children are read first */
+    function openPage(page) {
+        if (page.load && !page.children) {
+            page.load().then(function (kids) { openPage({ label: page.label, icon: page.icon, id: page.id, load: page.load, children: kids }); },
+                             function (e) { APL.toast((e && e.message) || APL.t("Unavailable")); });
+            return;
+        }
+        if (isOpen) { levels.push({ node: page, index: 0 }); render("fwd"); return; }
+        if (!root) buildDom();
+        levels = [{ node: page, index: 0, page: true }];
+        show();
+    }
+    /* The rows of a page that are read when it opens, read again: one was added or removed. id: only if that page is
+       the one open (Phone Music, Home Alerts). The same rows as before: only their values change, nothing moves. */
+    function reload(id) {
+        var L = cur(), still = samePage();
+        if (!isOpen || !L || (id && L.node.id !== id)) return;
+        if (!L.node.load) { render(); return; }
+        function names(list) { return list.map(function (c) { return c.type + c.label; }).join("|"); }
+        L.node.load().then(function (kids) {
+            if (!still()) return;
+            var same = id && names(kids) === names(L.node.children), rows = kids.filter(function (c) { return c.type !== "section"; });
+            L.node.children = kids;
+            if (!same) { render(); return; }
+            [].forEach.call(listEl.querySelectorAll(".srow"), function (row, i) { row._item = rows[i]; });
+            refreshAll();
+        }, function () {});
+    }
     /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
     function open(sectionLabel) {
         if (!root) buildDom();
@@ -476,6 +511,9 @@
                 }
             }
         }
+        show();
+    }
+    function show() {
         render();
         // Performance mode: background = pre-blurred artwork of the selected app (no live blur).
         var bl = document.getElementById("bgBlur"), bgEl = root.firstChild;
@@ -494,6 +532,7 @@
         document.body.classList.remove("has-settings");
         APL.popNav(nav);
         isOpen = false;
+        if (APL.backdropBack) APL.backdropBack();
     }
 
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed
@@ -502,19 +541,5 @@
         if (!isOpen || !listEl) return;
         [].forEach.call(listEl.querySelectorAll(".srow"), function (row) { if (row._item) refreshRow(row); });
     }
-    /* (2.0) A "dynamic" page with an id, read again while it is open (Phone Music: a phone was added or forgotten).
-       The same rows: only their values change. */
-    function reload(id) {
-        var node = isOpen && levels.length ? cur().node : null;
-        if (!node || !node.load || node.id !== id) return;
-        node.load().then(function (children) {
-            if (!isOpen || cur().node !== node) return;
-            function names(list) { return list.map(function (c) { return c.type + c.label; }).join("|"); }
-            var same = names(children) === names(node.children);
-            node.children = children;
-            if (same) { [].forEach.call(listEl.querySelectorAll(".srow"), function (row, i) { row._item = children.filter(function (c) { return c.type !== "section"; })[i]; }); refreshAll(); }
-            else render();
-        }, function () {});
-    }
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, reload: reload };
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload };
 })(window);
