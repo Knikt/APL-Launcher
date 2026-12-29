@@ -1436,6 +1436,7 @@
         // In the grid, as on tvOS: the Top Shelf artwork freezes and becomes
         // the blurred background; it no longer changes from one app to the next (and nothing to decode).
         if (!inDock) { clearTimeout(bgTimer); return; }
+        if (asideMode) { clearTimeout(bgTimer); return; }                 // (2.1) and there the wallpaper is the style's: the icons drawn again brought the app's own film back over it
         var live = APL.live && APL.live.hasSource(app);
         // ▲ for full screen only where there is a film to see: not over one wallpaper shared by every app
         dom.hint.classList.toggle("is-visible", ((!!artOf(app) && !walled()) || live) && APL.sys.pref("showHint"));
@@ -2263,15 +2264,17 @@
     /* 2.0: the wallpaper changed on its own (wallchange.js): the same tiles, another picture behind them; restyleArt()
        makes every tile again. False: not now, something covers it. */
     APL.repaintWall = function () {
-        var app = nav && apps[nav.index];
-        if (!app || document.hidden || mode === "full" || overlayOpen()) return false;
-        var film = !!bgActive.dataset.poster;                        // a film is on the wall: only the next pictures change
+        /* A style being tried (styles.js) shows its wallpaper whatever the Home Screen had up: with Continue Watching
+           cards above the dock (has-wdg), the icons changed over the picture of before */
+        var app = nav && apps[nav.index], tried = !!(APL.styles && APL.styles.isOpen());
+        if (!app || document.hidden || mode === "full" || (overlayOpen() && !tried)) return false;
+        var film = !!bgActive.dataset.poster && !tried;              // a film is on the wall: only the next pictures change
         dropLayers();
         keepDock();
         if (film) return true;
         bgActive.dataset.app = "";
         wallStill = true;
-        setBackdrop(app);
+        setBackdrop(app, tried);
         return true;
     };
     /* 2.1: the wallpaper itself is what shows, not a film nor a card in its place (wallfeed.js) */

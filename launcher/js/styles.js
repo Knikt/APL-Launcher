@@ -456,10 +456,10 @@
     /* kept: the style chosen stays, and Settings with it */
     function close(done) {
         if (!isOpen) return;
-        isOpen = false;
         global.clearTimeout(timer);
         drawing++;
-        if (!done) tryOn(null);
+        if (!done) tryOn(null);              // while it is open: the wallpaper of before is drawn even under cards (repaintWall)
+        isOpen = false;
         root.classList.remove("is-open");
         document.body.classList.remove("has-styles", "styles-wall");
         APL.popNav(nav);
