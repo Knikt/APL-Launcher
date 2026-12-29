@@ -36,8 +36,8 @@
     function keep() { try { global.localStorage.setItem(CACHE, JSON.stringify(kept)); } catch (e) {} }
 
     /* ---------- is it there? ---------- */
-    function app() {
-        var l = (APL.allApps && APL.allApps()) || [], i;
+    function app(list) {
+        var l = list || (APL.allApps && APL.allApps()) || [], i;
         for (i = 0; i < l.length; i++) if (l[i].id === SAMSUNG || l[i].id === OTHER) return l[i];
         return null;
     }
@@ -406,13 +406,14 @@
         if (n) { sys.setPref("ecoPins", l); if (APL.refreshHome) APL.refreshHome(); }
     }
     function html(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
-    function homeTiles() {
-        if (!on() || CC) return [];
+    function homeTiles(list) {          // the apps being put on the Home Screen: allApps() is still the list from before
+        if (!kept.known || CC || !app(list)) return [];
         return pins().map(function (c) {
-            var img = c.logo ? '<img alt="" src="' + html(c.logo) + '">' : "";
+            // brandcard__icon: a logo, not a backdrop (the glass takes its color from a backdrop)
+            var img = c.logo ? '<img class="brandcard__icon" alt="" src="' + html(c.logo) + '">' : "";
             return { id: "apl.tv." + c.id, name: txt(c.name, 60), virtual: true, accent: "#23262f", eyebrow: "LIVE",
                      tileHtml: '<div class="vtile vtile--channel">' + (img || "<b>" + html(txt(c.name, 24)) + "</b>") + "</div>",
-                     shelfHtml: '<div class="brandcard__glyph eco-shelf">' + (img || APL.icon("source", 180, 1.3)) + "</div>",
+                     shelfHtml: '<div class="brandcard__glyph eco-shelf">' + (img || APL.icon("tv", 180, 1.3)) + "</div>",
                      unpin: function () { togglePin(c); },
                      run: function () { open({ channel: c.id }); } };
         });

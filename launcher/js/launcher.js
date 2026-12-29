@@ -1890,7 +1890,7 @@
             if (own && v.id === "apl.tizentube") return false;
             return (!v.needs || list.some(function (a) { return a.id === v.needs; })) && (!v.when || v.when());
         }).concat(APL.sources ? APL.sources.homeTiles() : [])               // inputs pinned to the Home Screen
-          .concat(APL.eco ? APL.eco.homeTiles() : []);                      // (2.0) and APL TV's channels
+          .concat(APL.eco ? APL.eco.homeTiles(list) : []);                      // (2.0) and APL TV's channels
         var tube = usable.filter(function (v) { return v.id === "apl.tizentube"; });
         defaultOrder = tube.concat(favs, usable.filter(function (v) { return tube.indexOf(v) === -1; }), rest);
         allApps = withFolders(defaultOrder);

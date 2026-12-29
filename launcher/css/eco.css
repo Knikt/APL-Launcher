@@ -21,9 +21,12 @@
 
 /* ---------- its tile, and its large logo behind it ---------- */
 .vtile--channel { background: radial-gradient(80% 90% at 50% 30%, #3d4250 0%, #1a1c23 100%); padding: 0 26px; box-sizing: border-box; overflow: hidden; }
-.vtile--channel img { width: 164px; height: 92px; object-fit: contain; }
+.vtile--channel img { width: 164px; height: 92px; object-fit: contain; border-radius: 0; filter: none; }
 .vtile--channel b { font-size: 34px; line-height: 38px; font-weight: 700; text-align: center; color: #fff; max-height: 114px; overflow: hidden; word-break: break-word; }
-.eco-shelf img { width: 420px; height: 240px; object-fit: contain; }
+.eco-shelf { box-shadow: none; width: auto; }
+.eco-shelf img { width: 420px; height: 240px; object-fit: contain; border-radius: 0; filter: none; }
+/* a channel's name is longer than an app's: smaller, on two lines at most, never cut at a dozen letters */
+.eco-shelf ~ .brandcard__name { font-size: 88px; line-height: 100px; max-width: 900px; max-height: 200px; white-space: normal; letter-spacing: -1px; }
 
 /* ---------- Search: under the apps ---------- */
 .eco-head { grid-column: 1 / -1; height: 34px; margin-bottom: -54px; padding-left: 5px; font-size: 26px; line-height: 34px; font-weight: 600; color: rgba(255, 255, 255, 0.6); }
