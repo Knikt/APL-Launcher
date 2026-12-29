@@ -256,7 +256,7 @@
         ".reduce-motion .act__row,.reduce-motion .act__full{transition:none}.reduce-motion .act__goal{animation:none}";
     // A few pixels each minute: nothing stays at the same place for the length of a match
     var DRIFT = [[0, 0], [7, 3], [-6, 5], [3, 8], [-9, 2], [10, 6], [-3, 9], [5, 1]];
-    var root = null, row, full, items = [], opened = "", openAt = 0, tickAt = 0, drawn = "", drawnFull = "", said = "", scores = {};
+    var root = null, row, full, items = [], opened = "", openAt = 0, tickAt = 0, drawn = "", drawnFull = "", said = "[]", scores = {};
 
     function el(tag, cls, text, parent) {
         var e = document.createElement(tag);
@@ -439,7 +439,7 @@
     }
     function soon() { clearTimeout(beat); beat = setTimeout(work, 300); }
 
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) { wind(); said = said && ""; } soon(); look(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) wind(); soon(); look(); });
     APL.bubble.watch(function () { look(); });
     if (global.MutationObserver) new MutationObserver(function () { setTimeout(look, 0); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     KINDS.concat(["dnd", "todayTeams", "weatherPlace"]).forEach(function (k) {
