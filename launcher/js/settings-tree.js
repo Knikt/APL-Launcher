@@ -193,7 +193,7 @@
                 // (2.0) js/buttons.js; not on a TV that hands no button over (LG without root)
                 APL.buttons ? { type: "action", label: APL.t("Remote Buttons"), icon: "remote", next: true, vetro: !APL.platform, buttons: true,
                     run: function () { APL.buttons.open(); },
-                    desc: APL.t("Netflix, Prime Video, Multi View, the colors…: choose what each button of the remote does, pressed or held.") } : null,
+                    desc: APL.t("Netflix, Prime Video, the colors…: choose what each button of the remote does, pressed or held.") } : null,
                 vetro(action(APL.t("Set Up the Remote Buttons"), function () { APL.overlay.setUpButtons(); },
                     APL.t("Sends Home and ⏯ to APL Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again."), "remote")),
                 vetro(action(APL.t("Give Home Back to Samsung"), function () { APL.overlay.giveHomeBack(); },
