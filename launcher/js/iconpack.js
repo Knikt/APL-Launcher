@@ -67,7 +67,7 @@
         pairs.sort(function (a, b) { return b.s - a.s || a.i - b.i; }).forEach(function (p) {
             if (usedF[p.i] || usedA[p.j]) return;
             usedF[p.i] = usedA[p.j] = true;
-            out.push({ file: files[p.i], app: apps[p.j] });
+            out.push({ file: files[p.i], app: apps[p.j], at: p.j });
         });
         return { pairs: out, others: files.filter(function (f, i) { return !usedF[i]; }) };
     }
@@ -76,11 +76,23 @@
     function tileOf(data) {
         if (!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(data) || data.length > BIG) return Promise.resolve(null);
         return APL.genArt.loadPicture(data).then(function (img) {
-            var l = img && APL.iconLook.lay(img, W, H), light = 0, n = 0, d, i;
+            var l = img && APL.iconLook.lay(img, W, H), light = 0, n = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, out = 0, d, i, x, y, k, c;
             if (!l) return null;
-            // a logo on nothing: a dark ground under a light one, a light ground under a dark one
+            // a logo on nothing: a dark ground under a light one, a light ground under a dark one, and room around it
             d = l.x.getImageData(0, 0, W, H).data;
-            for (i = 0; i < d.length; i += 64) if (d[i + 3] > 128) { light += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++; }
+            for (y = 0; y < H; y += 2) for (x = 0; x < W; x += 2) {
+                i = (y * W + x) * 4;
+                if (d[i + 3] < 24) { out++; continue; }
+                light += 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]; n++;
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+            k = n ? Math.min(W * 0.76 / (x1 - x0 + 2), H * 0.68 / (y1 - y0 + 2)) : 1;
+            if (n && out > (W * H / 4) * 0.08 && k < 1) {
+                c = APL.iconLook.canvas(W, H);
+                c.getContext("2d").drawImage(l.c, 0, 0);
+                l.x.clearRect(0, 0, W, H);
+                l.x.drawImage(c, W / 2 - (x0 + x1) / 2 * k, H / 2 - (y0 + y1) / 2 * k, W * k, H * k);
+            }
             l.x.globalCompositeOperation = "destination-over";
             l.x.fillStyle = n && light / n < 90 ? "#f2f2f7" : "#1c1c1e";
             l.x.fillRect(0, 0, W, H);
@@ -125,16 +137,17 @@
     function receive(then) {
         var got = [], waiting = Promise.resolve(), over = false;
         APL.phone.open({
-            message: T("Scan the code with your phone's camera, on the same network as the screen, and choose your pictures or a zip of them. Name each one after its app: netflix.png, Prime Video.png."),
+            message: T("Scan the code with your phone, on the same network, then choose pictures named after their apps, or a zip of them."),
             texts: { sending: T("Sending picture {n} of {total}…"), none: T("No picture found: PNG or JPEG files, or a zip of them."), unread: T("Pictures that could not be read: {n}."),
                      cut: T("Only the first {n} were sent."), zip: T("This zip could not be read. Unzip it first, then choose the pictures."), old: T("This phone's browser cannot open a zip. Unzip it first, then choose the pictures.") },
             script: SCRIPT,
             html: function (esc) {
-                return "<section><h2>" + esc(T("Icon Pack")) + "</h2><p>" + esc(T("Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png.")) + "</p>" +
+                return "<section><h2>" + esc(T("Icon Pack")) + "</h2><p>" + esc(T("Several pictures, or a zip of them. Each one goes to the app its file is named after: netflix.png, Prime Video.png. On an iPhone, choose them from Files, which keeps their names.")) + "</p>" +
                     '<button id="packPick">' + esc(T("Choose Pictures")) + '</button><input id="packFiles" type="file" accept="image/png,image/jpeg,image/webp,.zip,application/zip" multiple style="display:none"><div class="st" id="packSt"></div></section>';
             },
             handle: function (o, say) {
                 if (over) return;
+                if (APL.screensaver && APL.screensaver.touch) APL.screensaver.touch();          // somebody is there
                 if (o.type === "icon" && typeof o.name === "string" && typeof o.data === "string") {
                     waiting = waiting.then(function () {
                         if (got.length >= MAX || over) return null;
@@ -159,6 +172,7 @@
     function free(map) { Object.keys(map || {}).forEach(function (k) { global.URL.revokeObjectURL(map[k]); }); }
     function review(files, again) {
         var r = match(files, apps()), look = {}, cards = [], extra = [];
+        r.pairs.sort(function (a, b) { return a.at - b.at; });
         r.pairs.forEach(function (p) { look[p.app.id] = global.URL.createObjectURL(p.file.blob); });
         extra = r.others.map(function (f) { return global.URL.createObjectURL(f.blob); });
         tried = look;
@@ -171,7 +185,7 @@
             again();
         }
         if (r.pairs.length) cards.push({ name: T("Use These Icons"), icon: "check", run: function () { APL.account.need(T("Icon Pack"), done, function () { if (APL.account.supporter()) done(); }); } });
-        r.pairs.forEach(function (p) { cards.push({ name: p.app.name, img: look[p.app.id], note: base(p.file.name) }); });
+        r.pairs.forEach(function (p) { cards.push({ name: p.app.name, img: look[p.app.id], note: APL.appStyle.icon(p.app) ? T("This app keeps the icon chosen for it") : base(p.file.name) }); });
         r.others.forEach(function (f, i) { cards.push({ name: base(f.name), img: extra[i], dim: true, note: T("No app has this name") }); });
         APL.styles.show({ title: r.pairs.length ? T("Icons for your apps: {n} of {total}", { n: r.pairs.length, total: files.length }) : T("No picture is named after one of your apps"), cards: cards,
             back: function () { out(); free(look); APL.reloadApps(); again(); } });
@@ -197,7 +211,7 @@
     function cards(again) {
         var l = [];
         if (APL.phone && APL.phone.available()) l.push({ name: T("Icon Pack"), icon: "phone", seen: null, note: T("Your own pictures for many apps at once, sent from your phone"), run: function () { receive(function (files) { if (APL.styles.isOpen()) review(files, again); }); } });
-        if (Object.keys(urls).length) l.push({ name: T("Remove Icon Pack"), icon: "trash", seen: null, note: T("The apps have their own icons again."), run: function () { remove(again); } });
+        if (Object.keys(urls).length) l.push({ name: T("Remove Icon Pack"), icon: "trash", seen: null, note: T("The apps take their own icons back"), run: function () { remove(again); } });
         return l;
     }
 

@@ -39,7 +39,7 @@
         { id: "orchid",   name: "Orchid",   look: "tinted", tint: "ff8ad0", glass: "icons", wall: "drawn:orchid",   saver: "clock",  accent: "f0386b" },
         { id: "graphite", name: "Graphite", look: "tinted", tint: "e5e5ea", glass: "",      wall: "drawn:graphite", saver: "dark",   accent: "8e8e93" }
     ];
-    var LOOKS = [["default", "Default"], ["dark", "Dark"], ["clear", "Clear"], ["tinted", "Tinted"]];
+    var LOOKS = [["default", "Default"], ["dark", "Dark"], ["clear", "Clear Glass"], ["tinted", "Tinted"]];
     var TINTS = ["ff9f0a", "ff6b5e", "ff8ad0", "bf8cff", "8fa8ff", "64d2ff", "5ee0c8", "8fdc8a", "ffd84a", "e5e5ea"];
     var ACCENTS = ["0a84ff", "5e5ce6", "a550dc", "f0386b", "e5352b", "f58a07", "2fb350", "12a5a5", "8e8e93"];
     var SAVERS = [["aerial", "Aerial (Apple videos)", "photo"], ["photos", "My Photos", "photo"], ["sky", "Living Sky", "cloud"], ["art", "App artwork", "apps"], ["clock", "Large clock over the artwork", "clock"], ["dark", "Clock on black", "moon"]];
@@ -193,7 +193,7 @@
         } else APL.wallpapers.list().forEach(function (o) { if (o.id === id) w = o; });
         if (w && w.stops) { fillStops(x, w.stops, PW, PH); done(); return; }
         if (w && w.url && !w.video) { APL.genArt.loadPicture(w.url).then(done, function () { done(); }); return; }
-        if (w && w.video) fillStops(x, ["#6d8fb8", "#c79a78", "#2a2430"], PW, PH);
+        if (w && w.video) { fillStops(x, ["#6d8fb8", "#c79a78", "#2a2430"], PW, PH); c.video = true; }
         done();
     }
     function wallOf(s) {
@@ -207,7 +207,7 @@
         var x = c.getContext("2d");
         c.width = PW * S; c.height = PH * S;
         wallPic(wallOf(s), function (w) {
-            var c1 = hueOf(w), tint = s.look === "tinted" ? s.tint === "wall" ? c1.tint : s.tint : "";
+            var c1 = w.video ? PLAIN : hueOf(w), tint = s.look === "tinted" ? s.tint === "wall" ? c1.tint : s.tint : "";
             function go(t) {
                 x.setTransform(S, 0, 0, S, 0, 0);
                 x.drawImage(w, 0, 0, PW, PH);

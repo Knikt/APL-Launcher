@@ -80,3 +80,7 @@
 .stcard__pic.is-none { display: flex; align-items: center; justify-content: center; }
 .stcard--disc .stcard__check { right: 36px; bottom: 36px; }
 .stcard.is-dim .stcard__pic { opacity: 0.4; }
+/* Colored glass without a pane (glass.js pourIn) */
+html.has-pour.has-pour .dock, html.has-pour.has-pour .status, html.has-pour.has-pour .search-hint, html.has-pour.has-pour .stylep { background: var(--pour); }
+html.has-pour .theme-light .dock, html.has-pour .theme-light.perf .dock, html.has-pour .theme-light .status, html.has-pour .theme-light.perf .status,
+html.has-pour .theme-light .search-hint, html.has-pour .theme-light.perf .search-hint, html.has-pour .theme-light .stylep { background: var(--pour-light); }

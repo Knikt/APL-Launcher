@@ -374,6 +374,13 @@
         if (String(c) === String(pourColour)) return;
         pourColour = c;
         pours++;
+        // over a video there is no picture to make a pane from: the surfaces' own ground takes the color (css/styles.css)
+        var h = document.documentElement;
+        h.classList.toggle("has-pour", !!c);
+        if (c) {
+            h.style.setProperty("--pour", "rgba(" + c.map(function (v) { return Math.round(v * 0.4); }).join(", ") + ", 0.8)");
+            h.style.setProperty("--pour-light", "rgba(" + c.map(function (v) { return Math.round(v * 0.45 + 140); }).join(", ") + ", 0.86)");
+        }
         order.forEach(function (src) {
             var pane = cache[src];
             if (pane !== baked && /^blob:/.test(pane)) { try { global.URL.revokeObjectURL(pane); } catch (e) {} if (quickUrl[pane] === pane) { delete quickUrl[pane]; quickN--; } }
