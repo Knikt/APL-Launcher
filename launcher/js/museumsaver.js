@@ -171,13 +171,22 @@
     }
 
     /* ---------- a picture ---------- */
-    var relay = { known: false, base: "" };
-    function helper() {
-        if (relay.known) return Promise.resolve(relay.base);
-        return (sys.aerialBase ? sys.aerialBase() : Promise.resolve(null)).then(function (b) { return b || ""; }, function () { return ""; }).then(function (b) {
-            relay.known = true;
-            relay.base = /\/aerial\/$/.test(b) ? b.replace(/aerial\/$/, "museum/") : "";
-            return relay.base;
+    /* It opens on the first ask and may take ten seconds to say it isn't there: a painting waits three for it at most,
+       and is shown straight from the museum meanwhile. Its answer still counts for the next one; no answer is asked again. */
+    var relay = { asking: null, base: "", said: false, old: false }, HELPER_TIME = 3000;
+    function helper(patient) {
+        if (relay.base || relay.old) return Promise.resolve(relay.base);
+        if (!relay.asking) {
+            relay.asking = (sys.aerialBase ? sys.aerialBase() : Promise.resolve(null)).then(function (b) { return b || ""; }, function () { return ""; }).then(function (b) {
+                relay.asking = null;
+                relay.said = true;
+                return relay.base = /\/aerial\/$/.test(b) ? b.replace(/aerial\/$/, "museum/") : "";
+            });
+        }
+        if (patient) return relay.asking;
+        return new Promise(function (yes) {
+            var id = global.setTimeout(function () { yes(""); }, HELPER_TIME);
+            relay.asking.then(function (b) { global.clearTimeout(id); yes(b); });
         });
     }
     var direct = true;                                        // Android's page may read it; elsewhere refused once, not tried again
@@ -185,9 +194,9 @@
         function good(b) { if (!b || b.size < 2000 || b.size > 12e6 || (b.type && b.type.indexOf("image/") !== 0)) throw new Error("not a picture"); return b; }
         return (direct ? ask(CDN + path, PIC_TIME, "blob", mine).then(good).catch(function (e) { if (!mine.off) direct = false; throw e; }) : Promise.reject(new Error("refused"))).catch(function () {
             if (mine.off) throw new Error("off");
-            return helper().then(function (b) {
+            return helper(mine.patient).then(function (b) {
                 if (!b) throw new Error("no helper");
-                return ask(b + path, PIC_TIME, "blob", mine).then(good).catch(function (e) { if (/answer/.test(e.message)) relay.base = ""; throw e; });      // a helper of before 2.1
+                return ask(b + path, PIC_TIME, "blob", mine).then(good).catch(function (e) { if (/answer/.test(e.message)) { relay.base = ""; relay.old = true; } throw e; });      // a helper of before 2.1
             });
         });
     }
@@ -439,7 +448,7 @@
 
     /* Chosen in Settings: the room's page and its first picture come now, not in front of an empty wall */
     function prepare() {
-        var id = room(), mine = { off: false };
+        var id = room(), mine = { off: false, patient: true };
         return open(id).then(function (rec) { return picture(rec.items[rec.pos % rec.items.length], id, mine); }).then(function (i) { if (i._free) i._free(); }).catch(function () {});
     }
 
@@ -451,7 +460,7 @@
             return get("pics", item.i).then(function (p) {
                 if (p && p.blob) return p.blob;
                 var at = place(item);
-                return bytes(file(item, at).u, { off: false }).then(function (b) {
+                return bytes(file(item, at).u, { off: false, patient: true }).then(function (b) {
                     return ofBlob(b).then(function (i) { return smaller(b, i, at).then(function (s) { i._free(); keepPic(item, from, s); return s; }); });
                 });
             }).then(function (b) { return { id: item.i, blob: b, title: item.t, who: item.a.split("\n")[0].replace(/\s*\([^()]*\)$/, "") }; });
@@ -471,7 +480,7 @@
         });
     }
     /* False once the helper on this screen is known not to bring them: nothing to make a wallpaper with */
-    function readable() { return direct || !relay.known || !!relay.base; }
+    function readable() { return direct || !relay.said || !!relay.base; }
 
     APL.museum = { prepare: prepare, wide: wide, readable: readable, now: function (v) { return v ? put("rooms", "wall", v) : get("rooms", "wall"); }, _read: read, _place: place, _kept: kept };
 })(window);
