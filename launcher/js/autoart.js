@@ -192,6 +192,20 @@
 
     function wanted(a) { return !a.virtual || a.web; }
 
+    /* (2.1) Painting one app takes half a second on a 2023 Samsung, and nothing moves meanwhile: the first start of all
+       felt frozen for half a minute (measured on an M8). It waits for a pause of the remote, twelve seconds an app at most. */
+    var lastKey = 0;
+    document.addEventListener("keydown", function () { lastKey = Date.now(); }, true);
+    function rested() {
+        var from = Date.now();
+        return new Promise(function (resolve) {
+            (function look() {
+                if (Date.now() - lastKey > 1200 || Date.now() - from > 12000) { resolve(); return; }
+                setTimeout(look, 250);
+            })();
+        });
+    }
+
     /* All the apps, one after another, in the background. onChange: redraw. */
     var running = false;
     /* LG (APL.platform.directGlass) draws in 4K: each redraw of the Home Screen costs much more there, and a
@@ -216,7 +230,8 @@
             var needArt = !app.tile && !app.tileHtml || !app.bg;
             (online ? lookup(app, needArt) : Promise.resolve(null)).then(function (art) {
                 if (apply(app, art)) dirty = true;
-                return APL.genArt ? APL.genArt.make(app, art, !online) : false;
+                if (!APL.genArt || !APL.genArt.missing(app)) return false;
+                return rested().then(function () { return APL.genArt.make(app, art, !online); });
             }).then(function (made) {
                 if (made) dirty = true;
             }, function () {}).then(function () {
