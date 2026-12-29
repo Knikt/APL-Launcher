@@ -707,7 +707,10 @@
         var view = viewport.clientHeight, bottom = top + scrollY + t.offsetHeight + cap;
         if (bottom > view - pad) scrollY -= bottom - (view - pad);
         else if (top + scrollY < pad) scrollY = pad - top;
-        var least = Math.min(0, view - body.scrollHeight);
+        /* The panel's padding above the rows counts too, or the last caption is cut (only once there is a row more
+           than usual: without one, everything fits and nothing has to move) */
+        var least = Math.min(0, view - body.scrollHeight - (layoutTop(body) - layoutTop(viewport)));
+        if (least > -8) least = 0;
         if (scrollY > 0) scrollY = 0;
         if (scrollY < least) scrollY = least;
         body.style.transform = "translateY(" + scrollY + "px)";
