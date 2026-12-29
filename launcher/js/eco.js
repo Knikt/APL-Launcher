@@ -376,7 +376,7 @@
         l = had ? l.filter(function (c) { return c.id !== ch.id; }) : l.concat([{ id: ch.id, name: txt(ch.name, 60), logo: picture(ch.logo) }]).slice(-12);
         sys.setPref("ecoPins", l);
         if (APL.refreshHome) APL.refreshHome();
-        APL.toast(had ? T("“{name}” was removed from the Home Screen", { name: ch.name }) : T("“{name}” is on the Home Screen", { name: ch.name }), true);
+        APL.toast(had ? T("{name} is no longer on the Home Screen.", { name: ch.name }) : T("{name} is on the Home Screen: hold OK on it to move it.", { name: ch.name }), true);
     }
     // a channel renamed, or with another logo, in APL TV
     function pinsFrom(list) {
@@ -407,7 +407,7 @@
     function menuOf(ch, anchor) {
         APL.contextMenu.open(anchor, [
             { label: T("Watch Live"), icon: "play", run: function () { open({ channel: ch.id }); } },
-            { label: isPinned(ch.id) ? T("Remove From Home Screen") : T("Add to Home Screen"), icon: "grid", run: function () { togglePin(ch); } }
+            { label: isPinned(ch.id) ? T("Remove from Home Screen") : T("Add to Home Screen"), icon: "grid", run: function () { togglePin(ch); } }
         ]);
     }
 

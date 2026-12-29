@@ -931,5 +931,30 @@ window.APL_LANG_CA = function () { return {
     "Vetro Port": "Port de Vetro",
     "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automàtic troba Vetro pel seu compte. Si Connexió amb Vetro indica que no s'hi pot connectar i Vetro fa servir un altre port (que es mostra a la seva aplicació), tria'l aquí.",
     "Prestart APL TV at Power-On": "Preinicia APL TV en engegar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Després d'engegar completament el televisor, APL TV es carrega en segon pla darrere del launcher al cap de mig minut, perquè s'obri immediatament la primera vegada. No es mostra ni reprodueix res. Cal activar Mantén APL TV obert; no ho facis en televisors amb poca memòria.",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Els mateixos perfils a APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "Les persones de la pantalla d'inici i les d'APL TV passen a ser les mateixes: noms, imatges, colors i edats dels infants. Els PIN, l'historial i els preferits es queden on són. Ho pots canviar a Configuració › Aplicacions › APL TV.",
+    "Share Profiles": "Comparteix els perfils",
+    "Not Now": "Ara no",
+    "Profiles are shared the next time APL TV opens": "Els perfils es compartiran la propera vegada que s'obri APL TV",
+    "Continue From {device}": "Continua des de {device}",
+    "From {device}": "Des de {device}",
+    "Live": "En directe",
+    "Watch Live": "Mira en directe",
+    "Channels": "Canals",
+    "Movies and Series": "Pel·lícules i sèries",
+    "Search in APL TV": "Cerca a APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "L'aplicació de televisió dels creadors d'APL Launcher: els teus canals, pel·lícules i sèries, amb la programació en aquesta pantalla d'inici.",
+    "What APL TV and this Home Screen do together.": "El que APL TV i aquesta pantalla d'inici fan plegats.",
+    "Same Profiles": "Els mateixos perfils",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Les persones de la pantalla d'inici i les d'APL TV són les mateixes: noms, imatges, colors i edats dels infants. Els PIN, l'historial i els preferits es queden on són.",
+    "Alerts From APL TV": "Avisos d'APL TV",
+    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "A la pantalla d'inici: un programa que has demanat que et recordin, un partit dels teus equips a punt de començar, una invitació per mirar junts. Uns quants al dia com a molt, cap amb No molestis.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escaneja aquest codi amb el telèfon per veure què fa APL TV i com instal·lar-lo. Amb ell, Cerca troba els teus canals i pel·lícules, i la pantalla d'inici mostra què fan ara.",
+    "OK to open": "OK per obrir",
+    "Watch Together": "Mirar junts",
+    "At {time}": "A les {time}",
+    "alert|Now": "Ara"
 }; };

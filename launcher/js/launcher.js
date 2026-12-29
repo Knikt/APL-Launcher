@@ -1980,7 +1980,7 @@
         items.push({ label: APL.t("Move to Folder"), icon: "grid", run: function () { chooseFolder(app, anchor); } });
         items.push({ label: APL.t("Change Icon"), icon: "photo", run: function () { chooseIcon(app); } });
         if (app.unpin) {
-            items.push({ label: APL.t("Remove From Home Screen"), icon: "eyeOff", run: app.unpin });       // (2.0) a channel (eco.js)
+            items.push({ label: APL.t("Remove from Home Screen"), icon: "eyeOff", run: app.unpin });       // (2.0) a channel (eco.js)
         } else if (app.id !== "apl.settings") {
             items.push({ label: APL.t("Hide App"), icon: "eyeOff", run: function () { hideApp(app); } });
         }

@@ -947,5 +947,30 @@ window.APL_LANG_PT = function () { return {
 
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Pré-carregar o APL TV ao ligar",
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de ligar a TV por completo, o APL TV carrega escondido atrás do launcher meio minuto depois e abre na hora na primeira vez. Nada aparece e nada toca. Precisa de Manter o APL TV aberto; não em uma TV com pouca memória.",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Mesmos perfis no APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "As pessoas da Tela de Início e as do APL TV passam a ser as mesmas: nomes, imagens, cores e idades das crianças. PINs, histórico e favoritos ficam onde estão. Você pode mudar isso em Configurações › Aplicativos › APL TV.",
+    "Share Profiles": "Compartilhar perfis",
+    "Not Now": "Agora não",
+    "Profiles are shared the next time APL TV opens": "Os perfis serão compartilhados na próxima vez que o APL TV abrir",
+    "Continue From {device}": "Continuar de {device}",
+    "From {device}": "De {device}",
+    "Live": "Ao vivo",
+    "Watch Live": "Assistir ao vivo",
+    "Channels": "Canais",
+    "Movies and Series": "Filmes e séries",
+    "Search in APL TV": "Buscar no APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "O aplicativo de TV dos criadores do APL Launcher: seus canais, filmes e séries, com a programação nesta Tela de Início.",
+    "What APL TV and this Home Screen do together.": "O que o APL TV e esta Tela de Início fazem juntos.",
+    "Same Profiles": "Mesmos perfis",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "As pessoas da Tela de Início e as do APL TV são as mesmas: nomes, imagens, cores e idades das crianças. PINs, histórico e favoritos ficam onde estão.",
+    "Alerts From APL TV": "Alertas do APL TV",
+    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Na Tela de Início: um programa do qual você pediu um lembrete, um jogo dos seus times prestes a começar, um convite para assistir junto. Poucos por dia, nenhum com Não Perturbe.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escaneie este código com o celular para ver o que o APL TV faz e como instalá-lo. Com ele, Buscar encontra seus canais e filmes, e a Tela de Início mostra o que está passando agora.",
+    "OK to open": "OK para abrir",
+    "Watch Together": "Assistir junto",
+    "At {time}": "Às {time}",
+    "alert|Now": "Agora"
 }; };

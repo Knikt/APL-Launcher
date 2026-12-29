@@ -586,5 +586,20 @@ window.APL_LANG_PTPT = function () { return {
     "A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset.": "Uma página no telemóvel: o endereço e o token do Home Assistant, as chaves de API e uma cópia das suas definições (ordem das aplicações, aplicações ocultas, perfis, aparência) para guardar e voltar a enviar depois de uma reposição.",
     "Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.": "Automático encontra o Vetro sozinho. Se Ligação ao Vetro indicar que está inacessível e o Vetro usar outra porta (mostrada na própria aplicação do Vetro), escolha essa porta aqui.",
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
-    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de um arranque completo da TV, o APL TV carrega oculto atrás do launcher meio minuto depois, por isso abre de imediato da primeira vez. Nada aparece e nada é reproduzido. Precisa de Manter o APL TV aberto; não numa TV com pouca memória."
+    "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Depois de um arranque completo da TV, o APL TV carrega oculto atrás do launcher meio minuto depois, por isso abre de imediato da primeira vez. Nada aparece e nada é reproduzido. Precisa de Manter o APL TV aberto; não numa TV com pouca memória.",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "As pessoas do ecrã principal e as do APL TV passam a ser as mesmas: nomes, imagens, cores e idades das crianças. Os PIN, o histórico e os favoritos ficam onde estão. Pode alterar isto em Definições › Aplicações › APL TV.",
+    "Share Profiles": "Partilhar perfis",
+    "Profiles are shared the next time APL TV opens": "Os perfis serão partilhados na próxima vez que o APL TV abrir",
+    "Continue From {device}": "Continuar a partir de {device}",
+    "Live": "Em direto",
+    "Watch Live": "Ver em direto",
+    "Search in APL TV": "Pesquisar no APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "A aplicação de TV dos criadores do APL Launcher: os seus canais, filmes e séries, com a programação neste ecrã principal.",
+    "What APL TV and this Home Screen do together.": "O que o APL TV e este ecrã principal fazem em conjunto.",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "As pessoas do ecrã principal e as do APL TV são as mesmas: nomes, imagens, cores e idades das crianças. Os PIN, o histórico e os favoritos ficam onde estão.",
+    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "No ecrã principal: um programa de que pediu para ser lembrado, um jogo das suas equipas prestes a começar, um convite para ver em conjunto. Poucos por dia, nenhum com Não incomodar.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Leia este código com o telemóvel para ver o que o APL TV faz e como o instalar. Com ele, Pesquisar encontra os seus canais e filmes, e o ecrã principal mostra o que está a dar agora.",
+    "Watch Together": "Ver em conjunto"
 }; };

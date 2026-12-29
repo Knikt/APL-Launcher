@@ -111,7 +111,7 @@
         data.alert = String(a.id).slice(0, 120);
         return show({
             key: String(a.id), icon: LOOK[a.kind][0], color: LOOK[a.kind][1], picture: APL.eco.picture(a.image),
-            eyebrow: a.kind === "party" ? T("Watch Together") : +a.start > Date.now() + 30000 ? T("At {time}", { time: APL.eco.clock(+a.start) }) : T("Now"),
+            eyebrow: a.kind === "party" ? T("Watch Together") : +a.start > Date.now() + 30000 ? T("At {time}", { time: APL.eco.clock(+a.start) }) : T("alert|Now"),
             title: String(a.title).slice(0, 120), text: String(a.text || "").slice(0, 80), open: function () { APL.eco.open(data); }
         });
     }

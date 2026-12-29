@@ -932,5 +932,30 @@ window.APL_LANG_MS = function () { return {
     "Idle": "Tidak aktif",
     "All Off": "Semua Dimatikan",
     "{n} Playing": "{n} Dimainkan",
-    "None Playing": "Tiada Dimainkan"
+    "None Playing": "Tiada Dimainkan",
+
+    /* 2.0: APL TV on the Home Screen (js/eco.js, js/alerts.js) */
+    "Same Profiles in APL TV?": "Profil yang sama dalam APL TV?",
+    "The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV.": "Orang di Skrin Utama dan dalam APL TV menjadi sama: nama, gambar, warna dan umur kanak-kanak. PIN, sejarah dan kegemaran kekal di tempatnya. Anda boleh menukarnya di Tetapan › Aplikasi › APL TV.",
+    "Share Profiles": "Kongsi Profil",
+    "Not Now": "Bukan Sekarang",
+    "Profiles are shared the next time APL TV opens": "Profil dikongsi apabila APL TV dibuka nanti",
+    "Continue From {device}": "Sambung dari {device}",
+    "From {device}": "Dari {device}",
+    "Live": "Langsung",
+    "Watch Live": "Tonton Langsung",
+    "Channels": "Saluran",
+    "Movies and Series": "Filem dan Siri",
+    "Search in APL TV": "Cari dalam APL TV",
+    "The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen.": "Aplikasi TV daripada pembuat APL Launcher: saluran, filem dan siri anda, dengan rancangannya di Skrin Utama ini.",
+    "What APL TV and this Home Screen do together.": "Perkara yang APL TV dan Skrin Utama ini lakukan bersama.",
+    "Same Profiles": "Profil yang Sama",
+    "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "Orang di Skrin Utama dan dalam APL TV adalah sama: nama, gambar, warna dan umur kanak-kanak. PIN, sejarah dan kegemaran kekal di tempatnya.",
+    "Alerts From APL TV": "Makluman daripada APL TV",
+    "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Di Skrin Utama: rancangan yang anda minta diingatkan, perlawanan pasukan anda yang akan bermula, jemputan untuk menonton bersama. Paling banyak beberapa sehari, tiada langsung dengan Jangan Ganggu.",
+    "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Imbas kod ini dengan telefon anda untuk melihat fungsi APL TV dan cara memasangnya. Dengannya, Cari menemui saluran dan filem anda, dan Skrin Utama menunjukkan rancangan sekarang.",
+    "OK to open": "OK untuk membuka",
+    "Watch Together": "Tonton Bersama",
+    "At {time}": "Pada {time}",
+    "alert|Now": "Sekarang"
 }; };
