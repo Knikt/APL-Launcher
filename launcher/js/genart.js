@@ -701,6 +701,8 @@
             out.push({ id: "grad:" + GRADIENTS[i][0], name: t(GRADIENTS[i][1]), stops: GRADIENTS[i][2],
                        css: "linear-gradient(180deg, " + GRADIENTS[i][2].join(", ") + ")" });
         }
+        // 2.1: the drawn folds, with Supporter (waves.js, styles.js)
+        if (APL.waves && APL.styles && APL.styles.allowed()) out = out.concat(APL.waves.list());
         return out;
     }
 
@@ -710,6 +712,10 @@
         if (APL.wallFeeds) { want = APL.wallFeeds.real(want); fed = APL.wallFeeds.get(want); }
         if (fed) return { id: want, name: "", url: fed.url(), css: fed.css };
         if (want === "sky" && APL.sky) return APL.sky.wall();
+        if (APL.waves && APL.waves.has(want)) {
+            if (APL.styles && APL.styles.allowed()) return APL.waves.wall(want);
+            want = APL.waves.entry(want).free;                       // without Supporter: the free gradient closest to it
+        }
         if (APL.photos && (want === "photos" || /^user:/.test(want))) {
             var photo = want === "photos" ? APL.wallChange.photo() : want.slice(5);
             if (photo && APL.photos.has(photo)) return { id: want, name: "", url: APL.photos.wallUrl(photo) };       // "" until it is read: black, then the Top Shelf is drawn again

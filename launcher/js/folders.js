@@ -26,7 +26,8 @@
     function tileHtml(f) {
         var html = members(f).slice(0, 6).map(function (a) {
             var pic = (APL.tileOf ? APL.tileOf(a) : a.tile) || a.icon;
-            return pic ? '<i style="background-image:url(\'' + pic + '\')"></i>' : '<i style="background-color:' + (a.accent || "#555") + '"></i>';
+            var id = '<i data-app="' + String(a.id).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" ';                   // (2.1) which app: its icon look (iconlook.js)
+            return pic ? id + 'style="background-image:url(\'' + pic + '\')"></i>' : id + 'style="background-color:' + (a.accent || "#555") + '"></i>';
         }).join("");
         return '<div class="ftile">' + html + "</div>";
     }

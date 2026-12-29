@@ -157,6 +157,9 @@
                             APL.t("Shows a code: scan it with your phone and type the keys there."), "phone")
                     ], APL.t("The keys are set in APL Launcher Setup on the PC, or typed on your phone."))
                 ], APL.t("The Top Shelf shows the first one available, top to bottom. Turn one off to skip it.")),
+                // 2.1: styles.js, the whole look in one choice, with Supporter; everybody may look
+                APL.styles ? { type: "action", label: APL.t("Styles"), icon: "sparkle", next: true, get: APL.styles.value, run: function () { APL.styles.open(); },
+                               desc: APL.t("Icons, glass, wallpaper, screen saver and accent color, changed together. The Home Screen shows each style as you go through them.") } : null,
                 // 2.0: photos.js, the wallpaper and the screen saver of the household's own pictures
                 menu(APL.t("My Photos"), "photo", [
                     action(APL.t("See My Photos"), function () { APL.photos.open(); }, APL.t("All the photos kept on this screen. OK on one makes it the wallpaper or deletes it."), "photo"),

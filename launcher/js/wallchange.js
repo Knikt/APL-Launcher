@@ -80,8 +80,9 @@
         if (!walled()) { owed = false; return; }
         owed = !(APL.repaintWall && APL.repaintWall());                          // under the screen saver too: the new one is there when it goes
         var fed = feed(wanted());
-        if (fed) { if (!owed) { if (fed.settled) fed.settled(); APL.wallFeeds.look(); } return; }
+        if (fed) { if (!owed) { if (fed.settled) fed.settled(); APL.wallFeeds.look(); } if (APL.styles) APL.styles.wallChanged(); return; }
         if (!owed && APL.photos) APL.photos.keepOnly(photo());
+        if (APL.styles) APL.styles.wallChanged();                                 // (2.1) icons in the wallpaper's color
     }
 
     function change() {
@@ -142,6 +143,7 @@
         if (APL.restyleArt) APL.restyleArt();
         if (fed) APL.wallFeeds.look();
         else if (APL.photos) APL.photos.keepOnly(photoId ? photoId[1] : photo());
+        if (APL.styles) APL.styles.wallChanged();
         return true;
     }
     /* Change the Wallpaper was set: one photo alone becomes My Photos, starting with that one */

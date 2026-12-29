@@ -138,6 +138,16 @@ Three more wallpapers, next to the free ones (*Settings › Appearance › Top S
 - **My Video** (*Settings › Appearance*): a video of your own behind the Home Screen, muted and in a loop. Send the `https` address of an MP4 file from your phone, or on a Samsung screen with Vetro choose it on a USB stick: it is copied, then the stick can go. 1080p and 150 MB at most. It stops whenever an app, a trailer or the screen saver needs the screen, and in the screen's Eco mode or with *Reduce Animations* its first picture stays instead.
 - **My Films and Series**: the wide pictures of your Jellyfin or Emby library, of your favorites there, or of what is in Up Next, each with its title. *Settings › Appearance › Top Shelf › My Films and Series* chooses which. A kids profile only sees what is rated for its age.
 
+## Styles (Supporter)
+
+*Settings › Appearance › Styles* changes the whole look in one choice: icons, color of the glass, wallpaper, screen saver and accent color. The Home Screen changes behind the row as you move along it. **OK** keeps the style, **Back** puts back what was there. Everybody can look at them; keeping one comes with Supporter.
+
+- **Icons**: the apps' own artwork, **Dark**, **Clear** (the logo in white on glass) or **Tinted** (one color, or one taken from the wallpaper). The launcher draws them on the screen, once for each app.
+- **My Style**: choose each part yourself. Three are kept. Hold **OK** on one of yours to edit, rename or delete it.
+- **Icon Pack**: your own pictures for many apps at once. Scan the code, then choose several PNG or JPEG files, or a zip of them. Each one goes to the app its file is named after (`netflix.png`, `Prime Video.png`, or an app's id). You see the list before anything changes, and *Remove Icon Pack* takes them all away. On an iPhone, choose the pictures from Files: Photos doesn't keep their names.
+
+An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
+
 ## Remote buttons
 
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
