@@ -314,20 +314,18 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")]].concat(APL.familyAlbum ? [["album", APL.familyAlbum.name(), APL.account.supporter() ? "" : APL.t("Supporter")]] : [], [["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]], APL.today ? [["today", APL.t("Widgets on black")]] : []),
+            ].concat(APL.saverChoice.rows([["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Widgets on black")]] : []),
                     APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.") + " " +
                     APL.t("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."),
                     function (v) {
-                        // (2.1) with Supporter, and a server to read
-                        if (v === "album" && !APL.familyAlbum.ready()) { APL.familyAlbum.ask(function () { sys.setPref("screensaverStyle", v); APL.settings.refresh(); }); return; }
-                        sys.setPref("screensaverStyle", v);
                         if (v === "photos" && !APL.photos.list().length) APL.photos.askForSome();
                         if (v === "sky") APL.sky.chosen();
-                    }, true),
-                choice(APL.t("Move the Clock"), "screensaverClockMove",
+                        if (v === "museum") APL.museum.prepare();
+                    }), [
+                APL.saverChoice.cornerClock(choice(APL.t("Move the Clock"), "screensaverClockMove",
                     [[0, APL.t("Off")], [1, APL.t("Every minute")], [2, APL.t("Every 2 minutes")], [3, APL.t("Every 3 minutes")], [4, APL.t("Every 4 minutes")], [5, APL.t("Every 5 minutes")]],
                     APL.t("For OLED screens: the clock goes round the four corners, a few pixels off each time, so no spot stays lit for hours.") +
-                    (APL.sys.isOled && APL.sys.isOled() ? " " + APL.t("This screen is an OLED: it's on unless you turn it off.") : "")),
+                    (APL.sys.isOled && APL.sys.isOled() ? " " + APL.t("This screen is an OLED: it's on unless you turn it off.") : ""))),
                 menu(APL.t("Aerial Themes"), "photo", [
                     flag(APL.t("Cities"), "cityscape", APL.t("New York, London, Hong Kong, Dubai…")),
                     flag(APL.t("Earth from Space"), "space", APL.t("Views from the International Space Station.")),
@@ -336,7 +334,7 @@
                     menu(APL.t("Choose Places"), "photo", aerialPlaces(), APL.t("Hides the places you don't want to see."))
                 ], APL.t("Choose what the screen saver shows.")),
                 action(APL.t("Preview"), function () { APL.settings.close(); if (APL.screensaver) APL.screensaver.start(); }, APL.t("Starts the screen saver now. Press any button to exit."))
-            ], APL.t("Apple TV–style screen saver.")),
+            ]), APL.t("Apple TV–style screen saver.")),
 
             /* -------- Connection -------- */
             menu(APL.t("Connection"), "wifi", [
