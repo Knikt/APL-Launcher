@@ -350,7 +350,6 @@ namespace APL.Setup
             { "Created by Knikt (Gero Corp.)", "Créé par Knikt (Gero Corp.)" },
             { "APL Launcher on GitHub", "APL Launcher sur GitHub" },
             { "What works (compatibility)", "Ce qui marche (compatibilité)" },
-            { "MIT License", "Licence MIT" },
             { "Credits:", "Crédits :" },
             { "Vetro by andrearicci93; film and series data from TMDB; logos from Fanart.tv.",
               "Vetro par andrearicci93 ; données des films et séries par TMDB ; logos par Fanart.tv." },

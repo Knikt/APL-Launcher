@@ -159,13 +159,11 @@ For anything private (press, partnerships, licensing), write to [contact@aplsuit
 
 ## Support APL Launcher
 
-APL Launcher is free, open source and made by one person in my spare time. If you like it, you can buy me a coffee on [Ko-fi](https://ko-fi.com/knikt). Never required: everything stays free.
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/knikt)
+APL Launcher is free, with no ads, and made by one person in my spare time. If you like it, you can become a [Supporter](https://aplsuite.com/supporter): one plan for APL Launcher and APL TV, which adds a few things to both. What was free stays free.
 
 ## License, trademarks and credits
 
-The source code is released under the [MIT License](LICENSE).
+The source code is there for everyone to read, and to use privately, under the [PolyForm Strict License 1.0.0](LICENSE): it may not be republished, changed or not, nor used commercially. Versions up to 2.0.0 stay under the MIT License, as do the contributions made to them ([THIRD-PARTY.md](THIRD-PARTY.md)). To contribute: [CONTRIBUTING.md](CONTRIBUTING.md). Names and logos: [TRADEMARKS.md](TRADEMARKS.md).
 
 APL Launcher is an independent project. It is not affiliated with, endorsed by or sponsored by Apple, Samsung, LG, Google or Amazon. Apple, Apple TV, tvOS, AirPlay, AirPods, Siri and Memoji are trademarks of Apple Inc. Samsung, Tizen and Smart Hub, LG and webOS, Android, Google TV and Chromecast, Amazon and Alexa are trademarks of their owners. App, service and device logos belong to their owners and are shown only to identify them.
 

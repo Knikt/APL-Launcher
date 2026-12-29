@@ -21,4 +21,26 @@ Use the *Bug report* template. Include the screen model, the Tizen version, the 
 
 ## Translations
 
-The on-screen interface is in French. An English translation (strings in `settings-tree.js`, `controlcenter.js`, `sources.js`, `appmenu.js`, `launcher.js` and `updater.js`) would be a great contribution.
+The texts are in `launcher/js/lang-*.js`, one file per language, with the English text as the key. Add every new text to each file you can; `node tools/test-lang.js` lists what is missing.
+
+## Changes made to contribute
+
+The license ([LICENSE](LICENSE)) does not allow changes to APL Launcher or new works based on it. As the one exception, you may copy and change the code, in a fork on GitHub and on your own devices, only to prepare a contribution to APL Launcher and propose it here as a pull request. Such a fork or copy may not be published or shared in any other way: not as an app, not in a store, not on a website.
+
+## Contributor agreement
+
+APL Launcher's source code is visible to everyone and open to contributions, but it may not be republished, in its own form or changed, nor used commercially (see [LICENSE](LICENSE)). APL Launcher itself stays free; only the optional Supporter and Lifetime perks are paid, and they pay for its development.
+
+So that your contribution can be part of every version of APL Launcher, including those perks, by opening a pull request you agree to the following:
+
+1. **Your work.** You wrote the contribution yourself, or you have the right to give it under these terms, and it contains nothing under a license that would forbid this (no GPL code).
+2. **The license you give.** You grant Knikt (Gero Corp.), the maker of APL Launcher, a perpetual, worldwide, non-exclusive, free, irrevocable license to use, copy, modify, publish, distribute and sublicense your contribution, as part of APL Launcher or of the other apps of the same maker, under the terms of APL Launcher's license or any other terms, including in its paid Supporter and Lifetime perks.
+3. **You keep your rights.** You remain the author of your contribution and can use it as you wish elsewhere.
+4. **No payment, no warranty.** You are not paid for the contribution, and you give it as it is, without warranty.
+5. **Credit.** Contributors are thanked in the release notes of the version that includes their work.
+
+If you do not agree with this, please do not open a pull request; an issue describing your idea is just as welcome.
+
+## Versions before 2.1
+
+APL Launcher 1.0.0 to 2.0.0 were published under the MIT License, and those versions keep it. So do the contributions made to them: see [THIRD-PARTY.md](THIRD-PARTY.md).

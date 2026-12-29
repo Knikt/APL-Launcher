@@ -57,7 +57,7 @@
                             <Border Style="{StaticResource IconTile}" Width="26" Height="26" CornerRadius="7" Background="{StaticResource Brush.Gray}" VerticalAlignment="Center">
                                 <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE8A5;" FontSize="12" Foreground="White"/>
                             </Border>
-                            <TextBlock Grid.Column="1" Text="MIT License" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="PolyForm Strict License 1.0.0" Margin="14,0,0,0" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Style="{StaticResource Text.Icon}" Text="&#xE8A7;" FontSize="12" Foreground="{StaticResource Brush.Text3}"/>
                         </Grid>
                     </Button>

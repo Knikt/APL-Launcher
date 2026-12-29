@@ -156,10 +156,8 @@ Pour tout ce qui est privé (presse, partenariats, licences), écris à [contact
 
 ## Soutenir APL Launcher
 
-APL Launcher est gratuit, libre et fait par une seule personne sur son temps libre. S'il te plaît, tu peux m'offrir un café sur [Ko-fi](https://ko-fi.com/knikt). Jamais obligatoire : tout reste gratuit.
-
-[![Soutiens-moi sur Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/knikt)
+APL Launcher est gratuit, sans pub, et fait par une seule personne sur son temps libre. S'il te plaît, tu peux devenir [Supporter](https://aplsuite.com/supporter) : une seule formule pour APL Launcher et APL TV, qui ajoute quelques fonctions aux deux. Ce qui était gratuit reste gratuit.
 
 ## Licence
 
-APL Launcher est créé par Knikt (Gero Corp.). Code sous [licence MIT](LICENSE). APL Launcher est un projet indépendant, sans lien avec Apple, Samsung, LG, Google ou Amazon ; leurs marques et logos appartiennent à leurs propriétaires. Les crédits complets sont dans le [README en anglais](README.md#license-trademarks-and-credits).
+APL Launcher est créé par Knikt (Gero Corp.). Le code est visible par tous et utilisable en privé, sous [licence PolyForm Strict 1.0.0](LICENSE) : il ne peut pas être republié, modifié ou non, ni utilisé commercialement. Les versions jusqu'à la 2.0.0 restent sous licence MIT ([THIRD-PARTY.md](THIRD-PARTY.md)). APL Launcher est un projet indépendant, sans lien avec Apple, Samsung, LG, Google ou Amazon ; leurs marques et logos appartiennent à leurs propriétaires. Les crédits complets sont dans le [README en anglais](README.md#license-trademarks-and-credits).
