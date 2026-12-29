@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 2.0.0
 The features people ask for most in a TV launcher, each drawn like the Apple screen it comes from. **Everything new is off until you turn it on:** without a change in Settings, the Home Screen stays the one of 1.4. Then a full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, with contributions from klaganowski, fofmbarros and deivids84.
 
 **Samsung: run APL Launcher Setup once.** The launcher updates itself, but Remote Buttons, Screen Off, Home Alerts and screen time over the apps, calendars and news, and many fixes below live in the parts Setup installs. On LG and Android, install the new package as usual.
