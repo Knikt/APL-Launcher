@@ -337,7 +337,7 @@
         letGo();
         gridEl.innerHTML = "";
         tiles = [];
-        if (APL.phone && APL.phone.can()) {
+        if (APL.phone && APL.phone.available()) {
             add = tile("photo--add");
             add._add = true;
             add.firstChild.innerHTML = APL.icon("phone", 58, 1.6);
@@ -402,7 +402,7 @@
     /* My Photos was chosen (wallpaper, screen saver) and there is none yet: how to add some */
     function askForSome() {
         var buttons = [{ label: APL.t("Not Now") }];
-        if (APL.phone && APL.phone.can()) buttons.unshift({ label: APL.t("Add From Your Phone"), run: function () { APL.phone.open("photos"); } });
+        if (APL.phone && APL.phone.available()) buttons.unshift({ label: APL.t("Add From Your Phone"), run: function () { APL.phone.open("photos"); } });
         APL.alert({ title: APL.t("No Photos Yet"), message: APL.t("Add some from your phone or a USB stick: Settings › Appearance › My Photos."), buttons: buttons });
     }
 

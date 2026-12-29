@@ -943,6 +943,36 @@ window.APL_LANG_PL = function () { return {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Wczytuj APL TV po włączeniu",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "Po pełnym włączeniu telewizora APL TV wczytuje się w ukryciu za launcherem pół minuty później, więc za pierwszym razem otwiera się od razu. Nic się nie pokazuje i nic nie gra. Wymaga opcji Nie zamykaj APL TV; nie na telewizorze z małą ilością pamięci.",
+    /* 2.0: your own name and icon for any app */
+    "Name for “{app}”": "Nazwa dla „{app}”",
+    "Leave it empty to give the app its own name back.": "Zostaw puste, aby przywrócić aplikacji jej własną nazwę.",
+    "Use Original": "Użyj oryginału",
+    "App Icon": "Ikona aplikacji",
+    "Logo on a Color": "Logo na kolorze",
+    "Your Picture": "Twój obraz",
+    "This App": "Ta aplikacja",
+    "Letters and Emoji": "Litery i emoji",
+    "Letters": "Litery",
+    "Letters or an Emoji": "Litery lub emoji",
+    "All Icons": "Wszystkie ikony",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Zeskanuj kod aparatem telefonu, w tej samej sieci co ekran, i wybierz obraz dla „{app}”.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Wybierz obraz: zostanie przycięty do kształtu kafelka.",
+    "Choose a Picture": "Wybierz obraz",
+
+    /* 2.0: Simple Mode */
+    "Simple Mode": "Tryb prosty",
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Spokojny ekran główny dla rodzica, dziadków lub gościa: kilka dużych aplikacji z nazwami, godzina i data.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Tylko dla tego profilu. Nic nie porusza się samo i niczego nie da się przypadkiem przenieść, usunąć ani zmienić. Centrum sterowania otwiera się jak zwykle.",
+    "Apps Shown": "Widoczne aplikacje",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Pierwsze aplikacje ekranu głównego, w twojej kolejności, po cztery w rzędzie. Folder liczy się jako jedna aplikacja.",
+    "Simple Mode Is On": "Tryb prosty jest włączony",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Aby wyjść: na ekranie głównym przejdź ▲ do koła zębatego w prawym górnym rogu, a potem naciśnij strzałki pokazane na ekranie. Tryb prosty wyłącza się na tej stronie.",
+    "See the Home Screen": "Zobacz ekran główny",
+    "Stay in Settings": "Zostań w Ustawieniach",
+    "Open Settings?": "Otworzyć Ustawienia?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Tryb prosty jest włączony. Aby otworzyć Ustawienia, naciśnij te strzałki na pilocie, jedną po drugiej.",
+    "Back: return to the apps": "Wstecz: powrót do aplikacji",
+
     /* 2.0: My Photos, Living Sky and the wallpaper that changes on its own */
     "{n} photos are kept at most. Delete some first.": "Przechowywanych jest najwyżej {n} zdjęć. Najpierw usuń kilka.",
     "There is no room left on the screen for more photos.": "Na ekranie nie ma już miejsca na więcej zdjęć.",

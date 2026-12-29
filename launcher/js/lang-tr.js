@@ -923,6 +923,36 @@ window.APL_LANG_TR = function () { return {
     /* 1.3.17: Prestart APL TV at Power-On (#88, LG with root) */
     "Prestart APL TV at Power-On": "Açılışta APL TV'yi önceden yükle",
     "After a full start of the TV, APL TV loads hidden behind the launcher half a minute later, so it opens at once the first time. Nothing shows and nothing plays. Needs Keep APL TV Open; not on a TV short of memory.": "TV tamamen açıldıktan yarım dakika sonra APL TV launcher'ın arkasında gizlice yüklenir, böylece ilk seferde hemen açılır. Ekranda hiçbir şey görünmez ve hiçbir şey çalmaz. APL TV'yi açık tut gerekir; belleği az olan bir TV'de olmaz.",
+    /* 2.0: your own name and icon for any app */
+    "Name for “{app}”": "“{app}” için ad",
+    "Leave it empty to give the app its own name back.": "Uygulamaya kendi adını geri vermek için boş bırak.",
+    "Use Original": "Orijinali kullan",
+    "App Icon": "Uygulama simgesi",
+    "Logo on a Color": "Renk üzerinde logo",
+    "Your Picture": "Kendi resmin",
+    "This App": "Bu uygulama",
+    "Letters and Emoji": "Harfler ve emoji",
+    "Letters": "Harfler",
+    "Letters or an Emoji": "Harfler veya bir emoji",
+    "All Icons": "Tüm simgeler",
+    "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Ekranla aynı ağdayken kodu telefonunun kamerasıyla tara ve “{app}” için bir resim seç.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Bir resim seç: kutucuğun şekline göre kırpılır.",
+    "Choose a Picture": "Resim seç",
+
+    /* 2.0: Simple Mode */
+    "Simple Mode": "Basit Mod",
+    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Anne baban, büyüklerin veya misafirlerin için sakin bir Ana Ekran: adlarıyla birkaç büyük uygulama, saat ve tarih.",
+    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Yalnızca bu profil için. Hiçbir şey kendiliğinden hareket etmez ve hiçbir şey yanlışlıkla taşınamaz, silinemez veya değiştirilemez. Kontrol Merkezi her zamanki gibi açılır.",
+    "Apps Shown": "Gösterilen uygulamalar",
+    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Ana Ekranın ilk uygulamaları, senin sıranla, satır başına dört. Bir klasör bir uygulama sayılır.",
+    "Simple Mode Is On": "Basit Mod açık",
+    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Çıkmak için: Ana Ekranda ▲ ile sağ üstteki dişliye git, sonra ekranda gösterilen oklara bas. Basit Mod bu sayfada kapatılır.",
+    "See the Home Screen": "Ana Ekranı gör",
+    "Stay in Settings": "Ayarlar'da kal",
+    "Open Settings?": "Ayarlar açılsın mı?",
+    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Basit Mod açık. Ayarlar'ı açmak için kumandada bu oklara sırayla bas.",
+    "Back: return to the apps": "Geri: uygulamalara dön",
+
     /* 2.0: My Photos, Living Sky and the wallpaper that changes on its own */
     "{n} photos are kept at most. Delete some first.": "En fazla {n} fotoğraf saklanır. Önce birkaçını sil.",
     "There is no room left on the screen for more photos.": "Ekranda daha fazla fotoğraf için yer kalmadı.",

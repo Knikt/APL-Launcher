@@ -28,7 +28,8 @@
         return state;
     }
     function keep(s) { state = s; try { global.localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
-    function walled() { return sys.pref("shelfArt") === "wall"; }
+    // Simple Mode (simple.js) always has the wallpaper behind it, whatever the Top Shelf shows
+    function walled() { return sys.pref("shelfArt") === "wall" || !!(APL.simple && APL.simple.on()); }
     function family(id) { var m = /^(pic|grad):/.exec(String(id || "")); return m ? m[1] : ""; }
 
     /* The wallpapers that take turns with the one chosen */

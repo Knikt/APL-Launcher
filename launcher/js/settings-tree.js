@@ -101,6 +101,10 @@
         var apps = ((APL.allApps && APL.allApps()) || []).filter(function (a) { return !a.virtual; });
         /* The language is fixed when the launcher starts (i18n.js): changing it reloads the launcher. */
         var language = sys.pref("language");
+        /* (2.0) simple.js says how to leave it, the moment it is turned on */
+        var simple = toggle(APL.t("Simple Mode"), "simpleMode",
+            APL.t("For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual."));
+        simple.apply = function (yes) { APL.simple.chosen(yes); };
 
         return menu(APL.t("Settings"), "display", [
 
@@ -154,7 +158,7 @@
                 // 2.0: photos.js, the wallpaper and the screen saver of the household's own pictures
                 menu(APL.t("My Photos"), "photo", [
                     action(APL.t("See My Photos"), function () { APL.photos.open(); }, APL.t("All the photos kept on this screen. OK on one makes it the wallpaper or deletes it."), "photo"),
-                    APL.phone && APL.phone.can() ? action(APL.t("Add From Your Phone"), function () { APL.phone.open("photos"); },
+                    APL.phone && APL.phone.available() ? action(APL.t("Add From Your Phone"), function () { APL.phone.open("photos"); },
                         APL.t("Shows a code: scan it with your phone and choose as many photos as you want."), "phone") : null,
                     APL.wallpapers && APL.wallpapers.canImport() ? dynamic(APL.t("Add From a USB Stick"), usbPictures,
                         APL.t("The pictures of the USB stick plugged into the screen: all of them, or one by one.")) : null
@@ -176,6 +180,11 @@
 
             /* -------- Home Screen -------- */
             menu(APL.t("Home Screen"), "grid", [
+                APL.simple ? menu(APL.t("Simple Mode"), "sparkle", [
+                    simple,
+                    choice(APL.t("Apps Shown"), "simpleApps", [[4, "4"], [8, "8"], [12, "12"]],
+                        APL.t("The first apps of the Home Screen, in your order, four per row. A folder counts as one app."))
+                ], APL.t("A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.")) : null,
                 menu(APL.t("Show on Home Screen"), "apps", [
                     // The launcher's own Smart Hub tile first: the way out to Samsung's home
                     { type: "hide", label: "Smart Hub", id: "apl.samsunghome",
