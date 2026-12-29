@@ -959,6 +959,7 @@ window.APL_LANG_ES = function () { return {
     "Yesterday": "Ayer",
     "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Vuelve a instalar APL Launcher con APL Launcher Setup para leer esto en tu pantalla.",
     "This address no longer answers.": "Esta dirección ya no responde.",
+    "This address is on your home network: only one on the internet can be read here.": "Esta dirección está en tu red doméstica: aquí solo se puede leer una dirección de internet.",
     "This address doesn't lead to what was expected.": "Esta dirección no lleva a lo esperado.",
     "There is too much to read there.": "Hay demasiado que leer ahí.",
     "Can't be read right now.": "No se puede leer en este momento.",

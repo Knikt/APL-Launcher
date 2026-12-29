@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -14,8 +17,8 @@ namespace APL.Bridge
     /// <summary>
     /// (2.0) Today's calendar and news feed. The page may only read what another site allows it to (CORS), and a
     /// private calendar's address or a newspaper's feed doesn't. Asked with /fetch-text { url, since }, read here
-    /// and given back as text. http and https only, five redirections, certificates checked, 25 s and 8 MB at
-    /// most, and never written in the log: a calendar's address is its key. Same as launcher/bridge/service.js
+    /// and given back as text. http and https only, five redirections, certificates checked, never an address of
+    /// the home or of the TV, 25 s and 8 MB at most, and never written in the log: a calendar's address is its key. Same as launcher/bridge/service.js
     /// (Samsung's web bridge) and webos/service/text.js (LG).
     /// </summary>
     internal static class WebText
@@ -27,13 +30,87 @@ namespace APL.Bridge
         private static HttpClient Client()
         {
             if (client != null) return client;
-            // .NET never follows a redirection from https down to http: the address of a private calendar stays hidden on the way
-            var handler = new HttpClientHandler { AllowAutoRedirect = true, MaxAutomaticRedirections = 5, UseCookies = false,
+            // Redirections are followed below, each address checked like the first
+            var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false,
                                                   AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
             var c = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
             c.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "APL-Launcher/2.0");
             c.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "text/calendar, application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5");
             return client = c;
+        }
+
+        /// <summary>The address is on the home's network, or the TV itself.</summary>
+        private sealed class HomeAddress : Exception { }
+
+        private static bool Public4(byte[] p, int at)
+        {
+            int a = p[at], b = p[at + 1], c = p[at + 2];
+            return !(a == 0 || a == 10 || a == 127 || a >= 224 || (a == 100 && b >= 64 && b < 128) || (a == 169 && b == 254) || (a == 172 && b >= 16 && b < 32) ||
+                     (a == 192 && (b == 168 || (b == 0 && c < 3))) || (a == 198 && (b == 18 || b == 19)));
+        }
+
+        /// <summary>Only the internet: a page must never read the TV itself, the router or a device of the home through
+        /// this helper. The same as onInternet() in webos/service/text.js.</summary>
+        internal static bool OnInternet(IPAddress ip)
+        {
+            var p = ip.GetAddressBytes();
+            bool v4 = ip.AddressFamily == AddressFamily.InterNetwork;
+            if (v4) { if (!Public4(p, 0)) return false; }
+            else if (ip.AddressFamily == AddressFamily.InterNetworkV6)
+            {
+                // An IPv4 address behind the provider's translator (NAT64), then the public range, without its tunnels (6to4, Teredo)
+                if (p[0] == 0 && p[1] == 0x64 && p[2] == 0xff && p[3] == 0x9b && p.Skip(4).Take(8).All(x => x == 0)) return Public4(p, 12);
+                if ((p[0] & 0xe0) != 0x20 || (p[0] == 0x20 && p[1] == 2) || (p[0] == 0x20 && p[1] == 1 && p[2] == 0 && p[3] == 0)) return false;
+            }
+            else return false;
+            // The TV's own public address, and in IPv6 every device of the home has one that begins like it
+            try
+            {
+                foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+                    foreach (var own in nic.GetIPProperties().UnicastAddresses)
+                        if (own.Address.AddressFamily == ip.AddressFamily && (v4 ? own.Address.Equals(ip) : own.Address.GetAddressBytes().Take(8).SequenceEqual(p.Take(8)))) return false;
+            }
+            catch (Exception) { }
+            return true;
+        }
+
+        /// <summary>One request, to an address checked first and then asked by that very address (the name stays in Host,
+        /// where .NET takes the certificate's name too): a name can't lead elsewhere between the two.</summary>
+        private static async Task<HttpResponseMessage> Ask(Uri to, CancellationToken stop)
+        {
+            IPAddress one;
+            var all = IPAddress.TryParse(to.DnsSafeHost, out one) ? new[] { one } : await Dns.GetHostAddressesAsync(to.IdnHost).ConfigureAwait(false);
+            var ok = all.Where(OnInternet).OrderBy(a => a.AddressFamily == AddressFamily.InterNetwork ? 0 : 1).Take(3).ToArray();
+            if (ok.Length == 0) throw new HomeAddress();
+            for (int i = 0; ; i++)
+            {
+                bool last = i == ok.Length - 1;
+                using (var part = CancellationTokenSource.CreateLinkedTokenSource(stop))
+                using (var req = new HttpRequestMessage(HttpMethod.Get, new UriBuilder(to) { Host = ok[i].ToString(), UserName = "", Password = "" }.Uri))
+                {
+                    if (!last) part.CancelAfter(7000);
+                    if (one == null) req.Headers.Host = to.IsDefaultPort ? to.IdnHost : to.IdnHost + ":" + to.Port;
+                    if (to.UserInfo.Length > 0) req.Headers.TryAddWithoutValidation("Authorization", "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(Uri.UnescapeDataString(to.UserInfo))));
+                    try { return await Client().SendAsync(req, HttpCompletionOption.ResponseHeadersRead, part.Token).ConfigureAwait(false); }
+                    catch (Exception) when (!last && !stop.IsCancellationRequested) { }
+                }
+            }
+        }
+
+        /// <summary>The page at the end of the redirections, five at most, never from https down to http: the address of a
+        /// private calendar would be readable on the way.</summary>
+        private static async Task<HttpResponseMessage> Follow(Uri to, CancellationToken stop)
+        {
+            for (int hops = 5; ; hops--)
+            {
+                var resp = await Ask(to, stop).ConfigureAwait(false);
+                int code = (int)resp.StatusCode;
+                if (code < 300 || code >= 400 || resp.Headers.Location == null) return resp;
+                var next = new Uri(to, resp.Headers.Location);
+                resp.Dispose();
+                if (hops <= 0 || (next.Scheme != Uri.UriSchemeHttps && (to.Scheme == Uri.UriSchemeHttps || next.Scheme != Uri.UriSchemeHttp))) throw new HttpRequestException();
+                to = next;
+            }
         }
 
         /// <summary>200 and the text, or 502 and { error: one word, status }.</summary>
@@ -56,8 +133,7 @@ namespace APL.Bridge
             {
                 try
                 {
-                    using (var req = new HttpRequestMessage(HttpMethod.Get, to))
-                    using (var resp = await Client().SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false))
+                    using (var resp = await Follow(to, limit.Token).ConfigureAwait(false))
                     {
                         if (resp.StatusCode != HttpStatusCode.OK) return Failed("http", (int)resp.StatusCode);
                         using (var stream = await resp.Content.ReadAsStreamAsync().ConfigureAwait(false))
@@ -79,6 +155,7 @@ namespace APL.Bridge
                         }
                     }
                 }
+                catch (HomeAddress) { return Failed("home", 0); }
                 catch (OperationCanceledException) { return Failed("timeout", 0); }
                 catch (Exception) { return Failed("offline", 0); }
             }

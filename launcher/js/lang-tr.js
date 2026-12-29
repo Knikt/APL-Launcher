@@ -933,6 +933,7 @@ window.APL_LANG_TR = function () { return {
     "Yesterday": "Dün",
     "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Bunu ekranında okumak için APL Launcher'ı APL Launcher Setup ile yeniden kur.",
     "This address no longer answers.": "Bu adres artık yanıt vermiyor.",
+    "This address is on your home network: only one on the internet can be read here.": "Bu adres ev ağında: burada yalnızca internetteki bir adres okunabilir.",
     "This address doesn't lead to what was expected.": "Bu adres beklenen yere götürmüyor.",
     "There is too much to read there.": "Orada okunacak çok fazla şey var.",
     "Can't be read right now.": "Şu anda okunamıyor.",

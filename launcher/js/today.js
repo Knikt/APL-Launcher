@@ -62,6 +62,7 @@
         var c = e && e.code;
         if (id === "weather" || id === "sports") c = "";                        // no address of the user's there
         if (c === "old") return t("Install APL Launcher again with APL Launcher Setup to read this on your screen.");
+        if (c === "home") return t("This address is on your home network: only one on the internet can be read here.");
         if (c === "http" || c === "address") return t("This address no longer answers.");
         if (c === "format") return t("This address doesn't lead to what was expected.");
         if (c === "big") return t("There is too much to read there.");

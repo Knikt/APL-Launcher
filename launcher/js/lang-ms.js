@@ -940,6 +940,7 @@ window.APL_LANG_MS = function () { return {
     "Yesterday": "Semalam",
     "Install APL Launcher again with APL Launcher Setup to read this on your screen.": "Pasang semula APL Launcher dengan APL Launcher Setup untuk membaca ini pada skrin anda.",
     "This address no longer answers.": "Alamat ini tidak lagi menjawab.",
+    "This address is on your home network: only one on the internet can be read here.": "Alamat ini berada pada rangkaian rumah anda: hanya alamat di internet boleh dibaca di sini.",
     "This address doesn't lead to what was expected.": "Alamat ini tidak membawa kepada yang dijangka.",
     "There is too much to read there.": "Terlalu banyak untuk dibaca di sana.",
     "Can't be read right now.": "Tidak dapat dibaca sekarang.",
@@ -1085,5 +1086,6 @@ window.APL_LANG_MS = function () { return {
     "This isn't an RSS or Atom address.": "Ini bukan alamat RSS atau Atom.",
     "A tile that opens Today, the page of widgets.": "Jubin yang membuka Hari Ini, halaman widget.",
     "Today (widgets)": "Hari Ini (widget)",
-    "Scan the code with your phone's camera, on the same network as the screen, and paste the address there.": "Imbas kod dengan kamera telefon anda, pada rangkaian yang sama dengan skrin, dan tampal alamat di sana."
+    "Scan the code with your phone's camera, on the same network as the screen, and paste the address there.": "Imbas kod dengan kamera telefon anda, pada rangkaian yang sama dengan skrin, dan tampal alamat di sana.",
+    "Home": "Rumah"
 }; };
