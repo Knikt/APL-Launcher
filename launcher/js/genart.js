@@ -527,8 +527,9 @@
         } else {
             // Nothing found: the app's name serves as the logo
             base = hslToRgb(hue, 58, 26);
-            logo = { text: app.realName || app.name || "", font: fontName(), colour: "#fff" };
+            logo = { text: app.name || "", font: fontName(), colour: "#fff" };
         }
+        out.named = img ? "" : app.name || "";                         // the name drawn on it: again when the app is renamed
         if (known) { hue = known.h; sat = known.s; lit = known.l; }
         out.tile = paintTile(base, logo);
         out.accent = rgb(hslToRgb(hue, sat, 50));
@@ -550,7 +551,7 @@
     function bgOf(r) { return r.bgDark ? (lightTheme() ? r.bgLight : r.bgDark) : r.bg; }
     function use(app, r) {
         var changed = false;
-        if (!app.tile && !app.tileHtml && r.tile) { app.tile = r.tile; app.madeTile = true; changed = true; }
+        if (!app.tile && !app.tileHtml && r.tile) { app.tile = r.tile; app.madeTile = true; app.tileText = r.named; changed = true; }
         if (!app.bg && !app.shelfHtml && (r.bg || r.bgDark)) {
             app.bg = bgOf(r); app.madeBg = true; changed = true;
             if (r.bgDark) { app.bgBlur = app.bg; app.sheets = r; }                     // already blurred: the grid uses it as is
@@ -621,6 +622,24 @@
         } catch (e) {}
     }
 
+    /* (2.0) An app without any logo has its name drawn on its tile (and on its backdrop, Large Logo): the name given
+       to it (appstyle.js) goes there too. A tile made before 2.0 does not say what it shows: its own name is drawn
+       again, and the same picture means that is what it is. */
+    function renamed(app) {
+        var r = app.madeTile && app.tileText !== "" ? stored(app) : null;
+        function named(name) { return paint({ id: app.id, name: name, realName: app.realName, accent: app.accent }, null, null); }
+        try {
+            if (!r || !r.tile || r.named === "" || r.named === app.name) return false;
+            if (r.named === undefined && named(app.realName).tile !== r.tile) { r.named = app.tileText = ""; put(app, r); return false; }
+            var out = named(app.name);
+            r.tile = app.tile = out.tile;
+            r.named = app.tileText = out.named;
+            if (r.bg && out.bg) { r.bg = out.bg; if (app.madeBg) app.bg = r.bg; }
+            put(app, r);
+            return true;
+        } catch (e) { return false; }
+    }
+
     /* (2.0) appstyle.js draws the same logo on another colour: the tile's own logo cut out, else the app's icon */
     function logoOf(app, art, offline) {
         return (app.tile ? load(app.tile) : findLogo(app, art, offline)).then(function (img) {
@@ -630,7 +649,7 @@
         });
     }
 
-    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme,
+    APL.genArt = { make: make, applyCached: applyCached, missing: missing, clear: clear, undo: undo, retheme: retheme, renamed: renamed,
                    logoOf: logoOf, loadPicture: load, study: study, drawLogo: drawLogo, fontName: fontName };
 })(window);
 

@@ -62,6 +62,8 @@
             if (a.folder) return;                                  // a folder has its own Rename (folders.js)
             if (a.realName === undefined) a.realName = a.name;
             a.name = has(mine, a.id) ? String(mine[a.id]) : a.realName;
+            // Its name is all its drawn tile shows (genart.js): the new one there too
+            if (a.madeTile && a.tileText !== "" && a.tileText !== a.name && (a.tileText || a.name !== a.realName)) APL.genArt.renamed(a);
         });
     }
 

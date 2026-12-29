@@ -7,6 +7,9 @@
 .is-simple .home, .is-simple .shelfinfo, .is-simple .hint, .is-simple .status, .is-simple .search-hint, .is-simple .wdg { visibility: hidden; }
 /* An even shade over any wallpaper, a little deeper behind the names: white text stays readable */
 .is-simple .scrim, .is-simple.perf .scrim { background: linear-gradient(180deg, rgba(6, 8, 16, 0.42) 0%, rgba(6, 8, 16, 0.30) 34%, rgba(6, 8, 16, 0.62) 100%); }
+/* LG, and screens with a small graphics chip: the usual shade is only the bottom half and a top band (launcher.css) */
+.is-webos .is-simple .scrim, .is-litegpu .is-simple .scrim { top: 0; height: 25%; }
+.is-webos .is-simple .scrim-top, .is-litegpu .is-simple .scrim-top { opacity: 0; }
 
 .simple { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; color: #fff; --tile-w: 400px; --tile-h: 240px; --radius: 36px; }
 .is-simple .simple { display: block; }

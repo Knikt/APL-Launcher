@@ -946,7 +946,7 @@ window.APL_LANG_CA = function () { return {
     "Letters or an Emoji": "Lletres o un emoji",
     "All Icons": "Totes les icones",
     "Scan the code with your phone's camera, on the same network as the screen, and choose a picture for “{app}”.": "Escaneja el codi amb la càmera del telèfon, connectat a la mateixa xarxa que el televisor, i tria una imatge per a «{app}».",
-    "Choose a picture: it is cropped to the shape of a tile.": "Tria una imatge: es retalla a la forma d'una rajola.",
+    "Choose a picture: it is cropped to the shape of a tile.": "Tria una imatge: es retalla a la forma d'una icona.",
     "Choose a Picture": "Tria una imatge",
 
     /* 2.0: Simple Mode */
