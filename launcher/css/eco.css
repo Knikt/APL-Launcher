@@ -47,10 +47,10 @@
 
 /* ---------- Control Center: what plays in APL TV ---------- */
 .cc__t--np { grid-column: span 2; height: 113px; border-radius: 56.5px; gap: 18px; padding: 0 34px 0 18px; min-width: 0; }
-.cc__npart { flex: none; width: 81px; height: 77px; border-radius: 22px; object-fit: contain; background: #23262f; padding: 8px; box-sizing: border-box; }
+.cc__ecoart { flex: none; width: 81px; height: 77px; border-radius: 22px; object-fit: contain; background: #23262f; padding: 8px; box-sizing: border-box; }
 .cc__npover { display: block; font-size: 18px; line-height: 22px; font-weight: 600; opacity: 0.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc__t--np .cc__title, .cc__t--np .cc__sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cc__t--np.is-wide .cc__npart { width: 128px; padding: 0; object-fit: cover; }
+.cc__t--np.is-wide .cc__ecoart { width: 128px; padding: 0; object-fit: cover; }
 
 /* ---------- an alert: tvOS's own notice, in the top right corner ---------- */
 .notice { position: fixed; top: 40px; right: 42px; max-width: 760px; min-width: 460px; height: 132px; box-sizing: border-box; padding: 0 30px 0 22px; border-radius: 40px; z-index: 62; display: none; align-items: center; pointer-events: none;

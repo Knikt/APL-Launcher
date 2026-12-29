@@ -90,6 +90,9 @@ class MainActivity : Activity(), Bridge.Host {
         makePage()
         watchPackages()
         startAppAtPowerOn()
+        // (2.0) The phone's music, off until it is turned on in Settings, and the bubble over the apps
+        PhoneMusic.start(this)
+        Island.init(this)
     }
 
     private fun makePage() {
@@ -212,8 +215,10 @@ class MainActivity : Activity(), Bridge.Host {
         resumed = true
         ScreenTime.back(this)
         Overlay.hide()
+        Island.launcherInFront()
         if (web == null) makePage()
         web?.onResume()
+        PhoneMusic.front(this, true)
     }
 
     override fun onPause() {
@@ -221,10 +226,12 @@ class MainActivity : Activity(), Bridge.Host {
         resumed = false
         ScreenTime.left(this)
         web?.onPause()
+        PhoneMusic.front(this, false)
     }
 
     override fun onDestroy() {
         again.removeCallbacksAndMessages(null)
+        PhoneMusic.forgetPage(this)
         packages?.let { try { unregisterReceiver(it) } catch (e: Exception) {} }
         web?.let { it.removeJavascriptInterface("APLAndroid"); it.destroy() }
         web = null; stage = null

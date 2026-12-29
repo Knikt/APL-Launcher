@@ -342,8 +342,11 @@
 
     /* ---------- views ---------- */
     function mainItems() {
-        var list = samsungItems(), tv = APL.eco ? APL.eco.ccTile() : null;
-        if (tv) list.splice(5, 0, tv);              // (2.0) what plays in APL TV, a full row under Audio and Sleep Timer (eco.js)
+        var list = samsungItems(), pm = APL.phoneMusic, tile = pm && pm.ccTile ? pm.ccTile(function () { show("music"); }) : null, tv = APL.eco ? APL.eco.ccTile() : null;
+        // (2.0) what plays in APL TV, a full row under Audio and Sleep Timer (eco.js)
+        if (tv) list.splice(5, 0, tv);
+        // (2.0) Phone Music: what plays on the phone, a full row too (nowplaying.js); above APL TV's when both are there
+        if (tile) list.splice(5, 0, tile);
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
         return APL.platform && APL.platform.ccItems ? APL.platform.ccItems(list) : list;
     }
@@ -508,6 +511,12 @@
         if (it.cls === "slider") { drawBacklight(t, null, null); return; }
         if (it.draw) { it.draw(t, fill, plain); return; }
         if (it.cls === "round") { fill(t, APL.icon(it.icon, 44, 1.9)); return; }
+        if (it.cls === "music") {
+            fill(t, (it.art() ? '<img class="cc__art" alt="" src="' + it.art() + '">' : '<span class="cc__ico">' + APL.icon("music", 38, 2) + '</span>') +
+                '<span class="cc__txt"><span class="cc__title">' + plain(it.title) + '</span><span class="cc__sub">' + plain(it.sub()) + '</span></span>' +
+                '<span class="cc__check">' + APL.icon(it.icon, 34, 2) + '</span>');
+            return;
+        }
         if (it.cls === "big") {
             fill(t, '<span class="cc__bigico">' + APL.icon(it.icon, 92, 1.7) + '</span><span class="cc__title">' + plain(it.title) + '</span>');
             return;
@@ -528,7 +537,7 @@
     var renderedKey = "";
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
         /* The same tiles as last time (opening the Control Center again): they are kept and only redrawn.
            Built again, each new tile got a new glass pane to paint, about 100 ms then 2 heavy frames on an LG
            drawing in 4K. */
@@ -541,6 +550,13 @@
         body.style.transform = "translateY(0)";
         var focusables = [], rounds = null;
         captionEl = null;
+        function endRounds() {
+            if (!rounds) return;
+            captionEl = el("div", "cc__caption");
+            captionEl.__group = rounds;                     // the circles this label names
+            body.appendChild(captionEl);
+            rounds = null;
+        }
         items.forEach(function (it) {
             if (it.cls === "head") {
                 var h = el("div", "cc__sheethead", APL.icon("chevron", 30, 2.6) + "<span></span>");
@@ -549,11 +565,13 @@
                 return;
             }
             if (it.cls === "section") {
+                endRounds();
                 var s = el("div", "cc__section");
                 s.textContent = it.title;
                 body.appendChild(s);
                 return;
             }
+            if (it.cls === "node") { body.appendChild(it.node); return; }       // Now Playing's cover and title: read, not chosen
             var t = el("div", "cc__t cc__t--" + it.cls);
             t._item = it;
             draw(it, t);
@@ -562,12 +580,7 @@
                 if (it.start) rounds.style.justifyContent = "flex-start";      // Search sits at the left edge
                 rounds.appendChild(t);
             } else {
-                if (rounds && it.cls !== "round") {
-                    captionEl = el("div", "cc__caption");
-                    captionEl.__group = rounds;             // the circles this label names
-                    body.appendChild(captionEl);
-                    rounds = null;
-                }
+                endRounds();
                 body.appendChild(t);
             }
             focusables.push(t);
@@ -579,11 +592,7 @@
         });
         /* A round row can be the last group (Search sits on its own): it needs
            its caption all the same, since the circles carry no label. */
-        if (rounds) {
-            captionEl = el("div", "cc__caption");
-            captionEl.__group = rounds;
-            body.appendChild(captionEl);
-        }
+        endRounds();
         focusables.forEach(function (t) {
             if (t._item.type === "backlight") {
                 sys.tvItem(SLIDER.id).then(function (m) {
@@ -601,6 +610,7 @@
         var start = view === "main" ? Math.min(lastMainIndex, focusables.length - 1) : 0;
         // Audio sub-panel: the connected device first, as on tvOS
         if (view === "audio" && !keepFocus) focusables.forEach(function (t, i) { if (t._item.check && t._item.check() && !start) start = i; });
+        if (view === "music") start = 1;                                        // play and pause, between the two songs
         if (view === "pair" || keepFocus) start = Math.min(keep || 0, focusables.length - 1);
         nav.focus(start);
         paintCaption(nav.current());
@@ -631,6 +641,21 @@
         nav.focus(Math.min(lastMainIndex, focusables.length - 1));
         paintCaption(nav.current());
         if (APL.glass && APL.glass.paint) APL.glass.paint(true);
+    }
+
+    /* (2.0) Another song, a pause, or nothing any more on the phone: its tile comes, changes or goes, and the
+       selection stays where it was */
+    function musicChanged() {
+        if (!isOpen || (view !== "main" && view !== "music")) return;
+        var plays = !!APL.phoneMusic.playing(), had = items.some(function (it) { return it.cls === "music"; });
+        if (view === "music") {
+            if (plays) { APL.phoneMusic.ccUpdate(items); refresh(); } else { view = "main"; render(); }
+            return;
+        }
+        if (plays === had && plays) { items.forEach(function (it) { if (it.cls === "music") APL.phoneMusic.ccUpdate([it]); }); refresh(); return; }
+        if (plays === had) return;
+        lastMainIndex = nav.index > 5 ? nav.index + (plays ? 1 : -1) : nav.index;     // the avatar and five tiles come before it
+        render();
     }
 
     function captionOf(it) {
@@ -692,13 +717,16 @@
         var pad = 8;
         var top = layoutTop(t) - layoutTop(body);
         var holder = t.parentNode, next = holder && holder.nextElementSibling;
-        var cap = (next && next.classList && next.classList.contains("cc__caption")) ? next.offsetHeight : 0;
+        var cap = (next && next.classList && next.classList.contains("cc__caption")) ? next.offsetTop + next.offsetHeight - holder.offsetTop - holder.offsetHeight : 0;      // with the gap above it
         /* Both cases are in screen space: the tile sits at top + scrollY, and the
            scroll has to move it there, not by the distance it is off by. */
         var view = viewport.clientHeight, bottom = top + scrollY + t.offsetHeight + cap;
         if (bottom > view - pad) scrollY -= bottom - (view - pad);
         else if (top + scrollY < pad) scrollY = pad - top;
-        var least = Math.min(0, view - body.scrollHeight);
+        /* The panel's padding above the rows counts too, or the last caption is cut (only once there is a row more
+           than usual: without one, everything fits and nothing has to move) */
+        var least = Math.min(0, view - body.scrollHeight - (layoutTop(body) - layoutTop(viewport)));
+        if (least > -8) least = 0;
         if (scrollY > 0) scrollY = 0;
         if (scrollY < least) scrollY = least;
         body.style.transform = "translateY(" + scrollY + "px)";
@@ -781,6 +809,7 @@
         });
         APL.pushNav(nav);
         isOpen = true;
+        if (APL.phoneMusic) APL.phoneMusic.onChange(musicChanged);
         /* What is asked of the screen waits for the panel to have slid in: the first use of Tizen's Bluetooth alone
            blocked the page for 0.1 s in the middle of the animation (an M8). */
         global.clearTimeout(askAt);

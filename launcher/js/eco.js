@@ -543,7 +543,7 @@
                  draw: function (t, fill, plain) {
                      var src = picture(p.logo) || picture(p.image);
                      t.classList.toggle("is-wide", !picture(p.logo) && !!src);
-                     fill(t, (src ? '<img class="cc__npart" alt="" src="' + html(src) + '">' : '<span class="cc__ico">' + APL.icon("play", 38, 2) + "</span>") +
+                     fill(t, (src ? '<img class="cc__ecoart" alt="" src="' + html(src) + '">' : '<span class="cc__ico">' + APL.icon("play", 38, 2) + "</span>") +
                          '<span class="cc__txt"><span class="cc__npover">' + plain(this.over()) + '</span><span class="cc__title">' + plain(this.title) + "</span>" + (this.sub ? '<span class="cc__sub">' + plain(this.sub) + "</span>" : "") + "</span>" +
                          '<span class="cc__check">' + APL.icon(this.icon, 34, 2) + "</span>");
                  },

@@ -73,6 +73,7 @@ object Overlay : Bridge.Host {
         }
         shown = true
         web?.onResume()
+        PhoneMusic.front(this, true)                   // its Now Playing tile
         web?.evaluateJavascript("window.__aplCcOpen&&__aplCcOpen()", null)
         web?.requestFocus()
         return true
@@ -83,6 +84,7 @@ object Overlay : Bridge.Host {
         shown = false
         try { wm(owner!!).removeView(root) } catch (e: Exception) { Log.w(Web.TAG, "overlay hide: $e") }
         web?.evaluateJavascript("window.__aplCcClosed&&__aplCcClosed()", null)
+        PhoneMusic.front(this, false)
         h.postDelayed(release, 5 * 60 * 1000L)
     }
 
@@ -96,6 +98,7 @@ object Overlay : Bridge.Host {
     fun destroy() {
         if (shown) hide()
         h.removeCallbacks(release)
+        PhoneMusic.forgetPage(this)
         web?.let { it.removeJavascriptInterface("APLAndroid"); it.destroy() }
         web = null; root = null; owner = null; ready = false
     }

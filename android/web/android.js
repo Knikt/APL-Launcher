@@ -1377,6 +1377,28 @@
         return root;
     };
 
+    /* ---------- (2.0) the phone's music: PhoneMusic.kt, for the bubble and the Now Playing tile (nowplaying.js) ---------- */
+    if (APL.phoneMusic && B.phoneMusic) {
+        var tellMusic = function (m) { B.phoneMusic(JSON.stringify(m)); };
+        var setMusic = function () { tellMusic({ t: "set", on: !!sys.pref("phoneMusic"), over: !!sys.pref("phoneMusicOver") && !sys.pref("dnd") }); };
+        listen("phoneMusic", APL.phoneMusic.receive);
+        ["phoneMusic", "phoneMusicOver", "dnd"].forEach(function (k) { sys.onPref(k, setMusic); });
+        APL.phoneMusic.attach({
+            send: tellMusic,
+            start: function () { if (!OVERLAY) setMusic(); tellMusic({ t: "listen" }); },
+            // "Show Over Apps" needs Android's "draw over other apps": without it, the row asks for it
+            over: function () { return !!fresh().overlayAllowed; },
+            askOver: function () { B.openSettings("overlay"); }
+        });
+    }
+    /* (2.0) Home Alerts (homealerts.js): with an app in front this page goes on listening to Home Assistant, and the
+       alert is drawn over the app by Island.kt */
+    if (APL.homeAlerts && B.bubble && !OVERLAY) APL.homeAlerts.attach({
+        over: function (a) { B.bubble(JSON.stringify(a)); },
+        allowed: function () { return !!fresh().overlayAllowed; },
+        ask: function () { B.openSettings("overlay"); }
+    });
+
     /* ---------- the Control Center over the apps (cc.html) ---------- */
     if (OVERLAY) {
         var shownAt = 0;

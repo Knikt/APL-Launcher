@@ -399,12 +399,12 @@
                 var slot = row.querySelector(".srow__value"), asked = samePage();
                 if (slot) slot.textContent = "…";
                 item.load().then(function (children) {
-                    if (slot) slot.textContent = "";
+                    if (slot) refreshRow(row);
                     if (!asked()) return;
-                    levels.push({ node: { label: item.label, icon: item.icon || L.node.icon, children: children, load: item.load }, index: 0 });
+                    levels.push({ node: { label: item.label, icon: item.icon || L.node.icon, children: children, id: item.id, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
-                    if (slot) slot.textContent = "";
+                    if (slot) refreshRow(row);
                     APL.toast((e && e.message) || APL.t("Unavailable"));
                 });
                 break;
@@ -510,7 +510,7 @@
        page: a menu, or a "dynamic" row, whose children are read first */
     function openPage(page) {
         if (page.load && !page.children) {
-            page.load().then(function (kids) { openPage({ label: page.label, icon: page.icon, load: page.load, children: kids }); },
+            page.load().then(function (kids) { openPage({ label: page.label, icon: page.icon, id: page.id, load: page.load, children: kids }); },
                              function (e) { APL.toast((e && e.message) || APL.t("Unavailable")); });
             return;
         }
@@ -521,12 +521,21 @@
         levels = [{ node: page, index: 0, page: true }];
         show();
     }
-    /* The rows of a page that are read when it opens, read again: one was added or removed */
-    function reload() {
+    /* The rows of a page that are read when it opens, read again: one was added or removed. id: only if that page is
+       the one open (Phone Music, Home Alerts). The same rows as before: only their values change, nothing moves. */
+    function reload(id) {
         var L = cur(), still = samePage();
-        if (!isOpen || !L) return;
+        if (!isOpen || !L || (id && L.node.id !== id)) return;
         if (!L.node.load) { render(); return; }
-        L.node.load().then(function (kids) { if (still()) { L.node.children = kids; render(); } }, function () {});
+        function names(list) { return list.map(function (c) { return c.type + c.label; }).join("|"); }
+        L.node.load().then(function (kids) {
+            if (!still()) return;
+            var same = id && names(kids) === names(L.node.children), rows = kids.filter(function (c) { return c.type !== "section"; });
+            L.node.children = kids;
+            if (!same) { render(); return; }
+            [].forEach.call(listEl.querySelectorAll(".srow"), function (row, i) { row._item = rows[i]; });
+            refreshAll();
+        }, function () {});
     }
     /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
     function open(sectionLabel) {

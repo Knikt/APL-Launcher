@@ -9,7 +9,7 @@ using Tizen.NUI.BaseComponents;
 namespace APL
 {
     /// <summary>The Control Center, drawn like the launcher's own (launcher/js/controlcenter.js).</summary>
-    internal class Panel
+    internal partial class Panel
     {
         private const string Avoc = "busctl --system call org.tizen.tv.avoc /org/tizen/tv/avoc org.tizen.tv.avoc.AvOutputControl ";
         private const string BtMgr = "gdbus call --system --dest com.samsung.tv.bt.connectionmanager --object-path /com/samsung/tv/bt/connectionmanager --method org.tizen.btapp.ApiInterface.";
@@ -142,6 +142,7 @@ namespace APL
         public async void Open()
         {
             if (voice != null) { voiceTimer.Stop(); HideVoice(); }
+            BubbleOff();
             IsOpen = true;
             view = "main";
             mainFocus = 1;
@@ -360,8 +361,8 @@ namespace APL
                 if (voiceFade != fade) return;              // shown again meanwhile
                 voiceFade = null;
                 voice.Hide();
-                if (!IsOpen) win.Hide();
-                win.SetAcceptFocus(true);
+                if (!IsOpen && !BubbleShown) win.Hide();
+                if (!BubbleShown) win.SetAcceptFocus(true);
             };
             fade.Play();
         }
@@ -408,6 +409,7 @@ namespace APL
             win.Hide();
             root.Opacity = 0f;
             dim.Opacity = 0f;
+            NextBubble();                          // an alert that waited for the panel to close (PanelBubble.cs)
         }
 
         private void Fade(float to)
@@ -550,6 +552,7 @@ namespace APL
             Tile settings = Add("pill", Text.T("Settings"), "gear", Half + Gap, y, Half, 118, delegate { return Text.T("All Settings"); });
             settings.Select = delegate { Close(); Program.OpenLauncher("settings"); };
             y += 134;
+            y = AddMusic(y);                       // (2.0) what plays on the phone, a row of its own (PanelBubble.cs)
             // (2.0) Five circles since Screen Off: a little smaller, still one row
             const int round = 104;
             int roundGap = (PanelWidth - 5 * round) / 4;

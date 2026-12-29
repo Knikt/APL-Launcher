@@ -82,6 +82,18 @@
         bell:       '<path d="M12 3a6 6 0 0 0-6 6c0 5-2 6.5-2 7.5h16c0-1-2-2.5-2-7.5a6 6 0 0 0-6-6z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
         trophy:     '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4a3 3 0 0 0 3 4M17 5.5h3a3 3 0 0 1-3 4M12 14v3.5M8.5 20.5h7M9.5 20.5a2.5 2.5 0 0 1 5 0"/>',
         music:      '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+        // (2.0) Phone Music (nowplaying.js): filled, as SF Symbols' play.fill
+        play:       '<path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.4-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z" fill="currentColor"/>',
+        pause:      '<rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/>',
+        next:       '<path d="M3 6.2v11.6L10.5 12zM10.5 6.2v11.6L18 12z" fill="currentColor"/><path d="M20 6v12"/>',
+        prev:       '<path d="M21 6.2v11.6L13.5 12zM13.5 6.2v11.6L6 12z" fill="currentColor"/><path d="M4 6v12"/>',
+        // (2.0) Home Alerts (homealerts.js), and what an automation can ask for
+        bell:       '<path d="M12 3a6 6 0 0 0-6 6c0 5-1.6 6.6-2.4 7.6h16.8C19.6 15.6 18 14 18 9a6 6 0 0 0-6-6z"/><path d="M9.8 19.6a2.3 2.3 0 0 0 4.4 0"/>',
+        door:       '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M3.5 21h17"/><circle cx="14.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/>',
+        washer:     '<rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M4 7.5h16"/><circle cx="12" cy="14" r="4"/><path d="M9.2 14.6c1.9-1.2 3.7 1.2 5.6 0"/><path d="M7 5.3h2.5"/>',
+        home:       '<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.8 9.8V19a1.2 1.2 0 0 0 1.2 1.2h10a1.2 1.2 0 0 0 1.2-1.2V9.8"/><path d="M10 20v-5.5h4V20"/>',
+        volumeUp:   '<path d="M3.5 9.5h3.6L11.5 6v12l-4.4-3.5H3.5z"/><path d="M15 12h6M18 9v6"/>',
+        volumeDown: '<path d="M3.5 9.5h3.6L11.5 6v12l-4.4-3.5H3.5z"/><path d="M15 12h6"/>',
         help:       '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r="1" fill="currentColor" stroke="none"/>',
         chevron:    '<path d="M9 5l7 7-7 7"/>',
         external:   '<path d="M9 5h10v10"/><path d="M19 5 7.5 16.5"/><path d="M5 9v10h10"/>',

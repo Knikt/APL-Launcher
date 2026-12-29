@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920, user-scalable=no">
+    <title>APL Launcher bubble</title>
+    <!-- The launcher's bubble over the app in front (Island.kt): bubble.js alone on a transparent page, at the top of
+         the screen, fed by the phone's music (nowplaying.js) and by the alerts of the house. tools/make-android.py
+         copies it next to index.html. -->
+    <style>
+        /* The launcher's fonts (launcher.css), without the rest of its page */
+        @font-face { font-family: "SF Pro Display"; font-weight: 500; src: local("SF Pro Display Medium"), url("fonts/SFPRODISPLAYMEDIUM.OTF") format("opentype"); }
+        @font-face { font-family: "SF Pro Display"; font-weight: 700; src: local("SF Pro Display Bold"), url("fonts/SFPRODISPLAYBOLD.OTF") format("opentype"); }
+        @font-face { font-family: "Inter Display"; font-weight: 500; size-adjust: 96.9%; src: url("fonts/InterDisplay-Medium.woff2") format("woff2"); }
+        @font-face { font-family: "Inter Display"; font-weight: 700; size-adjust: 96.9%; src: url("fonts/InterDisplay-Bold.woff2") format("woff2"); }
+        html, body { margin: 0; background: transparent; overflow: hidden; font-family: "SF Pro Display", "Inter Display", sans-serif; font-weight: 500; }
+    </style>
+    <script>window.APL = {}; window.APL_ISLAND_PAGE = true;</script>
+</head>
+<body>
+    <script src="js/icons.js"></script>
+    <script src="js/bubble.js"></script>
+    <script src="js/nowplaying.js"></script>
+    <script>
+        (function () {
+            var B = window.APLAndroid;
+            if (!B) return;
+            window.__aplEvent = function (name, data) {
+                if (name === "phoneMusic") APL.phoneMusic.receive(data);
+                else if (name === "bubble") APL.bubble.show(data);
+            };
+            APL.bubble.onIdle(function () { B.bubbleState("idle"); });
+            APL.phoneMusic.attach({ send: function (m) { B.phoneMusic(JSON.stringify(m)); }, start: function () { B.phoneMusic('{"t":"listen"}'); } });
+            B.bubbleState("ready");
+        })();
+    </script>
+</body>
+</html>
