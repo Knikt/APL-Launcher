@@ -1195,7 +1195,7 @@ window.APL_LANG_CA = function () { return {
     "Press the Button to Change": "Prem el botó que vols canviar",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Després prem un botó del comandament: el launcher el troba i mostra què pot fer. Inici, OK, Enrere, les fletxes, el volum i l'engegada sempre conserven la seva funció.",
     "Buttons": "Botons",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "Què fa aquest botó, premut o mantingut. Un botó que el teu comandament no té no canvia res.",
+    "What this button does. A button your remote doesn't have changes nothing.": "Què fa aquest botó. Un botó que el teu comandament no té no canvia res.",
     "All the Buttons": "Tots els botons",
     "Reset All Buttons": "Restableix tots els botons",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Cada botó d'aquesta pàgina torna a fer el que feia abans. Inici i reproducció/pausa no canvien.",

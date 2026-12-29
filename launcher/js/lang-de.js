@@ -1208,7 +1208,7 @@ window.APL_LANG_DE = function () { return {
     "Press the Button to Change": "Zu ändernde Taste drücken",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Drück danach eine Taste deiner Fernbedienung: Der Launcher findet sie und zeigt, was sie tun kann. Home, OK, Zurück, die Pfeile, Lautstärke und Ein/Aus behalten immer ihre Aufgabe.",
     "Buttons": "Tasten",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "Was diese Taste tut, gedrückt oder gehalten. Eine Taste, die deine Fernbedienung nicht hat, ändert nichts.",
+    "What this button does. A button your remote doesn't have changes nothing.": "Was diese Taste tut. Eine Taste, die deine Fernbedienung nicht hat, ändert nichts.",
     "All the Buttons": "Alle Tasten",
     "Reset All Buttons": "Alle Tasten zurücksetzen",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Jede Taste dieser Seite tut wieder, was sie vorher tat. Home und Wiedergabe/Pause ändern sich nicht.",

@@ -1197,7 +1197,7 @@ window.APL_LANG_MS = function () { return {
     "Press the Button to Change": "Tekan Butang untuk Diubah",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Kemudian tekan satu butang pada alat kawalan anda: launcher mengesannya dan menunjukkan apa yang boleh dilakukannya. Home, OK, Kembali, anak panah, kelantangan dan kuasa sentiasa mengekalkan fungsinya.",
     "Buttons": "Butang",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "Apa yang dilakukan butang ini, ditekan atau ditahan. Butang yang tiada pada alat kawalan anda tidak mengubah apa-apa.",
+    "What this button does. A button your remote doesn't have changes nothing.": "Apa yang dilakukan butang ini. Butang yang tiada pada alat kawalan anda tidak mengubah apa-apa.",
     "All the Buttons": "Semua Butang",
     "Reset All Buttons": "Set Semula Semua Butang",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Setiap butang di halaman ini kembali melakukan apa yang dilakukannya dahulu. Home dan Main/Jeda tidak berubah.",

@@ -1189,7 +1189,7 @@ window.APL_LANG_TR = function () { return {
     "Press the Button to Change": "Değiştirilecek tuşa bas",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Sonra kumandandaki bir tuşa bas: launcher onu bulur ve neler yapabileceğini gösterir. Home, Tamam, Geri, oklar, ses ve güç tuşları her zaman kendi işini yapar.",
     "Buttons": "Tuşlar",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "Bu tuş basılınca ya da basılı tutulunca ne yapar. Kumandanda olmayan bir tuş hiçbir şeyi değiştirmez.",
+    "What this button does. A button your remote doesn't have changes nothing.": "Bu tuşun yaptığı iş. Kumandanda olmayan bir tuş hiçbir şeyi değiştirmez.",
     "All the Buttons": "Tüm tuşlar",
     "Reset All Buttons": "Tüm tuşları sıfırla",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Bu sayfadaki her tuş yeniden eskiden yaptığını yapar. Home ve Oynat/Duraklat değişmez.",

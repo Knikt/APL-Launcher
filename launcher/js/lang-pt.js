@@ -1211,7 +1211,7 @@ window.APL_LANG_PT = function () { return {
     "Press the Button to Change": "Pressionar o botão a mudar",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Depois pressione um botão do seu controle: o launcher o encontra e mostra o que ele pode fazer. Início, OK, Voltar, as setas, o volume e o botão liga/desliga sempre mantêm a função deles.",
     "Buttons": "Botões",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "O que este botão faz, pressionado ou segurado. Um botão que o seu controle não tem não muda nada.",
+    "What this button does. A button your remote doesn't have changes nothing.": "O que este botão faz. Um botão que o seu controle não tem não muda nada.",
     "All the Buttons": "Todos os botões",
     "Reset All Buttons": "Redefinir todos os botões",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Cada botão desta página volta a fazer o que fazia antes. Início e reproduzir/pausar não mudam.",

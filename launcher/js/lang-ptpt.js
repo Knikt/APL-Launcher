@@ -750,7 +750,7 @@ window.APL_LANG_PTPT = function () { return {
     "The screen did not take this button.": "O ecrã não aceitou este botão.",
     "Press the Button to Change": "Premir o botão a mudar",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Depois prima um botão do seu comando: o launcher encontra-o e mostra o que ele pode fazer. Início, OK, Voltar, as setas, o volume e o botão de ligar mantêm sempre a sua função.",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "O que este botão faz, premido ou mantido premido. Um botão que o seu comando não tem não muda nada.",
+    "What this button does. A button your remote doesn't have changes nothing.": "O que este botão faz. Um botão que o seu comando não tem não muda nada.",
     "Reset All Buttons": "Repor todos os botões",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Cada botão desta página volta a fazer o que fazia antes. Início e reproduzir/pausa não mudam.",
     "Reset All Buttons?": "Repor todos os botões?",

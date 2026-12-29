@@ -1205,7 +1205,7 @@ window.APL_LANG_FR = function () { return {
     "Press the Button to Change": "Appuyer sur la touche à changer",
     "Then press a button of your remote: the launcher finds it and shows what it can do. Home, OK, Back, the arrows, volume and power always keep their own job.": "Appuie ensuite sur une touche de ta télécommande : le launcher la trouve et montre ce qu'elle peut faire. Home, OK, Retour, les flèches, le volume et l'alimentation gardent toujours leur rôle.",
     "Buttons": "Touches",
-    "What this button does, pressed or held. A button your remote doesn't have changes nothing.": "Ce que fait cette touche, appuyée ou maintenue. Une touche que ta télécommande n'a pas ne change rien.",
+    "What this button does. A button your remote doesn't have changes nothing.": "Ce que fait cette touche. Une touche que ta télécommande n'a pas ne change rien.",
     "All the Buttons": "Toutes les touches",
     "Reset All Buttons": "Réinitialiser toutes les touches",
     "Every button of this page does what it did before. Home and Play/Pause don't change.": "Toutes les touches de cette page refont ce qu'elles faisaient avant. Home et lecture/pause ne changent pas.",
