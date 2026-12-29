@@ -54,6 +54,9 @@
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
+        style: null,                //   (2.1) the style in use (styles.js), with what was there before it
+        myStyles: [],               //   and one's own, three at most
+        iconPack: 0,                //   how many icons of one's own were sent at once (iconpack.js), kept in the page's database
         upNext: false,              // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js): the Home Screen stays as it was until asked for
         upNextHidden: {},           //   what was taken out of it: { mark of the title: when it had last been watched }
         wallChange: "off",          //   2.0: it changes on its own: "off" | "show" (each time the Home Screen shows) | "hour" | "day" (wallchange.js)
@@ -450,7 +453,13 @@
         for (var i = 0; i < household.list.length; i++) if (household.list[i].id === household.current) return household.list[i];
         return household.list[0];
     }
+    /* (2.1) Values that answer for a while instead of those kept, and are never written: a style looked at (styles.js) */
+    var tried = null;
+    function tryPrefs(o) { tried = o || null; }
     function pref(k) {
+        return tried && Object.prototype.hasOwnProperty.call(tried, k) ? tried[k] : prefKept(k);
+    }
+    function prefKept(k) {
         if (k === "profileName") return currentProfile().name;
         var src = PROFILE_KEYS[k] ? pprefs : prefs;
         return (k in src) ? src[k] : DEFAULTS[k];
@@ -1540,7 +1549,7 @@
     global.APL.sound = sound;
     global.APL.sys = {
         PREVIEW: PREVIEW,
-        pref: pref, setPref: setPref, onPref: onPref, profiles: profiles,
+        pref: pref, prefKept: prefKept, tryPrefs: tryPrefs, setPref: setPref, onPref: onPref, profiles: profiles,
         setDefault: function (k, v) { DEFAULTS[k] = v; },     // another platform's defaults (android.js)
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,
         remoteKey: remoteKey, openSamsungSettings: openSamsungSettings, sleepNow: sleepNow,

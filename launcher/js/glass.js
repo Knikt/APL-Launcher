@@ -294,6 +294,7 @@
         tiny.width = TINY_W;
         tiny.height = TINY_H;
         tiny.getContext("2d", READ).drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, TINY_W, TINY_H);
+        wash(tiny.getContext("2d", READ));
 
         var out = document.createElement("canvas");
         out.width = BAKE_W;
@@ -324,6 +325,7 @@
         tiny.height = TINY_H;
         var t = tiny.getContext("2d", READ);
         t.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, TINY_W, TINY_H);
+        wash(t);
         var g = grid(tiny);
         try {
             var px = t.getImageData(0, 0, TINY_W, TINY_H), d = px.data, i;
@@ -353,6 +355,33 @@
         }
     }
 
+    /* (2.1) Colored glass (styles.js): the color is poured in the sample every pane is made from, the picture's lights
+       and darks kept. Nothing more to draw on the screen. */
+    var pourColour = null, pours = 0;
+    function wash(c) {
+        if (!pourColour) return;
+        try {
+            var px = c.getImageData(0, 0, c.canvas.width, c.canvas.height), d = px.data, i, l, k = 0.8;
+            for (i = 0; i < d.length; i += 4) {
+                l = 0.26 + 0.7 * (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]) / 255;
+                d[i] += (pourColour[0] * l - d[i]) * k; d[i + 1] += (pourColour[1] * l - d[i + 1]) * k; d[i + 2] += (pourColour[2] * l - d[i + 2]) * k;
+            }
+            c.putImageData(px, 0, 0);
+        } catch (e) {}
+    }
+    function pourIn(hex) {
+        var c = /^[0-9a-f]{6}$/i.test(hex || "") ? [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); }) : null;
+        if (String(c) === String(pourColour)) return;
+        pourColour = c;
+        pours++;
+        order.forEach(function (src) {
+            var pane = cache[src];
+            if (pane !== baked && /^blob:/.test(pane)) { try { global.URL.revokeObjectURL(pane); } catch (e) {} if (quickUrl[pane] === pane) { delete quickUrl[pane]; quickN--; } }
+        });
+        cache = {}; order = []; bakedFrom = "";
+        sync();
+    }
+
     var rendering = {};
     /* One render per artwork, however many ask for it: a bake finishing after
        the focus moved on still answers everybody, and nothing is dropped. */
@@ -360,9 +389,11 @@
         if (cache[src]) { touch(src); cb(cache[src]); return; }
         if (rendering[src]) { rendering[src].push(cb); return; }
         rendering[src] = [cb];
+        var poured = pours;
         function finish(data) {
             var list = rendering[src] || [], i;
             delete rendering[src];
+            if (poured !== pours) { for (i = 0; i < list.length; i++) render(src, list[i], el); return; }       // another color meanwhile
             if (data) remember(src, data);
             for (i = 0; i < list.length; i++) { try { list[i](data); } catch (e) {} }
         }
@@ -673,6 +704,7 @@
         }
         c.fillStyle = g;
         c.fillRect(0, 0, W, H);
+        wash(c);
         /* The same brightness the baked pictures carry. */
         c.fillStyle = "rgba(255, 255, 255, " + (LIGHT - 1) + ")";
         c.fillRect(0, 0, W, H);
@@ -694,7 +726,7 @@
         if (all || !DIRECT) return document.querySelectorAll(TARGETS.join(","));
         var sel = ".dock,.status,.search-hint";
         if (document.querySelector(".cc.is-open")) sel += ",.cc__t";
-        if (document.querySelector(".today.is-open")) sel += ",.tglass";
+        if (document.querySelector(".today.is-open") || body.classList.contains("has-styles")) sel += ",.tglass";
         if (document.querySelector(".sources.is-open")) sel += ",.scard__art--glass";
         return document.querySelectorAll(sel);
     }
@@ -714,7 +746,10 @@
         for (i = 0; i < list.length; i++) {
             el = list[i];
             if (!el.offsetWidth || el.offsetHeight < 4) continue;
-            jobs.push(el, offset(el));
+            r = offset(el);
+            /* (2.1) Under the page of styles the wallpaper is sharp behind the rows: the dock's pane is cut where the dock is */
+            if (el.className.indexOf("dock") === 0 && body.classList.contains("has-styles")) r.y += parseFloat((/translateY\((-?[0-9.]+)px/.exec((el.parentNode.style || {}).transform || "") || [0, 0])[1]);
+            jobs.push(el, r);
         }
         for (i = 0; i < jobs.length; i += 2) {
             el = jobs[i];
@@ -854,7 +889,8 @@
         keep: keep,
         refresh: refresh,
         setSource: setSource,
-        release: release
+        release: release,
+        tint: pourIn
     };
     APL.glass = api;
 

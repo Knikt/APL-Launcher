@@ -1007,7 +1007,7 @@
             y = -(DOCK_TOP - GRID_DOCK_TOP);
             // Scroll if the selected row goes off the screen.
             var el = nav && nav.current();
-            if (el && el.dataset.row !== "0") {
+            if (el && el.dataset.row !== "0" && !asideMode) {
                 var visibleTop = ROWS_TOP + el.offsetTop + y;
                 var limit = 1080 - (TILE_H + 80);    // icon + name + bottom margin
                 if (visibleTop > limit) y -= (visibleTop - limit);
@@ -1020,6 +1020,17 @@
         if (dom.dock) dom.dock.style.setProperty("--glass-y", -(DOCK_TOP + y) + "px");   // the frosted copy stays lined up
     }
     var layoutY = null;
+    /* (2.1) The page of styles (styles.js) shows the Home Screen over itself: Settings steps aside, the rows are up and at
+       rest; then everything is as it was */
+    var asideMode = "";
+    APL.homeAside = function (on) {
+        var el = nav && nav.current(), was = asideMode;
+        if (on === !!was) return;
+        asideMode = on ? mode : "";
+        APL.settings.aside(on);
+        if (el) el.classList.toggle("is-focused", !on);
+        setMode(on ? "grid" : was);
+    };
 
     /* ---------- live Top Shelf ---------- */
     var liveTimer = null, liveRotate = null;
@@ -1414,7 +1425,8 @@
         /* (1.3.16) The same mode: its classes are not taken off and put back on the page. Done on every move, that
            made the browser work out the style of the whole Home Screen again: the first frame of each move took
            3 refreshes on a TCL (Mali-470) */
-        if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
+        if (asideMode) el.classList.remove("is-focused");                 // (2.1) under the page of styles: at rest, its rows up
+        else if (mode !== "full") { if (mode !== (inDock ? "shelf" : "grid")) setMode(inDock ? "shelf" : "grid"); else { layout(); openHint(); } }
         else { layout(); if (APL.trailer) { publishPickOnWall(); APL.trailer.arm(app, trailerOver, pickOnWall(app)); } }
         // (2.0) On the first app, Up Next in the place of its Top Shelf once there are two things to resume (upnext.js)
         if (APL.widgets) APL.widgets.show(inDock ? (APL.upNext && APL.upNext.forHome(i, app)) || app : null, fromGrid);
@@ -2325,6 +2337,7 @@
         var light = a === "light" || (a === "auto" && !isNight(new Date()));
         document.body.classList.toggle("theme-light", light);
         if (APL.overlay) APL.overlay.setTheme(light);
+        if (APL.iconLook) APL.iconLook.themed();                           // (2.1) clear icons have another glass
         // Generated backgrounds exist for both themes: the other one, already made
         if (APL.genArt && allApps && APL.genArt.retheme(allApps)) render();
     }

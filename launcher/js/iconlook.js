@@ -441,19 +441,24 @@
     }
 
     /* ---------- the look of the Home Screen ---------- */
-    var W = 500, H = 300, V = 1, DB = "apl-looks", STORE = "pics", MOST = 300;      // V: the drawing changed, every picture is made again
+    var W = 500, H = 300, V = 1, DB = "apl-looks", STORE = "pics", MOST = 340;      // V: the drawing changed, every picture is made again
     var now = { look: "default", tint: "ffffff" };
     var pool = {}, failed = {}, queue = [], busy = false, resting = 0, lastKey = 0, asked = {};
 
     /* The ground under a mark: the tile's own, not a filter. Clear is a pane over the wallpaper: a little white in the dark
        appearance, smoked glass in the light one, where white on white would not be read. */
-    function groundOf(look, tint) {
+    var film = 0;                                                       // 0 to 1: how pale the wallpaper is (styles.js)
+    function groundOf(look, tint, pale) {
+        var f = pale === undefined ? film : pale, c;
         if (look === "dark") return "linear-gradient(180deg, #353538, #161618)";
         if (look === "clear") return document.body.classList.contains("theme-light") ? "linear-gradient(180deg, rgba(48, 52, 68, 0.40), rgba(40, 43, 58, 0.50))"
-                                                                                     : "linear-gradient(180deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.10))";
-        var c = hexRgb(tint), q = toHsl(c[0], c[1], c[2]), s = Math.min(0.5, q[1] * 0.55);
+                                                                                     : "linear-gradient(180deg, " + pane(f, 0.19, 0.30) + ", " + pane(f, 0.10, 0.36) + ")";
+        c = hexRgb(tint);
+        var q = toHsl(c[0], c[1], c[2]), s = Math.min(0.5, q[1] * 0.55);
         return "linear-gradient(180deg, #" + rgbHex(toRgb(q[0], s, 0.165)) + ", #" + rgbHex(toRgb(q[0], s, 0.07)) + ")";
     }
+    function pane(f, clear, smoked) { return "rgba(" + [40, 46, 66].map(function (v) { return Math.round(255 + (v - 255) * f); }).join(", ") + ", " + (clear + (smoked - clear) * f).toFixed(3) + ")"; }
+    function paler(v) { v = Math.max(0, Math.min(1, v)); if (Math.abs(v - film) < 0.04) return; film = v; if (now.look === "clear") themed(); }
     /* What is written or drawn by the page on a tile (Sources, a letter) */
     function inkOf(app, look, tint) {
         if (look === "clear") return "#ffffff";
@@ -522,6 +527,51 @@
             } catch (e) { try { db.close(); } catch (e2) {} }
         });
     }
+
+    /* Pictures kept for good beside them (waves.js, iconpack.js) */
+    var store = {
+        get: function (key, then) {
+            database(function (db) {
+                if (!db) { then(null); return; }
+                try {
+                    var q = db.transaction(STORE, "readonly").objectStore(STORE).get(key);
+                    q.onsuccess = function () { db.close(); then(q.result && q.result.blob || null); };
+                    q.onerror = function () { db.close(); then(null); };
+                } catch (e) { then(null); }
+            });
+        },
+        /* Those whose key starts like this: { key: blob } */
+        all: function (pre, then) {
+            database(function (db) {
+                var out = {};
+                if (!db) { then(out); return; }
+                try {
+                    var tx = db.transaction(STORE, "readonly");
+                    tx.objectStore(STORE).openCursor(global.IDBKeyRange.bound(pre, pre + "\uffff")).onsuccess = function (e) {
+                        var c = e.target.result;
+                        if (c) { if (c.value && c.value.blob) out[c.key] = c.value.blob; c["continue"](); }
+                    };
+                    tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); then(out); };
+                } catch (e) { then(out); }
+            });
+        },
+        clear: function (pre, then) {
+            database(function (db) {
+                if (!db) { then(); return; }
+                try {
+                    var tx = db.transaction(STORE, "readwrite");
+                    tx.objectStore(STORE)["delete"](global.IDBKeyRange.bound(pre, pre + "\uffff"));
+                    tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); then(); };
+                } catch (e) { then(); }
+            });
+        },
+        put: function (key, blob) {
+            database(function (db) {
+                if (!db) return;
+                try { var tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).put({ at: 9e15, blob: blob }, key); tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); }; } catch (e) {}
+            });
+        }
+    };
 
     /* ---------- the tiles ---------- */
     function onScreen(el) {
@@ -708,7 +758,7 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) rest(400); });
 
     APL.iconLook = {
-        set: set, now: function () { return { look: now.look, tint: now.tint }; }, dress: dress, css: css, mini: mini, themed: themed,
+        set: set, store: store, lay: lay, now: function () { return { look: now.look, tint: now.tint }; }, dress: dress, css: css, mini: mini, themed: themed, paler: paler,
         ground: groundOf, ink: inkOf, waiting: function () { return queue.length + (busy ? 1 : 0); },
         apart: apart, draw: draw, colour: { hsl: toHsl, rgb: toRgb, light: light, lift: lift, hex: rgbHex, of: hexRgb, luma: luma }, canvas: canvas
     };

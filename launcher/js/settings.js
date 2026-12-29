@@ -577,6 +577,14 @@
         if (APL.backdropBack) APL.backdropBack();
     }
 
+    /* (2.1) Out of sight for a page that shows the Home Screen (styles.js), and back where it was: its keys wait under that page's */
+    function aside(on) {
+        if (!isOpen) return;
+        root.classList.toggle("is-open", !on);
+        document.body.classList.toggle("has-settings", !on);
+        if (!on) refreshAll(); else if (APL.backdropBack) APL.backdropBack();
+    }
+
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed
        behind the open page) */
     function refreshAll() {
@@ -589,6 +597,6 @@
     function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
     function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
 
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload,
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, aside: aside, openPage: openPage, reload: reload,
                      push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);
