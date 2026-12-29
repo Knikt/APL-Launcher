@@ -59,7 +59,7 @@
                         new T.ApplicationControlData("apl_keep_apltv", [sys.pref("keepApltv") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
-                        new T.ApplicationControlData("apl_lang", [APL.lang || "en"])];
+                        new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
             // (2.0) the remote's buttons, the inputs with their names, Home Assistant while a button uses it (buttons.js)
             var more = APL.buttons.handover();
             data.push(new T.ApplicationControlData("apl_buttons", [more.buttons]),
