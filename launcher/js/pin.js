@@ -575,6 +575,6 @@
         menuItem: menuItem, profileItems: profileItems, lockRows: lockRows, needPin: needPin,
         onChange: function (fn) { changeFns.push(fn); },
         screen: screen, sheet: sheet, busy: function () { return open.length > 0; }, when: when, clockSet: clockSet, openedAt: function () { return openedAt; },
-        hash: hash
+        hash: hash, digitKeys: digitKeys
     };
 })(window);

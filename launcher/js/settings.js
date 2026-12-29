@@ -225,10 +225,26 @@
         row._item = item;
         row.appendChild(el("span", "srow__label", ""));
         row.firstChild.textContent = item.label;
+        if (item.sub) twoLines(row, item);
         row.appendChild(el("span", "srow__value"));
         row.appendChild(el("span", "srow__acc", accessory(item)));
         fillValue(row);
         return row;
+    }
+
+    /* (2.1) A row with a small second line, and an app's picture before it (subscriptions.js) */
+    function twoLines(row, item) {
+        var box = el("span", "srow__two"), pic;
+        row.classList.add("srow--two");
+        if (item.pic) {
+            pic = el("i", "srow__pic");
+            pic.style.backgroundImage = "url('" + String(item.pic).replace(/'/g, "%27").replace(/[\r\n\\]/g, "") + "')";
+            row.insertBefore(pic, row.firstChild);
+        }
+        row.insertBefore(box, row.querySelector(".srow__label"));
+        box.appendChild(box.nextSibling);
+        box.appendChild(el("span", "srow__sub"));
+        box.lastChild.textContent = item.sub();
     }
 
     function render(enterDir) {
@@ -316,7 +332,11 @@
         descEl.appendChild(full);
     }
 
-    function refreshRow(row) { fillValue(row); row.querySelector(".srow__acc").innerHTML = accessory(row._item); }
+    function refreshRow(row) {
+        var sub = row.querySelector(".srow__sub");
+        fillValue(row); row.querySelector(".srow__acc").innerHTML = accessory(row._item);
+        if (sub && row._item.sub) sub.textContent = row._item.sub();
+    }
     function refreshNativeRows(row) {
         var rows = row.parentNode ? row.parentNode.children : [row];
         for (var i = 0; i < rows.length; i++) if (rows[i]._item && rows[i]._item.type === "native") refreshRow(rows[i]);

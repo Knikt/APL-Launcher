@@ -36,8 +36,11 @@
 
     function candidates() {
         var hidden = APL.sys.pref("searchHidden") ? [] : APL.sys.pref("hiddenApps") || [];
-        return ((APL.allApps && APL.allApps()) || []).filter(function (a) {
-            return !a.folder && hidden.indexOf(a.id) === -1;
+        var all = (APL.allApps && APL.allApps()) || [], tonight = APL.tonight && APL.tonight.app();
+        // (2.1) Tonight is found here without its tile, by who has it (tonight.js)
+        if (tonight && !all.some(function (a) { return a.id === tonight.id; })) all = all.concat(tonight);
+        return all.filter(function (a) {
+            return !a.folder && (hidden.indexOf(a.id) === -1 || (tonight && a.id === tonight.id));
         });
     }
     /* The name's start first, then the start of a word in it, then anywhere. Nothing typed: the recent apps. */

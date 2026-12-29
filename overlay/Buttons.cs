@@ -19,12 +19,13 @@ namespace APL
     internal partial class Program
     {
         /// <summary>What this version of APL Overlay can do, for the launcher (which updates on its own, this app does not).</summary>
-        private const string Features = "buttons screenoff inputs startapp";
+        private const string Features = "buttons screenoff inputs startapp usedapps";
         private const string ButtonsFile = "buttons.json", InputsFile = "inputs.json", HomeFile = "ha.json", FeaturesFile = "features", LastFile = "last-app";
 
         private Dictionary<int, ButtonMap.Choice> buttons = new Dictionary<int, ButtonMap.Choice>();
         private List<ButtonMap.Input> inputs = new List<ButtonMap.Input>();
         private readonly ScreenOff screenOff = new ScreenOff();
+        private static UsedApps used;                                                    // (2.1) UsedApps.cs
         private Timer lastWatch, startDone;
         private DateTime learnUntil = DateTime.MinValue;
         private string lastSaved = "", lastFront = "";
@@ -253,6 +254,7 @@ namespace APL
             }
             // Only what the Home Screen has: Samsung's own menus and services can stay in front for a while too
             else if (value.StartsWith("app:", StringComparison.Ordinal) && !idleApps.IsHomeApp(app)) return;
+            if (app != Launcher && app != SourceViewer) used?.Note(app);                 // (2.1) My Subscriptions
             if (value.Length == 0 || value == lastSaved || ButtonMap.StartApp(value) != value) return;
             lastSaved = value;
             WriteData(LastFile, value);

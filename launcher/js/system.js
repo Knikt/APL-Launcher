@@ -70,6 +70,10 @@
         albumShow: null,            // (2.1) the Family Album: { what: "all" | "fav" | "albums", albums: [{ id, name }] } (familyalbum.js)
         albumCaption: false,        //   the date and the place, small, at the bottom left
         filmsFrom: "",              // (2.1) My Films and Series: "library" | "favorites" | "next", "" the first there is (wallposters.js)
+        tonightTile: false,         // (2.1) Tonight (tonight.js): its tile on the Home Screen
+        tonightLast: "120", tonightUntil: 1380,        //   the time chosen last ("until": the hour, in minutes of the day)
+        tonightNo: [],              //   titles that are not for me, by their marks (300 at most)
+        tonightShown: {},           //   { mark: day }: what was proposed lately, not again within a week
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         todayView: false,           // (2.0) Today View (today.js): Left from the first app of the dock opens it
         todayCards: null,           //   its widgets in order, null: the first choice
@@ -123,7 +127,7 @@
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1,
                          saverShuffle: 1, saverNight: 1, standbyFace: 1, standbyColor: 1, museumRoom: 1, museumEvery: 1, museumZoom: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
-                         ecoPins: 1,
+                         ecoPins: 1, tonightTile: 1, tonightLast: 1, tonightUntil: 1, tonightNo: 1, tonightShown: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
                          todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1 };
     DEFAULTS.recentApps = [];
@@ -187,7 +191,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|subs\.seen$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -598,6 +602,7 @@
         /* History: the last apps opened by this profile */
         noteLaunch: function (appId) {
             // (2.0) Whose Continue Watching list APL TV writes from now on (widgets.js, Up Next)
+            if (global.APL.subs) global.APL.subs.note(appId);                    // (2.1) My Subscriptions: one more opening today (subscriptions.js)
             if (profiles.appData(appId)) save("apl.wdg.who", { id: household.current, at: Date.now(), was: load("apl.wdg.who", {}).id || "" });
             var r = (pref("recentApps") || []).filter(function (x) { return x !== appId; });
             r.unshift(appId);

@@ -103,6 +103,25 @@
             });
         });
     }
+    /* (2.1) Tonight (tonight.js): films of the library nobody of this user watched yet, with their length; and the names of what was watched */
+    function films() {
+        var c = conn();
+        if (!c || c.lost) return Promise.resolve([]);
+        var uid = encodeURIComponent(c.uid), q = "recursive=true&includeItemTypes=Movie&isPlayed=false&imageTypes=Backdrop&enableImageTypes=Backdrop,Logo&imageTypeLimit=1&enableTotalRecordCount=false&fields=Overview&sortBy=Random&limit=120";
+        return either(c, "/Items?userId=" + uid + "&" + q, "/Users/" + uid + "/Items?" + q).then(function (r) {
+            return (r.Items || []).filter(function (i) { return i && i.Id && Number(i.RunTimeTicks) > 0 && i.BackdropImageTags && i.BackdropImageTags[0]; }).map(function (i) {
+                var logo = (i.ImageTags || {}).Logo, tag = i.BackdropImageTags[0];
+                return { title: String(i.Name || "").slice(0, 120), year: i.ProductionYear || "", type: "movie", len: Math.round(Number(i.RunTimeTicks) / TICKS / 60), age: ageOf(i.OfficialRating), over: String(i.Overview || "").slice(0, 400),
+                         image: picture(c, i.Id, "Backdrop/0", tag, 1920), card: picture(c, i.Id, "Backdrop/0", tag), logo: logo ? picture(c, i.Id, "Logo", logo, 700) : "", media: String(i.Id) };
+            });
+        });
+    }
+    function watched() {
+        var c = conn();
+        if (!c || c.lost) return Promise.resolve([]);
+        var uid = encodeURIComponent(c.uid), q = "recursive=true&includeItemTypes=Movie,Series&isPlayed=true&enableImages=false&enableTotalRecordCount=false&limit=1000";
+        return either(c, "/Items?userId=" + uid + "&" + q, "/Users/" + uid + "/Items?" + q).then(function (r) { return (r.Items || []).map(function (i) { return String((i && i.Name) || ""); }).filter(Boolean); });
+    }
     /* A wide picture first: the title's own, its series', then the still, then the poster */
     function pictures(c, it) {
         var out = [], tags = it.ImageTags || {};
@@ -118,7 +137,7 @@
         var pos = (Number(data.PlaybackPositionTicks) || 0) / TICKS, dur = (Number(it.RunTimeTicks) || 0) / TICKS, img = pictures(c, it);
         return { kind: "video", title: String((ep && it.SeriesName) || it.Name || ""), sub: "", image: img[0] || "", images: img,
                  progress: !next && pos > 0 && dur > 0 ? Math.min(1, pos / dur) : undefined, media: String(it.Id),
-                 n: { at: next ? 0 : at, left: !next && dur > pos ? Math.max(1, Math.round((dur - pos) / 60)) : 0, next: next, ep: ep ? String(it.Name || "") : "",
+                 n: { at: next ? 0 : at, len: Math.round(dur / 60) || 0, left: !next && dur > pos ? Math.max(1, Math.round((dur - pos) / 60)) : 0, next: next, ep: ep ? String(it.Name || "") : "",
                       s: ep && it.ParentIndexNumber != null ? +it.ParentIndexNumber : undefined, e: ep && it.IndexNumber != null ? +it.IndexNumber : undefined,
                       type: ep ? "tv" : it.Type === "Movie" ? "movie" : "", year: ep ? "" : it.ProductionYear || "", age: ageOf(it.OfficialRating) } };
     }
@@ -289,6 +308,6 @@
     APL.mediaServer = {
         cards: function () { return conn() ? lists[me()] || [] : []; },
         refresh: refresh, played: played, play: play, app: app, name: function () { return name(); },
-        connect: connect, rows: rows, connected: function () { return !!conn(); }, wide: wide
+        connect: connect, rows: rows, connected: function () { return !!conn(); }, wide: wide, films: films, watched: watched
     };
 })(window);

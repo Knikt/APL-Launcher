@@ -101,6 +101,8 @@
         data.forEach(function (d) {
             if (d.key === "apl_spent" && APL.screenTime) APL.screenTime.told(d.value[0]);
             if (d.key === "apl_slept" && APL.who) APL.who.slept(+d.value[0]);
+            // (2.1) Apps opened by voice or with a button of the remote, a day each (overlay/UsedApps.cs)
+            if (d.key === "apl_used" && APL.subs) APL.subs.used(String(d.value[0] || "").split(",").map(function (x) { return x.split(" ").reverse(); }));
         });
     }
     if (!APL.ccOverlay && !APL.platform) global.addEventListener("appcontrol", heard);
