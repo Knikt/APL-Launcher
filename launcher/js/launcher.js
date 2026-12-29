@@ -74,18 +74,14 @@
     /* Settings › Appearance › Top Shelf › Otherwise › Black: a plain dark background behind every app,
        its own artwork included (the launcher's own Settings and Sources keep their large icon). What the
        apps show (What You're Watching, What's Popular) has its own switches. */
-    /* (2.0) Simple Mode (simple.js): its wallpaper is the backdrop, and nothing of the Top Shelf runs */
-    function calm() { return !!APL.simple && APL.simple.on(); }
-    var CALM_WALL = { id: "apl.wall", name: "" }, calmUp = false;
-
-    function black() { return !calm() && APL.sys.pref("shelfArt") === "black"; }
+    function black() { return APL.sys.pref("shelfArt") === "black"; }
     /* Settings › Appearance › Top Shelf › Otherwise › Wallpaper: one picture or colour gradient behind every app,
        like Black but not dark (asked on Reddit and GitHub: "one static background", "gradient colour
        backgrounds", "my own wallpaper"). The pictures are the Home app's drawn backdrops and the ones added with
        install-via-vetro.py --backdrops (APL.wallpapers, settings-tree.js). What the apps show (What You're
        Watching, What's Popular) keeps its own switches, as with Black. */
-    function walled() { return calm() || APL.sys.pref("shelfArt") === "wall"; }
-    function wallpaper() { return calm() ? APL.simple.wall() : walled() && APL.wallpapers ? APL.wallpapers.current() : null; }
+    function walled() { return APL.sys.pref("shelfArt") === "wall"; }
+    function wallpaper() { return walled() && APL.wallpapers ? APL.wallpapers.current() : null; }
     function artOf(app) {
         if (black()) return null;
         /* Through APL_ASSET like every local image: a screen running the downloaded update over an older
@@ -1073,7 +1069,7 @@
        the first visit to each app already has its backdrop instead of waiting for
        it. The row is read each time, so a rearranged dock is what gets warmed. */
     function warmDock() {
-        if (calm() || !APL.live || !APL.live.itemsNow || !APL.artCache) return;
+        if (!APL.live || !APL.live.itemsNow || !APL.artCache) return;
         var i = 0;
         function next() {
             while (i < apps.length && i < DOCK_SIZE) {
@@ -1358,7 +1354,7 @@
     /* After a short pause on the app, its current content is loaded. */
     function startLive(app) {
         stopLive();
-        if (calm() || !APL.live || !APL.live.hasSource(app)) return;
+        if (!APL.live || !APL.live.hasSource(app)) return;
         var ask = liveAsk;
         liveApp = app;
         liveTimer = setTimeout(function () {
@@ -1404,18 +1400,6 @@
     var bgTimer = null, lastFocus = 0;
     function onFocus(i, el) {
         lastFocus = i;
-        if (calm()) {
-            if (mode !== "shelf") setMode("shelf");
-            if (!calmUp) {                              // once per drawing: one wallpaper, whatever the app
-                calmUp = true;
-                stopLive();
-                shelfInfo(null);
-                if (APL.widgets) APL.widgets.show(null, true);
-                setBackdrop(CALM_WALL, true);
-            }
-            APL.simple.focus(i, el);
-            return;
-        }
         rotN = 0;
         var app = apps[i], inDock = el.dataset.row === "0", fromGrid = mode === "grid";
         focusFx(el);
@@ -1727,13 +1711,9 @@
             if (APL.sys.pref("hiddenApps").indexOf(a.id) !== -1 || APL.folders.holding(a.id)) return false;
             return !a.folder || APL.folders.byId(a.folder);
         });
-        var simple = calm();
-        calmUp = false;
-        var left = !!APL.simple && APL.simple.show(simple);        // true: Simple Mode has just been turned off
-        if (simple) apps = APL.simple.pick(apps);
         dom.row0.innerHTML = "";
         dom.rows.innerHTML = "";
-        tiles = simple ? APL.simple.tiles(apps) : apps.map(function (app, i) {
+        tiles = apps.map(function (app, i) {
             var row = i < DOCK_SIZE ? 0 : 1 + Math.floor((i - DOCK_SIZE) / DOCK_SIZE);
             var t = makeTile(app, row);
             (row === 0 ? dom.row0 : dom.rows).appendChild(t);
@@ -1746,7 +1726,6 @@
         bgActive.dataset.app = "";
         nav.index = want;
         nav.setTiles(tiles, true);                     // straight to it: the first tile's picture is not drawn on the way
-        if (left && apps[nav.index]) setBackdrop(apps[nav.index], true);      // under Settings too: its wallpaper stayed behind the apps
         if (editing) markMoving();
         /* The row may have just been rearranged, with apps in it that were never
            on the screen before: they are warmed here, not only at start-up. */
@@ -1759,12 +1738,10 @@
             onFocus: onFocus,
             onSelect: function (i) { launch(i); },
             onLongPress: function (i, el) { if (!editing) openAppMenu(i, el); },
-            canHold: function () { return !calm(); },          // Simple Mode: OK held is OK
             // The tile reacts as soon as it's pressed: the remote's delay no longer shows
             onHoldStart: function (i) { if (tiles[i]) tiles[i].classList.add("is-pressed"); },
             onHoldCancel: function (i) { if (tiles[i]) tiles[i].classList.remove("is-pressed"); },
             onEdge: function (dir) {
-                if (calm()) { APL.simple.edge(dir); return; }
                 // ▲ from the dock: the "Continue Watching" cards if the app has any…
                 if (dir === "up" && mode === "shelf" && APL.widgets && APL.widgets.focusCards()) return;
                 // … otherwise full screen (only if the app has artwork)
@@ -2268,7 +2245,7 @@
 
     /* Dock backgrounds prepared in advance: the Top Shelf changes without a hitch. */
     function preloadDock() {
-        if (!calm()) apps.slice(0, DOCK_SIZE).forEach(layerFor);
+        apps.slice(0, DOCK_SIZE).forEach(layerFor);
     }
 
     /* Appearance: light, dark, or following the sun where the screen is: the city chosen for the weather, else the

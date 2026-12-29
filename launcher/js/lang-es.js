@@ -965,20 +965,6 @@ window.APL_LANG_ES = function () { return {
     "Choose a picture: it is cropped to the shape of a tile.": "Elige una imagen: se recorta a la forma de un mosaico.",
     "Choose a Picture": "Elegir una imagen",
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Modo sencillo",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Una pantalla de inicio tranquila para tus padres, tus abuelos o un invitado: pocas apps grandes con su nombre, la hora y la fecha.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Solo para este perfil. Nada se mueve solo, y nada se puede mover, borrar o cambiar por accidente. El Centro de control se abre como siempre.",
-    "Apps Shown": "Apps mostradas",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Las primeras apps de la pantalla de inicio, en tu orden, cuatro por fila. Una carpeta cuenta como una app.",
-    "Simple Mode Is On": "El Modo sencillo está activado",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Para salir: en la pantalla de inicio, sube con ▲ hasta el engranaje de arriba a la derecha y pulsa las flechas que muestra la pantalla. El Modo sencillo se desactiva en esta página.",
-    "See the Home Screen": "Ver la pantalla de inicio",
-    "Stay in Settings": "Seguir en Ajustes",
-    "Open Settings?": "¿Abrir Ajustes?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "El Modo sencillo está activado. Para abrir Ajustes, pulsa estas flechas del mando, una tras otra.",
-    "Back: return to the apps": "Atrás: volver a las apps",
-
     /* 2.0: My Photos, Living Sky and the wallpaper that changes on its own */
     "{n} photos are kept at most. Delete some first.": "Se guardan {n} fotos como máximo. Elimina algunas primero.",
     "There is no room left on the screen for more photos.": "No queda espacio en la pantalla para más fotos.",

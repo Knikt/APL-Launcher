@@ -484,7 +484,7 @@
        A picture drawn every ten minutes, every three while the sun rises or sets, and when the weather changes; only
        with the launcher on screen. Its gradient alone stands in for it the first second. */
     var url = "", made = null, busy = false, asked = false, first = null;
-    function walls() { return (sys.pref("shelfArt") === "wall" || !!(APL.simple && APL.simple.on())) && sys.pref("shelfWall") === "sky"; }
+    function walls() { return sys.pref("shelfArt") === "wall" && sys.pref("shelfWall") === "sky"; }
     function used() { return walls() || sys.pref("screensaverStyle") === "sky"; }
     function hexOf(c) { return "#" + c.map(function (v) { var h = Math.round(v).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
     function wall() {

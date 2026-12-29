@@ -946,20 +946,6 @@ window.APL_LANG_MS = function () { return {
     "Choose a picture: it is cropped to the shape of a tile.": "Pilih gambar: ia dipotong mengikut bentuk jubin.",
     "Choose a Picture": "Pilih Gambar",
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Mod Mudah",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Skrin Utama yang tenang untuk ibu bapa, datuk nenek atau tetamu: beberapa aplikasi besar dengan namanya, masa dan tarikh.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Untuk profil ini sahaja. Tiada apa yang bergerak sendiri, dan tiada apa yang boleh dialih, dipadam atau diubah secara tidak sengaja. Pusat Kawalan dibuka seperti biasa.",
-    "Apps Shown": "Aplikasi Dipaparkan",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Aplikasi pertama pada Skrin Utama, mengikut susunan anda, empat setiap baris. Satu folder dikira sebagai satu aplikasi.",
-    "Simple Mode Is On": "Mod Mudah Dihidupkan",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Untuk keluar: pada Skrin Utama, tekan ▲ ke gear di kanan atas, kemudian anak panah yang ditunjukkan pada skrin. Mod Mudah dimatikan pada halaman ini.",
-    "See the Home Screen": "Lihat Skrin Utama",
-    "Stay in Settings": "Kekal dalam Tetapan",
-    "Open Settings?": "Buka Tetapan?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "Mod Mudah dihidupkan. Untuk membuka Tetapan, tekan anak panah ini pada alat kawalan jauh, satu demi satu.",
-    "Back: return to the apps": "Kembali: balik ke aplikasi",
-
     /* 2.0: My Photos, Living Sky and the wallpaper that changes on its own */
     "{n} photos are kept at most. Delete some first.": "Paling banyak {n} foto disimpan. Padam beberapa dahulu.",
     "There is no room left on the screen for more photos.": "Tiada ruang lagi pada skrin untuk lebih banyak foto.",

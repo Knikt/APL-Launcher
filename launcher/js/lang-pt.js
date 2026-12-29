@@ -961,20 +961,6 @@ window.APL_LANG_PT = function () { return {
     "Choose a picture: it is cropped to the shape of a tile.": "Escolha uma imagem: ela é cortada no formato de um bloco.",
     "Choose a Picture": "Escolher uma imagem",
 
-    /* 2.0: Simple Mode */
-    "Simple Mode": "Modo simples",
-    "A calm Home Screen for a parent, a grandparent or a guest: a few large apps with their names, the time and the date.": "Uma Tela de Início tranquila para seus pais, avós ou visitas: poucos apps grandes com o nome, a hora e a data.",
-    "For this profile only. Nothing moves by itself, and nothing can be moved, deleted or changed by accident. The Control Center still opens as usual.": "Só para este perfil. Nada se move sozinho, e nada pode ser movido, apagado ou alterado sem querer. A Central de Controle abre como sempre.",
-    "Apps Shown": "Apps mostrados",
-    "The first apps of the Home Screen, in your order, four per row. A folder counts as one app.": "Os primeiros apps da Tela de Início, na sua ordem, quatro por linha. Uma pasta conta como um app.",
-    "Simple Mode Is On": "O Modo simples está ativado",
-    "To leave it: on the Home Screen, press ▲ up to the gear at the top right, then the arrows the screen shows. Simple Mode is turned off on this page.": "Para sair: na Tela de Início, suba com ▲ até a engrenagem no canto superior direito e aperte as setas que a tela mostra. O Modo simples é desativado nesta página.",
-    "See the Home Screen": "Ver a Tela de Início",
-    "Stay in Settings": "Ficar nas Configurações",
-    "Open Settings?": "Abrir as Configurações?",
-    "Simple Mode is on. To open Settings, press these arrows on the remote, one after the other.": "O Modo simples está ativado. Para abrir as Configurações, aperte estas setas do controle, uma depois da outra.",
-    "Back: return to the apps": "Voltar: retornar aos apps",
-
     /* 2.0: My Photos, Living Sky and the wallpaper that changes on its own */
     "{n} photos are kept at most. Delete some first.": "São guardadas no máximo {n} fotos. Exclua algumas primeiro.",
     "There is no room left on the screen for more photos.": "Não há mais espaço na tela para outras fotos.",
