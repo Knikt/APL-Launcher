@@ -148,6 +148,18 @@ Three more wallpapers, next to the free ones (*Settings › Appearance › Top S
 
 An icon chosen with *Change Icon* always stays as it is. *Default* brings back the wallpaper and the screen saver you had before, unless you chose another wallpaper since. If Supporter ends, the icons go back to the apps' own artwork and your styles are kept.
 
+## One Home Screen (Supporter)
+
+The same Home Screen on every TV with your APL account, whatever its make: *Settings › Users and Accounts › One Home Screen*. The row is there once the account's server offers it.
+
+- **What follows**: the order of the apps, the folders, the hidden apps, the names and icons you chose, the style and the launcher's own wallpapers, the screen saver, and each profile's look, Top Shelf and Today View.
+- **What stays on each TV**: your photos, videos and own icons, PINs, locked apps and kids limits, the addresses and keys of your home's servers, inputs, picture, sound, network and the remote's buttons.
+- **On a second TV**, the launcher asks which Home Screen to use before it changes anything. An app that TV doesn't have keeps its place, and appears there once installed.
+- **Earlier Home Screens** keeps the last three that were replaced on this TV. *Go Back* brings one back, on your other TVs too.
+- **When**: a change leaves a few seconds after you make it, and another TV takes it when it comes on. *Check Now* asks right away. What leaves the TV is encrypted, and the server can't read it.
+
+An app hidden on a kids profile stays hidden on that TV, whatever is changed on another one. When Supporter ends, each TV keeps the Home Screen it has, and they no longer follow each other.
+
 ## Remote buttons
 
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.

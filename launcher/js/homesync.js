@@ -7,7 +7,7 @@
 
    What leaves the screen is one text, encrypted here with a key made from the account's data key: the server keeps
    it and can't read it. Two addresses of APL TV's account server, with the answers of its /v1/sync
-   (docs/one-home-screen.md):
+   (docs/development.md, One Home Screen):
      GET /v1/home                 { version, data, updated }, version 0 and data null when there is nothing yet
      PUT /v1/home { base, data }  { version }, or 409 when another TV wrote since version "base"
    A server that has no such address answers 404: nothing of this is shown then.

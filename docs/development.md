@@ -51,12 +51,24 @@ docs/                Documentation and screenshots
 | `bubble.js` / `homealerts.js` / `alertrules.js` | The words at the top of the screen; Home Assistant's alerts and their rules |
 | `nowplaying.js` | Phone Music (docs/phone-music.md) |
 | `eco.js` / `alerts.js` | The link with APL TV (docs/apl-tv-link.md) and its alerts |
+| `homesync.js` | One Home Screen: the same Home Screen on each TV of an account (below) |
 | `switcher.js` | App switcher (Home pressed twice) |
 | `widgets.js` | Continue Watching cards above the dock and in the switcher |
 | `services.js` | Stops Samsung services the launcher no longer needs, and restores them |
 | `overlay.js` | Starts APL Overlay, sends it the theme and app list; if it is missing, gives Home back to the launcher and the other keys to Samsung, and says what it changed |
 | `updater.js` | Automatic updates from GitHub |
 | `preview.js` | PC/phone preview frame and on-screen remote (does nothing on a screen) |
+
+### One Home Screen (`homesync.js`)
+
+The order of the apps, folders, names, icons and look follow the account from one TV to the next, for Supporters.
+
+- **What follows** is one list, `FOLLOWS`, at the top of the file, with the reasons for what stays below it. A setting that is not in the list stays on its screen: a new one needs nothing. To make one follow, add its name to a line, and to `can()` if its value has to be checked.
+- **On the server** there is one text per account, `h1.<iv>.<AES-GCM>`, encrypted on the screen with a key made from the account's data key. The server can't read it.
+- **An app goes by what it is** (`svc:netflix`), not by its number on one make of TV. One that a TV does not have keeps its place in the text, so it is found again on the others.
+- **Who changed last** is never told by the TVs' clocks. A TV can only write over the version it has read; otherwise the server answers 409, and the TV reads and puts the two together, group by group and app by app. When both changed the very same thing, the last to arrive wins and the other one goes to Earlier Home Screens.
+- **When**: 6 seconds after the last change, once after a start, and on waking (5 minutes apart at least). A failure is tried 4 more times, then waits for the next change or start. At most 96 KB of text before encryption.
+- **`LIVE`** stays `false` until the account's server has `/v1/home`. A 404 hides the row, and is asked again a day later.
 
 ### APL Overlay (`overlay/`)
 
