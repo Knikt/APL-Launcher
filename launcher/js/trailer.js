@@ -469,7 +469,7 @@
        screen (a Frame, Tizen 6.5) became very slow to move in the panel (#68). */
     if (global.MutationObserver && document.body) {
         new global.MutationObserver(function () {
-            if (/has-(cc|search|settings|sources)/.test(document.body.className) && (box || timer)) stop(true);
+            if (/\bhas-(cc|search|settings|sources)\b/.test(document.body.className) && (box || timer)) stop(true);
         }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
 
