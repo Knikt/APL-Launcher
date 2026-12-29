@@ -1647,6 +1647,8 @@
             return;
         }
         if (homeWorks(i) || n >= 3 || document.hidden) return;
+        // (2.1) Opened within the first seconds: the question comes once the Control Center is closed, never over it
+        if (APL.controlCenter && APL.controlCenter.isOpen()) { setTimeout(firstStarts, 3000); return; }
         if ((APL.settings && APL.settings.isOpen()) || (APL.alert && APL.alert.isOpen && APL.alert.isOpen())) return;
         sys.setPref("androidSetupAsked", n + 1);
         if (i.homeBlocked || i.chosenHome) askRemoteButtons(true); else askHome();
