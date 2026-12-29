@@ -236,7 +236,7 @@
         APL.alert({
             title: T("Supporter"),
             message: said + (STORE ? T("Signed in with an APL account that has Supporter, it turns on here by itself.")
-                                   : T("One plan for APL Launcher and APL TV. What was free stays free.")),
+                                   : T("One plan for APL Launcher and APL TV. What was free stays free.").replace(/\. (?=[^.]+\.$)/, ".\n")),     // a line each
             node: STORE ? null : qrNode(SITE + "/supporter", [["aplalert__qrurl", "aplsuite.com/supporter"],
                 ["aplalert__fine", T("$2.49 a month, $14.99 a year or $29.99 for life, VAT not included")]]),
             buttons: [me ? { label: T("Check Again"), run: again } : { label: T("Sign In"), run: function () { ran = true; signIn(back); } },

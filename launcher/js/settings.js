@@ -326,6 +326,10 @@
     function describe(row) {
         var item = row._item, slot = row.querySelector(".srow__value");
         descEl.textContent = item.desc || "";
+        // (2.1) By its length, never measured: the longest ones ran to the edge of the screen in most languages
+        var n = descEl.textContent.length;
+        descEl.classList.toggle("is-long", n >= 230);
+        descEl.classList.toggle("is-longer", n >= 310);
         if (item.type !== "info" || !slot || slot.scrollWidth <= slot.clientWidth + 1) return;
         var full = el("span", "settings__full");
         full.textContent = slot.textContent;

@@ -575,6 +575,8 @@ html, body {
     text-align: center;
     min-height: 70px;
 }
+.settings__desc.is-long { font-size: 23px; line-height: 1.3; }
+.settings__desc.is-longer { font-size: 21px; }
 /* The whole value of an information row the column cuts (settings.js, describe) */
 .settings__full { display: block; margin-top: 16px; font-size: 23px; color: rgba(255, 255, 255, 0.62); word-wrap: break-word; }
 .settings__path {
