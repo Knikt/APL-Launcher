@@ -13,7 +13,7 @@ import android.util.Log
    Google Play: no exact-alarm permission outside clocks and calendars, no usage statistics, no other app closed. */
 object Variant {
     const val STORE = true
-    private const val AGREED = "homeAgreed"
+    const val AGREED = "homeAgreed"
 
     /* APL TV on this device: a store's, or the package of GitHub when that is the one installed */
     fun aplTv(ctx: Context): String {
@@ -27,7 +27,7 @@ object Variant {
     fun agreed(ctx: Context) = Bridge.prefs(ctx).getString(AGREED, "") == "1"
     fun ask(ctx: Context, what: String): Boolean = when (what) {
         "agree" -> { Bridge.prefs(ctx).edit().putString(AGREED, "1").apply(); true }
-        "off" -> { Bridge.prefs(ctx).edit().remove(AGREED).apply(); HomeKeyService.instance?.let { s -> Web.onMain { s.disableSelf() }; true } ?: false }
+        "off" -> { Bridge.prefs(ctx).edit().remove(AGREED).apply(); HomeLink.send(HomeLink.OFF) }
         "service" -> HomeButton.listed(ctx)
         else -> what.startsWith("forget:") && HomeButton.forget(what.substring(7))
     }
@@ -40,7 +40,7 @@ object Variant {
 
     /* ---------- woken at a time (the Sleep Timer, a child's screen time) ----------
        An exact alarm that Android hands to a listener of this process needs no permission. The process stays there while
-       the Home button's service is on (Android holds it), or while APL Launcher is the Home app: onTime. The plain alarm
+       the Home button's service is on (it holds it: HomeLink.kt), or while APL Launcher is the Home app: onTime. The plain alarm
        next to it is for the rest, a process closed all the same: Android gives it when it suits, up to an hour later. */
     fun onTime(ctx: Context) = HomeButton.isOn(ctx) || AppList.isDefaultHome(ctx)
     private val main = Handler(Looper.getMainLooper())

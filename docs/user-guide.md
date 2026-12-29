@@ -131,8 +131,19 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 *Settings › Remote and Devices › Remote Buttons*: press the button you want to change, then choose what it does, pressed and held. Home, OK, Back, the arrows, volume and power always keep their own job, and a reset gives every button back.
 
 - **Samsung:** needs Vetro, and APL Launcher Setup run once with 2.0.
-- **Android TV:** needs APL Launcher Home Button.
+- **Android TV:** needs APL Launcher Home Button. The app from Google Play has the Home button only (see below).
 - **LG:** the Guide button only, on a rooted TV. webOS keeps the others.
+
+## APL Launcher from Google Play
+
+On Android TV and Google TV, APL Launcher is on Google Play too, as an app of its own next to the one from GitHub.
+
+- **Home button:** at the first start it asks to become your Home Screen. If your device keeps the Home button for its own home screen, a page explains the Home Button service and waits for your answer. Agree, then turn on *APL Launcher Home button* in Android's Accessibility settings. *Settings › Android TV › Home Button Service* turns it off.
+- **Control Center over apps:** *Settings › Android TV › Over Apps*, then allow APL Launcher in Android's list. Then hold Home in any app.
+- **Sleep and the Sleep Timer** need the Home Button service.
+- **Updates** come from Google Play.
+
+The screen saver is Living Sky instead of the Aerial videos. [What else differs](android.md#the-google-play-package).
 
 ## Home Alerts
 

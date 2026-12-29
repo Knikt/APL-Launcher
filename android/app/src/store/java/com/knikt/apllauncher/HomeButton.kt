@@ -44,14 +44,12 @@ object HomeButton {
     fun isOn(ctx: Context) = Variant.agreed(ctx) && listed(ctx)
 
     fun send(ctx: Context, command: String): Boolean {
-        val s = HomeKeyService.instance
-        if (s == null || !isOn(ctx)) return false
-        when (command) {
-            "sleep" -> Web.onMain { s.turnOff() }
-            "global:home" -> Web.onMain { s.androidHome() }
-            else -> return false
+        if (!isOn(ctx)) return false
+        return when (command) {
+            "sleep" -> HomeLink.send(HomeLink.SLEEP)
+            "global:home" -> HomeLink.send(HomeLink.SYSTEM_HOME)
+            else -> false
         }
-        return true
     }
 
     /* Asleep now: "lock screen" (Android 9+), which a TV takes as sleep */

@@ -39,9 +39,10 @@
         <provider android:name=".HomeButtonProvider" tools:node="remove" />
         <receiver android:name=".KeysReceiver" tools:node="remove" />
 
-        <!-- HomeKeyService.kt. Only Android can bind it. -->
+        <!-- HomeKeyService.kt. Only Android can bind it. In a process of its own, so that a key never waits for a page -->
         <service
             android:name=".HomeKeyService"
+            android:process=":home"
             android:label="@string/home_service_name"
             android:exported="true"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -52,5 +53,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/home_key_service" />
         </service>
+        <service android:name=".HomeLink" android:exported="false" />
     </application>
 </manifest>

@@ -282,6 +282,13 @@ def make(app, listed, version):
     if n != 1:
         sys.exit("js/icons.js: the drawing of the Settings icon was not found, update tools/store_play.py")
     write(p, js)
+    # Apple's search, asked as a script when it refuses the page (js/autoart.js): a store's package never asks it, and
+    # has no way to load a script from elsewhere
+    p = os.path.join(app, "js", "autoart.js")
+    js, n = re.subn(r"    function jsonp\(url\) \{[\s\S]*?\n    \}\r?\n", '    function jsonp() { return Promise.reject(new Error("not here")); }\n', read(p))
+    if n != 1:
+        sys.exit("js/autoart.js: jsonp was not found, update tools/store_play.py")
+    write(p, js)
     for base, _, files in os.walk(app):
         for f in files:
             p = os.path.join(base, f)
@@ -327,7 +334,13 @@ def check_package(apk, sdk):
         wrong.append("target SDK under 35")
     if "leanback-launchable-activity" not in b or " banner='res" not in b:
         wrong.append("no entry or no banner for the television")
-    native = [n for n in zipfile.ZipFile(apk).namelist() if n.endswith(".so")]
+    z = zipfile.ZipFile(apk)
+    # js/boot.js loads the scripts of js/build.js, from the package. Nothing else makes one, or runs a text as code
+    loads = [n for n in z.namelist() if n.endswith((".js", ".html")) and not n.endswith("js/boot.js")
+             and re.search(r"""createElement\(["']script["']\)|new Function\(|\beval\(|<script[^>]+src=["']https?:""", z.read(n).decode("utf-8"))]
+    if loads:
+        wrong.append("a script loaded from elsewhere, or a text run as code: " + ", ".join(loads))
+    native = [n for n in z.namelist() if n.endswith(".so")]
     if native:
         wrong.append("native code (64-bit and 16 KB pages to check): " + ", ".join(native[:5]))
     if wrong:

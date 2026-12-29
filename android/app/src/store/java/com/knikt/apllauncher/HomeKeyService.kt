@@ -1,12 +1,17 @@
 package com.knikt.apllauncher
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
+import android.os.Message
+import android.os.Messenger
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -18,32 +23,48 @@ import android.view.accessibility.AccessibilityEvent
    - Sleep and the Sleep Timer: Android's own "lock screen", which a TV takes as sleep.
    Android hands an accessibility service every button of the remote. This one looks at Home and lets every other
    button go on, untouched and unread. It asks for no event of the screen (home_key_service.xml has no
-   accessibilityEventTypes, canRetrieveWindowContent is false), keeps nothing and sends nothing. */
+   accessibilityEventTypes, canRetrieveWindowContent is false), keeps nothing and sends nothing.
+   In a process of its own, with nothing in it but these keys: HomeLink.kt says why, and does the rest. */
 class HomeKeyService : AccessibilityService() {
-    companion object {
-        @Volatile var instance: HomeKeyService? = null
-        private const val LONG_MS = 600L
-    }
+    private companion object { const val LONG_MS = 600L }
 
     private val h = Handler(Looper.getMainLooper())
     private var held = false
     private var taken = false                      // Home went down here: its release is taken too, and only then
     private var ownHomeUntil = 0L
-    private val longHome = Runnable { held = true; controlCenter() }
+    private val longHome = Runnable { held = true; tell(HomeLink.HELD) }
+
+    /* What the launcher said: nothing is done before a yes */
+    private var agreed = false
+    private var catchHome = true
+
+    private var launcher: Messenger? = null
+    private var bound = false
+    private val inbox = Messenger(Handler(Looper.getMainLooper()) { m ->
+        when (m.what) {
+            HomeLink.STATE -> { agreed = m.arg1 == 1; catchHome = m.arg2 == 1 }
+            HomeLink.SLEEP -> if (Build.VERSION.SDK_INT >= 28) performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+            HomeLink.SYSTEM_HOME -> androidHome()
+            HomeLink.OFF -> disableSelf()
+        }
+        true
+    })
+    private val link = object : ServiceConnection {
+        override fun onServiceConnected(n: ComponentName, b: IBinder) { launcher = Messenger(b); tell(HomeLink.HELLO) }
+        override fun onServiceDisconnected(n: ComponentName) { launcher = null }      // Android starts it again
+    }
+    private fun tell(what: Int) {
+        try { launcher?.send(Message.obtain(null, what).also { it.replyTo = inbox }) } catch (e: Exception) { Log.w(Web.TAG, "home button: $e") }
+    }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        instance = this
-        Log.i(Web.TAG, "home button: service on, agreed: ${Variant.agreed(this)}")
-        MainActivity.event("accessibility", "true")
-        // The process starts again with the service: the two alarms that need it are asked again (Variant.kt)
-        SleepReceiver.at(this).let { if (it > 0) SleepReceiver.arm(applicationContext, it) }
-        ScreenTime.again(this)
+        if (!bound) bound = bindService(Intent(this, HomeLink::class.java), link, Context.BIND_AUTO_CREATE)
     }
     override fun onDestroy() {
-        instance = null
         h.removeCallbacksAndMessages(null)
-        MainActivity.event("accessibility", "false")
+        if (bound) try { unbindService(link) } catch (e: Exception) { }
+        bound = false
         super.onDestroy()
     }
     override fun onAccessibilityEvent(e: AccessibilityEvent) {}
@@ -65,7 +86,7 @@ class HomeKeyService : AccessibilityService() {
             return taken
         }
         // Not agreed to, or Android's own Home sent just below: the button does what it does without this service
-        if (!Variant.agreed(this) || SystemClock.uptimeMillis() < ownHomeUntil) return false
+        if (!agreed || SystemClock.uptimeMillis() < ownHomeUntil) return false
         taken = true
         held = false
         h.removeCallbacks(longHome)
@@ -74,28 +95,15 @@ class HomeKeyService : AccessibilityService() {
     }
 
     private fun shortHome() {
-        if (Overlay.isShown()) Overlay.hide()
         // Settings, Home Button: APL Launcher, or the device's own
-        if (Bridge.prefs(this).getString("catchHome", "1") != "0" || AppList.isDefaultHome(this)) open(true, null) else androidHome()
-    }
-
-    private fun controlCenter() {
-        if (MainActivity.resumed) { MainActivity.pressKey(403); return }          // the launcher's own Control Center
-        if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) Overlay.toggle(applicationContext)
-        else open(false, "controlcenter")
-    }
-
-    private fun open(home: Boolean, action: String?) {
-        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-        if (home) i.putExtra(MainActivity.EXTRA_HOME, true)
-        if (action != null) i.putExtra(MainActivity.EXTRA_ACTION, action)
+        if (!catchHome && !AppList.isDefaultHome(this)) { tell(HomeLink.HIDE); androidHome(); return }
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra(MainActivity.EXTRA_HOME, true)
         try { startActivity(i) } catch (e: Exception) { Log.w(Web.TAG, "home button: $e") }
     }
 
     /* The device's own Home. The key Android makes for it comes through here too: let through */
-    fun androidHome() {
+    private fun androidHome() {
         ownHomeUntil = SystemClock.uptimeMillis() + 700
         performGlobalAction(GLOBAL_ACTION_HOME)
     }
-    fun turnOff() { if (Build.VERSION.SDK_INT >= 28) performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) }
 }

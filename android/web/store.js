@@ -50,7 +50,7 @@
                   : T("With Android's Accessibility service, APL Launcher can answer the remote's Home button in any app, and turn the device off when you ask for it."),
              T("The service receives the buttons you press on the remote. It acts on the Home button only: press it for APL Launcher, hold it for the Control Center. The other buttons go on to your apps, untouched. Sleep and the Sleep Timer use the service too, to turn the device off."),
              T("It cannot read what is on the screen or what you type. The buttons you press are not kept, not sent and not shared with anyone.")]
-                .concat(on ? [] : [T("If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. You can turn it off again there, or in Settings › Android TV.")])
+                .concat(on ? [] : [T("If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV.")])
                 .forEach(function (t, n) { box.appendChild(el("p", "store__text" + (n === 3 ? " store__text--next" : ""), t)); });
             APL.pin.sheet({
                 title: kept ? T("Let the Home Button Open APL Launcher?") : T("Use the Home Button Service?"), node: box,
@@ -102,7 +102,7 @@
         /* ---------- the Play Next row (READ_TV_LISTINGS) ---------- */
         function listingsPage() {
             APL.alert({ title: T("Show What You're Watching?"),
-                message: T("Films and episodes you started in your apps can show on the Home Screen, from Android TV's Play Next row. Android asks for the permission to read TV listings. APL Launcher reads them to show them here: they are not kept elsewhere nor shared."),
+                message: T("Films and episodes you started in your apps can show on the Home Screen, from Android TV's Play Next row. Android asks for the permission to read TV listings. APL Launcher reads them to show them here and keeps them nowhere else. Only a title can be looked up on TMDB, for its logo or its age rating."),
                 buttons: [{ label: T("Continue"), run: function () { B.requestWatchNext(); } }, { label: T("Not Now") }] });
         }
         function canAsk() { return !!(B.requestWatchNext && B.watchNextSupported() && !B.watchNextAllowed()); }
@@ -132,7 +132,7 @@
         function onOff(v) { return v ? T("On") : T("Off"); }
         function menu() {
             var i = fresh(), name = kit.homeName(), rows = [
-                kit.info(T("Home App"), function () { return homeWorks(fresh()) ? "APL Launcher" : (name || T("Not set")); }, T("The app Home on the remote opens, and the one the device starts on."))
+                kit.info(T("Home App"), function () { return fresh().defaultHome ? "APL Launcher" : (name || T("Not set")); }, T("The app the device starts on. Home on the remote opens it too, unless the Home Button service is on."))
             ];
             if (!i.defaultHome && !i.homeBlocked) rows.push(kit.action(T("Make APL Launcher the Home App"), askHome, T("Android asks which app to use: choose APL Launcher."), "grid"));
             rows.push({ type: "info", label: T("Home Button Service"), icon: "remote", get: function () { return onOff(fresh().accessibility); },
@@ -180,7 +180,10 @@
             kit.listen("homeRole", function () { if (wait === "home") back(); });
             // Android's settings say nothing when they close: the launcher showing again is the answer
             document.addEventListener("visibilitychange", function () {
-                if (!document.hidden && wait) setTimeout(function () { if (wait && !document.hidden) back(); }, 600);
+                if (document.hidden) return;
+                // Something was allowed, or not any more: Settings, left open, says it
+                if (APL.settings.isOpen() && APL.settings.refresh) setTimeout(APL.settings.refresh, 300);
+                if (wait) setTimeout(function () { if (wait && !document.hidden) back(); }, 600);
             });
             // Turned on again in Settings: Android asks again if it was refused
             sys.onPref("hubShelf", function (v) { kit.listings(); if (v && canAsk()) listingsPage(); });

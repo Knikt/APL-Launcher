@@ -272,15 +272,15 @@
    "Jadikan APL Launcher Aplikasi Utama",
    "Fes d'APL Launcher l'aplicació d'inici"
   ],
-  "The app Home on the remote opens, and the one the device starts on.": [
-   "L'app qu'ouvre le bouton Accueil de la télécommande, et celle sur laquelle l'appareil démarre.",
-   "Die App, die Home auf der Fernbedienung öffnet und mit der das Gerät startet.",
-   "La app que abre Inicio en el control remoto y con la que arranca el dispositivo.",
-   "O app que o botão Início do controle abre, e no qual o aparelho liga.",
-   "Aplikacja, którą otwiera przycisk Home na pilocie i od której urządzenie zaczyna po włączeniu.",
-   "Kumandadaki Home tuşunun açtığı ve aygıtın açılışta başladığı uygulama.",
-   "Aplikasi yang dibuka oleh butang Utama pada alat kawalan, dan yang muncul apabila peranti dihidupkan.",
-   "L'aplicació que obre el botó Inici del comandament, i amb la qual s'engega el dispositiu."
+  "The app the device starts on. Home on the remote opens it too, unless the Home Button service is on.": [
+   "L'app sur laquelle l'appareil démarre. Le bouton Accueil l'ouvre aussi, sauf si le service du bouton Accueil est activé.",
+   "Die App, mit der das Gerät startet. Home auf der Fernbedienung öffnet sie auch, außer wenn der Dienst für die Home-Taste eingeschaltet ist.",
+   "La app con la que arranca el dispositivo. El botón Inicio también la abre, salvo si el servicio del botón Inicio está activado.",
+   "O app no qual o aparelho liga. O botão Início também o abre, a não ser que o serviço do botão Início esteja ativado.",
+   "Aplikacja, od której urządzenie zaczyna. Przycisk Home też ją otwiera, chyba że usługa przycisku Home jest włączona.",
+   "Aygıtın açılışta başladığı uygulama. Home tuşu hizmeti açık değilse kumandadaki Home da onu açar.",
+   "Aplikasi yang muncul apabila peranti dihidupkan. Butang Utama juga membukanya, melainkan perkhidmatan Butang Utama dihidupkan.",
+   "L'aplicació amb què s'engega el dispositiu. El botó Inici també l'obre, tret que el servei del botó Inici estigui activat."
   ],
   "Android asks which app to use: choose APL Launcher.": [
    "Android demande quelle app utiliser : choisis APL Launcher.",
@@ -372,15 +372,15 @@
    "Ia tidak boleh membaca apa yang ada pada skrin atau apa yang anda taip. Butang yang anda tekan tidak disimpan, tidak dihantar dan tidak dikongsi dengan sesiapa.",
    "No pot llegir el que hi ha a la pantalla ni el que escrius. Els botons que prems no es desen, no s'envien i no es comparteixen amb ningú."
   ],
-  "If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. You can turn it off again there, or in Settings › Android TV.": [
-   "Si tu acceptes, les réglages d'accessibilité d'Android s'ouvrent : choisis « Bouton Accueil d'APL Launcher » et active-le. Tu peux le désactiver au même endroit, ou dans Réglages › Android TV.",
-   "Wenn du zustimmst, öffnen sich die Bedienungshilfen von Android: Wähl „Home-Taste von APL Launcher“ und schalte sie ein. Ausschalten kannst du sie dort oder unter Einstellungen › Android TV.",
-   "Si aceptas, se abren los ajustes de accesibilidad de Android: elige “Botón Inicio de APL Launcher” y actívalo. Puedes desactivarlo ahí mismo, o en Ajustes › Android TV.",
-   "Se você aceitar, as configurações de acessibilidade do Android se abrem: escolha “Botão Início do APL Launcher” e ative. Dá para desativar no mesmo lugar, ou em Configurações › Android TV.",
-   "Jeśli się zgodzisz, otworzą się ustawienia ułatwień dostępu Androida: wybierz „Przycisk Home w APL Launcher” i włącz. Możesz to wyłączyć tam lub w Ustawienia › Android TV.",
-   "Kabul edersen Android'in Erişilebilirlik ayarları açılır: “APL Launcher Home tuşu”nu seç ve aç. Aynı yerden ya da Ayarlar › Android TV'den kapatabilirsin.",
-   "Jika anda setuju, tetapan Kebolehcapaian Android dibuka: pilih “Butang Utama APL Launcher” dan hidupkannya. Anda boleh mematikannya di situ, atau dalam Tetapan › Android TV.",
-   "Si hi estàs d'acord, s'obre la configuració d'accessibilitat d'Android: tria «Botó Inici d'APL Launcher» i activa'l. El pots desactivar allà mateix, o a Configuració › Android TV."
+  "If you agree, Android's Accessibility settings open: choose “APL Launcher Home button” and turn it on. Android warns there, as for any service of this kind, that it could collect what you type: this one does not. You can turn it off again there, or in Settings › Android TV.": [
+   "Si tu acceptes, les réglages d'accessibilité d'Android s'ouvrent : choisis « Bouton Accueil d'APL Launcher » et active-le. Android y prévient, comme pour tout service de ce genre, qu'il pourrait recueillir ce que tu écris : celui-ci ne le fait pas. Tu peux le désactiver au même endroit, ou dans Réglages › Android TV.",
+   "Wenn du zustimmst, öffnen sich die Bedienungshilfen von Android: Wähl „Home-Taste von APL Launcher“ und schalte sie ein. Android warnt dort wie bei jedem Dienst dieser Art, dass er deine Eingaben erfassen könnte: Dieser tut es nicht. Ausschalten kannst du ihn dort oder unter Einstellungen › Android TV.",
+   "Si aceptas, se abren los ajustes de accesibilidad de Android: elige “Botón Inicio de APL Launcher” y actívalo. Android avisa ahí, como con cualquier servicio de este tipo, de que podría recopilar lo que escribes: este no lo hace. Puedes desactivarlo ahí mismo, o en Ajustes › Android TV.",
+   "Se você aceitar, as configurações de acessibilidade do Android se abrem: escolha “Botão Início do APL Launcher” e ative. O Android avisa ali, como em qualquer serviço desse tipo, que ele poderia coletar o que você digita: este não faz isso. Dá para desativar no mesmo lugar, ou em Configurações › Android TV.",
+   "Jeśli się zgodzisz, otworzą się ustawienia ułatwień dostępu Androida: wybierz „Przycisk Home w APL Launcher” i włącz. Android ostrzega tam, jak przy każdej takiej usłudze, że mogłaby zbierać to, co wpisujesz: ta tego nie robi. Możesz ją wyłączyć tam lub w Ustawienia › Android TV.",
+   "Kabul edersen Android'in Erişilebilirlik ayarları açılır: “APL Launcher Home tuşu”nu seç ve aç. Android orada, bu türdeki her hizmet için olduğu gibi, yazdıklarını toplayabileceği konusunda uyarır: bu hizmet bunu yapmaz. Aynı yerden ya da Ayarlar › Android TV'den kapatabilirsin.",
+   "Jika anda setuju, tetapan Kebolehcapaian Android dibuka: pilih “Butang Utama APL Launcher” dan hidupkannya. Android memberi amaran di situ, seperti bagi mana-mana perkhidmatan jenis ini, bahawa ia boleh mengumpul apa yang anda taip: yang ini tidak. Anda boleh mematikannya di situ, atau dalam Tetapan › Android TV.",
+   "Si hi estàs d'acord, s'obre la configuració d'accessibilitat d'Android: tria «Botó Inici d'APL Launcher» i activa'l. Android hi avisa, com amb qualsevol servei d'aquest tipus, que podria recollir el que escrius: aquest no ho fa. El pots desactivar allà mateix, o a Configuració › Android TV."
   ],
   "With Android's Accessibility service, APL Launcher can answer the remote's Home button in any app, and turn the device off when you ask for it.": [
    "Avec le service d'accessibilité d'Android, APL Launcher peut répondre au bouton Accueil de la télécommande dans n'importe quelle app, et éteindre l'appareil quand tu le demandes.",
@@ -442,15 +442,15 @@
    "Tunjukkan Apa Yang Anda Tonton?",
    "Vols mostrar el que estàs mirant?"
   ],
-  "Films and episodes you started in your apps can show on the Home Screen, from Android TV's Play Next row. Android asks for the permission to read TV listings. APL Launcher reads them to show them here: they are not kept elsewhere nor shared.": [
-   "Les films et les épisodes commencés dans tes apps peuvent s'afficher sur l'écran d'accueil, depuis la rangée « À suivre » d'Android TV. Android demande l'autorisation de lire les programmes TV. APL Launcher les lit pour les montrer ici : ils ne sont ni gardés ailleurs, ni partagés.",
-   "Filme und Folgen, die du in deinen Apps begonnen hast, können auf dem Home-Bildschirm erscheinen, aus der Zeile „Als Nächstes“ von Android TV. Android fragt nach der Erlaubnis, TV-Programminformationen zu lesen. APL Launcher liest sie, um sie hier zu zeigen: Sie werden nirgends sonst gespeichert und nicht geteilt.",
-   "Las películas y los episodios que empezaste en tus apps pueden verse en la pantalla de inicio, desde la fila Ver a continuación de Android TV. Android pide permiso para leer las guías de TV. APL Launcher las lee para mostrarlas aquí: no se guardan en otro sitio ni se comparten.",
-   "Os filmes e episódios que você começou nos seus apps podem aparecer na tela de início, a partir da linha Assistir a seguir do Android TV. O Android pede permissão para ler as listagens de TV. O APL Launcher as lê para mostrar aqui: elas não são guardadas em outro lugar nem compartilhadas.",
-   "Filmy i odcinki rozpoczęte w twoich aplikacjach mogą się pojawiać na ekranie głównym, z rzędu Play Next Androida TV. Android poprosi o zgodę na odczyt listy programów TV. APL Launcher odczytuje ją, aby pokazać je tutaj: nie są nigdzie indziej zapisywane ani udostępniane.",
-   "Uygulamalarında başladığın filmler ve bölümler, Android TV'nin Sıradaki satırından ana ekranda görünebilir. Android, TV listelerini okuma izni ister. APL Launcher onları burada göstermek için okur: başka yerde saklanmaz ve paylaşılmaz.",
-   "Filem dan episod yang anda mulakan dalam aplikasi boleh muncul pada Skrin Utama, daripada baris Main Seterusnya Android TV. Android meminta kebenaran untuk membaca senarai TV. APL Launcher membacanya untuk dipaparkan di sini: ia tidak disimpan di tempat lain dan tidak dikongsi.",
-   "Les pel·lícules i els episodis que has començat a les teves aplicacions es poden veure a la pantalla d'inici, des de la fila de reproducció següent d'Android TV. Android demana permís per llegir les fitxes de TV. APL Launcher les llegeix per mostrar-les aquí: no es desen enlloc més ni es comparteixen."
+  "Films and episodes you started in your apps can show on the Home Screen, from Android TV's Play Next row. Android asks for the permission to read TV listings. APL Launcher reads them to show them here and keeps them nowhere else. Only a title can be looked up on TMDB, for its logo or its age rating.": [
+   "Les films et les épisodes commencés dans tes apps peuvent s'afficher sur l'écran d'accueil, depuis la rangée « À suivre » d'Android TV. Android demande l'autorisation de lire les programmes TV. APL Launcher les lit pour les montrer ici et ne les garde nulle part ailleurs. Seul un titre peut être cherché sur TMDB, pour son logo ou son âge conseillé.",
+   "Filme und Folgen, die du in deinen Apps begonnen hast, können auf dem Home-Bildschirm erscheinen, aus der Zeile „Als Nächstes“ von Android TV. Android fragt nach der Erlaubnis, TV-Programminformationen zu lesen. APL Launcher liest sie, um sie hier zu zeigen, und speichert sie nirgends sonst. Nur ein Titel kann bei TMDB nachgeschlagen werden, für sein Logo oder seine Altersfreigabe.",
+   "Las películas y los episodios que empezaste en tus apps pueden verse en la pantalla de inicio, desde la fila Ver a continuación de Android TV. Android pide permiso para leer las guías de TV. APL Launcher las lee para mostrarlas aquí y no las guarda en ningún otro sitio. Solo un título puede buscarse en TMDB, por su logo o su clasificación por edad.",
+   "Os filmes e episódios que você começou nos seus apps podem aparecer na tela de início, a partir da linha Assistir a seguir do Android TV. O Android pede permissão para ler as listagens de TV. O APL Launcher as lê para mostrar aqui e não as guarda em nenhum outro lugar. Só um título pode ser procurado no TMDB, pelo logotipo ou pela classificação indicativa.",
+   "Filmy i odcinki rozpoczęte w twoich aplikacjach mogą się pojawiać na ekranie głównym, z rzędu Play Next Androida TV. Android poprosi o zgodę na odczyt listy programów TV. APL Launcher odczytuje ją, aby pokazać je tutaj, i nigdzie indziej jej nie zapisuje. Tylko tytuł może być wyszukany w TMDB, dla logo lub kategorii wiekowej.",
+   "Uygulamalarında başladığın filmler ve bölümler, Android TV'nin Sıradaki satırından ana ekranda görünebilir. Android, TV listelerini okuma izni ister. APL Launcher onları burada göstermek için okur ve başka hiçbir yerde saklamaz. Yalnızca bir başlık, logosu ya da yaş sınırı için TMDB'de aranabilir.",
+   "Filem dan episod yang anda mulakan dalam aplikasi boleh muncul pada Skrin Utama, daripada baris Main Seterusnya Android TV. Android meminta kebenaran untuk membaca senarai TV. APL Launcher membacanya untuk dipaparkan di sini dan tidak menyimpannya di tempat lain. Hanya tajuk boleh dicari di TMDB, untuk logo atau penarafan umurnya.",
+   "Les pel·lícules i els episodis que has començat a les teves aplicacions es poden veure a la pantalla d'inici, des de la fila de reproducció següent d'Android TV. Android demana permís per llegir les fitxes de TV. APL Launcher les llegeix per mostrar-les aquí i no les desa enlloc més. Només un títol es pot cercar a TMDB, pel seu logotip o la seva classificació per edats."
   ],
   "Show APL Launcher Over Your Apps?": [
    "Afficher APL Launcher par-dessus tes apps ?",
