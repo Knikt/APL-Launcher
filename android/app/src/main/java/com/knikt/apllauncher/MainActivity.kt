@@ -121,23 +121,29 @@ class MainActivity : Activity(), Bridge.Host {
         w.destroy()
     }
 
-    /* At Power-On = APL TV (the launcher's setting, android.js syncNative): the first start of the launcher in the first
-       minutes after the device started opens APL TV over it, once per start of the device (its start time, rounded,
-       kept). The launcher stays loaded behind it, so Home finds it warm. */
+    /* At Power-On (the launcher's setting, android.js syncNative): the first start of the launcher in the first minutes
+       after the device started opens APL TV, another app, an input or the last app over it (2.0), once per start of the
+       device (its start time, rounded, kept). The launcher stays loaded behind it, so Home finds it warm, and stays on
+       screen when there is nothing to open. */
     private fun startAppAtPowerOn() {
         val p = Bridge.prefs(this)
-        if (p.getString("startApp", "") != "apltv") return
+        val what = p.getString("startApp", "") ?: ""
+        if (what.isEmpty() || what == "launcher") return
         val up = SystemClock.elapsedRealtime()
         if (up > 5 * 60_000L) return
         val boot = System.currentTimeMillis() - up
         if (Math.abs(boot - p.getLong("startAppBoot", 0L)) < 2 * 60_000L) return
         p.edit().putLong("startAppBoot", boot).apply()
-        val pm = packageManager
-        val i = pm.getLeanbackLaunchIntentForPackage(APLTV) ?: pm.getLaunchIntentForPackage(APLTV) ?: return
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        openAtPowerOn(what, 0)
+    }
+    /* A TV can list its inputs a few seconds late: asked again four times, while the launcher is still in front */
+    private fun openAtPowerOn(what: String, tries: Int) {
         Handler(Looper.getMainLooper()).postDelayed({
-            try { startActivity(i) } catch (e: Exception) { Log.w(Web.TAG, "APL TV at power-on: $e") }
-        }, 1500)
+            if (tries > 0 && !resumed) return@postDelayed
+            val ways = RemoteButtons.powerOn(this, what)
+            if (ways.isEmpty()) { if (what.startsWith("source:") && tries < 4) openAtPowerOn(what, tries + 1); return@postDelayed }
+            ways.any { try { startActivity(it); true } catch (e: Exception) { Log.w(Web.TAG, "at power-on: $e"); false } }
+        }, if (tries == 0) 1500L else 2500L)
     }
 
     /* The page, once started, takes what it was opened for (the Control Center over an app asked for Settings…). */

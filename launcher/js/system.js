@@ -45,6 +45,7 @@
         appNames: {},               // (2.0) Rename (hold OK on an app): { app id: name } for the whole screen (appstyle.js)
         appOrder: [],
         sourceDevices: {},          // device chosen for each input (Sources screen)
+        sourceNames: {}, remoteButtons: {}, remoteSeen: {},            // (2.0) name given to an input: { "HDMI1": "Living Room Switch" } (sources.js)
         sourcePorts: null,          // the screen's HDMI ports, read through Vetro (sources.js)
         pinnedSources: [],          // inputs shown on the Home Screen as tiles (sources.js)
         autoUpdate: true,           // launcher updates from GitHub, on their own
@@ -53,6 +54,8 @@
         searchHidden: false,        // Search also finds the hidden apps (search.js)
         shelfArt: "sheets",         // Top Shelf of apps without artwork: "sheets" | "logo" | "wall" | "black" (genart.js, launcher.js)
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
+        upNext: false,              // (2.0) Up Next instead of the first app's Top Shelf, with two things to resume at least (upnext.js): the Home Screen stays as it was until asked for
+        upNextHidden: {},           //   what was taken out of it: { mark of the title: when it had last been watched }
         wallChange: "off",          //   2.0: it changes on its own: "off" | "show" (each time the Home Screen shows) | "hour" | "day" (wallchange.js)
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
         todayView: false,           // (2.0) Today View (today.js): Left from the first app of the dock opens it
@@ -99,7 +102,7 @@
     /* Screen settings (shared) and the settings of each profile in the household:
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
-                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
+                         uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, upNext: 1, upNextHidden: 1, recentApps: 1,
                          appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
                          todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1 };
     DEFAULTS.recentApps = [];
@@ -162,7 +165,7 @@
     /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -555,8 +558,17 @@
                      profileColor: /^#[0-9a-fA-F]{6}$/.test(p.color || "") ? String(p.color) : "",
                      profileKid: String([7, 12, 15].indexOf(+p.kid) >= 0 ? +p.kid : 0) };      // Kids Profile: 0, or the age
         },
+        /* (2.0) The profile an APL TV list belongs to: the one it was last opened with, unless the list is older than
+           that opening. "" when the launcher never opened it. */
+        shelfOf: function (shelf) {
+            if (typeof shelf.profile === "string" && shelf.profile) return shelf.profile;
+            var w = load("apl.wdg.who", {});
+            return (Number(shelf.at) >= (w.at || 0) ? w.id : w.was) || "";
+        },
         /* History: the last apps opened by this profile */
         noteLaunch: function (appId) {
+            // (2.0) Whose Continue Watching list APL TV writes from now on (widgets.js, Up Next)
+            if (profiles.appData(appId)) save("apl.wdg.who", { id: household.current, at: Date.now(), was: load("apl.wdg.who", {}).id || "" });
             var r = (pref("recentApps") || []).filter(function (x) { return x !== appId; });
             r.unshift(appId);
             setPref("recentApps", r.slice(0, 12));

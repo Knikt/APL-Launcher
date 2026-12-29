@@ -745,8 +745,9 @@
     enabled: !!(originOf(dashboardUrl()) && token()),
     preview: PREVIEW && !token(),
     connected: function () { return !!(originOf(dashboardUrl()) && token()); },
-    /* (2.0) homealerts.js: where Home Assistant is and what opens it, or null */
-    access: function () { var b = originOf(dashboardUrl()), k = token(); return b && k ? { base: b, token: k } : null; },
+    // (2.0) where Home Assistant is and what opens it, or null. buttons.js hands it to APL Overlay or the Android app, only
+    // while a button of the remote uses Home Assistant; homealerts.js, only while Home Alerts is on
+    access: function () { return originOf(dashboardUrl()) && token() ? { url: originOf(dashboardUrl()), token: token() } : null; },
     dashboardUrl: dashboardUrl,
     dashboard: dashboardUrl(),
     socket: function () { return !!WS.ready; },

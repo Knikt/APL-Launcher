@@ -117,6 +117,11 @@
                     choice(APL.t("Continue Watching"), "continueStyle",
                         [["cards", APL.t("Cards")], ["wall", APL.t("Full Screen")], ["off", APL.t("Off")]],
                         APL.t("What you were watching in Stremio, Nuvio, APL TV and the IPTV apps: as cards over the Top Shelf, in full screen on the wall (◀ ▶ through them, OK to resume), or not at all.")),
+                    // (2.0) js/upnext.js, js/mediaserver.js
+                    toggle(APL.t("Up Next on the Home Screen"), "upNext",
+                        APL.t("With two things in progress at least, the first app shows them all in one row, whatever app they come from, instead of its own Top Shelf. Back on the first app opens Up Next at any time. Per profile.")),
+                    APL.mediaServer ? dynamic(APL.t("Jellyfin or Emby"), APL.mediaServer.rows,
+                        APL.t("What you were watching on your own server, in Up Next. The screen talks to your server only.")) : null,
                     toggle(APL.t("What's Popular"), "liveShelf",
                         APL.t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).")),
                     // LG: always on (webos.js allAges)
@@ -204,6 +209,10 @@
                     APL.t("What the play/pause button does while an app is in front: open the Control Center over it, or play and pause in the app. On the Home Screen it always opens the Control Center, and holding Home opens it everywhere.")),
                 choice(APL.t("Home in APL TV"), "apltvHome", [[true, APL.t("APL TV's Home first")], [false, "APL Launcher"]],
                     APL.t("Home in APL TV: first back to APL TV's Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps.")),
+                // (2.0) js/buttons.js; not on a TV that hands no button over (LG without root)
+                APL.buttons ? { type: "action", label: APL.t("Remote Buttons"), icon: "remote", next: true, vetro: !APL.platform, buttons: true,
+                    run: function () { APL.buttons.open(); },
+                    desc: APL.t("Netflix, Prime Video, the colors…: choose what each button of the remote does, pressed or held.") } : null,
                 vetro(action(APL.t("Set Up the Remote Buttons"), function () { APL.overlay.setUpButtons(); },
                     APL.t("Sends Home and ⏯ to APL Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again."), "remote")),
                 vetro(action(APL.t("Give Home Back to Samsung"), function () { APL.overlay.giveHomeBack(); },
@@ -369,8 +378,8 @@
                 action(APL.t("From Your Phone"), function () { if (APL.phone) APL.phone.open(); },
                     APL.t("A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset."), "phone"),
                 n("homeApp", APL.t("Start on APL Launcher"), APL.t("The screen opens APL Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before."), ON_OFF),
-                choice(APL.t("At Power-On"), "startApp", [["launcher", "APL Launcher"], ["apltv", "APL TV"]],
-                    APL.t("What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).")),
+                choice(APL.t("At Power-On"), "startApp", function () { return APL.buttons.powerOnOptions(); },
+                    APL.t("What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).")),
                 vetro(toggle(APL.t("Close Apps at Start-Up"), "bootCleanup", APL.t("Once per full power-on, closes what the system opens on its own: Netflix, TV Plus, Disney+, Samsung Internet, Art Mode, the pieces of the Samsung home screen and the blocked services. Frees about 350 MB."))),
                 menu(APL.t("Power and Energy Saving"), "leaf", [
                     n("ecoSensor", APL.t("Brightness Optimization"), APL.t("Lowers the brightness in a dark room."), ON_OFF),

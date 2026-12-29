@@ -145,7 +145,8 @@
         if (ALONE) return false;
         return [APL.settings, APL.search, APL.controlCenter, APL.alert, APL.contextMenu, APL.folders, APL.profilesUI, APL.switcher, APL.sources, APL.today, APL.screensaver, APL.trailer].some(open);
     }
-    function quiet() { return !!(APL.sys && APL.sys.pref && APL.sys.pref("dnd")); }
+    /* Do Not Disturb; and with the picture off (screenoff.js) nobody would see it */
+    function quiet() { return !!((APL.sys && APL.sys.pref && APL.sys.pref("dnd")) || (APL.screenOff && APL.screenOff.isOff())); }
     function allowed(level) { return !(document.hidden && !ALONE) && !quiet() && (level > 1 || !busy()); }
 
     function paint() {

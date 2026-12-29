@@ -15,7 +15,7 @@ namespace APL
     /// </summary>
     internal partial class Panel
     {
-        internal sealed class Bubble
+        internal sealed class Notice
         {
             public string Eyebrow = "", Title = "", Text = "", Picture = "", Icon = "music", Tint = "";
             public bool Alert, Wide;                                         // Alert: the card. Wide: a camera's 16:9 picture
@@ -29,8 +29,8 @@ namespace APL
         private TextLabel bubbleEyebrow, bubbleTitle, bubbleText, bubblePos, bubbleDur;
         private Timer bubbleTimer, bubbleTick, bubbleRaise;
         private Animation bubbleAnim;
-        private Bubble bubbleShown;
-        private readonly Queue<Bubble> bubbleQueue = new Queue<Bubble>();
+        private Notice bubbleShown;
+        private readonly Queue<Notice> bubbleQueue = new Queue<Notice>();
         private int wordsW, trackW;
 
         private bool VoiceShown { get { return voice != null && voice.Visibility; } }
@@ -135,10 +135,10 @@ namespace APL
             MusicChanged();                                                  // the Control Center's tile
             if (s == null) { if (BubbleShown && bubbleShown != null && !bubbleShown.Alert) HideBubble(); return; }
             if (!overApps) return;
-            ShowBubble(new Bubble { Eyebrow = s.AppName, Title = s.Title, Text = s.Artist, Tint = s.Tint, Picture = PhoneMusic.CoverFor(s.Art), Song = s, Ms = s.Playing ? 5000 : 3000 });
+            ShowBubble(new Notice { Eyebrow = s.AppName, Title = s.Title, Text = s.Artist, Tint = s.Tint, Picture = PhoneMusic.CoverFor(s.Art), Song = s, Ms = s.Playing ? 5000 : 3000 });
         }
 
-        public void ShowBubble(Bubble b)
+        public void ShowBubble(Notice b)
         {
             // The Control Center is open: an alert waits for it to close, the music is in it already
             bool busy = IsOpen || (BubbleShown && bubbleShown != null && bubbleShown.Alert);
@@ -202,7 +202,7 @@ namespace APL
         }
 
         /// <summary>An alert: its camera's picture on top when there is one, then its icon and its words. It slides in from the right.</summary>
-        private void ShowCard(Bubble b)
+        private void ShowCard(Notice b)
         {
             Animation old = bubbleAnim;
             bubbleAnim = null;

@@ -49,6 +49,9 @@ namespace APL
         private int scrollY;
 
         public bool IsOpen { get; private set; }
+        /// <summary>(2.0) The screen's inputs with their names, sent by the launcher; empty until it said them (Buttons.cs).</summary>
+        public List<ButtonMap.Input> Inputs = new List<ButtonMap.Input>();
+        public Action TurnScreenOff;
 
         private class Device
         {
@@ -153,6 +156,60 @@ namespace APL
             catch (Exception ex) { Program.Note("read: " + ex.Message); }
         }
 
+        /// <summary>(2.0) The Sources button of the remote over an app: the panel, straight on its inputs.</summary>
+        public void OpenSources()
+        {
+            Open();
+            view = "sources";
+            Render(0);
+        }
+
+        /// <summary>(2.0) A button of the remote for the sleep timer: the next time, said in a line at the bottom.</summary>
+        public async void CycleTimer()
+        {
+            if (!IsOpen)
+            {
+                try { await ReadState(); }                          // set in the launcher, or run out since
+                catch (Exception ex) { Program.Note("timer: " + ex.Message); }
+                if (sleepAt <= DateTime.UtcNow) sleepTimer = 0;
+            }
+            NextTimer();
+            ShowNote(Text.T("Sleep Timer") + " · " + TimerText(), "timer");
+        }
+
+        /// <summary>(2.0) A line at the bottom of the screen, over whatever plays, in Alexa's bubble without her glow.</summary>
+        public void ShowNote(string text, string icon = "info")
+        {
+            if (IsOpen) { Say(text); return; }
+            BuildVoice();
+            if (listening) return;                                  // Alexa is being talked to
+            voicePulse.Stop();
+            voiceGlow.Hide();
+            Bubble(text, icon);
+            RevealVoice(VoiceMs);
+        }
+        private void Bubble(string text, string icon)
+        {
+            bool alexa = icon == "alexa-orb";
+            voiceOrb.ResourceUrl = IconFile(icon);
+            voiceOrb.Scale = new Vector3(1f, 1f, 1f);
+            voiceOrb.Size2D = alexa ? new Size2D(72, 72) : new Size2D(48, 48);
+            voiceOrb.Position2D = alexa ? new Position2D(24, 20) : new Position2D(40, 32);
+            voiceText.Text = text;
+            int width = 760;
+            if (!alexa)
+            {
+                // As wide as its words: these are sentences, longer than what Alexa understood
+                try { width = Math.Max(420, Math.Min(1640, 116 + 56 + (int)Math.Ceiling(voiceText.NaturalSize.Width))); }
+                catch (Exception) { width = 1300; }
+            }
+            voicePill.Size2D = new Size2D(width, 112);
+            voicePill.Position2D = new Position2D((1920 - width) / 2, 900);
+            voiceText.Size2D = new Size2D(width - 140, 56);
+            voicePill.Show();
+            listenOrb.Hide();
+        }
+
         // ---------- Alexa: a Siri-like glow along the bottom, over whatever plays ----------
         private const int VoiceMs = 3200, AnswerMs = 6000, HoldLimitMs = 20000;
         private bool listening;
@@ -237,9 +294,8 @@ namespace APL
         {
             if (IsOpen) { Say(Text.T("Alexa: {0}", text)); return; }
             BuildVoice();
-            voiceText.Text = text;
-            voicePill.Show();
-            listenOrb.Hide();
+            voiceGlow.Show();                      // (2.0) hidden by a note (ShowNote)
+            Bubble(text, "alexa-orb");
             RevealVoice(VoiceMs);
             voicePulse.Play();
         }
@@ -254,6 +310,7 @@ namespace APL
             if (IsOpen || held == listening) return;
             listening = held;
             BuildVoice();
+            voiceGlow.Show();
             voicePill.Hide();
             listenOrb.Show();
             if (listenPulse != null) { listenPulse.Stop(); listenPulse.Dispose(); }
@@ -496,18 +553,22 @@ namespace APL
             settings.Select = delegate { Close(); Program.OpenLauncher("settings"); };
             y += 134;
             y = AddMusic(y);                       // (2.0) what plays on the phone, a row of its own (PanelBubble.cs)
-            int roundGap = (PanelWidth - 4 * 112) / 3;
-            Tile game = Add("round", Text.T("Game Mode"), "gamepad", 0, y, 112, 112, delegate { return gameOn ? Text.T("On") : gameAvailable ? Text.T("Off") : Text.T("After switching to HDMI or USB-C"); });
+            // (2.0) Five circles since Screen Off: a little smaller, still one row
+            const int round = 104;
+            int roundGap = (PanelWidth - 5 * round) / 4;
+            Tile game = Add("round", Text.T("Game Mode"), "gamepad", 0, y, round, round, delegate { return gameOn ? Text.T("On") : gameAvailable ? Text.T("Off") : Text.T("After switching to HDMI or USB-C"); });
             game.Tint = Green;
             game.On = delegate { return gameOn; };
             game.Select = ToggleGame;
-            Tile image = Add("round", Text.T("Picture Mode"), "display", 112 + roundGap, y, 112, 112, ModeName);
+            Tile image = Add("round", Text.T("Picture Mode"), "display", round + roundGap, y, round, round, ModeName);
             image.Select = NextMode;
-            Tile sources = Add("round", Text.T("Sources"), "source", 2 * (112 + roundGap), y, 112, 112, delegate { return "HDMI, USB-C"; });
+            Tile sources = Add("round", Text.T("Sources"), "source", 2 * (round + roundGap), y, round, round, delegate { return "HDMI, USB-C"; });
             sources.Select = delegate { ShowSub("sources"); };
-            Tile mute = Add("round", Text.T("Mute"), "speakerMute", 3 * (112 + roundGap), y, 112, 112, null);
+            Tile mute = Add("round", Text.T("Mute"), "speakerMute", 3 * (round + roundGap), y, round, round, null);
             mute.Select = ToggleMute;
-            y += 112 + 48;
+            Tile dark = Add("round", Text.T("Screen Off"), "screenOff", 4 * (round + roundGap), y, round, round, delegate { return Text.T("The sound goes on"); });
+            dark.Select = delegate { Close(); TurnScreenOff?.Invoke(); };
+            y += round + 48;
             caption.Position2D = new Position2D(40, y - 44);
             AddSlider(y);
         }
@@ -554,6 +615,19 @@ namespace APL
         {
             Heading(Text.T("Sources"));
             int y = 200;
+            if (Inputs.Count > 0)
+            {
+                // (2.0) Each input on its own, with the name or the device chosen in the launcher (js/sources.js)
+                foreach (ButtonMap.Input i in Inputs)
+                {
+                    ButtonMap.Input input = i;
+                    Tile row = Row(input.Name, input.Type == 0 ? "tv" : input.Port.StartsWith("HDMI", StringComparison.Ordinal) ? "hdmi" : "usbc", y,
+                                   delegate { return input.Name == input.Port ? "" : input.Port; });
+                    row.Select = delegate { SwitchSource(input.Type, ButtonMap.Label(input.Port)); };
+                    y += 118;
+                }
+                return;
+            }
             Tile hdmi = Row("HDMI", "hdmi", y, delegate { return Text.T("Console, PC, set-top box"); });
             hdmi.Select = delegate { SwitchSource(13, "HDMI 1"); };
             Tile usbc = Row("USB-C", "usbc", y + 118, delegate { return Text.T("Laptop, Mac, tablet"); });
@@ -960,10 +1034,10 @@ namespace APL
             return false;
         }
 
-        private async void SwitchSource(int type, string label)
+        public async void SwitchSource(int type, string label)
         {
             Close();
-            string icon = "/usr/apps/com.samsung.tv.theme-resource/shared/res/org.tizen.menu/Settings_Popup/device_icon/r_icon_device_s_hdmi" + (type - 12) + ".webp";
+            string icon = "/usr/apps/com.samsung.tv.theme-resource/shared/res/org.tizen.menu/Settings_Popup/device_icon/r_icon_device_s_" + (type >= 13 ? "hdmi" + (type - 12) : "tv") + ".webp";
             try
             {
                 await Vetro.Exec("/usr/bin/app_launcher -s org.tizen.tv-viewer change_source '" + type + "' sourceType '" + type + "' sourceName '" + label +

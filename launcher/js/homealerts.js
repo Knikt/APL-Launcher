@@ -43,7 +43,7 @@
         var a = on() && over() && access();
         if (!a) return null;
         var c = RULES.clean(config());
-        c.url = a.base;
+        c.url = a.url;
         c.token = a.token;
         return c;
     }
@@ -63,7 +63,7 @@
         talk.call({ type: "auth/sign_path", path: "/api/camera_proxy/" + camera + "?width=512&height=288", expires: 60 }, function (ok, r) {
             var where = access(), path = ok && r && typeof r.path === "string" ? r.path : "";
             if (!where || path.indexOf("/api/camera_proxy/") !== 0) return;             // no such camera: the words alone
-            var src = where.base + path;
+            var src = where.url + path;
             if (document.hidden) { clearTimeout(wait); a.picture = src; a.wide = true; put(); return; }
             var img = new Image();
             img.onload = function () { clearTimeout(wait); a.picture = src; a.wide = true; put(); };
@@ -100,7 +100,7 @@
     function open(r, said, gone) {
         var a = access(), w, tk, quiet;
         if (!a) { gone("off"); return null; }
-        try { w = new global.WebSocket(a.base.replace(/^http/i, "ws") + "/api/websocket"); } catch (e) { gone("off"); return null; }
+        try { w = new global.WebSocket(a.url.replace(/^http/i, "ws") + "/api/websocket"); } catch (e) { gone("off"); return null; }
         tk = RULES.session({ token: a.token, rules: r, send: function (m) { if (w.readyState === 1) w.send(JSON.stringify(m)); }, on: function (what) { clearTimeout(quiet); said(what, tk); } });
         quiet = setTimeout(function () { try { w.close(); } catch (e) {} }, 8000);
         w.onmessage = function (e) { if (typeof e.data === "string" && e.data.length < 8e6) tk.receive(e.data); };

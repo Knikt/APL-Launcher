@@ -90,6 +90,7 @@
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
+            case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -174,6 +175,8 @@
         if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
         if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
         if (item.type === "check") return item.get() ? APL.icon("check", 28, 2.6) : "";     // (2.0) on or off by a tick: long lists (today.js)
+        // (2.0) An action that opens a page, or the one chosen among others (buttons.js)
+        if (item.type === "action" && (item.next || item.selected)) return item.next ? APL.icon("chevron", 26, 2.4) : APL.icon("check", 28, 2.6);
         if (item.type === "samsung") return APL.icon("external", 24, 2);
         if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
         return "";
@@ -423,8 +426,19 @@
                 APL.services.toggle(item.group).then(function () { refreshRow(row); });
                 break;
             case "action":
-                // done(): the rows of this page show their new values (Android: the keys removed)
-                item.run(function () {
+                // done(): the rows of this page show their new values (Android: the keys removed). done(true): a page
+                // read when it opens is read again, its rows are no longer the same (js/mediaserver.js)
+                var there = samePage();
+                item.run(function (again) {
+                    if (again && L.node.load) {
+                        L.node.load().then(function (children) {
+                            if (!there()) return;
+                            L.node.children = children;
+                            L.index = 0;
+                            render();
+                        }, function () {});
+                        return;
+                    }
                     var rows = row.parentNode ? row.parentNode.children : [];
                     for (var r = 0; r < rows.length; r++) if (rows[r]._item) refreshRow(rows[r]);
                 });
@@ -541,5 +555,12 @@
         if (!isOpen || !listEl) return;
         [].forEach.call(listEl.querySelectorAll(".srow"), function (row) { if (row._item) refreshRow(row); });
     }
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload };
+    /* (2.0) Pages made elsewhere (buttons.js), whose rows change with what is chosen: node.children is read at each showing.
+       here(): a function that says whether the page shown now is still shown, for an answer that comes later. */
+    function push(node, index) { levels.push({ node: node, index: index || 0 }); render("fwd"); }
+    function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
+    function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
+
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload,
+                     push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);
