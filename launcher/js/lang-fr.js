@@ -960,6 +960,7 @@ window.APL_LANG_FR = function () { return {
     "What an alert looks like, without waiting for one.": "À quoi ressemble une alerte, sans en attendre une.",
     "Which Ones": "Lesquels",
     "Camera": "Caméra",
+    "No Camera": "Sans caméra",
     "Its picture shows in the alert, as it was when someone rang.": "Son image s'affiche dans l'alerte, comme au moment où on a sonné.",
     "After": "Au bout de",
     "How long it may stay open before the alert.": "Combien de temps ça peut rester ouvert avant l'alerte.",
@@ -992,7 +993,5 @@ window.APL_LANG_FR = function () { return {
     "Previous Song": "Morceau précédent",
     "Phone Volume": "Volume du téléphone",
     "Volume Up": "Monter le volume",
-    "Volume Down": "Baisser le volume",
-    /* 2.0: Home Alerts */
-    "No Camera": "Sans caméra"
+    "Volume Down": "Baisser le volume"
 }; };

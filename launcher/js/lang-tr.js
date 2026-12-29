@@ -944,6 +944,7 @@ window.APL_LANG_TR = function () { return {
     "What an alert looks like, without waiting for one.": "Beklemeden, bir bildirimin nasıl göründüğü.",
     "Which Ones": "Hangileri",
     "Camera": "Kamera",
+    "No Camera": "Kamera yok",
     "Its picture shows in the alert, as it was when someone rang.": "Görüntüsü, zil çaldığı andaki haliyle bildirimde çıkar.",
     "After": "Şu süreden sonra",
     "How long it may stay open before the alert.": "Bildirimden önce ne kadar açık kalabileceği.",
@@ -976,7 +977,5 @@ window.APL_LANG_TR = function () { return {
     "Previous Song": "Önceki şarkı",
     "Phone Volume": "Telefonun sesi",
     "Volume Up": "Sesi aç",
-    "Volume Down": "Sesi kıs",
-    /* 2.0: Home Alerts */
-    "No Camera": "Kamera yok"
+    "Volume Down": "Sesi kıs"
 }; };

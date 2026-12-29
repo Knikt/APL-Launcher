@@ -598,6 +598,7 @@ window.APL_LANG_PTPT = function () { return {
     "Home Assistant gives this event to administrators only: use the token of an administrator's account.": "O Home Assistant só dá este evento a administradores: use o token de uma conta de administrador.",
     "The alerts also show for a few seconds over the app in front.": "Os avisos também aparecem durante alguns segundos sobre a aplicação aberta.",
     "Camera": "Câmara",
+    "No Camera": "Sem câmara",
     "Home Assistant has nothing of this kind.": "O Home Assistant não tem nada deste tipo.",
     "Someone is at the door": "Está alguém à porta",
     /* 2.0: Phone Music */
@@ -620,7 +621,5 @@ window.APL_LANG_PTPT = function () { return {
     "APL Overlay on this screen is too old for this. Run APL Launcher Setup again.": "O APL Overlay deste ecrã é demasiado antigo para isto. Execute novamente o APL Launcher Setup.",
     "Play": "Reproduzir",
     "Pause": "Pausa",
-    "Phone Volume": "Volume do telemóvel",
-    /* 2.0: Home Alerts */
-    "No Camera": "Sem câmara"
+    "Phone Volume": "Volume do telemóvel"
 }; };

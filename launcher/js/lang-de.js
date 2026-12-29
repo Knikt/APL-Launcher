@@ -963,6 +963,7 @@ window.APL_LANG_DE = function () { return {
     "What an alert looks like, without waiting for one.": "Wie eine Meldung aussieht, ohne auf eine zu warten.",
     "Which Ones": "Welche",
     "Camera": "Kamera",
+    "No Camera": "Keine Kamera",
     "Its picture shows in the alert, as it was when someone rang.": "Ihr Bild ist in der Meldung zu sehen, so wie beim Klingeln.",
     "After": "Nach",
     "How long it may stay open before the alert.": "Wie lange es offen bleiben darf, bevor die Meldung kommt.",
@@ -995,7 +996,5 @@ window.APL_LANG_DE = function () { return {
     "Previous Song": "Voriger Titel",
     "Phone Volume": "Handy-Lautstärke",
     "Volume Up": "Lauter",
-    "Volume Down": "Leiser",
-    /* 2.0: Home Alerts */
-    "No Camera": "Keine Kamera"
+    "Volume Down": "Leiser"
 }; };

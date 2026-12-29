@@ -950,6 +950,7 @@ window.APL_LANG_CA = function () { return {
     "What an alert looks like, without waiting for one.": "Com és un avís, sense esperar-ne cap.",
     "Which Ones": "Quins",
     "Camera": "Càmera",
+    "No Camera": "Sense càmera",
     "Its picture shows in the alert, as it was when someone rang.": "La seva imatge es veu a l'avís, tal com era quan han trucat.",
     "After": "Després de",
     "How long it may stay open before the alert.": "Quanta estona pot quedar obert abans de l'avís.",
@@ -982,7 +983,5 @@ window.APL_LANG_CA = function () { return {
     "Previous Song": "Cançó anterior",
     "Phone Volume": "Volum del telèfon",
     "Volume Up": "Apuja el volum",
-    "Volume Down": "Abaixa el volum",
-    /* 2.0: Home Alerts */
-    "No Camera": "Sense càmera"
+    "Volume Down": "Abaixa el volum"
 }; };

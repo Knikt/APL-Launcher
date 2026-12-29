@@ -951,6 +951,7 @@ window.APL_LANG_MS = function () { return {
     "What an alert looks like, without waiting for one.": "Rupa sesuatu makluman, tanpa menunggunya.",
     "Which Ones": "Yang Mana",
     "Camera": "Kamera",
+    "No Camera": "Tanpa Kamera",
     "Its picture shows in the alert, as it was when someone rang.": "Gambarnya ditunjukkan dalam makluman, seperti semasa loceng ditekan.",
     "After": "Selepas",
     "How long it may stay open before the alert.": "Berapa lama ia boleh terbuka sebelum makluman.",
@@ -983,7 +984,5 @@ window.APL_LANG_MS = function () { return {
     "Previous Song": "Lagu Sebelumnya",
     "Phone Volume": "Kelantangan Telefon",
     "Volume Up": "Kuatkan",
-    "Volume Down": "Perlahankan",
-    /* 2.0: Home Alerts */
-    "No Camera": "Tanpa Kamera"
+    "Volume Down": "Perlahankan"
 }; };
