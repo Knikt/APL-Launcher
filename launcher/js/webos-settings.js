@@ -62,7 +62,7 @@
             item.label = "LG Connect Apps";
             item.desc = t("How the launcher lists your apps, reads the volume and turns the TV off: the TV asked once whether to allow it. Refused by mistake? TV Settings › General › Devices › External Devices, then start the launcher again.");
         } else if (item.type === "action" && item.label === t("Control Center")) {
-            item.desc = t("Also opens with the red button or ⏯ on the remote, on the Home Screen.");
+            item.desc = t("Also opens with the red button or Play/Pause on the remote, on the Home Screen.");
         } else if (item.type === "toggle" && item.key === "liveShelf") {
             item.desc = t("Trending films, series and videos on each service, top albums, games, sports. Films and series need a TMDB key, videos a YouTube key (see Online Services).");
         } else if (item.type === "choice" && item.key === "language") {
@@ -165,7 +165,7 @@
     if (build) APL.settingsTree = function () { return adapt(build()); };
 
     /* ---------- Control Center ---------- */
-    P.ccHint = t("Tip: the red button or ⏯ opens Control Center on the Home Screen");
+    P.ccHint = t("Tip: the red button or Play/Pause opens Control Center on the Home Screen");
     /* The slider: the brightness as on Samsung on a rooted TV, the volume otherwise (controlcenter.js keeps this object) */
     P.ccSlider = {};
     P.onRoot(function (on) {
