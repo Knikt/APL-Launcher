@@ -40,7 +40,7 @@
         ".bub__full{left:-430px;width:860px;height:196px;border-radius:58px;transform:translateY(-20px) scale(.36);display:flex;padding:26px 40px 26px 26px;box-sizing:border-box}" +
         ".bub.is-mini .bub__mini,.bub.is-open.is-music .bub__full{opacity:1;transform:none}" +
         // The card is as wide as tvOS's, and as tall as its words
-        ".bub__card{position:fixed;top:40px;right:42px;width:560px;box-sizing:border-box;border-radius:46px;background:rgba(46,46,50,.98);overflow:hidden;opacity:0;" +
+        ".bub__card{position:fixed;top:40px;right:42px;width:560px;box-sizing:border-box;border-radius:46px;background:#2e2e32;overflow:hidden;opacity:0;" +
         "transform:translateX(70px);transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .25s ease;will-change:transform,opacity;" +
         "box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.09),0 24px 60px rgba(0,0,0,.45)}" +
         ".bub.is-open.is-alert .bub__card{opacity:1;transform:none}" +
@@ -56,7 +56,7 @@
         ".bub__line .bub__eyebrow{font-size:21px;line-height:26px}" +
         ".bub__line .bub__title{font-size:30px;line-height:38px;margin-top:0}" +
         ".bub__line .bub__text{font-size:25px;line-height:31px;max-height:93px;-webkit-line-clamp:3}" +
-        ".theme-light .bub__card{background:rgba(246,246,248,.98);color:#1d1d1f;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.28)}" +
+        ".theme-light .bub__card{background:#f6f6f8;color:#1d1d1f;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.28)}" +
         ".theme-light .bub__line .bub__text{color:rgba(60,60,67,.72)}.theme-light .bub__line .bub__eyebrow{color:rgba(60,60,67,.72)}" +
         ".theme-light .bub__badge{color:#fff}" +
         ".bub__dot{width:52px;height:52px;border-radius:15px;overflow:hidden;background:#2c2c2e;display:flex;align-items:center;justify-content:center}" +
