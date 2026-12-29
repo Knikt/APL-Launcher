@@ -8,7 +8,7 @@
 
    Security: the launcher and this service talk through trusted Tizen "message ports": only apps
    signed with the same certificate as this package can use them. The one port opened is for Apple's
-   Aerial videos (below), on this screen only (127.0.0.1), and relays nothing else.
+   Aerial videos and the paintings of the Museum (below), on this screen only (127.0.0.1), nothing else.
    Only the paths the launcher needs are relayed. The service
    stops on its own after 15 minutes without a request.
 
