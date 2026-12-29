@@ -169,6 +169,10 @@ If you like it, you can become a [Supporter](https://aplsuite.com/supporter). On
 - **Tonight**: three titles that fit in the time you have. **Scenes**: the lights, the picture, the sound and an app in one press.
 - **Live Doorbell** and **Live Activities**: the camera moves, and a match or a timer stays in a small capsule at the top.
 
+| Styles | StandBy Clocks | Museum |
+|---|---|---|
+| ![Styles](docs/images/styles.jpg) | ![StandBy Clocks](docs/images/standby.jpg) | ![Museum](docs/images/museum.jpg) |
+
 ## Contributors
 
 Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). These people wrote a part of APL Launcher. What they brought is free, and stays free for everyone.

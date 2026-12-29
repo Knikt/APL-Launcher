@@ -166,6 +166,10 @@ S'il te plaît, tu peux devenir [Supporter](https://aplsuite.com/supporter). Une
 - **Ce soir** : trois titres qui tiennent dans le temps que tu as. **Scènes** : les lumières, l'image, le son et une app en un appui.
 - **Sonnette en direct** et **Activités en direct** : la caméra bouge, et un match ou un minuteur reste dans une petite capsule en haut.
 
+| Styles | Horloges En veille | Musée |
+|---|---|---|
+| ![Styles](docs/images/styles.jpg) | ![Horloges En veille](docs/images/standby.jpg) | ![Musée](docs/images/museum.jpg) |
+
 ## Contributeurs
 
 Les issues et les pull requests sont les bienvenues : [CONTRIBUTING.md](CONTRIBUTING.md). Ces personnes ont écrit une partie d'APL Launcher. Ce qu'elles ont apporté est gratuit, et le reste pour tout le monde.
