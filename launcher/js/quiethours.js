@@ -169,6 +169,7 @@
            over(): a promise of "it can", now(): the state, at once, fixed() } */
         attach: function (l) { link = l; tell(); follow(); },
         abroad: abroad,
+        cap: function (v) { return on() && now() && !isAllowed() ? Math.min(v, +sys.pref("quietMax")) : v; },      // a scene does not go over it (scenes.js)
         heard: function (what, end, s) { if (s) newer(s); say(what, end); },                 // android.js: said by the app
         /* APL Overlay: "0", or the same with the volume read here, for it to compare with its own */
         overlayExtra: function () {

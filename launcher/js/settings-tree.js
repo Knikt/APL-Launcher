@@ -191,7 +191,7 @@
                 ].concat(apps.map(function (a) {
                     return { type: "hide", label: a.name, id: a.id, desc: APL.t("OK to show or hide “{name}” on the Home Screen.", { name: a.name }) };
                 })), APL.t("Choose the apps shown on the Home Screen."))
-            ].concat(APL.today ? [APL.today.page(true)] : []).concat([          // (2.0) Today View (today.js)
+            ].concat(APL.today ? [APL.today.page(true)] : []).concat(APL.scenePages ? [APL.scenePages.row()] : []).concat([          // (2.0) Today View (today.js), (2.1) Scenes (scenepages.js)
                 info(APL.t("Rearrange"), function () { return APL.t("Hold OK"); },
                     APL.t("On the Home Screen, hold OK on an app: Edit Home Screen, Hide App or Delete App.")),
                 action(APL.t("Reset Home Screen"), function () {

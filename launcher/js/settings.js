@@ -94,7 +94,7 @@
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
             case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
-            case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
+            case "action": return item.art || (item.get ? plain(item.get()) : "");           // (2.0) buttons.js; (2.1) art: a drawing of ours (scenepages.js)
             case "option": return item.note ? plain(item.note) : "";                       // (2.1) "Supporter" on a choice that comes with it
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });

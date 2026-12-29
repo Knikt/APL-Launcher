@@ -347,6 +347,8 @@
         if (tv) list.splice(5, 0, tv);
         // (2.0) Phone Music: what plays on the phone, a full row too (nowplaying.js); above APL TV's when both are there
         if (tile) list.splice(5, 0, tile);
+        var scenes = APL.scenes && APL.scenes.ccTile(function () { show("scenes"); });      // (2.1) next to Search too (scenes.js)
+        if (scenes) list.push(scenes);
         // Another platform keeps the tiles it can do (android.js: no Game Mode, AirPlay, Sources or brightness)
         return APL.platform && APL.platform.ccItems ? APL.platform.ccItems(list) : list;
     }
@@ -537,7 +539,7 @@
     var renderedKey = "";
     function render() {
         var keep = nav.index;                  // Bluetooth search: the list grows, focus stays in place
-        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
+        items = view === "main" ? mainItems() : view === "music" ? APL.phoneMusic.ccItems() : view === "scenes" ? APL.scenes.ccItems() : view === "audio" ? audioItems() : view === "pair" ? pairItems() : airplayItems();
         /* The same tiles as last time (opening the Control Center again): they are kept and only redrawn.
            Built again, each new tile got a new glass pane to paint, about 100 ms then 2 heavy frames on an LG
            drawing in 4K. */
