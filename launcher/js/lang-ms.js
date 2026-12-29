@@ -1913,5 +1913,18 @@ window.APL_LANG_MS = function () { return {
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Lampu dimatikan, kelantangan rendah, dan skrin tidur dalam 30 minit.",
     "Home Assistant did not answer.": "Home Assistant tidak menjawab.",
     "Scenes": "Babak",
-    "Scene": "Babak"
+    "Scene": "Babak",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Penyumbang",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "Mereka yang menulis sebahagian APL Launcher. Sumbangan mereka percuma, dan kekal percuma untuk semua.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, latar yang dilukis oleh launcher, Carian, Sumber, menu Tetapan, dan APL Launcher pada The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Latar dinamik, aplikasi Rumah untuk Home Assistant, treler skrin penuh, dan grid Pusat Kawalan.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "Pemasangan dari Mac, serta Apple Music dan OmegaTube yang dikenali pada Samsung.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Pakej untuk Apps2Samsung, dan jubin Smart Hub.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "Bahasa Poland, folder yang disimpan, dan tema Automatik mengikut matahari di tempat anda.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "Bahasa Jerman, Home dalam APL TV, Semasa Dihidupkan, dan gambar saluran terakhir.",
+    "Catalan.": "Bahasa Catalan.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "Bahasa Portugis Portugal, dan bangun tanpa Penukar Aplikasi.",
+    "Portuguese of Brazil.": "Bahasa Portugis Brazil.",
+    "Malay.": "Bahasa Melayu."
 }; };

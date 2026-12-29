@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.1.0
+APL Launcher and APL TV now share one plan. **Supporter in APL TV is Supporter in APL Launcher, at the same price**, with one account: whoever already has it has nothing to pay. Nothing that was free in 2.0 becomes paid, and everything new is off until you turn it on.
+
+**Samsung: run APL Launcher Setup once.** Quiet Hours, the live doorbell and Live Activities over the apps, and the family album live in the parts Setup installs. On LG and Android, install the new package as usual.
+
+**New, free**
+- **My Subscriptions.** Type what you pay for each app: the total by month and by year, and the ones nobody opened for 30 days. Nothing leaves the TV. *Settings > Apps > My Subscriptions.*
+- **Quiet Hours.** Between two hours the volume comes down softly to a limit and stays there. Volume Up again just after allows more for the night. *Settings > Sound > Quiet Hours.*
+- **Shuffle** for the screen saver: choose the ones you like, they take turns.
+
+**New with Supporter**
+- **Styles.** The whole Home Screen changes at once: wallpaper, icons and glass. Dark, clear and tinted icons, a style of your own, and icon packs.
+- **Family Album.** The albums of your own Immich server, as the wallpaper and as a screen saver.
+- **My Video, My Films and Series.** Your own video, or the artwork of what you watch, behind the Home Screen.
+- **StandBy Clocks and Museum.** Large clocks for a screen seen from across the room, and masterpieces of the Cleveland Museum of Art with their label.
+- **Tonight.** How long do you have? Three titles that fit, with the hour they end.
+- **Scenes.** The lights, the picture, the sound and an app in one press. A second press puts everything back. With Home Assistant, colored lights can follow the Home Screen.
+- **Live Doorbell and Live Activities.** The camera moves while somebody is at the door. A match, a timer, the rain and the washing machine stay in a small capsule at the top of the screen.
+- **One Home Screen.** The same Home Screen on every TV with your account, encrypted before it leaves.
+
+**Fixes**
+- Play/Pause no longer opens the Control Center behind an open question.
+- Long descriptions in Settings stay on the screen in every language.
+- Questions are easier to read in the light appearance.
+
+**Contributors.** The launcher now names everyone whose work is in it, with what they brought (*Settings > Support > About This Screen > Contributors*): skjnldsv, BPHvZ, praneetchoudhary0-droid, exzos28, klaganowski, heeeedi, deivids84, fofmbarros, tolfo97 and 9M2PJU. Every feature they took part in is free, and stays free.
+
+**License.** From this version, APL Launcher is under the PolyForm Strict License 1.0.0, like APL TV: free to use at home, the code stays visible, no copies. Versions up to 2.0.0 stay under MIT, and so do the contributions made to them.
+
 ## 2.0.0
 The features people ask for most in a TV launcher, each drawn like the Apple screen it comes from. **Everything new is off until you turn it on:** without a change in Settings, the Home Screen stays the one of 1.4. Then a full review of the launcher, its helpers on the TV, the Android app and APL Launcher Setup, with contributions from klaganowski, fofmbarros and deivids84.
 

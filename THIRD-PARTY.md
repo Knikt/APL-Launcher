@@ -4,9 +4,20 @@ APL Launcher is under the [PolyForm Strict License 1.0.0](LICENSE) from version 
 
 ## Contributions made before 2.1
 
-These people contributed code, translations or artwork while APL Launcher was under the MIT License. Their contributions stay available under it, and `git log --author` shows who wrote what:
+These people contributed code, translations or artwork while APL Launcher was under the MIT License. Their contributions stay available under it, and `git log --author` shows who wrote what. **The features they took part in are free in APL Launcher, and stay free**: none of them is a Supporter feature.
 
-John Molakvoæ (skjnldsv), praneetchoudhary0-droid, Bart van Zeist (BPHvZ), Alex, heeeedi, deivids84, Krzysztof Łaganowski, fofmbarros, tolfo97 and 9M2PJU.
+| Who | What |
+|---|---|
+| [skjnldsv](https://github.com/skjnldsv) (John Molakvoæ) | Liquid Glass for the dock and the Control Center, the backgrounds the launcher draws, Search, Sources, the menus of Settings, Start on APL Launcher, 5 to 7 apps per row, your own Plex and Spotify rows in the Top Shelf, APL Launcher on The Frame |
+| [BPHvZ](https://github.com/BPHvZ) (Bart van Zeist) | The installation from a Mac or Linux through Vetro, Apple Music and OmegaTube recognized on Samsung |
+| [praneetchoudhary0-droid](https://github.com/praneetchoudhary0-droid) | Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, the Control Center's grid, cached backdrops, settings that survive a TV switched off at the wall |
+| [exzos28](https://github.com/exzos28) | The packages for Apps2Samsung, the Smart Hub tile, the full package in the Setup |
+| [klaganowski](https://github.com/klaganowski) (Krzysztof Łaganowski) | Polish, folders that are kept, the Automatic theme by the sun of your place, rows in Edit, a satellite box in Sources |
+| [heeeedi](https://github.com/heeeedi) | German, Home in APL TV, At Power-On, a picture for the last channel |
+| [deivids84](https://github.com/deivids84) | Catalan |
+| [fofmbarros](https://github.com/fofmbarros) | Portuguese of Portugal, waking up without the App Switcher |
+| [tolfo97](https://github.com/tolfo97) | Portuguese of Brazil |
+| [9M2PJU](https://github.com/9M2PJU) | Malay |
 
 ```
 MIT License

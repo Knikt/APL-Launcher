@@ -1904,5 +1904,18 @@ window.APL_LANG_TR = function () { return {
     "Bright lights, a gentle volume, and announcements are back.": "Parlak ışıklar, hafif ses, bildirimler geri gelir.",
     "Good Night": "İyi geceler",
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Işıklar kapalı, düşük ses ve ekran 30 dakika sonra uykuya geçer.",
-    "Home Assistant did not answer.": "Home Assistant yanıt vermedi."
+    "Home Assistant did not answer.": "Home Assistant yanıt vermedi.",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Katkıda Bulunanlar",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "APL Launcher'ın bir bölümünü yazan kişiler. Kattıkları her şey ücretsizdir ve herkes için öyle kalır.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, launcher'ın çizdiği arka planlar, Arama, Kaynaklar, Ayarlar menüleri ve The Frame'de APL Launcher.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Dinamik arka planlar, Home Assistant için Ev uygulaması, tam ekran fragmanlar ve Kontrol Merkezi'nin ızgarası.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "Mac'ten kurulum ve Samsung'da tanınan Apple Music ile OmegaTube.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Apps2Samsung paketleri ve Smart Hub kutucuğu.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "Lehçe, korunan klasörler ve bulunduğun yerin güneşine göre otomatik tema.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "Almanca, APL TV'de Home, Açılışta ve son kanalın görüntüsü.",
+    "Catalan.": "Katalanca.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "Portekiz Portekizcesi ve uygulama değiştirici açılmadan uyanma.",
+    "Portuguese of Brazil.": "Brezilya Portekizcesi.",
+    "Malay.": "Malayca."
 }; };

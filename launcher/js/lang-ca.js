@@ -1908,5 +1908,18 @@ window.APL_LANG_CA = function () { return {
     "Bright lights, a gentle volume, and announcements are back.": "Llums vius, volum suau i tornen els avisos.",
     "Good Night": "Bona nit",
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Llums apagats, volum baix i la pantalla entra en repòs d'aquí a 30 minuts.",
-    "Home Assistant did not answer.": "Home Assistant no ha respost."
+    "Home Assistant did not answer.": "Home Assistant no ha respost.",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Col·laboradors",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "Les persones que han escrit una part d'APL Launcher. El que hi han aportat és gratuït i ho continuarà sent per a tothom.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, els fons que dibuixa el launcher, la Cerca, les Fonts, els menús de la Configuració i APL Launcher a The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Els fons dinàmics, l'app Casa per a Home Assistant, els tràilers a pantalla completa i la quadrícula del Centre de control.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "La instal·lació des d'un Mac, i Apple Music i OmegaTube reconeguts a Samsung.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Els paquets per a Apps2Samsung i la rajola de Smart Hub.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "El polonès, les carpetes que es conserven i el tema automàtic segons el sol del teu lloc.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "L'alemany, Inici a APL TV, En encendre i la imatge de l'últim canal.",
+    "Catalan.": "El català.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "El portuguès de Portugal i l'activació sense el selector d'aplicacions.",
+    "Portuguese of Brazil.": "El portuguès del Brasil.",
+    "Malay.": "El malai."
 }; };

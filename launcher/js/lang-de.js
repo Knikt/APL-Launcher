@@ -1923,5 +1923,18 @@ window.APL_LANG_DE = function () { return {
     "Bright lights, a gentle volume, and announcements are back.": "Helles Licht, sanfte Lautstärke, und Meldungen kommen wieder.",
     "Good Night": "Gute Nacht",
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Licht aus, leise Lautstärke, und das Gerät geht in 30 Minuten in den Ruhezustand.",
-    "Home Assistant did not answer.": "Home Assistant hat nicht geantwortet."
+    "Home Assistant did not answer.": "Home Assistant hat nicht geantwortet.",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Mitwirkende",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "Die Menschen, die einen Teil von APL Launcher geschrieben haben. Was sie beigetragen haben, ist kostenlos und bleibt es für alle.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, die vom Launcher gezeichneten Hintergründe, die Suche, die Quellen, die Menüs der Einstellungen und APL Launcher auf The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Dynamische Hintergründe, die Home-App für Home Assistant, Trailer im Vollbild und das Raster des Kontrollzentrums.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "Die Installation von einem Mac aus sowie Apple Music und OmegaTube, auf Samsung erkannt.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Die Pakete für Apps2Samsung und die Smart-Hub-Kachel.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "Polnisch, Ordner, die erhalten bleiben, und das automatische Erscheinungsbild nach der Sonne an deinem Ort.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "Deutsch, Home in APL TV, Beim Einschalten und das Bild des letzten Senders.",
+    "Catalan.": "Katalanisch.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "Portugiesisch (Portugal) und das Aufwachen ohne App-Umschalter.",
+    "Portuguese of Brazil.": "Portugiesisch (Brasilien).",
+    "Malay.": "Malaiisch."
 }; };

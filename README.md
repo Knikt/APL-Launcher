@@ -1,17 +1,19 @@
 <div align="center">
 
+<img src="launcher/icon.png" width="112" alt="APL Launcher icon">
+
 # APL Launcher
 
 **An Apple TV–style home screen for your TV.**
 Samsung (Tizen) · LG (webOS) · Android TV and Google TV
 
-Created by Knikt (Gero Corp.)
+Free. Created by **Knikt** (Gero Corp.), the maker of [APL TV](https://github.com/Knikt/APL-TV), with [ten contributors](#contributors). [aplsuite.com](https://aplsuite.com) · [r/APLSuite](https://www.reddit.com/r/APLSuite/)
 
 ![Home screen](docs/images/home.jpg)
 
 **[▶ Try it in your browser](https://knikt.github.io/APL-Launcher/)**: nothing to install, nothing touches your TV.
 
-[Install](#install) · [Which TV?](#which-tv) · [Debloat](#debloat-built-in) · [What's new](CHANGELOG.md) · [Help](#help) · [Français](README.fr.md)
+[Install](#install) · [Which TV?](#which-tv) · [Debloat](#debloat-built-in) · [What's new](CHANGELOG.md) · [Free and Supporter](#free-and-supporter) · [Contributors](#contributors) · [Help](#help) · [Français](README.fr.md)
 
 </div>
 
@@ -40,7 +42,7 @@ Created by Knikt (Gero Corp.)
 |---|---|---|
 | **Samsung** (Tizen 7 and later; Tizen 6 in part) | The launcher as an app, installed with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) | **Everything**, with [Vetro](https://github.com/andrearicci93/vetro) on the screen |
 | **LG** (webOS) | The launcher, through LG's Developer Mode (needs a PC) | **Everything**, with the Homebrew Channel ([rooted](https://e.nya.je/getroot/)) |
-| **Android TV, Google TV** | **Everything**: no root needed | — |
+| **Android TV, Google TV** | **Everything**: no root needed | Not needed |
 
 What root adds: Home opens APL Launcher and the TV starts on it, the Control Center over apps (Samsung) or on the Guide button (LG), closing the apps left open, the TV's picture settings inside the launcher, and the debloat. The Setup lists it for your TV. What works on which model: [docs/compatibility.md](docs/compatibility.md).
 
@@ -51,9 +53,9 @@ Pick the line for your TV. **APL Launcher Setup** (Windows) does everything for 
 | Your TV | With a Windows PC | Without a PC |
 |---|---|---|
 | **Samsung, rooted** (Vetro) | [APL Launcher Setup](#apl-launcher-setup-windows): everything | [Apps2Samsung](#apps2samsung-samsung) from a phone, then *Set Up the Remote Buttons* in the launcher |
-| **Samsung, not rooted** | — | [Apps2Samsung](#apps2samsung-samsung): the launcher as an app |
+| **Samsung, not rooted** | Not with the Setup | [Apps2Samsung](#apps2samsung-samsung): the launcher as an app |
 | **LG, rooted** (Homebrew Channel) | [APL Launcher Setup](#apl-launcher-setup-windows): everything, in about a minute | [Homebrew Channel repository](#homebrew-channel-lg-rooted), then [one SSH command](#root-features-on-lg-by-hand) for the root features |
-| **LG, not rooted** | [APL Launcher Setup](#apl-launcher-setup-windows) through LG's Developer Mode | — (without root, LG lets only a PC install apps) |
+| **LG, not rooted** | [APL Launcher Setup](#apl-launcher-setup-windows) through LG's Developer Mode | Not possible: without root, LG lets only a PC install apps |
 | **Android TV, Google TV, Fire TV** | [APL Launcher Setup](#apl-launcher-setup-windows) with adb | The [Downloader](#downloader-android-tv) app on the TV, code **9890834** |
 
 All the files are on the [latest release](https://github.com/Knikt/APL-Launcher/releases/latest).
@@ -67,7 +69,7 @@ For every TV, rooted or not. Windows 10 or 11, on the same network as the TV.
 
    <img src="docs/images/setup/en-your-tv.png" alt="APL Launcher Setup: choose your TV" width="720">
 
-3. **Type the TV's IP address** (or click **Find**) and click **Install**. Add your free YouTube and Fanart.tv keys if you have them. A TMDB key is optional since 1.4.2: without one, the films and series of the live Top Shelf come through APL Suite's server.
+3. **Type the TV's IP address** (or click **Find**) and click **Install**. Add your free YouTube and Fanart.tv keys if you have them. A TMDB key is optional: without one, the films and series of the live Top Shelf come through APL Suite's server.
 
    <img src="docs/images/setup/en-install-lg.png" alt="APL Launcher Setup: install on an LG TV" width="720">
 
@@ -111,8 +113,8 @@ It always gives the latest version. Install it, then open APL Launcher: it asks 
 
 ```sh
 adb connect <tv-ip>
-adb install -r apl-launcher-v1.2.0-android.apk
-adb install -r apl-launcher-home-button-v1.2.0-android.apk
+adb install -r apl-launcher-android.apk
+adb install -r apl-launcher-home-button.apk
 ```
 
 Then open APL Launcher once. More, including the Home button: [docs/android.md](docs/android.md).
@@ -127,7 +129,7 @@ From a phone or a PC, [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsun
 |---|---|---|
 | **Samsung** (with Vetro) | The Setup's **Optimize** page: unused apps, Samsung's ads, viewing tracking and Bixby, ad domains blocked. It shows the full list and waits for your OK. [Details](docs/optimizer.md) | **Restore** page |
 | **LG** (rooted) | LG's ads, LivePlus viewing tracking, telemetry, suggestions and a dozen unneeded services (about 390 MB of memory freed on an OLED G5). The TV's software updates are blocked, so they can't remove the root. AirPlay, Chromecast, ThinQ and the streaming apps keep working. [Details](webos/root/README.md) | One command, or the Setup's switch |
-| **Android TV** | Nothing is removed: the TV's own launcher just stays behind APL Launcher. | — |
+| **Android TV** | Nothing is removed: the TV's own launcher just stays behind APL Launcher. | Nothing to undo |
 
 Nothing is deleted from the TV's system: it is all switched off, and comes back.
 
@@ -141,7 +143,7 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## APL TV
 
-**[APL TV](https://github.com/Knikt/APL-TV)** is the IPTV player that goes with APL Launcher: Live TV, a TV guide, movies and series from your own M3U playlists, Xtream accounts and Jellyfin, Emby or Plex servers, in the same style. On Samsung, LG and Android TV. Its *Continue Watching* shows on APL Launcher's Home Screen. It comes with no channels and no provider: use it with content you have the right to watch.
+**[APL TV](https://github.com/Knikt/APL-TV)** is the player that goes with APL Launcher: Live TV with a real guide, movies, series and sports from your own M3U playlists, Xtream accounts, Stalker portals, Stremio addons and Plex, Jellyfin or Emby servers, in the same style. On Samsung, LG, Android TV and Fire TV, iPhone and iPad, Android phones, Windows, Mac, Linux, the Steam Deck and [the web](http://web.aplsuite.com). Its *Continue Watching* and your favorite channels show on APL Launcher's Home Screen, and one plan covers both apps. It comes with no channels and no provider: use it with content you have the right to watch.
 
 ## Help
 
@@ -153,13 +155,38 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 **Can it play Android apps on Samsung or LG?** No: Tizen and webOS can't run them, root or not.
 
-Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to skjnldsv, exzos28, praneetchoudhary0-droid, BPHvZ and heeeedi for theirs.
-
 For anything private (press, partnerships, licensing), write to [contact@aplsuite.com](mailto:contact@aplsuite.com).
 
-## Support APL Launcher
+## Free and Supporter
 
-APL Launcher is free, with no ads, and made by one person in my spare time. If you like it, you can become a [Supporter](https://aplsuite.com/supporter): one plan for APL Launcher and APL TV, which adds a few things to both. What was free stays free.
+APL Launcher is free, with no ads. I make it in my spare time, with the help of its contributors. **Everything that was free stays free**: all of version 2.0, every feature a contributor took part in, and new ones too, like My Subscriptions, Quiet Hours and the screen savers that take turns.
+
+If you like it, you can become a [Supporter](https://aplsuite.com/supporter). One plan covers APL Launcher and APL TV: whoever has it in one has it in the other, at the same price. In the launcher it adds:
+
+- **Styles**: the wallpaper, the icons and the glass change together, with icon packs.
+- **Family Album** from your own Immich server, **your video** or the artwork of what you watch behind the Home Screen.
+- **StandBy Clocks** and **Museum**, two screen savers.
+- **Tonight**: three titles that fit in the time you have. **Scenes**: the lights, the picture, the sound and an app in one press.
+- **Live Doorbell** and **Live Activities**: the camera moves, and a match or a timer stays in a small capsule at the top.
+
+## Contributors
+
+Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). These people wrote a part of APL Launcher. What they brought is free, and stays free for everyone.
+
+| Who | What they brought |
+|---|---|
+| [skjnldsv](https://github.com/skjnldsv) (John Molakvoæ) | Liquid Glass for the dock and the Control Center, the backgrounds the launcher draws, Search, Sources, the menus of Settings, Start on APL Launcher, 5 to 7 apps per row, your own Plex and Spotify rows in the Top Shelf, APL Launcher on The Frame |
+| [BPHvZ](https://github.com/BPHvZ) (Bart van Zeist) | The installation from a Mac or Linux through Vetro, Apple Music and OmegaTube recognized on Samsung |
+| [praneetchoudhary0-droid](https://github.com/praneetchoudhary0-droid) | Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, the Control Center's grid, cached backdrops, settings that survive a TV switched off at the wall |
+| [exzos28](https://github.com/exzos28) | The packages for Apps2Samsung, the Smart Hub tile, the full package in the Setup |
+| [klaganowski](https://github.com/klaganowski) (Krzysztof Łaganowski) | Polish, folders that are kept, the Automatic theme by the sun of your place, rows in Edit, a satellite box in Sources |
+| [heeeedi](https://github.com/heeeedi) | German, Home in APL TV, At Power-On, a picture for the last channel |
+| [deivids84](https://github.com/deivids84) | Catalan |
+| [fofmbarros](https://github.com/fofmbarros) | Portuguese of Portugal, waking up without the App Switcher |
+| [tolfo97](https://github.com/tolfo97) | Portuguese of Brazil |
+| [9M2PJU](https://github.com/9M2PJU) | Malay |
+
+And thank you to everyone who reports a problem, tries a version on their TV or sends an idea.
 
 ## License, trademarks and credits
 

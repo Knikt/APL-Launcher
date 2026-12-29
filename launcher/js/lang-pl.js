@@ -1924,5 +1924,18 @@ window.APL_LANG_PL = function () { return {
     "Bright lights, a gentle volume, and announcements are back.": "Jasne światło, łagodna głośność i znów powiadomienia.",
     "Good Night": "Dobranoc",
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Światła zgaszone, cicha głośność, a ekran uśpi się za 30 minut.",
-    "Home Assistant did not answer.": "Home Assistant nie odpowiedział."
+    "Home Assistant did not answer.": "Home Assistant nie odpowiedział.",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Współtwórcy",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "Osoby, które napisały część APL Launcher. To, co wniosły, jest bezpłatne i takie pozostanie dla wszystkich.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, tła rysowane przez launcher, Szukaj, Źródła, menu Ustawień oraz APL Launcher na The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Dynamiczne tła, aplikacja Dom dla Home Assistant, zwiastuny na pełnym ekranie i siatka Centrum sterowania.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "Instalacja z Maca oraz rozpoznawanie Apple Music i OmegaTube na Samsungu.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Pakiety dla Apps2Samsung i kafelek Smart Hub.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "Język polski, zachowywane foldery i motyw automatyczny według słońca w twojej okolicy.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "Język niemiecki, Home w APL TV, Po włączeniu i obraz ostatniego kanału.",
+    "Catalan.": "Język kataloński.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "Portugalski (Portugalia) i wybudzanie bez przełącznika aplikacji.",
+    "Portuguese of Brazil.": "Portugalski (Brazylia).",
+    "Malay.": "Język malajski."
 }; };

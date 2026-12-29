@@ -29,15 +29,17 @@ The license ([LICENSE](LICENSE)) does not allow changes to APL Launcher or new w
 
 ## Contributor agreement
 
-APL Launcher's source code is visible to everyone and open to contributions, but it may not be republished, in its own form or changed, nor used commercially (see [LICENSE](LICENSE)). APL Launcher itself stays free; only the optional Supporter and Lifetime perks are paid, and they pay for its development.
+APL Launcher's source code is visible to everyone and open to contributions, but it may not be republished, in its own form or changed, nor used commercially (see [LICENSE](LICENSE)). APL Launcher itself stays free; only some new features come with the optional Supporter and Lifetime plans, and they pay for its development.
 
-So that your contribution can be part of every version of APL Launcher, including those perks, by opening a pull request you agree to the following:
+**What contributors bring stays free.** A feature that someone other than its maker took part in is never moved behind Supporter, and neither is anything that was free in version 2.0.0.
+
+So that your contribution can be part of every version of APL Launcher, by opening a pull request you agree to the following:
 
 1. **Your work.** You wrote the contribution yourself, or you have the right to give it under these terms, and it contains nothing under a license that would forbid this (no GPL code).
-2. **The license you give.** You grant Knikt (Gero Corp.), the maker of APL Launcher, a perpetual, worldwide, non-exclusive, free, irrevocable license to use, copy, modify, publish, distribute and sublicense your contribution, as part of APL Launcher or of the other apps of the same maker, under the terms of APL Launcher's license or any other terms, including in its paid Supporter and Lifetime perks.
+2. **The license you give.** You grant Knikt (Gero Corp.), the maker of APL Launcher, a perpetual, worldwide, non-exclusive, free, irrevocable license to use, copy, modify, publish, distribute and sublicense your contribution, as part of APL Launcher or of the other apps of the same maker, under the terms of APL Launcher's license or any other terms. The promise above holds for APL Launcher: the feature you contribute is free for everyone who uses it.
 3. **You keep your rights.** You remain the author of your contribution and can use it as you wish elsewhere.
 4. **No payment, no warranty.** You are not paid for the contribution, and you give it as it is, without warranty.
-5. **Credit.** Contributors are thanked in the release notes of the version that includes their work.
+5. **Credit.** Contributors are named in the release notes of the version that includes their work, in the [README](README.md#contributors), in [THIRD-PARTY.md](THIRD-PARTY.md) and in the launcher itself (*Settings › Support › About This Screen › Contributors*).
 
 If you do not agree with this, please do not open a pull request; an issue describing your idea is just as welcome.
 

@@ -454,6 +454,19 @@
                         [[0, APL.t("Automatic")]].concat([8099, 8000, 8080, 8088, 8090, 8097, 8098, 8100, 8888, 9000, 9090, 9099, 18099].map(function (p) { return [p, String(p)]; })),
                         APL.t("Automatic finds Vetro on its own. If Link to Vetro says it is unreachable and Vetro uses another port (shown in Vetro's own app), choose that port here.")),
                     info("APL Launcher", function () { return APL.t("Version {v}", { v: sys.version }); }, APL.t("Created by Knikt (Gero Corp.)")),
+                    // (2.1) everybody whose work is in the launcher (THIRD-PARTY.md, README): keep the three lists the same
+                    menu(APL.t("Contributors"), "person", [
+                        info("skjnldsv", function () { return ""; }, APL.t("Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.")),
+                        info("BPHvZ", function () { return ""; }, APL.t("The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.")),
+                        info("praneetchoudhary0-droid", function () { return ""; }, APL.t("Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.")),
+                        info("exzos28", function () { return ""; }, APL.t("The packages for Apps2Samsung, and the Smart Hub tile.")),
+                        info("klaganowski", function () { return ""; }, APL.t("Polish, folders that are kept, and the Automatic theme by the sun of your place.")),
+                        info("heeeedi", function () { return ""; }, APL.t("German, Home in APL TV, At Power-On, and the picture of the last channel.")),
+                        info("deivids84", function () { return ""; }, APL.t("Catalan.")),
+                        info("fofmbarros", function () { return ""; }, APL.t("Portuguese of Portugal, and waking up without the App Switcher.")),
+                        info("tolfo97", function () { return ""; }, APL.t("Portuguese of Brazil.")),
+                        info("9M2PJU", function () { return ""; }, APL.t("Malay."))
+                    ], APL.t("The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.")),
                     info(APL.t("Sources"), function () { return "TMDB, YouTube, App Store, Apple Music"; },
                         APL.t("Movies and shows: This product uses the TMDB API but is not endorsed or certified by TMDB."))
                 ], APL.t("Model, software and storage."))

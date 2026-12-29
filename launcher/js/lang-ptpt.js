@@ -882,5 +882,11 @@ window.APL_LANG_PTPT = function () { return {
     "The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.": "As pessoas do ecrã principal e as do APL TV são as mesmas: nomes, imagens, cores e idades das crianças. Os PIN, o histórico e os favoritos ficam onde estão.",
     "On the Home Screen and over the other apps: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "No ecrã principal e por cima das outras apps: um programa de que pediu para ser lembrado, um jogo das suas equipas prestes a começar, um convite para ver em conjunto. Poucos por dia, nenhum com Não incomodar.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Leia este código com o telemóvel para ver o que o APL TV faz e como o instalar. Com ele, Pesquisar encontra os seus canais e filmes, e o ecrã principal mostra o que está a dar agora.",
-    "Watch Together": "Ver em conjunto"
+    "Watch Together": "Ver em conjunto",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, os fundos que o launcher desenha, a Pesquisa, as Entradas, os menus das Definições e o APL Launcher na The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Os fundos dinâmicos, a aplicação Casa para o Home Assistant, os trailers em ecrã inteiro e a grelha da Central de controlo.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "O polaco, as pastas que se mantêm e o tema automático conforme o sol do seu local.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "O alemão, Início no APL TV, Ao ligar e a imagem do último canal.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "O português de Portugal, e o despertar sem o seletor de aplicações."
 }; };

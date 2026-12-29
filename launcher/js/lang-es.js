@@ -1930,5 +1930,18 @@ window.APL_LANG_ES = function () { return {
     "Bright lights, a gentle volume, and announcements are back.": "Luces vivas, volumen suave y vuelven los avisos.",
     "Good Night": "Buenas noches",
     "Lights off, a low volume, and the screen goes to sleep in 30 minutes.": "Luces apagadas, volumen bajo y la pantalla se suspende en 30 minutos.",
-    "Home Assistant did not answer.": "Home Assistant no respondió."
+    "Home Assistant did not answer.": "Home Assistant no respondió.",
+    /* Settings > Support > About This Screen > Contributors (2.1) */
+    "Contributors": "Colaboradores",
+    "The people who wrote a part of APL Launcher. What they brought is free, and stays free for everyone.": "Las personas que escribieron una parte de APL Launcher. Lo que aportaron es gratis y seguirá siéndolo para todos.",
+    "Liquid Glass, the backgrounds the launcher draws, Search, Sources, the menus of Settings, and APL Launcher on The Frame.": "Liquid Glass, los fondos que dibuja el launcher, Buscar, Fuentes, los menús de Ajustes y APL Launcher en The Frame.",
+    "Dynamic Backdrops, the Home app for Home Assistant, trailers in full screen, and the grid of the Control Center.": "Los fondos dinámicos, la app Casa para Home Assistant, los tráileres a pantalla completa y la cuadrícula del Centro de control.",
+    "The installation from a Mac, and Apple Music and OmegaTube recognized on Samsung.": "La instalación desde un Mac, y Apple Music y OmegaTube reconocidos en Samsung.",
+    "The packages for Apps2Samsung, and the Smart Hub tile.": "Los paquetes para Apps2Samsung y el icono de Smart Hub.",
+    "Polish, folders that are kept, and the Automatic theme by the sun of your place.": "El polaco, las carpetas que se conservan y el tema automático según el sol de tu lugar.",
+    "German, Home in APL TV, At Power-On, and the picture of the last channel.": "El alemán, Inicio en APL TV, Al encender y la imagen del último canal.",
+    "Catalan.": "El catalán.",
+    "Portuguese of Portugal, and waking up without the App Switcher.": "El portugués de Portugal y la activación sin el selector de apps.",
+    "Portuguese of Brazil.": "El portugués de Brasil.",
+    "Malay.": "El malayo."
 }; };
