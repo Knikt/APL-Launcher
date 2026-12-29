@@ -208,6 +208,7 @@
     }
     /* An app comes in front: nothing waits here for the way back */
     document.addEventListener("visibilitychange", function () { if (document.hidden && !ALONE) { queue = []; if (cur) gone(); } });
+    if (APL.sys && APL.sys.onPref) APL.sys.onPref("dnd", function (on) { if (on) hide(); });
 
     APL.bubble = {
         show: show, update: update, hide: hide,

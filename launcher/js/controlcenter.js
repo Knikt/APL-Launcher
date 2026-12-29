@@ -701,7 +701,7 @@
         var pad = 8;
         var top = layoutTop(t) - layoutTop(body);
         var holder = t.parentNode, next = holder && holder.nextElementSibling;
-        var cap = (next && next.classList && next.classList.contains("cc__caption")) ? next.offsetHeight : 0;
+        var cap = (next && next.classList && next.classList.contains("cc__caption")) ? next.offsetTop + next.offsetHeight - holder.offsetTop - holder.offsetHeight : 0;      // with the gap above it
         /* Both cases are in screen space: the tile sits at top + scrollY, and the
            scroll has to move it there, not by the distance it is off by. */
         var view = viewport.clientHeight, bottom = top + scrollY + t.offsetHeight + cap;
