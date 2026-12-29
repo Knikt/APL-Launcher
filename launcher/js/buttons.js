@@ -266,7 +266,7 @@
             if (list.length > 1) rows.push({ type: "section", label: APL.t("Buttons") });
             list.forEach(function (code) {
                 rows.push(row(nameOf(code), "remote", function () { APL.settings.push(buttonPage(code)); },
-                    { next: true, get: function () { return describe(code); }, desc: APL.t("What this button does, pressed or held. A button your remote doesn't have changes nothing.") }));
+                    { next: true, get: function () { return describe(code); }, desc: APL.t("What this button does. A button your remote doesn't have changes nothing.") }));
             });
             if (list.length > 1 || Object.keys(map()).length) {
                 rows.push({ type: "section", label: APL.t("All the Buttons") });
