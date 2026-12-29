@@ -191,7 +191,7 @@
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key, the profiles' PINs and the kids' time used: (2.0) an older copy put back would
        undo a PIN or give the day's time again) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|timer$|subs\.seen$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|media\.|facts$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|saverTurn$|rev$|today\.secret$|lock$|time$|away$|eco$|alerts$|account$|plan$|album\.|motion$|timer$|subs\.seen$|home\.)/;
     function settingsCopy() {
         var out = {};
         try {
@@ -490,6 +490,21 @@
             save(PROFILE_KEYS[k] ? "apl.prefs." + household.current : "apl.prefs", into);
         }
         (listeners[k] || []).forEach(function (fn) { fn(v); });
+        if (heard) heard(k);
+    }
+    /* (2.1) homesync.js: it is told each change, and reads and writes the settings of any profile, or the screen's ("") */
+    var heard = null;
+    function prefsOf(id) { return !id ? prefs : id === household.current ? pprefs : load("apl.prefs." + id, {}); }
+    function peek(id) {
+        var src = prefsOf(id), out = {};
+        Object.keys(DEFAULTS).concat(Object.keys(src)).forEach(function (k) { out[k] = k in src ? src[k] : DEFAULTS[k]; });
+        return out;
+    }
+    function poke(id, map) {
+        if (!id || id === household.current) { Object.keys(map).forEach(function (k) { setPref(k, map[k]); }); return; }
+        var into = prefsOf(id);
+        Object.keys(map).forEach(function (k) { into[k] = map[k]; });
+        save("apl.prefs." + id, into);
     }
     var listeners = {};
     function onPref(k, fn) { (listeners[k] = listeners[k] || []).push(fn); }
@@ -1590,6 +1605,7 @@
         PREVIEW: PREVIEW,
         pref: pref, prefKept: prefKept, tryPrefs: tryPrefs, setPref: setPref, onPref: onPref, profiles: profiles,
         setDefault: function (k, v) { DEFAULTS[k] = v; },     // another platform's defaults (android.js)
+        peek: peek, poke: poke, hear: function (f) { heard = f; }, defaultOf: function (k) { return DEFAULTS[k]; },      // (2.1) homesync.js
         audio: audio, network: network, product: product, display: display, storage: storage, hdr: hdr,
         remoteKey: remoteKey, openSamsungSettings: openSamsungSettings, sleepNow: sleepNow,
         switchSource: switchSource, vetroAlive: vetroAlive, vetroLink: vetroLink, aerialBase: aerialBase, aerialAgain: function () { aerialAsk = null; },

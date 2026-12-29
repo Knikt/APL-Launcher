@@ -210,6 +210,19 @@
         });
     }
 
+    /* With APL TV already signed in on this TV: one yes there, nothing to scan. It is the same sign in as with the phone:
+       this screen asks the server for a code and APL TV, in the phone's place, says yes to it. Only the code goes from
+       one app to the other (docs/apl-tv-link.md), never a session nor a key. Offered when APL TV says it can. */
+    function signInThere(after) {
+        var over = false, l = link(function (info) { if (!over) APL.eco.open({ "do": "signin", code: info.code }); });
+        function end(said) { if (over) return; over = true; document.removeEventListener("visibilitychange", back); if (said) APL.toast(said); if (after) after(); }
+        // back here without a yes: the code is left to expire
+        function back() { if (!document.hidden) setTimeout(function () { if (!over && !document.hidden) { l.cancel(); end(); } }, 12000); }
+        document.addEventListener("visibilitychange", back);
+        APL.toast(T("One moment…"));
+        l.done.then(function (p) { end(isIn(p) ? T("Signed in. Supporter is on.") : T("Signed in.")); }, function (e) { end(e.message === "cancelled" ? "" : why(e)); });
+    }
+
     /* what: the feature asked for, or nothing from Settings. after(): called once the question is over. */
     function become(what, after) {
         var ran = false;
@@ -242,6 +255,8 @@
     function rows() {
         var out = [];
         if (!me) {
+            if (APL.eco && APL.eco.signsIn && APL.eco.signsIn()) out.push({ type: "action", label: T("Sign In with APL TV"), icon: "person", run: function (done) { signInThere(function () { done(true); }); },
+                desc: T("APL TV is already signed in on this TV: say yes there, that's all.") });
             out.push({ type: "action", label: T("Sign In"), icon: "person", run: function (done) { signIn(function () { done(true); }); },
                        desc: T("With your phone: nothing to type on the screen. The same account as APL TV, and Supporter counts in both.") });
         } else {
@@ -271,6 +286,7 @@
         signedIn: function () { return !!me; }, mail: function () { return me ? me.mail : ""; }, token: function () { return me ? me.token : ""; },
         dataKey: function () { return me ? me.key : ""; }, supporter: function () { return isIn(now()); }, plan: now, status: status,
         refresh: refresh, signIn: signIn, signOut: signOut, become: become, need: need, rows: rows, STORE: STORE,
-        onChange: function (f) { listeners.push(f); }
+        onChange: function (f) { listeners.push(f); },
+        api: api, toB64: toB64, fromB64: fromB64                                       // homesync.js: the same server, the same letters
     };
 })(window);

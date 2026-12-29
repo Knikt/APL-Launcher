@@ -239,6 +239,7 @@
                 APL.account ? { type: "dynamic", label: APL.t("APL Account"), icon: "person", get: function () { return APL.account.status(); },
                     load: function () { return Promise.resolve(APL.account.rows()); },
                     desc: APL.t("One account for APL TV and APL Launcher. Supporter counts in both.") } : null,
+                APL.homeSync ? APL.homeSync.row() : null,                     // (2.1) homesync.js: One Home Screen, once the server has it
                 // (2.0) whoswatching.js, screentime.js, pin.js
                 APL.who ? choice(APL.t("Who's Watching?"), "whoWatching",
                     [[0, APL.t("Off")], [30, APL.t("After 30 Minutes Away")], [60, APL.t("After 1 Hour Away")], [240, APL.t("After 4 Hours Away")]],
