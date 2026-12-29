@@ -1,0 +1,39 @@
+/* ============================================================
+   styles.css - icon looks (js/iconlook.js) and the page of styles
+   (js/styles.js), 2.1.
+
+   A tile in a look has two things: the ground, a plain gradient
+   written on the tile, and its mark, a picture drawn once. No filter
+   and no blend: a television's graphics chip only composites them.
+   ============================================================ */
+
+.tile__card--look { overflow: hidden; }
+/* The edge of a pane of glass: light from above, a hairline all around */
+.tile__card--look::before {
+    content: "";
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+}
+.look-clear .tile__card--look::before { box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+/* What was on the tile gives way to its mark; the tiles written by the page (Sources, a letter) keep theirs, in the look's ink */
+.tile__card--look.is-drawn > .tile__icon,
+.tile__card--look.is-drawn > .tile__letter,
+.tile__card--look.is-drawn > .vtile { display: none; }
+.tile__card--look > .vtile { background: none; color: var(--ink, #fff); }
+.tile__card--look > .vtile--ha-mark { color: var(--ink, #fff); }
+.tile__card--look.is-dark > .vtile--ha-mark { color: #18bcf2; }
+.tile__card--look > .vtile--channel { color: #fff; }
+.tile__card--look > .tile__letter { color: var(--ink, #fff); }
+.tile__card--look > .ftile { background: none; }
+/* Its turn: out and in again, by its opacity alone */
+.tile__card.is-turning { animation: look-turn 340ms ease-in-out; }
+@keyframes look-turn {
+    0% { opacity: 1; }
+    30% { opacity: 0; }
+    42% { opacity: 0; }
+    100% { opacity: 1; }
+}
+.reduce-motion .tile__card.is-turning { animation: none; }

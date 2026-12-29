@@ -817,7 +817,8 @@
             ctx.drawImage(img, 0, 0, 8, 8);
             var d = ctx.getImageData(0, 0, 1, 1).data;
             if (d[3] > 200) {
-                card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+                if (card.classList.contains("tile__card--look")) card.__own = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";      // (2.1) it wears an icon look (iconlook.js)
+                else card.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
                 app.edge = "#" + [d[0], d[1], d[2]].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join("");
                 // The background shown for this app takes its icon's real colour.
                 /* Never over a poster: the layer carrying the film from the catalogue
@@ -837,7 +838,7 @@
         var card = document.createElement("div");
         card.className = "tile__card";
 
-        var chosen = APL.appStyle.icon(app);
+        var chosen = APL.appStyle.icon(app) || (APL.iconPack && APL.iconPack.icon(app));         // (2.1) or the one of an icon pack
         if (chosen) {
             // Change Icon (hold OK, appstyle.js): the picture chosen for this app
             card.style.background = "#111 center / cover no-repeat url('" + chosen + "')";
@@ -873,6 +874,7 @@
         label.className = "tile__label";
         label.textContent = app.name;
 
+        if (APL.iconLook) APL.iconLook.dress(card, app);                   // (2.1) Dark, Clear, Tinted (iconlook.js)
         tile.appendChild(card);
         tile.appendChild(label);
         return tile;
