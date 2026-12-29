@@ -536,7 +536,7 @@
         return +link.at > Date.now() + 5 * 60000 ? null : p;
     }
     function ccTile() {
-        var p = playing(), over = CC && !!link.front;          // APL TV itself under this Control Center, or something else
+        var p = playing(), over = CC && !!(link && link.front);          // APL TV itself under this Control Center, or something else
         if (!p) return null;
         return { cls: "np", icon: p.state === "playing" && over ? "pause" : "play", title: txt(p.title, 80), sub: txt(p.sub, 60), over: function () { return "APL TV · " + (p.state === "playing" ? T("Playing") : T("Paused")); },
                  draw: function (t, fill, plain) {
@@ -564,7 +564,8 @@
     }
     /* As the Control Center opens: read again, and drawn again only if the tile comes or goes */
     function ccOpen(draw) {
-        if (!on()) return;
+        // (LG over an app: this page has a storage of its own, it doesn't know yet)
+        if (!on() && !CC) return;
         var had = sig();
         function sig() { var p = playing(); return p ? p.title + p.state : ""; }
         Promise.all([refresh(), sys.runningApps ? sys.runningApps().then(function (l) {
