@@ -323,13 +323,13 @@
                 var sel = sys.pref(item.key), selIndex = 0;
                 var opts = optionsOf(item).map(function (o, k) {
                     if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
                 render("fwd");
                 break;
             case "option":
-                sys.setPref(item.key, item.v);
+                if (!item.asks) sys.setPref(item.key, item.v);            // 2.0: My Photos as the wallpaper, with none yet, is refused
                 if (item.apply) item.apply(item.v);
                 back();
                 break;
@@ -504,6 +504,7 @@
         document.body.classList.remove("has-settings");
         APL.popNav(nav);
         isOpen = false;
+        if (APL.backdropBack) APL.backdropBack();
     }
 
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed

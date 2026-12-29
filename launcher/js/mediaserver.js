@@ -262,7 +262,7 @@
             out.push({ type: "info", label: APL.t("User"), get: function () { var x = conn(); return x ? (x.lost ? APL.t("Sign in again") : x.user) : ""; },
                        desc: APL.t("What this user was watching joins Up Next. Each profile of the launcher has its own connection.") });
         }
-        out.push({ type: "action", label: APL.t("Connect From Your Phone"), icon: "phone", run: function (done) { pageDone = done; if (APL.phone) APL.phone.open(APL.t("Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.")); },
+        out.push({ type: "action", label: APL.t("Connect From Your Phone"), icon: "phone", run: function (done) { pageDone = done; if (APL.phone) APL.phone.open({ why: APL.t("Scan the code with your phone's camera, on the same network as the screen, then type the address of your server under Jellyfin or Emby.") }); },
                    desc: APL.t("Shows a code: scan it with your phone and type the address of your server there. On Jellyfin, Quick Connect then signs you in without a password.") });
         if (c) out.push({ type: "action", label: APL.t("Disconnect"), icon: "trash", run: function (done) {
             if (!conn()) return;

@@ -14,8 +14,11 @@ var http = require("http");
 var os = require("os");
 
 var PORT = 8773, MAX = 1048576, INBOX = 20;
+/* 2.0, photos: 4 MB waiting for the launcher at most, and a quarter of a megabyte handed over at a time ("more": the
+   rest at once after), so an answer on the system's bus never gets huge */
+var HELD = 4194304, TAKE = 262144;
 var s = fresh();
-function fresh() { return { server: null, port: 0, code: "", page: "", parts: [], inbox: [], timer: null }; }
+function fresh() { return { server: null, port: 0, code: "", page: "", parts: [], inbox: [], held: 0, timer: null }; }
 
 function lanAddresses() {
     var out = [];
@@ -48,18 +51,23 @@ function serve(req, res) {
         return;
     }
     if (req.method !== "POST") { end(405, "text/plain", "Not allowed"); return; }
-    var chunks = [], size = 0, over = false, inbox = s.inbox;
+    var chunks = [], size = 0, over = false, mine = s;
     req.on("data", function (c) {
         if (over) return;
         size += c.length;
         if (size > MAX) { over = true; end(413, "application/json", '{"ok":false}'); req.destroy(); } else chunks.push(c);
     });
+    // 20 s for one message: a phone that stops halfway doesn't keep the connection (an own timer: the socket's never fires on these screens)
+    var late = setTimeout(function () { over = true; try { req.destroy(); } catch (e) {} }, 20000);
+    req.on("close", function () { clearTimeout(late); });
     req.on("end", function () {
+        clearTimeout(late);
         if (over) return;
         var text = Buffer.concat(chunks).toString("utf8");
         try { JSON.parse(text); } catch (e) { end(400, "application/json", '{"ok":false}'); return; }
-        if (inbox !== s.inbox || inbox.length >= INBOX) { end(429, "application/json", '{"ok":false}'); return; }
-        inbox.push(text);
+        if (mine !== s || s.inbox.length >= INBOX || (s.held && s.held + text.length > HELD)) { end(429, "application/json", '{"ok":false}'); return; }
+        s.inbox.push(text);
+        s.held += text.length;
         end(200, "application/json", '{"ok":true}');
     });
 }
@@ -103,9 +111,10 @@ function handle(p, respond) {
         if (all) s.page = s.parts.slice(0, parts).join("");
         respond({ returnValue: true, ready: all });
     } else if (action === "poll") {
-        var msgs = s.inbox;
-        s.inbox = [];
-        respond({ returnValue: true, open: !!s.server, msgs: msgs });
+        var msgs = [], taken = 0;
+        while (s.inbox.length && (!msgs.length || taken + s.inbox[0].length <= TAKE)) { taken += s.inbox[0].length; msgs.push(s.inbox.shift()); }
+        s.held -= taken;
+        respond({ returnValue: true, open: !!s.server, msgs: msgs, more: s.inbox.length > 0 });
     } else {
         stop();
         respond({ returnValue: true });

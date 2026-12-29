@@ -33,6 +33,9 @@
         // TizenBrew is only there to run TizenTube: that's the one we show
         var shown = app.id === "xvvl3S1bvH.TizenBrewStandalone" ? (APL.allApps().filter(function (a) { return a.id === "apl.tizentube"; })[0] || app) : app;
         name.textContent = shown.name;
+        // Its tile before its name, as on Apple TV: the one chosen with Change Icon too (2.0)
+        var small = APL.tileOf(shown);
+        if (small) { var ico = el("i", "sw__ico"); ico.style.backgroundImage = "url('" + small + "')"; head.appendChild(ico); }
         head.appendChild(name);
         var pic = el("div", "sw__pic");
         var art = shown.bg || shown.tile || shown.icon;
