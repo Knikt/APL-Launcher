@@ -597,11 +597,14 @@ function startAerial(done) {
    /phone-poll. Nothing else is served, and nothing without the code. Same as webos/service/phone.js,
    android/.../PhoneServer.kt and overlay/bridge/Program.cs. */
 var PHONE_PORT = 8773, PHONE_MAX = 1048576, PHONE_INBOX = 20;
-var phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], timer: null };
+/* 2.0, photos: 4 MB waiting for the launcher at most, and half a megabyte handed over at a time ("more": the rest at
+   once after), so an answer to the page never gets huge */
+var PHONE_HELD = 4194304, PHONE_TAKE = 524288;
+var phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], held: 0, timer: null };
 function phoneStop() {
     clearTimeout(phone.timer);
     if (phone.server) { try { phone.server.close(); } catch (e) {} }
-    phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], timer: null };
+    phone = { server: null, port: 0, code: "", page: "", parts: [], inbox: [], held: 0, timer: null };
 }
 function phoneStart(code, minutes, done) {
     phoneStop();
@@ -641,18 +644,23 @@ function phoneServe(req, res) {
         return;
     }
     if (req.method !== "POST") { end(405, "text/plain", "Not allowed"); return; }
-    var chunks = [], size = 0, over = false;
+    var chunks = [], size = 0, over = false, mine = phone;
     req.on("data", function (c) {
         if (over) return;
         size += c.length;
         if (size > PHONE_MAX) { over = true; end(413, "application/json", '{"ok":false}'); req.destroy(); } else chunks.push(c);
     });
+    // 20 s for one message: a phone that stops halfway doesn't keep the connection (an own timer: the socket's never fires on these screens)
+    var late = setTimeout(function () { over = true; try { req.destroy(); } catch (e) {} }, 20000);
+    req.on("close", function () { clearTimeout(late); });
     req.on("end", function () {
+        clearTimeout(late);
         if (over) return;
         var text = Buffer.concat(chunks).toString("utf8");
         try { JSON.parse(text); } catch (e) { end(400, "application/json", '{"ok":false}'); return; }
-        if (phone.inbox.length >= PHONE_INBOX) { end(429, "application/json", '{"ok":false}'); return; }
+        if (phone !== mine || phone.inbox.length >= PHONE_INBOX || (phone.held && phone.held + text.length > PHONE_HELD)) { end(429, "application/json", '{"ok":false}'); return; }
         phone.inbox.push(text);
+        phone.held += text.length;
         end(200, "application/json", '{"ok":true}');
     });
 }
@@ -675,9 +683,10 @@ function phoneRequest(id, path, body, attached) {
         if (all) phone.page = phone.parts.slice(0, q.parts).join("");
         answer(id, 200, JSON.stringify({ ok: true, ready: all }), attached);
     } else if (what === "poll") {
-        var msgs = phone.inbox;
-        phone.inbox = [];
-        answer(id, 200, JSON.stringify({ open: !!phone.server, msgs: msgs }), attached);
+        var msgs = [], taken = 0;
+        while (phone.inbox.length && (!msgs.length || taken + phone.inbox[0].length <= PHONE_TAKE)) { taken += phone.inbox[0].length; msgs.push(phone.inbox.shift()); }
+        phone.held -= taken;
+        answer(id, 200, JSON.stringify({ open: !!phone.server, msgs: msgs, more: phone.inbox.length > 0 }), attached);
     } else {
         phoneStop();
         answer(id, 200, '{"ok":true}', attached);

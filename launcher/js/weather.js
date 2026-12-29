@@ -73,7 +73,8 @@
 
     function load(force) {
         var p = place();
-        if (!sys.pref("weather") || !p) { paint(null); return; }
+        // 2.0: Living Sky (sky.js) needs it too, shown next to the clock or not
+        if (!p || (!sys.pref("weather") && !(APL.sky && APL.sky.used()))) { paint(null); return; }
         var kept = read();
         if (kept && kept.key === keyOf(p)) paint(kept);
         if (!force && kept && kept.key === keyOf(p) && Date.now() - kept.at < EVERY) return;
@@ -84,6 +85,7 @@
             var w = { key: keyOf(p), at: Date.now(), temp: c.temperature_2m, code: c.weather_code, day: c.is_day !== 0 };
             save(w);
             paint(w);
+            if (APL.sky) APL.sky.weather();
         }, function () {});
     }
 
@@ -231,6 +233,7 @@
         place: place,
         unit: unit,
         icon: iconFor,
+        now: function () { var w = read(), p = place(); return w && p && w.key === keyOf(p) && Date.now() - w.at < 3 * 3600000 ? w : null; },      // for Living Sky
         refresh: function () { start(); load(true); }
     };
 
