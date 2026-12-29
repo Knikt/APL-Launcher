@@ -182,7 +182,8 @@
                       desc: APL.t("A tile that opens Samsung's Smart Hub, the way out now that the Home button opens the launcher. Press Home there to come back.") }
                 ].concat(apps.map(function (a) {
                     return { type: "hide", label: a.name, id: a.id, desc: APL.t("OK to show or hide “{name}” on the Home Screen.", { name: a.name }) };
-                })), APL.t("Choose the apps shown on the Home Screen.")),
+                })), APL.t("Choose the apps shown on the Home Screen."))
+            ].concat(APL.today ? [APL.today.page(true)] : []).concat([          // (2.0) Today View (today.js)
                 info(APL.t("Rearrange"), function () { return APL.t("Hold OK"); },
                     APL.t("On the Home Screen, hold OK on an app: Edit Home Screen, Hide App or Delete App.")),
                 action(APL.t("Reset Home Screen"), function () {
@@ -195,7 +196,7 @@
                     APL.t("Search also finds the apps hidden from the Home Screen. Off: only what the Home Screen and its folders show.")),
                 toggle(APL.t("Full Screen Hint"), "showHint", APL.t("Shows “Press ▲ for full screen” on the Home Screen.")),
                 toggle(APL.t("Return to the Launcher"), "homeReturn", APL.t("When an app closes, the screen comes back here instead of the Samsung home screen."))
-            ], APL.t("The apps shown, their order, and coming back here.")),
+            ]), APL.t("The apps shown, their order, and coming back here.")),
 
             /* -------- Remote and Devices -------- */
             menu(APL.t("Remote and Devices"), "remote", [
@@ -203,6 +204,10 @@
                     APL.t("What the play/pause button does while an app is in front: open the Control Center over it, or play and pause in the app. On the Home Screen it always opens the Control Center, and holding Home opens it everywhere.")),
                 choice(APL.t("Home in APL TV"), "apltvHome", [[true, APL.t("APL TV's Home first")], [false, "APL Launcher"]],
                     APL.t("Home in APL TV: first back to APL TV's Home page, the video going on in the corner; Home there opens APL Launcher. Home twice still shows the open apps.")),
+                // (2.0) js/buttons.js; not on a TV that hands no button over (LG without root)
+                APL.buttons ? { type: "action", label: APL.t("Remote Buttons"), icon: "remote", next: true, vetro: !APL.platform, buttons: true,
+                    run: function () { APL.buttons.open(); },
+                    desc: APL.t("Netflix, Prime Video, the colors…: choose what each button of the remote does, pressed or held.") } : null,
                 vetro(action(APL.t("Set Up the Remote Buttons"), function () { APL.overlay.setUpButtons(); },
                     APL.t("Sends Home and ⏯ to APL Launcher in Vetro, as APL Launcher Setup does. For a launcher installed from a phone with Apps2Samsung, or when Home opens Samsung's home again."), "remote")),
                 vetro(action(APL.t("Give Home Back to Samsung"), function () { APL.overlay.giveHomeBack(); },
@@ -284,7 +289,7 @@
                 choice(APL.t("Start After"), "screensaverDelay",
                     [[0, APL.t("Never")], [2, APL.t("2 minutes")], [5, APL.t("5 minutes")], [10, APL.t("10 minutes")], [15, APL.t("15 minutes")], [30, APL.t("30 minutes")]],
                     APL.t("Idle time on the Home Screen before the screen saver starts.")),
-                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]],
+                choice(APL.t("Type"), "screensaverStyle", [["aerial", APL.t("Aerial (Apple videos)")], ["photos", APL.t("My Photos")], ["sky", APL.t("Living Sky")], ["art", APL.t("App artwork")], ["clock", APL.t("Large clock over the artwork")], ["dark", APL.t("Clock on black")]].concat(APL.today ? [["today", APL.t("Widgets on black")]] : []),
                     APL.t("Aerial: the Apple TV flyover videos, streamed live (China, Hawaii, London, space station…). Without a network, it switches to the app artwork.") + " " +
                     APL.t("My Photos: your own pictures. Living Sky: the sky outside, at its time and in its weather."),
                     function (v) {
@@ -366,8 +371,8 @@
                 action(APL.t("From Your Phone"), function () { if (APL.phone) APL.phone.open(); },
                     APL.t("A page on your phone: Home Assistant's address and token, the API keys, and a copy of your settings (app order, hidden apps, profiles, appearance) to keep and to send back after a reset."), "phone"),
                 n("homeApp", APL.t("Start on APL Launcher"), APL.t("The screen opens APL Launcher at power-on, about a second after the picture, instead of the TV input. Off: the screen starts as before."), ON_OFF),
-                choice(APL.t("At Power-On"), "startApp", [["launcher", "APL Launcher"], ["apltv", "APL TV"]],
-                    APL.t("What the screen shows when it is turned on (not after standby): APL Launcher, or APL TV with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).")),
+                choice(APL.t("At Power-On"), "startApp", function () { return APL.buttons.powerOnOptions(); },
+                    APL.t("What the screen shows when it is turned on (not after standby): APL Launcher, the last app, an input or any app, with the launcher already loaded behind it. Needs Start on APL Launcher (Samsung, LG) or APL Launcher as the Home app (Android).")),
                 vetro(toggle(APL.t("Close Apps at Start-Up"), "bootCleanup", APL.t("Once per full power-on, closes what the system opens on its own: Netflix, TV Plus, Disney+, Samsung Internet, Art Mode, the pieces of the Samsung home screen and the blocked services. Frees about 350 MB."))),
                 menu(APL.t("Power and Energy Saving"), "leaf", [
                     n("ecoSensor", APL.t("Brightness Optimization"), APL.t("Lowers the brightness in a dark room."), ON_OFF),

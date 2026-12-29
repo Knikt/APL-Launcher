@@ -54,6 +54,7 @@ object HomeButton {
             while (recentApps.size > 12) recentApps.removeAt(recentApps.size - 1)
         }
         MainActivity.event("front", JSONObject.quote(pkg))
+        RemoteButtons.front(ctx, pkg, home)
     }
 
     /* A command for the module: "sleep", "global:home|back|recents|notifications|power", "allowStock:<ms>".
@@ -102,7 +103,16 @@ class HomeButtonProvider : ContentProvider() {
                 out.putString("result", if (can) "ok" else "denied")
             }
             "hideOverlay" -> Web.onMain { Overlay.hide() }
-            "connected", "disconnected" -> MainActivity.event("accessibility", if (method == "connected") "true" else "false")
+            "connected", "disconnected" -> {
+                if (method == "connected") out.putString("buttons", Bridge.prefs(ctx).getString("buttons", "") ?: "")
+                MainActivity.event("accessibility", if (method == "connected") "true" else "false")
+            }
+            // (2.0) the remote's buttons (RemoteButtons.kt)
+            "learned" -> MainActivity.event("button", JSONObject().put("code", arg ?: "").put("name", extras?.getString("name") ?: "").toString())
+            "timer" -> out.putString("text", RemoteButtons.nextTimer(ctx))
+            "home" -> if (arg != null) RemoteButtons.home(ctx, arg)
+            "refused" -> out.putString("text", RemoteButtons.text(ctx, "refused"))
+            "input" -> Inputs.intentsFor(ctx, arg ?: "").firstOrNull()?.let { out.putString("uri", it.dataString); out.putString("type", Inputs.TYPE) }
         }
         return out
     }

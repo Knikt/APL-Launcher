@@ -52,7 +52,7 @@
                         new T.ApplicationControlData("apl_return", [sys.pref("homeReturn") ? "1" : "0"]),
                         new T.ApplicationControlData("apl_pause", [sys.pref("pauseKey") === "playpause" ? "playpause" : "controlcenter"]),
                         new T.ApplicationControlData("apl_apltv_home", [sys.pref("apltvHome") !== false ? "1" : "0"]),
-                        new T.ApplicationControlData("apl_start_app", [sys.pref("startApp") === "apltv" ? "apltv" : "launcher"]),
+                        new T.ApplicationControlData("apl_start_app", [APL.buttons.powerOnValue()]),           // (2.0) any app, an input, the last app
                         new T.ApplicationControlData("apl_alexa_on", [sys.pref("alexaBridge") ? "1" : "0"]),
                         new T.ApplicationControlData("apl_alexa", [alexaList()]),
                         new T.ApplicationControlData("apl_idle", [sys.pref("idleClose") ? String(IDLE_MINUTES) : "0"]),
@@ -60,6 +60,10 @@
                         new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
                         new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
+            // (2.0) the remote's buttons, the inputs with their names, Home Assistant while a button uses it (buttons.js)
+            var more = APL.buttons.handover();
+            data.push(new T.ApplicationControlData("apl_buttons", [more.buttons]),
+                      new T.ApplicationControlData("apl_inputs", [more.inputs]), new T.ApplicationControlData("apl_ha", [more.ha]));
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);
             T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
         } catch (e) {}
@@ -77,13 +81,41 @@
         } catch (e) {}
     }
 
+    /* (2.0) What the overlay on this screen can do: it says so in its data folder (overlay/Buttons.cs). The launcher can
+       be newer than it: the launcher updates on its own, the overlay with APL Launcher Setup. */
+    var features = null;
+    function can(what) {
+        if (!installed || sys.PREVIEW) return Promise.resolve(false);
+        if (features) return Promise.resolve(features.indexOf(what) !== -1);
+        return sys.exec("cat /opt/usr/home/owner/apps_rw/" + OVERLAY.replace(/\.Overlay$/, "") + "/data/features 2>/dev/null; true").then(function (r) {
+            var said = String((r && r.output) || "").trim();
+            if (said) features = said.split(/\s+/);
+            return said.split(/\s+/).indexOf(what) !== -1;
+        });
+    }
+
+    /* (2.0) One action asked of the overlay: the picture off (js/screenoff.js), a button being chosen (js/buttons.js).
+       Only when it knows them: an older one takes any launch it doesn't know for a press of the remote. Resolves with
+       true when it was asked. */
+    var NEEDS = { screen_off: "screenoff", screen_watch: "screenoff", learn: "buttons", learn_end: "buttons" };
+    function ask(action) {
+        return can(NEEDS[action]).then(function (yes) {
+            if (!yes) return false;
+            var T = global.tizen;
+            var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                                               [new T.ApplicationControlData("apl_action", [action])]);
+            T.application.launchAppControl(ctl, OVERLAY, function () {}, function () {});
+            return true;
+        }).catch(function () { return false; });
+    }
+
     /* Keys handed to the overlay while it is not there: Home goes back to the launcher, the others to
        Samsung. Only the rules that launch the overlay change (the ones APL Launcher Setup made), and
        the person at the screen is told what changed: nothing happens behind their back. */
     var KEY_NAMES = { "63": "Home", "244": "⏯", "560": "Samsung TV Plus", "221": "Prime Video", "497": "Multi View" };
     function keyName(rule) {
         var code = rule.trigger && String(rule.trigger.value);
-        return KEY_NAMES[code] || APL.t("key {code}", { code: code });
+        return KEY_NAMES[code] || (APL.buttons ? APL.buttons.nameOf(code) : APL.t("key {code}", { code: code }));
     }
     function checkHomeRule() {
         sys.vetroGet("/remap").then(function (r) {
@@ -123,6 +155,19 @@
     var EXTRA_KEYS = [["560", "AquaPlay02.AquaPlay"], ["221", "xvvl3S1bvH.TizenBrewStandalone"]];
     var MULTI_VIEW = "497";          // Multi View opens the Control Center (overlay/RemoteKeys.cs); not 28, which is OK
     var REMAP_FILE = "/opt/usr/home/owner/share/vetro-remap.json";     // where Vetro keeps its rules and the remote it intercepts
+    // Does Vetro take the remote's keys at all? null: not known
+    function intercepting() {
+        return sys.exec("cat " + REMAP_FILE).then(function (r) {
+            var store = {};
+            try { store = JSON.parse(r.output || "{}"); } catch (e) {}
+            return !!(store.input && store.input.enabled === true && store.input.device);
+        }, function () { return null; });
+    }
+    function interceptionHelp() {
+        var ip = (sys.network().ip || "").replace(/^\u2014$/, "");
+        return APL.t("One step left, in Vetro: on a phone or a computer, open {url}, then Remapper. Choose your remote (Smart Control when it is paired over Bluetooth, rc device by infrared) and turn on Remote interception.",
+            { url: "http://" + (ip || APL.t("the screen's address")) + ":" + sys.vetroPort() });
+    }
     function setUpButtons() {
         if (sys.PREVIEW) return Promise.resolve({ preview: true });
         var target = installed ? OVERLAY : LAUNCHER;
@@ -137,6 +182,7 @@
                 return null;
             }
             function point(code, always) {
+                if (!always && APL.buttons.isOriginal(code)) return;          // (2.0) given back to its own function on purpose
                 var rule = ruleFor(code), launch = [{ type: "launch", appId: target }];
                 if (rule) {
                     var a = rule.actions || [];
@@ -156,6 +202,7 @@
                 point(MULTI_VIEW, false);       // the remotes that have it (#47); a rule already on it stays
                 if (got[1]) point(EXTRA_KEYS[0][0], false);
                 if (got[2]) point(EXTRA_KEYS[1][0], false);
+                APL.buttons.wanted().forEach(function (code) { point(code, false); });       // (2.0) the ones chosen in Remote Buttons
             }
             var saved = changed.length ? sys.vetroPost("/remap", { rules: rules }).then(function (r) {
                 if (!r || r.sent || !r.ok) throw new Error(APL.t("Vetro did not save the buttons"));
@@ -168,11 +215,7 @@
                     sys.setPref("homeReturn", gave.homeReturn !== false);     // its listener tells APL Overlay
                     if (gave.homeApp) sys.native.set("homeApp", 1).then(null, function () {});
                 }
-                return sys.exec("cat " + REMAP_FILE).then(function (r) {
-                    var store = {};
-                    try { store = JSON.parse(r.output || "{}"); } catch (e) {}
-                    return !!(store.input && store.input.enabled === true && store.input.device);
-                }, function () { return null; });
+                return intercepting();
             }).then(function (intercepting) {
                 return { changed: changed, target: target, intercepting: intercepting };
             });
@@ -233,11 +276,7 @@
             var done = r.target === LAUNCHER ? APL.t("Home opens APL Launcher.")
                 : APL.t("Home and ⏯ open APL Overlay: hold Home for the Control Center, press it twice for the open apps.");
             var lines = [r.changed.length ? done : APL.t("The buttons were already set up.") + " " + done];
-            if (r.intercepting === false) {
-                var ip = (sys.network().ip || "").replace(/^—$/, "");
-                lines.push(APL.t("One step left, in Vetro: on a phone or a computer, open {url}, then Remapper. Choose your remote (Smart Control when it is paired over Bluetooth, rc device by infrared) and turn on Remote interception.",
-                    { url: "http://" + (ip || APL.t("the screen's address")) + ":" + sys.vetroPort() }));
-            }
+            if (r.intercepting === false) lines.push(interceptionHelp());
             APL.alert({ title: APL.t("Remote Buttons"), message: lines.join("\n\n"), buttons: [{ label: APL.t("OK") }] });
         }, function (e) {
             APL.alert({ title: APL.t("Remote Buttons"), message: (e && e.message) || APL.t("Vetro is not responding"), buttons: [{ label: APL.t("OK") }] });
@@ -263,6 +302,7 @@
     sys.onPref("pauseKey", send);
     sys.onPref("apltvHome", send);
     sys.onPref("startApp", send);
+    ["remoteButtons", "sourceNames", "sourceDevices", "sourcePorts"].forEach(function (k) { sys.onPref(k, send); });      // (2.0)
 
     APL.overlay = {
         start: start,
@@ -273,6 +313,7 @@
         },
         refresh: send,
         openSamsungHome: openSamsungHome,
+        ask: ask, can: can, intercepting: intercepting, interceptionHelp: interceptionHelp, id: function () { return OVERLAY; },      // (2.0)
         setUpButtons: setUpButtonsNow,
         giveHomeBack: giveHomeBackNow,
         isInstalled: function () { return installed; }

@@ -9,8 +9,8 @@
      Home in APL TV (the launcher's setting): Home pressed in APL TV goes to APL TV's own Home page first (the
      launcher's service says which app Home came from, "homeKey"); APL TV opens the launcher itself from there.
      A second press right after: the launcher's App Switcher, as Home twice everywhere else.
-     At Power-On = APL TV (the launcher's setting): at the first opening, the launcher (so Home finds it warm), then
-     APL TV over it. -->
+     At Power-On = an app or an input (the launcher's setting): at the first opening, the launcher (so Home finds it
+     warm), then the app over it. One that can't be opened leaves the launcher on the screen. -->
 <style>
 html, body { margin: 0; height: 100%; background: transparent; }
 #msg { display: none; position: absolute; left: 0; right: 0; top: 45%; text-align: center;
@@ -60,12 +60,12 @@ html, body { margin: 0; height: 100%; background: transparent; }
                  function (r) { if (r.returnValue === false) { apltvAt = 0; open(); } });
         });
     }
-    /* The first opening (the TV's start-up): the launcher, then APL TV over it if At Power-On says so */
+    /* The first opening (the TV's start-up): the launcher, then the app or the input At Power-On asks for over it */
     function first() {
         open();
         call(SVC + "homeKey", { start: true }, function (m) {
-            if (!m || m.returnValue === false || m.to !== APLTV) return;
-            setTimeout(function () { call("luna://com.webos.applicationManager/launch", { id: APLTV }, function () {}); }, 1500);
+            if (!m || m.returnValue === false || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(String(m.to || "")) || m.to === APP) return;
+            setTimeout(function () { call("luna://com.webos.applicationManager/launch", { id: m.to }, function () {}); }, 1500);
         });
     }
     first();

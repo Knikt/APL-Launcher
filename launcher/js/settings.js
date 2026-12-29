@@ -88,7 +88,9 @@
             case "game":
                 return sys.game.get().then(function (g) { return onOff(g.on); }, function () { return APL.t("Unavailable"); });
             case "flag": return sys.pref("aerialHidden").indexOf(item.token) === -1 ? APL.t("Show") : APL.t("Hide");
+            case "dynamic": return item.get ? plain(item.get()) : "";
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
+            case "action": return item.get ? plain(item.get()) : "";                       // (2.0) buttons.js
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
             default: return "";
@@ -172,6 +174,9 @@
         if (needsVetro(item)) return "";
         if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
         if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
+        if (item.type === "check") return item.get() ? APL.icon("check", 28, 2.6) : "";     // (2.0) on or off by a tick: long lists (today.js)
+        // (2.0) An action that opens a page, or the one chosen among others (buttons.js)
+        if (item.type === "action" && (item.next || item.selected)) return item.next ? APL.icon("chevron", 26, 2.4) : APL.icon("check", 28, 2.6);
         if (item.type === "samsung") return APL.icon("external", 24, 2);
         if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
         return "";
@@ -224,7 +229,8 @@
         var L = cur(), node = L.node;
         titleEl.textContent = node.label;
         // Top level of Settings: Apple's large Settings icon, as on tvOS.
-        if (levels.length === 1) {
+        var top = levels.length === 1 && !L.page;
+        if (top) {
             // Apple's real Settings icon (fallback: the drawn version)
             var src = global.APL_ASSET ? global.APL_ASSET("images/settings-icon.png") : "images/settings-icon.png";
             cardEl.innerHTML = '<img class="settings__appicon" alt="" src="' + src + '">';
@@ -232,7 +238,7 @@
         } else {
             cardEl.innerHTML = APL.icon(node.icon || "gear", 250, 1.3);
         }
-        cardEl.classList.toggle("is-app", levels.length === 1);
+        cardEl.classList.toggle("is-app", top);
         listEl.innerHTML = "";
         listY = 0;
         listEl.style.transform = "translateY(0)";
@@ -337,6 +343,10 @@
                 sys.setPref(item.key, !sys.pref(item.key));
                 refreshRow(row);
                 break;
+            case "check":
+                item.set(!item.get());
+                refreshAll();                                    // one of a few: the tick leaves the others
+                break;
             case "flag":
                 var off = sys.pref("aerialHidden").slice(), at = off.indexOf(item.token);
                 if (at === -1) off.push(item.token); else off.splice(at, 1);
@@ -367,7 +377,7 @@
                 item.load().then(function (children) {
                     if (slot) slot.textContent = "";
                     if (!asked()) return;
-                    levels.push({ node: { label: item.label, icon: L.node.icon, children: children }, index: 0 });
+                    levels.push({ node: { label: item.label, icon: item.icon || L.node.icon, children: children, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
                     if (slot) slot.textContent = "";
@@ -461,6 +471,26 @@
     }
 
     /* ---------- open / close ---------- */
+    /* (2.0) One page of its own, over what is on the screen (Today's options): Back closes it.
+       page: a menu, or a "dynamic" row, whose children are read first */
+    function openPage(page) {
+        if (page.load && !page.children) {
+            page.load().then(function (kids) { openPage({ label: page.label, icon: page.icon, load: page.load, children: kids }); },
+                             function (e) { APL.toast((e && e.message) || APL.t("Unavailable")); });
+            return;
+        }
+        if (isOpen) { levels.push({ node: page, index: 0 }); render("fwd"); return; }
+        if (!root) buildDom();
+        levels = [{ node: page, index: 0, page: true }];
+        show();
+    }
+    /* The rows of a page that are read when it opens, read again: one was added or removed */
+    function reload() {
+        var L = cur(), still = samePage();
+        if (!isOpen || !L) return;
+        if (!L.node.load) { render(); return; }
+        L.node.load().then(function (kids) { if (still()) { L.node.children = kids; render(); } }, function () {});
+    }
     /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
     function open(sectionLabel) {
         if (!root) buildDom();
@@ -475,6 +505,9 @@
                 }
             }
         }
+        show();
+    }
+    function show() {
         render();
         // Performance mode: background = pre-blurred artwork of the selected app (no live blur).
         var bl = document.getElementById("bgBlur"), bgEl = root.firstChild;
@@ -502,5 +535,12 @@
         if (!isOpen || !listEl) return;
         [].forEach.call(listEl.querySelectorAll(".srow"), function (row) { if (row._item) refreshRow(row); });
     }
-    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll };
+    /* (2.0) Pages made elsewhere (buttons.js), whose rows change with what is chosen: node.children is read at each showing.
+       here(): a function that says whether the page shown now is still shown, for an answer that comes later. */
+    function push(node, index) { levels.push({ node: node, index: index || 0 }); render("fwd"); }
+    function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
+    function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
+
+    APL.settings = { open: open, close: close, isOpen: function () { return isOpen; }, refresh: refreshAll, openPage: openPage, reload: reload,
+                     push: push, back: goBack, again: function () { render(); }, replace: replace, here: samePage };
 })(window);

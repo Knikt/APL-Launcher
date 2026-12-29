@@ -382,7 +382,10 @@
             { cls: "pill", icon: "gear", title: APL.t("Settings"), sub: function () { return APL.t("All settings"); },
               select: openSettings() },
             { cls: "round", icon: "search", title: APL.t("Search"), start: true,
-              select: inLauncher("search", function () { if (APL.search) APL.search.open(); }) }
+              select: inLauncher("search", function () { if (APL.search) APL.search.open(); }) },
+            // (2.0) next to Search too: the four circles above are a full row (screenoff.js)
+            { cls: "round", icon: "screenOff", title: APL.t("Screen Off"), sub: function () { return APL.t("The sound goes on"); },
+              select: function () { if (APL.screenOff) APL.screenOff.start(); } }
         ].concat(P ? [] : [
             // Samsung only (the AV service), next to Search: the four circles above are a full row
             { cls: "round", icon: "eye", title: APL.t("Adaptive Picture"), tint: "#ffd60a",
