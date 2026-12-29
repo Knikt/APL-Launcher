@@ -377,11 +377,75 @@
         });
     }
 
+    /* (2.1) The same switch without root, when Vetro does not run the order (not installed, another Host PC IP, its
+       agent not connected yet): TizenTube's page never ends there. An ordinary app control does it, with the settings
+       of TizenTube's own manifest, but only for a player that is not open yet: one already there keeps its own (plain
+       YouTube, with ads) and only root can close it, so it opens as it is and the launcher says why once it is back.
+       The one opened from here comes back as it was. From Tizen 9 only: before, the screen makes the switch by itself. */
+    var TUBE_PLAYER = "com.samsung.tv.cobalt-yt", TUBE_KEY = "apl.tubePlayer";
+    function tubeState(service) {
+        return new Promise(function (resolve, reject) {
+            global.tizen.application.getAppsContext(function (list) {
+                var is = { player: "", service: false };
+                list.forEach(function (c) {
+                    if (c.appId === TUBE_PLAYER) is.player = String(c.id);
+                    if (c.appId === service) is.service = true;
+                });
+                resolve(is);
+            }, reject);
+        });
+    }
+    function tubeWait(service, ready, tries) {
+        return tubeState(service).then(function (is) {
+            if (ready(is)) return is;
+            if (tries <= 0) throw new Error("TizenTube: not ready");
+            return new Promise(function (go) { setTimeout(go, 300); }).then(function () { return tubeWait(service, ready, tries - 1); });
+        });
+    }
+    function playerTube(id) {
+        var app = global.tizen.application, service = id.split(".")[0] + ".StandaloneService", player = "", settings = "", mine = "", version = 0;
+        try {
+            version = parseFloat(global.tizen.systeminfo.getCapability("http://tizen.org/feature/platform.version")) || 0;
+            app.getAppMetaData(id).forEach(function (m) {
+                if (/\/nativeID$/.test(m.key)) player = m.value;
+                if (/\/native\.userdata$/.test(m.key)) settings = m.value;
+            });
+            mine = global.localStorage.getItem(TUBE_KEY) || "";
+        } catch (e) {}
+        if (version < 9 || player !== TUBE_PLAYER || !settings) return Promise.reject(new Error("TizenTube: no native player"));
+        function start(fresh) {
+            return new Promise(function (resolve, reject) {
+                function given(k, v) { return new global.tizen.ApplicationControlData(k, [v]); }
+                app.launchAppControl(new global.tizen.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null,
+                    [given("USERDATA", " " + settings), given("callerid", id)]), TUBE_PLAYER, function () {
+                    resolve();
+                    if (fresh) tubeState(service).then(function (is) { if (is.player) global.localStorage.setItem(TUBE_KEY, is.player); }).catch(function () {});
+                }, reject);
+            });
+        }
+        return tubeState(service).then(function (is) {
+            if (is.player && is.player === mine) return new Promise(function (resolve, reject) { app.launch(TUBE_PLAYER, resolve, reject); });
+            // Its proxy, which adds TizenTube to YouTube: without it the player has no network
+            var ready = is.service ? Promise.resolve() : new Promise(function (resolve, reject) {
+                app.launchAppControl(new global.tizen.ApplicationControl("http://tizen.org/appcontrol/operation/service"), service, resolve, reject);
+            }).then(function () { return tubeWait(service, function (s) { return s.service; }, 10); })
+              .then(function () { return new Promise(function (go) { setTimeout(go, 2000); }); });
+            return ready.then(function () { return start(!is.player); }).then(function () {
+                if (!is.player) return;
+                document.addEventListener("visibilitychange", function back() {
+                    if (document.hidden) return;
+                    document.removeEventListener("visibilitychange", back);
+                    if (global.APL.toast) global.APL.toast(global.APL.t("Samsung's YouTube was already open: leave it with Back, then open TizenTube again."));
+                });
+            });
+        });
+    }
+
     function launchApp(id) {
         var P = platform();
         if (P && P.launchApp) return P.launchApp(id);
         if (NATIVE_TUBE.test(id) && hasTizen() && global.APL.sys && global.APL.sys.exec && !global.APL.sys.PREVIEW) {
-            return nativeTube(id).catch(function () { return launchWeb(id); });
+            return nativeTube(id).catch(function () { return playerTube(id); }).catch(function () { return launchWeb(id); });
         }
         return launchWeb(id);
     }

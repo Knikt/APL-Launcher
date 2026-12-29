@@ -10,6 +10,7 @@ window.APL_LANG_TR = function () { return {
     "Preview: on your TV, “{name}” would open in Internet ({url})": "Önizleme: televizyonunda “{name}” İnternet'te açılırdı ({url})",
     "Preview: on your TV, “{name}” would open now": "Önizleme: televizyonunda “{name}” şimdi açılırdı",
     "Couldn't open the app": "Uygulama açılamadı",
+    "Samsung's YouTube was already open: leave it with Back, then open TizenTube again.": "Samsung'un YouTube'u zaten açıktı: Geri ile çıkın, sonra TizenTube'u yeniden açın.",
     "No apps to close": "Kapatılacak uygulama yok",
     "{n} apps closed: {mb} MB freed": "{n} uygulama kapatıldı: {mb} MB boşaldı",
     "{n} app closed: {mb} MB freed": "{n} uygulama kapatıldı: {mb} MB boşaldı",

@@ -11,6 +11,7 @@ window.APL_LANG_CA = function () { return {
     "Preview: on your TV, “{name}” would open in Internet ({url})": "Previsualització: al televisor, «{name}» s'obriria a Internet ({url})",
     "Preview: on your TV, “{name}” would open now": "Previsualització: al televisor, «{name}» s'obriria ara",
     "Couldn't open the app": "No s'ha pogut obrir l'aplicació",
+    "Samsung's YouTube was already open: leave it with Back, then open TizenTube again.": "El YouTube de Samsung ja era obert: tanca'l amb Enrere i torna a obrir TizenTube.",
     "No apps to close": "No hi ha cap aplicació per tancar",
     "{n} apps closed: {mb} MB freed": "{n} aplicacions tancades: {mb} MB alliberats",
     "{n} app closed: {mb} MB freed": "{n} aplicació tancada: {mb} MB alliberats",

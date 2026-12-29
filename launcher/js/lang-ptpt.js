@@ -9,6 +9,7 @@ window.APL_LANG_PTPT = function () { return {
     "Preview: on your TV, “{name}” would open in Internet ({url})": "Pré-visualização: na sua TV, “{name}” abriria no navegador Internet ({url})",
     "Preview: on your TV, “{name}” would open now": "Pré-visualização: na sua TV, “{name}” abriria agora",
     "Couldn't open the app": "Não foi possível abrir a aplicação",
+    "Samsung's YouTube was already open: leave it with Back, then open TizenTube again.": "O YouTube da Samsung já estava aberto: sai dele com Voltar e abre o TizenTube outra vez.",
     "No apps to close": "Nenhuma aplicação para fechar",
     "{n} apps closed: {mb} MB freed": "Aplicações fechadas: {n}, {mb} MB libertados",
     "{n} app closed: {mb} MB freed": "{n} aplicação fechada, {mb} MB libertados",
