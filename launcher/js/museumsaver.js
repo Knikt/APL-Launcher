@@ -22,6 +22,7 @@
    from the museum, and not kept.
 
    APL.museum.prepare()      asks for the room of Settings ahead of time
+   APL.museum.wide(id)       a painting for the wallpaper (museumwall.js)
    APL.saverScenes.museum    the scene of screensaver.js
    ============================================================ */
 (function (global) {
@@ -124,7 +125,6 @@
     }
     function get(name, key) { return store(name, "readonly", function (s) { return s.get(key); }); }
     function put(name, key, v) { return store(name, "readwrite", function (s) { return s.put(v, key); }); }
-    function sameRoom(id) { return typeof id === "string" ? id : ""; }
 
     /* A picture is kept with what its label says. Over the limit, the ones shown the longest ago leave. */
     function keepPic(item, id, blob) {
@@ -332,13 +332,13 @@
 
     function show(s, img, item) {
         var old = s.on, e = hang(img, item, s.side = !s.side);
-        s.item = item; s.since = 0; s.sideFor = 0; s.wait = 0;
+        s.item = item; s.since = 0; s.sideFor = 0;
         s.on = e; s.scale = 0;
+        if (s.waits) { s.move.removeChild(s.waits); s.waits = null; }
         s.move.appendChild(e);
         void e.offsetWidth;
         e.classList.add("is-on");
         if (old) { old.classList.add("is-off"); s.old = old; after(s, FADE + 100, function () { release(old); if (s.old === old) s.old = null; }); }
-        s.el.classList.add("is-lit");
         speak(s);
     }
     /* Over a painting that fills the screen the label comes and goes; on the wall it stays */
@@ -366,7 +366,7 @@
         open(id).then(one).catch(function () {
             if (up !== s) return null;
             return kept().then(function (all) {
-                var here = all.filter(function (p) { return sameRoom(p.room) === id; }), l = (here.length > 1 ? here : all).filter(function (p) { return !s.item || p.item.i !== s.item.i; });
+                var here = all.filter(function (p) { return p.room === id; }), l = (here.length > 1 ? here : all).filter(function (p) { return !s.item || p.item.i !== s.item.i; });
                 l = l.filter(function (p) { return !sys.pref("shelfFamily") || !GROWN.test(p.item.t); }).sort(function (a, b) { return a.at - b.at; });
                 if (!l.length) throw new Error("nothing");
                 return ofBlob(l[0].blob).then(function (i) { put("pics", l[0].item.i, { item: l[0].item, room: l[0].room, blob: l[0].blob, at: Date.now() }); done(i, l[0].item); });
@@ -374,7 +374,6 @@
         }).catch(function () {
             if (up !== s) return;
             s.busy = false;
-            s.wait = 0;
             if (!s.on) give(s);                               // one is up: it stays, and the next turn tries again
         });
     }
@@ -418,6 +417,8 @@
             stage.appendChild(s.el);
             shift(s); dusk(s);
             after(s, PATIENCE, function () { if (!s.on) give(s); });        // the answer still comes in behind, for the next time
+            // The very first time, or a slow answer: a word after a while, not only black
+            after(s, 4000, function () { if (!s.on) { s.waits = h("mus__wait", T("One moment\u2026")); s.move.appendChild(s.waits); } });
             minute(s);
             if (sys.pref("museumZoom") && !(scenes.calm && scenes.calm())) zoom(s);
             next(s);
@@ -441,5 +442,36 @@
         var id = room(), mine = { off: false };
         return open(id).then(function (rec) { return picture(rec.items[rec.pos % rec.items.length], id, mine); }).then(function (i) { if (i._free) i._free(); }).catch(function () {});
     }
-    APL.museum = { prepare: prepare, _read: read, _place: place, _kept: kept };
+
+    /* The wallpaper (museumwall.js): the one after another, among those that fill the screen, as a file. From the room of
+       Settings when it has a few of them (portraits don't), else from the landscapes. */
+    function wide(id) {
+        function full(rec) { return rec.items.filter(function (i) { return place(i).how === "full" && !(sys.pref("shelfFamily") && GROWN.test(i.t)); }); }
+        function blob(item, from) {
+            return get("pics", item.i).then(function (p) {
+                if (p && p.blob) return p.blob;
+                var at = place(item);
+                return bytes(file(item, at).u, { off: false }).then(function (b) {
+                    return ofBlob(b).then(function (i) { return smaller(b, i, at).then(function (s) { i._free(); keepPic(item, from, s); return s; }); });
+                });
+            }).then(function (b) { return { id: item.i, blob: b, title: item.t, who: item.a.split("\n")[0].replace(/\s*\([^()]*\)$/, "") }; });
+        }
+        var from = room();
+        return open(from).then(function (rec) {
+            var l = full(rec);
+            if (l.length >= 6 || from === "landscapes") return l;
+            from = "landscapes";
+            return open(from).then(full);
+        }).then(function (l) {
+            if (!l.length) throw new Error("empty");
+            var at = -1, tries = 0;
+            l.forEach(function (i, n) { if (i.i === id) at = n; });
+            function one() { at = (at + 1) % l.length; return blob(l[at], from).catch(function (e) { if (++tries >= 3) throw e; return one(); }); }
+            return one();
+        });
+    }
+    /* False once the helper on this screen is known not to bring them: nothing to make a wallpaper with */
+    function readable() { return direct || !relay.known || !!relay.base; }
+
+    APL.museum = { prepare: prepare, wide: wide, readable: readable, now: function (v) { return v ? put("rooms", "wall", v) : get("rooms", "wall"); }, _read: read, _place: place, _kept: kept };
 })(window);

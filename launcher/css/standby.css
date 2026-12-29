@@ -97,6 +97,7 @@
 .mus__one.is-off { opacity: 1; z-index: -1; }
 .mus__move { z-index: 0; }
 .mus__dusk { background: #000; opacity: 0; transition: opacity 8s linear; }
+.mus__wait { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 30px; font-weight: 500; color: rgba(255, 255, 255, 0.5); }
 .mus__wall { left: -40px; top: -40px; width: 2000px; height: 1160px; }
 .mus__light { left: -40px; top: -40px; width: 2000px; height: 1160px; }
 
