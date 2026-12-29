@@ -2363,6 +2363,7 @@
         else if (action === "profiles") { if (APL.profilesUI) APL.profilesUI.open(); }
         else if (action === "screensaver") whenShown(function () { if (APL.screensaver) APL.screensaver.start(); });
         else if (action === "alexa") APL.services.alexaMic();
+        else if (action === "screenoff") whenShown(function () { if (APL.screenOff) APL.screenOff.start(); });      // (2.0) js/screenoff.js
         else if (action.indexOf("open:") === 0) openById(action.substr(5));   // "Alexa, turn on…"
     }
     /* fn once the launcher is on screen: coming back to the front stops a screen saver (screensaver.js) */

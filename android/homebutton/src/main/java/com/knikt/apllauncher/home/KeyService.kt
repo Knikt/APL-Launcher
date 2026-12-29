@@ -4,7 +4,9 @@ import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -23,6 +25,7 @@ import android.view.accessibility.AccessibilityEvent
      the user's choice), and again whenever the device's own home comes up on its own (an app closed, the
      device started), unless the launcher's Smart Hub tile asked for it.
    - The app in front: told to the launcher (App Switcher), and Close Unused Apps (10 minutes in the background).
+   - (2.0) The buttons chosen in the launcher's Remote Buttons page (Buttons.kt), and the picture off (Curtain.kt).
    Only key presses and the name of the app in front are seen: no window content (key_service.xml). */
 class KeyService : AccessibilityService() {
     companion object {
@@ -42,6 +45,11 @@ class KeyService : AccessibilityService() {
     private val activities = HashMap<String, Boolean>()
     private val leftAt = HashMap<String, Long>()
     private val longHome = Runnable { homeLong = true; onLongHome() }
+    private val buttons = Buttons()
+    private val press = Press({ r, ms -> h.postDelayed(r, ms) }, { r -> h.removeCallbacks(r) }, { a -> h.post { act(a) } })
+    private val curtain = Curtain(this)
+    private val taken = HashSet<Int>()            // keys taken when they went down: their release is taken too, and only theirs
+    private var learnUntil = 0L                   // the launcher waits for the button to change
     private val idleCheck = object : Runnable {
         override fun run() { closeIdle(); h.postDelayed(this, 60 * 1000L) }
     }
@@ -53,12 +61,13 @@ class KeyService : AccessibilityService() {
         homes = Link.otherHomes(this)
         // Android 14 lets an app close only its own processes (tried: "Invalid packageName"): root's job there
         if (Build.VERSION.SDK_INT < 34) h.postDelayed(idleCheck, 60 * 1000L)
-        Link.call(this, "connected")
+        buttons.read(Link.call(this, "connected")?.getString("buttons"))        // an older launcher answers nothing: no button taken
         Log.i(Link.TAG, "on (other launchers: $homes)")
     }
 
     override fun onDestroy() {
         instance = null
+        curtain.clear()
         h.removeCallbacksAndMessages(null)
         Link.call(this, "disconnected")
         super.onDestroy()
@@ -79,6 +88,10 @@ class KeyService : AccessibilityService() {
                 else -> return
             })
             // The launcher's Smart Hub tile opens the device's own home on purpose: it stays there that long
+            c.startsWith("buttons:") -> buttons.read(c.substring(8))
+            c.startsWith("learn:") -> learnUntil = SystemClock.uptimeMillis() + Math.min(c.substring(6).toLongOrNull() ?: 0L, 60 * 1000L)
+            c == "curtain" -> if (!curtain.show()) curtain.say(Link.call(this, "refused")?.getString("text"))
+            c.startsWith("note:") -> curtain.say(c.substring(5))
             c.startsWith("allowStock:") -> c.substring(11).toLongOrNull()?.let { stockUntil = SystemClock.uptimeMillis() + Math.min(it, 3600 * 1000L) }
         }
     }
@@ -113,11 +126,79 @@ class KeyService : AccessibilityService() {
 
     /* ---------- the remote ---------- */
     override fun onKeyEvent(e: KeyEvent): Boolean {
+        // Anything wrong in what is new: the key goes on to Android and the app, as without this service
+        try { if (onChosen(e)) return true } catch (x: Exception) { Log.w(Link.TAG, "button ${e.keyCode}: $x") }
         return when (e.keyCode) {
             KeyEvent.KEYCODE_HOME -> onHome(e)
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> onPlayPause(e)
             else -> false
         }
+    }
+
+    /* (2.0) The picture off, the button to change, then the buttons with a use of their own. Nothing chosen and the
+       picture on: false at once, and the key goes its way as before. */
+    private fun onChosen(e: KeyEvent): Boolean {
+        val code = e.keyCode
+        if (e.action == KeyEvent.ACTION_UP) {
+            if (!taken.remove(code)) return false
+            press.up(code, e.isCanceled)
+            return true
+        }
+        if (e.action != KeyEvent.ACTION_DOWN) return false
+        if (e.repeatCount > 0) return taken.contains(code)
+        // The first button brings the picture back and does nothing else; volume, mute and power do their job in the dark
+        if (curtain.isUp && !Buttons.soundOrPower(code)) { curtain.hide(); taken.add(code); return true }
+        if (SystemClock.uptimeMillis() < learnUntil) {
+            val free = !Buttons.kept(code)
+            Link.call(this, "learned", code.toString(), Bundle().apply { putString("name", KeyEvent.keyCodeToString(code)) })
+            // The launcher hears of the others too, to say that they keep their job, which they do
+            if (free || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { if (free) learnUntil = 0L; taken.add(code); return true }
+            return false
+        }
+        val c = buttons.of(code) ?: return false
+        if (!Link.installed(this)) return false
+        taken.add(code)
+        press.down(code, c)
+        return true
+    }
+
+    /* What a chosen button does. One that can't: the launcher comes to the front instead. */
+    private fun act(a: String) {
+        Log.i(Link.TAG, "button: ${a.substringBefore(':')}")
+        try {
+            when (a.substringBefore(':')) {
+                "none" -> {}
+                "launcher" -> Link.open(this, true)
+                "controlcenter" -> {
+                    val st = Link.state(this)
+                    if (st.overlay) Link.call(this, "hideOverlay") else if (st.resumed) Link.call(this, "key", "403") else controlCenter()
+                }
+                "switcher", "sources", "search", "screensaver" -> Link.open(this, false, a)
+                "screenoff" -> {
+                    if (Link.state(this).overlay) Link.call(this, "hideOverlay")
+                    if (!curtain.show()) curtain.say(Link.call(this, "refused")?.getString("text"))
+                }
+                "sleeptimer" -> curtain.say(Link.call(this, "timer")?.getString("text"))
+                "app" -> openApp(a.substring(4))
+                "source" -> openInput(a.substring(7))
+                "ha" -> Link.call(this, "home", a.substring(3))       // the answer comes back as a note
+            }
+        } catch (x: Exception) { Log.w(Link.TAG, "button: $x"); Link.open(this, false) }
+    }
+    private fun openApp(id: String) {
+        if (id.startsWith("apl.")) { Link.open(this, false, "open:$id"); return }       // one of the launcher's own tiles
+        if (id == front && !Link.state(this).overlay) return
+        val i = packageManager.getLeanbackLaunchIntentForPackage(id) ?: packageManager.getLaunchIntentForPackage(id)
+        if (i == null) { Link.open(this, false); return }                              // deleted since
+        startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
+    }
+    private fun openInput(id: String) {
+        val b = Link.call(this, "input", id)
+        val uri = b?.getString("uri") ?: ""
+        val type = b?.getString("type")
+        if (uri.isEmpty()) { Link.open(this, false, "sources"); return }
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (x: Exception) { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     private fun onHome(e: KeyEvent): Boolean {

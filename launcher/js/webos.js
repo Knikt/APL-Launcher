@@ -485,6 +485,7 @@
         onState: function (fn) { stateFns.push(fn); },
         reconnect: function () { if (conn) { endSub(conn); conn = null; } state = "idle"; connect(); },
         launch: launch, aerialBase: aerialBase,
+        launchId: function (id) { var l = id; (appsCache || []).forEach(function (x) { if (x.id === id && x.launchId) l = x.launchId; }); return l; },      // (2.0)
         loadApps: loadApps, launchApp: launchApp, isInstalled: isInstalled, openUrl: openUrl,
         cachedApps: function () { return appsCache || []; },
         /* A new version is out (updater.js, once per version): how to get it on this TV. With the Homebrew

@@ -17,7 +17,7 @@ namespace APL
     ///   - launcher in front, or nothing playing: Home goes straight to the launcher;
     ///   - any other app in front: a short press goes to the launcher, a long press opens the panel.
     /// </summary>
-    internal class Program : NUIApplication
+    internal partial class Program : NUIApplication
     {
         private const string Launcher = "APLauncher.Home";
         private const string AquaPlay = "AquaPlay02.AquaPlay", TizenBrew = "xvvl3S1bvH.TizenBrewStandalone";
@@ -75,9 +75,10 @@ namespace APL
             base.OnCreate();
             VetroPort.Log = Note;
             // Why this app stops, for the log: it was gone after a wake, with nothing said (30/11)
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => Note("crash: " + e.ExceptionObject);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => { Note("crash: " + e.ExceptionObject); CrashGuard.Crashed(DateTime.UtcNow); };
             TaskScheduler.UnobservedTaskException += (s, e) => { Note("lost task: " + e.Exception?.GetBaseException().Message); e.SetObserved(); };
             AppDomain.CurrentDomain.ProcessExit += (s, e) => Note("exiting");
+            bool givenBack = StartGuarded();                    // (2.0) too many crashes: the chosen buttons are the screen's again (Buttons.cs)
             Window win = Window.Instance;
             win.BackgroundColor = new Color(0f, 0f, 0f, 0f);
 #if TIZEN6
@@ -100,6 +101,7 @@ namespace APL
             string fonts = System.IO.Path.Combine(res, "fonts");
             if (Directory.Exists(fonts)) FontClient.Instance.AddCustomFontDirectory(fonts);
             panel = new Panel(win, res);
+            StartButtons(givenBack);                            // (2.0) the remote's buttons, the inputs' names, the picture off (Buttons.cs)
             win.KeyEvent += OnKey;
             MicButton.Watch(panel.Listen);
             WatchFullscreenApp();
@@ -180,7 +182,13 @@ namespace APL
             if (!string.IsNullOrEmpty(gameInputs) && Game != null) Game.On = gameInputs == "1";
             string keepApltv = Extra(e, "apl_keep_apltv");
             if (!string.IsNullOrEmpty(keepApltv)) { idleApps.KeepApltv = keepApltv == "1"; MemoryGuard.KeepApltv = keepApltv == "1"; }
+            ButtonSettings(Extra(e, "apl_buttons"), Extra(e, "apl_inputs"), Extra(e, "apl_ha"));      // (2.0) Buttons.cs
             if (action == "stay") return;                  // started by the launcher, to be ready
+            if (action == "screen_off") { PictureOff(); return; }          // (2.0) ScreenOff.cs
+            if (action == "screen_watch") { screenOff.Follow(); return; }
+            // The launcher waits for a button to be pressed (js/buttons.js): the ones handled here do nothing meanwhile
+            if (action == "learn") { learnUntil = DateTime.UtcNow.AddSeconds(25); return; }
+            if (action == "learn_end") { learnUntil = DateTime.MinValue; return; }
             if (action == "samsung_home") { OpenSamsungHome(); return; }
             if (action == "open") { panel.Open(); return; }
             KeyPressed();
@@ -230,6 +238,7 @@ namespace APL
             idleApps.Front(front);
             memoryGuard?.FrontChanged();
             Game?.Front(front);
+            LastAppFront(front);                           // (2.0) At Power-On, The Last App
             if (samsungHomeWanted)
             {
                 if (IsSamsungHome(front)) return;          // the one the tile opened
@@ -329,6 +338,7 @@ namespace APL
         {
             if (deciding) return;
             deciding = true;
+            bool dark = screenOff.IsOff;                   // (2.0) this press is the one that brings the picture back
             try
             {
                 List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
@@ -345,6 +355,9 @@ namespace APL
                 bool isNew = key.Time > handled;
                 if (latest > handled) handled = latest;
                 if (!isNew) return;
+                if (dark || screenOff.Swallows(key.Time)) { await screenOff.Back("a key"); return; }
+                if (key.Code != RemoteKeys.Home && DateTime.UtcNow < learnUntil && learnUntil < DateTime.UtcNow.AddMinutes(1)) return;
+                if (await ButtonPressed(key)) return;
                 switch (key.Code)
                 {
                     case RemoteKeys.Pause:
@@ -373,7 +386,7 @@ namespace APL
             catch (Exception ex)
             {
                 Note("key: " + ex.Message);
-                OpenLauncher();
+                if (dark) await screenOff.Back("a key, Vetro silent"); else OpenLauncher();
             }
             finally { deciding = false; }
         }
@@ -403,7 +416,7 @@ namespace APL
 
         /// <summary>
         /// At Power-On (the launcher's setting): kept in the package's data folder, where APL Boot reads it at the next
-        /// start-up (overlay/boot/Program.cs). "apltv" or "launcher".
+        /// start-up (overlay/boot/Program.cs). (2.0) "launcher", "apltv", "last", an app or an input (ButtonMap.StartApp).
         /// </summary>
         private static void SaveStartApp(string value)
         {
@@ -411,7 +424,8 @@ namespace APL
             {
                 string file = System.IO.Path.Combine(Current.DirectoryInfo.Data, "start-app");
                 string now = File.Exists(file) ? File.ReadAllText(file).Trim() : "";
-                if (now != value) { File.WriteAllText(file, value == "apltv" ? "apltv" : "launcher"); Note("at power-on: " + value); }
+                value = ButtonMap.StartApp(value);
+                if (now != value) { File.WriteAllText(file, value); Note("at power-on: " + value); }
             }
             catch (Exception ex) { Note("start-app: " + ex.Message); }
         }
@@ -465,7 +479,7 @@ namespace APL
             catch (Exception ex) { Note("leave input: " + ex.Message); }
         }
 
-        private async Task<Press> Classify(DateTime start)
+        private async Task<Press> Classify(DateTime start, int code = RemoteKeys.Home)
         {
             var waited = System.Diagnostics.Stopwatch.StartNew();      // not the clock, which can be set back meanwhile
             while (waited.ElapsedMilliseconds < WaitLimitMs)
@@ -473,9 +487,9 @@ namespace APL
                 List<Vetro.KeyEvent> events = RemoteKeys.UntilNow(await Vetro.KeyEvents(), DateTime.UtcNow);
                 foreach (Vetro.KeyEvent e in events)
                 {
-                    if (e.Code == RemoteKeys.Home && e.Down && e.Time > handled) handled = e.Time;
+                    if (e.Code == code && e.Down && e.Time > handled) handled = e.Time;
                 }
-                Press press = RemoteKeys.Decide(events, start, DateTime.UtcNow);
+                Press press = RemoteKeys.Decide(events, start, DateTime.UtcNow, code);
                 if (press != Press.Undecided) return press;
                 await Task.Delay(25);
             }

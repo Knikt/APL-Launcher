@@ -184,6 +184,7 @@ namespace APL
             public long Sequence;   // counted from 1 each time the input helper starts
             public DateTime Time;
             public string Foreground;
+            public string Name;     // (2.0) the screen's own name for the key (XF86…), to press it again
         }
 
         /// <summary>The remote's latest events, oldest first.</summary>
@@ -211,10 +212,20 @@ namespace APL
                     k.Time = DateTime.UnixEpoch.AddSeconds(seconds).AddTicks(micros * 10);
                     JsonElement fg;
                     k.Foreground = e.TryGetProperty("tv_fullscreen_appid", out fg) ? fg.GetString() ?? "" : "";
+                    JsonElement name;
+                    k.Name = e.TryGetProperty("key", out name) && name.ValueKind == JsonValueKind.String ? name.GetString() ?? "" : "";
                     list.Add(k);
                 }
             }
             return list;
+        }
+
+        /// <summary>(2.0) These buttons are no longer sent to this app (CrashGuard.cs). False: none was.</summary>
+        public static async Task<bool> GiveBack(ICollection<int> codes, string app)
+        {
+            string rules = CrashGuard.Without(await Request("GET", "/remap", null, 2000), codes, app);
+            if (rules != null) await Request("POST", "/remap", rules, 2500);
+            return rules != null;
         }
 
         /// <summary>

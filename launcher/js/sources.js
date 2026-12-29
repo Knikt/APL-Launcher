@@ -3,6 +3,8 @@
    without Samsung's own source screen.
 
    One tile per input of the screen, plus "AirPlay" (iPhone, iPad, Mac).
+   (2.0) Hold OK › Rename: a name of your own for an input, shown everywhere
+   the input is (here, its Home Screen tile, the Control Center over the apps).
    OK switches straight to the input (asks Samsung's TV app, like its
    own Source tile does). Hold OK: choose the connected device
    (Switch 2, Steam Deck, PS5…) — its tile then takes that device's logo.
@@ -43,7 +45,7 @@
        gone): they are read from the screen through Vetro. memory/sysman/hdmiN is 2 for a port the screen
        doesn't have, and db/Canalysis-service/hdmiN gives the device Samsung recognized on it. Kept for
        the next time; before the first reading, a guess from the model. */
-    var PORTS_KEY = "sourcePorts", PIN_KEY = "pinnedSources";
+    var PORTS_KEY = "sourcePorts", PIN_KEY = "pinnedSources", NAMES_KEY = "sourceNames", NAME_MAX = 24;
     // Smart Monitors M7, M8, M9: one HDMI port and a USB-C input
     function isMonitor() { return /^LS\d\d[A-Z]M[789]/i.test(String(sys.product().model || "")); }
     function guessPorts() {
@@ -93,15 +95,18 @@
         } catch (e) {}
         if (!list.length) list = sys.pref(PORTS_KEY) || guessPorts();
         var hdmiCount = list.filter(function (s) { return s.type === "HDMI"; }).length;
-        var chosen = sys.pref("sourceDevices") || {};
+        var chosen = sys.pref("sourceDevices") || {}, named = sys.pref(NAMES_KEY) || {};
         return list.map(function (s) {
             var hdmi = s.type === "HDMI", tv = s.type === "TV", id = s.type + s.number;
             var port = LABEL[s.type] + (hdmi && hdmiCount > 1 ? " " + s.number : "");
             var dev = tv || chosen[id] === "none" ? null : (deviceByKey(chosen[id]) || guess(s.label));
+            // (2.0) The name given to this input comes first; the device and the port stay readable under it
+            // (LG: the one given in the TV's own list of inputs when there is none here)
+            var auto = dev ? APL.t(dev.name) : port, own = typeof named[id] === "string" && named[id] ? named[id] : s.own ? String(s.label || "").slice(0, NAME_MAX) : "";
             return {
-                id: id, type: s.type, port: port, device: dev,
-                name: dev ? APL.t(dev.name) : port,
-                sub: dev ? port : tv ? APL.t("Antenna, cable or satellite") : hdmi ? APL.t("Hold OK to choose the device") : s.type === "USBC" || s.type === "DP" ? APL.t("Laptop, Mac, tablet") : "",
+                id: id, type: s.type, port: port, device: dev, auto: auto,
+                name: own || auto,
+                sub: own ? (auto === port ? port : auto + " · " + port) : dev ? port : tv ? APL.t("Antenna, cable or satellite") : hdmi ? APL.t("Hold OK to choose the device") : s.type === "USBC" || s.type === "DP" ? APL.t("Laptop, Mac, tablet") : "",
                 icon: tv ? "tv" : hdmi ? "hdmi" : s.type === "USBC" || s.type === "DP" ? "usbc" : "source",
                 // Samsung number: TV 0, HDMI 1 to 4 = 13 to 16; on the Smart Monitor M8, USB-C is no. 14 ("HDMI 2")
                 sourceType: tv ? 0 : hdmi ? 12 + (s.number || 1) : s.type === "USBC" || s.type === "DP" ? 14 : -1
@@ -201,7 +206,9 @@
         var onHome = pinned().indexOf(c.id) !== -1;
         // Add to Home Screen first: at the end, after the 14 devices, it was below the bottom of the screen
         cards = [{ device: null, icon: onHome ? "minus" : "plus", name: onHome ? APL.t("Remove from Home Screen") : APL.t("Add to Home Screen"),
-                   sub: c.name, key: "pin" }];
+                   sub: c.name, key: "pin" },
+                 // (2.0) before the devices, for the same reason as the first card
+                 { device: null, icon: "pencil", name: APL.t("Rename"), sub: c.name, key: "rename" }];
         // Live TV has no device to choose: only its place on the Home Screen
         if (c.type !== "TV") {
             cards = cards.concat([{ device: null, icon: c.icon, name: APL.t("Nothing Specific"), sub: APL.t("Show “{port}”", { port: c.port }), key: "none" }])
@@ -234,6 +241,10 @@
             leavePick();
             return;
         }
+        if (cards[i] && cards[i].key === "rename") {
+            askName(picking, function () { if (picking) leavePick(); });
+            return;
+        }
         var map = {}, prev = sys.pref("sourceDevices") || {};
         Object.keys(prev).forEach(function (k) { map[k] = prev[k]; });
         map[picking.id] = cards[i].key;
@@ -243,6 +254,21 @@
         APL.toast(APL.t("Input updated"), true);
     }
 
+    /* (2.0) A name of your own for an input. Left empty, the automatic name is back (the device chosen or recognized, or the port). */
+    function setName(id, name) {
+        var map = {}, prev = sys.pref(NAMES_KEY) || {};
+        Object.keys(prev).forEach(function (k) { map[k] = prev[k]; });
+        name = String(name || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, NAME_MAX);
+        if (name) map[id] = name; else delete map[id];
+        sys.setPref(NAMES_KEY, map);
+        if (pinned().indexOf(id) !== -1 && APL.refreshHome) APL.refreshHome();
+    }
+    function askName(c, then) {
+        // The same box as an app's name (appstyle.js). The automatic name confirmed as it is stays automatic: it follows
+        // the device chosen later
+        APL.appStyle.ask({ title: APL.t("Name for “{app}”", { app: c.port }), value: c.name, placeholder: c.auto, max: NAME_MAX, note: APL.t("Leave it empty for the automatic name.") },
+            function (v) { setName(c.id, v === c.auto ? "" : v); then(); }, then);
+    }
     var backTo = null;
     function open(opts) {
         backTo = (opts && opts.back) || null;
@@ -294,5 +320,6 @@
     }
     var goneAt = 0;
 
-    APL.sources = { open: open, close: close, isOpen: function () { return isOpen; }, homeTiles: homeTiles };
+    APL.sources = { open: open, close: close, isOpen: function () { return isOpen; }, homeTiles: homeTiles,
+                    list: inputs, switchTo: switchTo, refresh: refreshPorts };       // (2.0) the overlay's Sources, At Power-On and the remote's buttons
 })(window);

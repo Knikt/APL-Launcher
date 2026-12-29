@@ -34,6 +34,7 @@
                                       (item.type === "toggle" && (item.key === "idleClose" || item.key === "keepApltv")));
         if (rootedHere) return false;
         if (item.vetro === true) return true;
+        if (item.buttons) return !P.rooted;               // (2.0) Remote Buttons: the Guide button, through the service
         // Home in APL TV and At Power-On: LG's Home is the launcher's Home page only on a rooted TV (webos/root/home)
         if (item.type === "choice" && (item.key === "apltvHome" || item.key === "startApp")) return !P.rooted;
         if (SAMSUNG_TYPES[item.type] && !(P.rooted && ROOT_ROWS[item.type + ":" + (item.id || "")])) return true;
@@ -51,7 +52,8 @@
 
     /* A few rows say what they do on LG */
     function relabel(item) {
-        if (item.type === "samsung") {
+        if (item.buttons) item.desc = t("What the Guide button does. webOS keeps the remote's other buttons (Netflix, Prime Video…) for itself.");
+        else if (item.type === "samsung") {
             item.label = t("TV Settings");
             item.desc = t("LG's own settings, for what the launcher doesn't change itself: Wi-Fi, time, language, LG account, parental controls, Game Optimizer, reset.");
         } else if (item.type === "info" && item.label === t("Tizen Version")) {
