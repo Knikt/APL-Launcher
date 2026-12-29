@@ -73,6 +73,9 @@
                 var got = item.get();
                 return got && typeof got.then === "function" ? got.then(plain) : plain(got);
             case "toggle": return onOff(sys.pref(item.key));
+            case "pick":
+                var now = item.get();
+                return plain((item.options.filter(function (o) { return o[0] === now; })[0] || ["", now])[1]);
             case "choice":
                 var v = sys.pref(item.key), options = optionsOf(item);
                 for (var i = 0; i < options.length; i++) if (options[i][0] === v) return plain(options[i][1]);
@@ -170,7 +173,7 @@
 
     function accessory(item) {
         if (needsVetro(item)) return "";
-        if (item.type === "menu" || item.type === "choice" || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
+        if (item.type === "menu" || item.type === "choice" || (item.type === "pick" && item.options.length > 2) || item.type === "tvmode" || item.type === "dynamic" || (item.type === "native" && item.options && item.options.length > 2)) return APL.icon("chevron", 26, 2.4);
         if (item.type === "nativeoption" && item.selected) return APL.icon("check", 28, 2.6);
         if (item.type === "samsung") return APL.icon("external", 24, 2);
         if ((item.type === "option" || item.type === "tvoption") && item.selected) return APL.icon("check", 28, 2.6);
@@ -329,9 +332,30 @@
                 render("fwd");
                 break;
             case "option":
+                if (item.pick) {
+                    var kept = samePage();
+                    item.pick(item.v, function () { if (kept()) back(); });
+                    break;
+                }
                 sys.setPref(item.key, item.v);
                 if (item.apply) item.apply(item.v);
                 back();
+                break;
+            /* (2.0) A value kept elsewhere than in the preferences (pin.js, screentime.js): get(), and set(value, done),
+               which may ask a PIN first. Two values: OK goes from one to the other. */
+            case "pick":
+                L.index = i;
+                var has = item.get(), hasAt = 0;
+                if (item.options.length === 2) {
+                    item.set(item.options[item.options[0][0] === has ? 1 : 0][0], function () { refreshRow(row); });
+                    break;
+                }
+                var picks = item.options.map(function (o, k) {
+                    if (o[0] === has) hasAt = k;
+                    return { type: "option", label: o[1], v: o[0], pick: item.set, selected: o[0] === has, desc: item.desc };
+                });
+                levels.push({ node: { label: item.label, icon: L.node.icon, children: picks }, index: hasAt });
+                render("fwd");
                 break;
             case "toggle":
                 sys.setPref(item.key, !sys.pref(item.key));
@@ -463,6 +487,8 @@
     /* ---------- open / close ---------- */
     /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
     function open(sectionLabel) {
+        // (2.0) Locked, or a kids profile: a grown-up's PIN first (pin.js)
+        if (APL.pin && !isOpen && APL.pin.settings(function () { open(sectionLabel); })) return;
         if (!root) buildDom();
         levels = [{ node: APL.settingsTree(), index: 0 }];
         if (sectionLabel) {

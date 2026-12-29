@@ -118,6 +118,7 @@
 
     /* Switches to the input, straight from the app or through Vetro. */
     function switchTo(c) {
+        if (APL.pin && APL.pin.app({ id: "apl.source." + c.id, name: c.name }, function () { switchTo(c); })) return;     // (2.0) no screen time left
         if (sys.PREVIEW) { APL.toast(APL.t("Preview: on your TV, the screen would switch to {name}", { name: c.name })); return; }
         if (c.sourceType < 0) { APL.toast(APL.t("This input isn't supported on this screen")); return; }
         APL.toast(APL.t("Switching to {name}…", { name: c.name }), true);

@@ -13,6 +13,9 @@
    with a random code that changes every time, and keeps what the phone sends to
    /<code>/send until the launcher reads it. Nothing goes through the Internet.
 
+   A forgotten PIN (2.0, pin.js) opens the same panel with a page of its own: it
+   removes that PIN, and nothing else is given or taken.
+
    ES5: the screens' browsers are old.
    ============================================================ */
 (function (global) {
@@ -97,6 +100,30 @@
         var ha = global.CleanFrameHA;
         return (ha && ha.dashboardUrl && ha.dashboardUrl()) || "";
     }
+    function pageTop() {
+        return '<!DOCTYPE html><html lang="' + esc(APL.lang || "en") + '"><head><meta charset="utf-8">' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">' +
+            "<title>APL Launcher</title><style>" +
+            "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
+            "h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 6px}.sub{color:#98989d;margin:0 0 22px}" +
+            "section{background:#1c1c1e;border-radius:18px;padding:18px;margin:0 0 18px}p{margin:0 0 12px;color:#c7c7cc}" +
+            "label{display:block;font-size:14px;color:#98989d;margin:10px 0 4px}" +
+            "input{box-sizing:border-box;width:100%;font:inherit;color:#fff;background:#2c2c2e;border:0;border-radius:12px;padding:12px}" +
+            "button{font:inherit;font-weight:600;color:#000;background:#fff;border:0;border-radius:14px;padding:12px 18px;margin:14px 8px 0 0}" +
+            "button.alt{background:#3a3a3c;color:#fff}.st{min-height:1.4em;margin-top:10px;color:#30d158}.st.bad{color:#ff453a}" +
+            "</style></head><body>" +
+            "<h1>APL Launcher</h1><p class=\"sub\">" + esc(screenName()) + "</p>";
+    }
+    /* (2.0) A forgotten PIN: this alone, the address of the screen's settings has no place here */
+    function pinHtml(name) {
+        var t = APL.t, texts = { sent: t("Sent. Look at the screen."), failed: t("The screen did not answer. Is the panel still open on the screen?") };
+        return pageTop() +
+            "<section><h2>" + esc(t("Forgot the PIN?")) + "</h2><p>" + esc(name ? t("Removes {name}'s PIN from the screen. A new one is then chosen there.", { name: name })
+                                                                                : t("Removes the grown-ups' PINs from the screen. New ones are then chosen there.")) + "</p>" +
+            '<button id="pin">' + esc(t("Remove the PIN")) + '</button><div class="st" id="pinSt"></div></section>' +
+            "<script>var X=" + JSON.stringify({ texts: texts }).replace(/</g, "\\u003c") + ";" + PHONE_SEND +
+            "$('pin').onclick=function(){send({type:'pin'},'pinSt');};</script></body></html>";
+    }
     function pageHtml() {
         var t = APL.t;
         var data = {
@@ -113,18 +140,7 @@
             return '<label for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="' + type + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' +
                    esc(value || "") + '"' + (hint ? ' placeholder="' + esc(hint) + '"' : "") + ">";
         }
-        return '<!DOCTYPE html><html lang="' + esc(APL.lang || "en") + '"><head><meta charset="utf-8">' +
-            '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">' +
-            "<title>APL Launcher</title><style>" +
-            "body{margin:0;padding:24px 18px 48px;background:#000;color:#f5f5f7;font:17px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}" +
-            "h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 6px}.sub{color:#98989d;margin:0 0 22px}" +
-            "section{background:#1c1c1e;border-radius:18px;padding:18px;margin:0 0 18px}p{margin:0 0 12px;color:#c7c7cc}" +
-            "label{display:block;font-size:14px;color:#98989d;margin:10px 0 4px}" +
-            "input{box-sizing:border-box;width:100%;font:inherit;color:#fff;background:#2c2c2e;border:0;border-radius:12px;padding:12px}" +
-            "button{font:inherit;font-weight:600;color:#000;background:#fff;border:0;border-radius:14px;padding:12px 18px;margin:14px 8px 0 0}" +
-            "button.alt{background:#3a3a3c;color:#fff}.st{min-height:1.4em;margin-top:10px;color:#30d158}.st.bad{color:#ff453a}" +
-            "</style></head><body>" +
-            "<h1>APL Launcher</h1><p class=\"sub\">" + esc(screenName()) + "</p>" +
+        return pageTop() +
             '<section><h2>Home Assistant</h2><p>' + esc(t("The address of your Home Assistant and a long-lived access token (in Home Assistant: your profile, Security, Long-lived access tokens).")) + "</p>" +
             field("haUrl", t("Address"), "url", haAddress(), "http://homeassistant.local:8123") +
             field("haToken", t("Token"), "password", "", "") +
@@ -138,11 +154,13 @@
             "<script>var X=" + json + ";" + PHONE_SCRIPT + "</script></body></html>";
     }
     /* Runs on the phone */
-    var PHONE_SCRIPT = [
+    var PHONE_SEND = [
         "function $(i){return document.getElementById(i);}",
         "function say(id,text,bad){var e=$(id);e.textContent=text;e.className='st'+(bad?' bad':'');}",
         "function send(o,id){var x=new XMLHttpRequest();x.open('POST',location.pathname.replace(/\\/$/,'')+'/send');x.setRequestHeader('Content-Type','application/json');",
-        "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}",
+        "x.onload=function(){say(id,x.status==200?X.texts.sent:X.texts.failed,x.status!=200);};x.onerror=function(){say(id,X.texts.failed,true);};x.send(JSON.stringify(o));}"
+    ].join("");
+    var PHONE_SCRIPT = PHONE_SEND + [
         "$('haSend').onclick=function(){var u=$('haUrl').value.trim(),k=$('haToken').value.trim();if(!u||!k){say('haSt',X.texts.empty,true);return;}send({type:'ha',url:u,token:k},'haSt');};",
         "$('keysSend').onclick=function(){var o={type:'keys'},n=0;['tmdb','youtube','fanart'].forEach(function(k){var v=$(k).value.replace(/\\s+/g,'');if(v){o[k]=v;n++;}});if(!n){say('keysSt',X.texts.empty,true);return;}send(o,'keysSt');};",
         "$('save').onclick=function(){var b=new Blob([JSON.stringify(X.data,null,1)],{type:'application/json'}),a=document.createElement('a');",
@@ -156,11 +174,13 @@
     /* ---------- the panel on the screen ---------- */
     var session = null;
 
-    function open() {
+    /* pin (2.0, pin.js): { name, done, alert: the question to show it in, over the PIN pad } */
+    function open(pin) {
         var tr = transport();
+        if (typeof pin !== "object") pin = null;
         if (!tr) { APL.toast(APL.t("Not available on this screen")); return; }
         close();
-        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, until: Date.now() + MINUTES * 60000 };
+        var s = { tr: tr, code: code(), timer: 0, closed: false, status: null, pin: pin, panel: null, until: Date.now() + MINUTES * 60000 };
         session = s;
         var box = document.createElement("div"), qr = document.createElement("div"), url = document.createElement("div"), status = document.createElement("div");
         box.className = "aplalert__qr phone";
@@ -169,8 +189,9 @@
         status.textContent = APL.t("Starting…");
         box.appendChild(qr); box.appendChild(url); box.appendChild(status);
         s.status = status;
-        APL.alert({ title: APL.t("From Your Phone"),
-                    message: APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
+        s.panel = (pin ? pin.alert : APL.alert)({ title: APL.t("From Your Phone"),
+                    message: pin ? APL.t("Scan the code with your phone's camera, on the same network as the screen, then remove the PIN there.") :
+                             APL.t("Scan the code with your phone's camera, on the same network as the screen: Home Assistant, the keys and a copy of your settings, typed on the phone."),
                     node: box, buttons: [{ label: APL.t("Close") }],
                     onClose: function () { stop(s); } });
         tr.start(s.code).then(function (r) {
@@ -179,7 +200,7 @@
             var ips = (r && r.ips) || [], ip = ips.filter(function (a) { return /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a); })[0] || ips[0];
             if (!r || !r.port || !ip) throw new Error("no port");
             var link = "http://" + ip + ":" + r.port + "/" + s.code;
-            return tr.page(pageHtml()).then(function () {
+            return tr.page(pin ? pinHtml(pin.name) : pageHtml()).then(function () {
                 if (s.closed) return;
                 if (APL.qr) qr.appendChild(APL.qr.canvas(link, 360));
                 url.textContent = link.replace(/^http:\/\//, "");
@@ -194,7 +215,7 @@
 
     function poll(s) {
         if (s.closed) return;
-        if (Date.now() > s.until) { stop(s); if (APL.alert.isOpen()) APL.alert.close(); return; }
+        if (Date.now() > s.until) { stop(s); shut(s); return; }
         s.timer = setTimeout(function () {
             s.tr.poll().then(function (r) {
                 if (s.closed) return;
@@ -215,11 +236,14 @@
         s.tr.stop();
         if (session === s) session = null;
     }
-    function close() { if (session) { var s = session; stop(s); if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); } }
+    function shut(s) { if (s.pin) { if (s.panel) s.panel.close(); } else if (APL.alert.isOpen && APL.alert.isOpen()) APL.alert.close(); }
+    function close() { if (session) { var s = session; stop(s); shut(s); } }
 
     function say(s, text) { if (s && s.status) s.status.textContent = text; }
 
     function handle(s, o) {
+        // A forgotten PIN: that message only, and only from its own page
+        if (s.pin) { if (o.type === "pin") { stop(s); shut(s); s.pin.done(); } return; }
         if (o.type === "ha") {
             var ha = global.CleanFrameHA;
             if (!ha || !ha.setToken) { say(s, APL.t("Not available on this screen")); return; }
@@ -281,5 +305,5 @@
         } catch (e) {}
     }
 
-    APL.phone = { open: open, close: close, typedKeys: typedKeys };
+    APL.phone = { open: open, close: close, available: function () { return !!transport(); }, typedKeys: typedKeys };
 })(window);

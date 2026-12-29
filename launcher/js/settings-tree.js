@@ -204,6 +204,14 @@
             menu(APL.t("Users and Accounts"), "person", [
                 action(APL.t("Household Profiles"), function () { APL.settings.close(); if (APL.profilesUI) APL.profilesUI.open(); },
                     APL.t("Choose, add, rename or delete a profile. Each one keeps its own Home Screen, preferences and recent apps."), "person"),
+                // (2.0) whoswatching.js, screentime.js, pin.js
+                APL.who ? choice(APL.t("Who's Watching?"), "whoWatching",
+                    [[0, APL.t("Off")], [30, APL.t("After 30 Minutes Away")], [60, APL.t("After 1 Hour Away")], [240, APL.t("After 4 Hours Away")]],
+                    APL.t("The household's avatars in full screen when the screen comes on after a while, never between two apps. Needs two profiles.")) : null,
+                APL.screenTime ? dynamic(APL.t("Screen Time"), function () { return Promise.resolve(APL.screenTime.rows()); },
+                    APL.t("A daily limit and a bedtime for each kids profile. A grown-up's PIN gives more time.")) : null,
+                APL.pin ? dynamic(APL.t("Locked Apps"), function () { return Promise.resolve(APL.pin.lockRows()); },
+                    APL.t("Apps that ask for a grown-up's PIN each time, Settings and the app store too. Also: hold OK on an app. A profile's own PIN: hold OK on it in Household Profiles.")) : null,
                 info(APL.t("Current Profile"), function () { return sys.pref("profileName") || "—"; }, APL.t("The profile chosen at the top right."))
             ], APL.t("Household profiles.")),
 
