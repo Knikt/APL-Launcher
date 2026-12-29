@@ -431,7 +431,8 @@
         layout();
         tiles.push(editBtn);
         nav.setTiles(tiles, keep);
-        if (hadId && cards[hadId]) nav.focus(order.indexOf(hadId));
+        if (had === editBtn && tiles.length > 1) nav.focus(tiles.length - 1);
+        else if (hadId && cards[hadId]) nav.focus(order.indexOf(hadId));
         else if (hadId && order.length) nav.focus(Math.min(at, order.length - 1));         // removed: the one that took its place
         order.forEach(paint);
         header();
