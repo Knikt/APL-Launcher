@@ -1706,3 +1706,6 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 @keyframes skySway { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
 /* Two soft glows behind the clouds, far apart: never a flicker */
 @keyframes skyFlash { 0%, 31% { opacity: 0; } 32.5% { opacity: 1; } 37%, 78% { opacity: 0; } 79.5% { opacity: 0.6; } 84%, 100% { opacity: 0; } }
+
+/* ---------- 2.0: the black page of Screen Off (screenoff.js) ---------- */
+.darkness { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483000; background: #000; }

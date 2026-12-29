@@ -81,7 +81,12 @@
         chevron:    '<path d="M9 5l7 7-7 7"/>',
         external:   '<path d="M9 5h10v10"/><path d="M19 5 7.5 16.5"/><path d="M5 9v10h10"/>',
         check:      '<path d="M5 12.5l4.5 4.5L19 7"/>',
-        hdmi:       '<path d="M3 8h18v5l-3 3H6l-3-3z"/><path d="M7 11h10"/>'
+        hdmi:       '<path d="M3 8h18v5l-3 3H6l-3-3z"/><path d="M7 11h10"/>',
+        /* (2.0) Rename, and the picture off with the sound on. No comment at the end of these lines: make-overlay.sh
+           reads them to give APL Overlay its icons */
+        pencil:     '<path d="M4 20l1.1-4.7L15.9 4.5a1.9 1.9 0 0 1 2.7 0l.9.9a1.9 1.9 0 0 1 0 2.7L8.7 18.9z"/><path d="M13.8 6.6l3.6 3.6"/>',
+        house:      '<path d="M3.5 11.2L12 4l8.5 7.2"/><path d="M5.8 9.6V19a1.4 1.4 0 0 0 1.4 1.4h9.6a1.4 1.4 0 0 0 1.4-1.4V9.6"/><path d="M10 20.2v-5.4h4v5.4"/>',
+        screenOff:  '<path d="M7 4h12.3a2.2 2.2 0 0 1 2.2 2.2v8.6c0 .7-.3 1.3-.8 1.7M16.5 17H4.7a2.2 2.2 0 0 1-2.2-2.2V6.2c0-.6.2-1.1.6-1.5"/><path d="M8 21h8M12 17v4"/><path d="M3.5 3l16.5 16.5"/>'
     };
 
     function icon(name, size, strokeWidth) {

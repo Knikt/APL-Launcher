@@ -62,6 +62,11 @@
             "APL Launcher is already the Home app.": "APL Launcher est déjà l'app d'accueil.",
             "This device has no setting for it: see docs/android.md (adb).": "Cet appareil n'a pas ce réglage : voir docs/android.md (adb).",
             "Remote Buttons": "Touches de la télécommande",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "L'APL Launcher Home Button de cet appareil date d'avant la 2.0 et ne connaît que Home et ⏯. Installez le nouveau par-dessus, depuis la même adresse : il reste activé.",
+            "How to Install It": "Comment l'installer",
+            "Home Assistant isn't connected any more.": "Home Assistant n'est plus connecté.",
+            "Home Assistant did not answer.": "Home Assistant n'a pas répondu.",
             "Turn On the Remote Buttons": "Activer les touches de la télécommande",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.":
                 "Dans Accessibilité, choisissez APL Launcher Home Button et activez-le. Accueil ouvre alors APL Launcher, l'appui long sur Accueil ou ⏯ ouvre le Centre de contrôle par-dessus n'importe quelle app, et la veille et la minuterie marchent.",
@@ -174,6 +179,11 @@
             "APL Launcher is already the Home app.": "APL Launcher jest już aplikacją ekranu głównego.",
             "This device has no setting for it: see docs/android.md (adb).": "To urządzenie nie ma takiego ustawienia: zobacz docs/android.md (adb).",
             "Remote Buttons": "Przyciski pilota",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "APL Launcher Home Button na tym urządzeniu jest starszy niż 2.0 i zna tylko Home i ⏯. Zainstaluj nowy na nim, z tego samego adresu: pozostanie włączony.",
+            "How to Install It": "Jak zainstalować",
+            "Home Assistant isn't connected any more.": "Home Assistant nie jest już połączony.",
+            "Home Assistant did not answer.": "Home Assistant nie odpowiedział.",
             "Turn On the Remote Buttons": "Włącz przyciski pilota",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.":
                 "W ustawieniach Ułatwienia dostępu wybierz APL Launcher Home Button i włącz tę usługę. Wtedy Home otwiera APL Launcher, przytrzymanie Home lub ⏯ otwiera Centrum sterowania nad każdą aplikacją, a uśpienie i wyłącznik czasowy działają.",
@@ -282,6 +292,11 @@
             "APL Launcher is already the Home app.": "APL Launcher zaten ana ekran uygulaması.",
             "This device has no setting for it: see docs/android.md (adb).": "Bu aygıtta bunun için bir ayar yok: docs/android.md'ye bak (adb).",
             "Remote Buttons": "Kumanda tuşları",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "Bu cihazdaki APL Launcher Home Button 2.0'dan eski ve yalnızca Home ile ⏯ tuşlarını tanıyor. Yenisini aynı adresten üzerine yükle: açık kalır.",
+            "How to Install It": "Nasıl yüklenir",
+            "Home Assistant isn't connected any more.": "Home Assistant artık bağlı değil.",
+            "Home Assistant did not answer.": "Home Assistant yanıt vermedi.",
             "Turn On the Remote Buttons": "Kumanda tuşlarını aç",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.": "Erişilebilirlik'te APL Launcher Home Button'ı seç ve aç. Böylece Home APL Launcher'ı açar, Home'a ya da ⏯ tuşuna basılı tutmak her uygulamanın üzerinde Kontrol Merkezi'ni açar, Uyku ve Uyku zamanlayıcısı da çalışır.",
             "Home Button": "Home tuşu",
@@ -373,6 +388,11 @@
             "Android asks which app to use: choose APL Launcher. If nothing opens, docs/android.md has the adb command.": "Android fragt, welche App verwendet werden soll: Wähl APL Launcher. Öffnet sich nichts, steht der adb-Befehl in docs/android.md.",
             "APL Launcher is already the Home app.": "APL Launcher ist schon die Home-App.",
             "This device has no setting for it: see docs/android.md (adb).": "Dieses Gerät hat dafür keine Einstellung: siehe docs/android.md (adb).",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "APL Launcher Home Button auf diesem Gerät ist älter als 2.0 und kennt nur Home und ⏯. Installier den neuen darüber, von derselben Adresse: Er bleibt eingeschaltet.",
+            "How to Install It": "So wird er installiert",
+            "Home Assistant isn't connected any more.": "Home Assistant ist nicht mehr verbunden.",
+            "Home Assistant did not answer.": "Home Assistant hat nicht geantwortet.",
             "Turn On the Remote Buttons": "Fernbedienungstasten einschalten",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.": "Wähl in den Bedienungshilfen APL Launcher Home Button und schalte es ein. Dann öffnet Home den APL Launcher, Home oder ⏯ gedrückt halten öffnet das Kontrollzentrum über jeder App, und Ruhezustand und Einschlaftimer funktionieren.",
             "Home Button": "Home-Taste",
@@ -460,6 +480,11 @@
             "Android asks which app to use: choose APL Launcher. If nothing opens, docs/android.md has the adb command.": "Android pregunta qué app usar: elige APL Launcher. Si no se abre nada, el comando adb está en docs/android.md.",
             "APL Launcher is already the Home app.": "APL Launcher ya es la app de inicio.",
             "This device has no setting for it: see docs/android.md (adb).": "Este dispositivo no tiene un ajuste para eso: consulta docs/android.md (adb).",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "El APL Launcher Home Button de este dispositivo es anterior a la 2.0 y solo conoce Inicio y ⏯. Instala el nuevo encima, desde la misma dirección: sigue activado.",
+            "How to Install It": "Cómo instalarlo",
+            "Home Assistant isn't connected any more.": "Home Assistant ya no está conectado.",
+            "Home Assistant did not answer.": "Home Assistant no respondió.",
             "Turn On the Remote Buttons": "Activar los botones del control remoto",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.": "En Accesibilidad, elige APL Launcher Home Button y actívalo. Así Inicio abre APL Launcher, mantener presionado Inicio o ⏯ abre el Centro de control sobre cualquier app, y funcionan Reposo y el Temporizador de reposo.",
             "Home Button": "Botón Inicio",
@@ -547,6 +572,11 @@
             "Android asks which app to use: choose APL Launcher. If nothing opens, docs/android.md has the adb command.": "O Android pergunta que aplicação usar: escolha o APL Launcher. Se nada abrir, docs/android.md tem o comando adb.",
             "APL Launcher is already the Home app.": "O APL Launcher já é a aplicação inicial.",
             "This device has no setting for it: see docs/android.md (adb).": "Este dispositivo não tem uma definição para isso: veja docs/android.md (adb).",
+            // 2.0: remote buttons
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "O APL Launcher Home Button deste dispositivo é anterior à 2.0 e só conhece Início e ⏯. Instale o novo por cima, a partir do mesmo endereço: continua ativado.",
+            "How to Install It": "Como instalar",
+            "Home Assistant isn't connected any more.": "O Home Assistant já não está ligado.",
+            "Home Assistant did not answer.": "O Home Assistant não respondeu.",
             "Turn On the Remote Buttons": "Ativar os botões do comando",
             "In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work.": "Na Acessibilidade, escolha APL Launcher Home Button e ative-o. Assim, Início abre o APL Launcher, manter Início ou ⏯ premido abre a Central de controlo por cima de qualquer aplicação, e “Suspender” e “Desligar após” funcionam.",
             "Home Button": "Botão Início",
@@ -854,9 +884,25 @@
         B.setNativePref("homeReturn", sys.pref("homeReturn") ? "1" : "0");
         B.setNativePref("catchHome", sys.pref("catchHome") ? "1" : "0");
         B.setNativePref("apltvHome", sys.pref("apltvHome") !== false ? "1" : "0");
-        B.setNativePref("startApp", sys.pref("startApp") === "apltv" ? "apltv" : "launcher");
+        // (2.0) an app, an input or the last app too (MainActivity.kt). The Control Center's own page has no buttons.js: not its business
+        if (APL.buttons) B.setNativePref("startApp", APL.buttons.powerOnValue());
         B.setNativePref("keepApltv", sys.pref("keepApltv") !== false ? "1" : "0");     // (1.3.16) #88
     }
+    /* (2.0) The remote's buttons (js/buttons.js), for APL Launcher Home Button. Only when there is something to say or to
+       take back: with nothing chosen, nothing is sent and nothing is kept. */
+    var told = "";
+    function tellButtons() {
+        if (OVERLAY || !B.setButtons || !APL.buttons) return;
+        var h = APL.buttons.handover();
+        if (h.buttons + h.ha === told || (h.buttons === "{}" && !B.nativePref("buttons"))) return;
+        told = h.buttons + h.ha;
+        B.setButtons(h.buttons === "{}" ? "" : h.buttons, h.ha === "0" ? "" : h.ha, JSON.stringify({
+            timer: T("Sleep Timer") + " · {n} min", timerOff: T("Sleep Timer") + " · " + T("Off"), refused: T("This screen refused to turn its picture off."),
+            homeOff: T("Home Assistant isn't connected any more."), homeSilent: T("Home Assistant did not answer.") }));
+    }
+    sys.onPref("remoteButtons", tellButtons);
+    // Leaving the launcher: Home Assistant's address or token may have changed since
+    document.addEventListener("visibilitychange", function () { if (document.hidden) tellButtons(); });
     ["pauseKey", "idleClose", "homeReturn", "catchHome", "apltvHome", "startApp", "keepApltv"].forEach(function (k) { sys.onPref(k, syncNative); });
     syncNative();
 
@@ -1029,6 +1075,15 @@
                 buttons: [{ label: T("OK") }]
             });
         },
+        /* (2.0) The picture off (js/screenoff.js): a black page over the launcher itself; over an app, the module's black
+           window (Curtain.kt), which takes the first button too */
+        overApps: OVERLAY,
+        screenOff: function () {
+            if (!OVERLAY) return Promise.resolve("curtain");
+            return B.screenOff && B.screenOff() ? Promise.resolve("") : fail(T("This screen refused to turn its picture off."));
+        },
+        inputsHere: function (list) { return hasInputs() ? list.filter(function (i) { return i.type === "HDMI" && tvInputs().some(function (p) { return p.number === i.sourceType - 12; }); }) : []; },
+        knowsFront: function () { return !!info.accessibility; },
         /* Delete App: Android's own Uninstall? question (B.uninstall, through the launcher's /components/action) */
         canDelete: function () { return !!B.uninstall; },
         /* Sources (sources.js): the TV's HDMI ports, null without any */
@@ -1372,7 +1427,34 @@
         else if (a === "screensaver") { if (APL.screensaver) APL.screensaver.start(); }
         else if (a === "profiles") { if (APL.profilesUI) APL.profilesUI.open(); }
         else if (a === "switcher") { if (APL.switcher && !APL.switcher.isOpen()) APL.switcher.open(); }
+        // (2.0) one of the launcher's own tiles, or an app the module couldn't open itself (a button of the remote)
+        else if (a.indexOf("open:") === 0) ((APL.allApps && APL.allApps()) || []).some(function (x) { if (x.id !== a.substr(5)) return false; APL.goHome(); APL.openApp(x); return true; });
     }
+    /* (2.0) Remote Buttons: what the page needs of the module, and the button it hears */
+    var hear = null;
+    listen("button", function (b) { if (hear && b && b.code) hear("k" + b.code, b.name); });
+    APL.platform.buttons = {
+        ready: function () {
+            var i = fresh();
+            if (!i.module) { moduleHelp(); return false; }
+            if (!i.moduleButtons || !B.setButtons) {
+                APL.alert({ title: "APL Launcher Home Button", message: T("APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on."),
+                            buttons: [{ label: T("How to Install It"), run: function () { moduleHelp(); } }, { label: T("Later") }] });
+                return false;
+            }
+            if (i.accessibility) return true;
+            APL.alert({ title: T("Turn On the Remote Buttons"), message: T("In Accessibility, choose APL Launcher Home Button and turn it on. Then Home opens APL Launcher, holding Home or ⏯ opens the Control Center over any app, and Sleep and the Sleep Timer work."),
+                        buttons: [{ label: T("Open Accessibility"), run: function () { setupWait = "accessibility"; B.openSettings("accessibility"); } }, { label: T("Later") }] });
+            return false;
+        },
+        learn: function (ms, fn) {
+            hear = ms ? fn : null;
+            if (B.learnButton(ms || 0)) return true;
+            if (ms) toast(needsService());
+            return false;
+        }
+    };
+    tellButtons();
     listen("action", function (a) { setTimeout(function () { runAction(String(a || "")); }, 50); });
 
     /* Inputs pinned to the Home Screen: none on a device without HDMI inputs, even when the settings were copied

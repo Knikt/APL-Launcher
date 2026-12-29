@@ -41,6 +41,9 @@
         android:allowBackup="false"
         android:theme="@android:style/Theme.NoDisplay">
 
+        <!-- (2.0) What this version knows: the remote's buttons, the picture off. The launcher asks before it offers them. -->
+        <meta-data android:name="com.knikt.apllauncher.buttons" android:value="1" />
+
         <!-- Opened after installing it (Downloader's Open, the app list): straight to Accessibility -->
         <activity
             android:name=".SetupActivity"

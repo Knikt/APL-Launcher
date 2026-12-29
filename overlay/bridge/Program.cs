@@ -42,7 +42,7 @@ namespace APL.Bridge
         private static readonly TimeSpan IdleAfter = TimeSpan.FromMinutes(15);
         private static readonly TimeSpan RelayTimeout = TimeSpan.FromSeconds(150), ShellTimeout = TimeSpan.FromSeconds(20);
         private static readonly TimeSpan PortSearch = TimeSpan.FromSeconds(12);   // (1.3.16) the longest a request waits for Vetro's port
-        private static readonly Regex Allowed = new Regex(@"^/(status|screen|tv-settings|tv-menu|exec|components/action|control|apps|remap|quick)(/|\?|$)");
+        private static readonly Regex Allowed = new Regex(@"^/(status|screen|tv-settings|tv-menu|exec|components/action|control|apps|remap|quick|input)(/|\?|$)");
 
         // Going to sleep, the screen hides the launcher and sets memory/pm/state (1 = on); about 17 s
         // later it freezes the apps, and the tick then misses its beats (the fallback signal).
@@ -190,7 +190,8 @@ namespace APL.Bridge
                 Answer(id, ok ? 200 : 503, "{\"port\":" + (ok ? AerialPort : 0) + "}");
                 return;
             }
-            if (!Allowed.IsMatch(path) || (method != "GET" && method != "POST"))
+            // (2.0) input: only read (the launcher's Remote Buttons page); changing which remote is intercepted stays in Vetro
+            if (!Allowed.IsMatch(path) || (method != "GET" && (method != "POST" || path.StartsWith("/input", StringComparison.Ordinal))))
             {
                 Answer(id, 404, "{\"error\":\"not relayed\"}");
                 return;

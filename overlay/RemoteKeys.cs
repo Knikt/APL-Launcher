@@ -22,9 +22,12 @@ namespace APL
         public const int LongPressMs = 450;
         public const int NextPressMs = 90;
 
+        /// <summary>(2.0) The buttons chosen in the launcher (Buttons.cs), besides those five.</summary>
+        public static ICollection<int> Chosen = new int[0];
+
         public static bool IsWatched(int code)
         {
-            return code == Home || code == Pause || code == TvPlus || code == Prime || code == MultiView;
+            return code == Home || code == Pause || code == TvPlus || code == Prime || code == MultiView || Chosen.Contains(code);
         }
 
         /// <summary>
@@ -83,14 +86,14 @@ namespace APL
         }
 
         /// <summary>Undecided until the times on the remote settle it, however late this app hears about them.</summary>
-        public static Press Decide(List<Vetro.KeyEvent> events, DateTime start, DateTime now)
+        public static Press Decide(List<Vetro.KeyEvent> events, DateTime start, DateTime now, int code = Home)
         {
             int presses = 0;
             Vetro.KeyEvent last = new Vetro.KeyEvent();
             bool any = false;
             foreach (Vetro.KeyEvent e in events)
             {
-                if (e.Code != Home || e.Time < start) continue;
+                if (e.Code != code || e.Time < start) continue;
                 if (e.Repeat) return Press.Long;
                 if (e.Down) presses++;
                 last = e;
