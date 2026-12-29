@@ -68,6 +68,7 @@
       else root.localStorage.removeItem(STORE);
     } catch (e) {}
     root.CleanFrameHA.enabled = !!(dashboardUrl() && token());
+    if (root.APL && root.APL.homeAlerts) root.APL.homeAlerts.changed();      // (2.0) another address or token
   }
 
   /* "http://host:8123/tv" -> "http://host:8123": the API sits at the root of
@@ -744,7 +745,8 @@
     enabled: !!(originOf(dashboardUrl()) && token()),
     preview: PREVIEW && !token(),
     connected: function () { return !!(originOf(dashboardUrl()) && token()); },
-    // (2.0) buttons.js: handed to APL Overlay or the Android app, only while a button of the remote uses Home Assistant
+    // (2.0) where Home Assistant is and what opens it, or null. buttons.js hands it to APL Overlay or the Android app, only
+    // while a button of the remote uses Home Assistant; homealerts.js, only while Home Alerts is on
     access: function () { return originOf(dashboardUrl()) && token() ? { url: originOf(dashboardUrl()), token: token() } : null; },
     dashboardUrl: dashboardUrl,
     dashboard: dashboardUrl(),

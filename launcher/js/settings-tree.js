@@ -220,7 +220,9 @@
                 vetro(action(APL.t("Alexa on the Microphone Button"), function () { APL.settings.close(); APL.services.alexaMic(); },
                     APL.t("Do this once: in the Voice menu, choose Amazon Alexa and sign in to your Amazon account. Then hold the microphone button on the remote and talk to Alexa."), "mic")),
                 toggle("Alexa (Echo Dot)", "alexaBridge", APL.t("Say “Alexa, discover my devices” once. Then: “Alexa, turn on TizenTube”, “Alexa, turn off the screen”, “Alexa, turn on the AirPods”, “Alexa, turn on game mode”.")),
-                action("Bluetooth", openAudio, APL.t("Connect or pair AirPods, headphones or a speaker."), "bluetooth")
+                action("Bluetooth", openAudio, APL.t("Connect or pair AirPods, headphones or a speaker."), "bluetooth"),
+                // (2.0) what plays on the phone, at the top of the screen (nowplaying.js)
+                APL.phoneMusic && APL.phoneMusic.available() ? APL.phoneMusic.page(dynamic) : null
             ], APL.t("The remote's buttons, Alexa, Bluetooth.")),
 
             /* -------- Account -------- */
@@ -359,6 +361,7 @@
                 // (1.3.16) the address and token typed on the phone instead (#85)
                 action(APL.t("Connect Home Assistant From Your Phone"), function () { APL.settings.close(); if (APL.phone) APL.phone.open(); },
                     APL.t("Shows a code: scan it with your phone, and type Home Assistant's address and token there instead of with the remote."), "phone"),
+                APL.homeAlerts ? APL.homeAlerts.page(dynamic) : null,
                 vetro(toggle(APL.t("Close Unused Apps"), "idleClose",
                     APL.t("An app left in the background for more than 10 minutes closes on its own, TizenTube included: the screen keeps its memory and stays smooth. The app in front is never closed, nor are the Home Screen, the TV inputs and AirPlay."))),
                 // (1.3.16) APL TV comes back at once from the launcher instead of starting over (#88)

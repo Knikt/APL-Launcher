@@ -129,6 +129,12 @@ namespace APL
             Kids.Front(FullscreenApp());
             autorun.Woke += () => { Timer soon = new Timer(1500); soon.Tick += delegate { TellLauncher(); return false; }; soon.Start(); };
             WatchVetroHold();
+            // (2.0) The phone's music over the apps; with the launcher in front, its page shows it itself. Nothing
+            // runs until the launcher turns it on.
+            PhoneMusic.Init(DirectoryInfo.Data, "/tmp", song => panel.ShowMusic(song, PhoneMusic.Over && Autorun.ScreenOn() && FullscreenApp() != Launcher));
+            // (2.0) Home Assistant's alerts over the apps, the same way
+            HomeAlerts.Init(DirectoryInfo.Data, "/tmp", () => Autorun.ScreenOn() && FullscreenApp() != Launcher,
+                            a => panel.ShowBubble(new Panel.Notice { Alert = true, Title = a.Title, Text = a.Text, Icon = a.Icon, Tint = a.Tint, Picture = a.Picture, Wide = a.Picture.Length > 0, Ms = a.Ms }));
             // Samsung's home may already be in front when this app starts: Home pressed in the first seconds after
             // power-on, before Vetro takes the key and before the launcher opens this app. Handled like a change.
             OnFullscreenChanged();
@@ -187,6 +193,10 @@ namespace APL
             // (1.3.16) Keep APL TV Open (#88): out of Close Unused Apps, and out of the memory manager's killer
             string gameInputs = Extra(e, "apl_game_inputs");
             if (!string.IsNullOrEmpty(gameInputs) && Game != null) Game.On = gameInputs == "1";
+            string phoneMusic = Extra(e, "apl_phone_music");
+            if (!string.IsNullOrEmpty(phoneMusic)) PhoneMusic.Configure(phoneMusic);
+            string homeAlerts = Extra(e, "apl_home_alerts");
+            if (!string.IsNullOrEmpty(homeAlerts)) HomeAlerts.Configure(homeAlerts);
             string who = Extra(e, "apl_who");
             if (!string.IsNullOrEmpty(who)) tellSlept = who == "1";
             string screenTime = Extra(e, "apl_screen_time");
@@ -256,6 +266,7 @@ namespace APL
             idleApps.Front(front);
             memoryGuard?.FrontChanged();
             Game?.Front(front);
+            HomeAlerts.Follow();
             Kids?.Front(front);
             TellLauncher();
             LastAppFront(front);                           // (2.0) At Power-On, The Last App

@@ -23,6 +23,8 @@
      memory    {}                -> {kb}                memory available, swap included
      time      {action, …}       a kids profile's screen time (2.0, time.js)
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
+     homeAlerts {config, subscribe} -> {}               Home Assistant's alerts over the app in front (2.0)
+     phoneMusic {on, subscribe}  -> {event}…            the phone's music, with a server on 8770 while it is on (2.0)
      guideButton {action, texts} -> what the Guide button does (rooted TV, 2.0)
      screen    {off}             -> the picture off with the sound on, or back (rooted TV, 2.0)
    and the apps' icons and backgrounds on http://127.0.0.1:8767 (below).
@@ -58,7 +60,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || (kidTime && kidTime.busy()) || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on())) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -681,6 +683,80 @@ var phonePage = require("./phone.js");
 service.register("phone", guard(function (message) {
     phonePage.handle(message.payload || {}, function (answer) { message.respond(answer); });
 }));
+
+/* ---------- Phone Music (2.0): phonemusic.js ----------
+   The page says it is on, or off, each time it comes on screen, and listens: {event} is what it draws. The phones'
+   keys are also kept by the page, since /tmp is empty after a restart of the TV. With an app in front there is no
+   page: a new song is one of the TV's own notifications (the TV's remote API, no root needed). */
+var MUSIC_FILE = "/tmp/apl-phone-music.json", musicWas = {}, musicOver = true, musicPages = {};
+try { musicWas = JSON.parse(fs.readFileSync(MUSIC_FILE, "utf8")) || {}; } catch (e) {}
+var phoneMusic = require("./phonemusic.js").create({
+    platform: "webos", log: ssap.note, phones: musicWas.phones, name: "LG",
+    keep: function (phones) {
+        keepMusic();
+        // the launcher's own page only: the Control Center over the apps has its storage under another app's name
+        Object.keys(musicPages).forEach(function (t) { if (musicPages[t].own) musicPages[t].send({ t: "keep", phones: phones }); });
+    },
+    song: function (now, jpg) {
+        if (!musicOver || !now.playing) return;               // LG's own is only text: a pause is not worth one
+        toastOver(now.title + (now.artist ? " · " + now.artist : ""), jpg);
+    }
+});
+function keepMusic() {
+    try { fs.writeFileSync(MUSIC_FILE, JSON.stringify({ on: phoneMusic.on(), over: musicOver, name: musicWas.name, phones: phoneMusic.phones() }), { mode: 384 }); } catch (e) {}
+}
+/* A notification of the TV itself, over whatever is on screen. picture: a JPEG in base64, or "" */
+function toastOver(text, picture) {
+    var p = { message: String(text).slice(0, 200) };
+    if (!key) return;                                         // never allowed: the TV would ask its question over the film
+    if (picture) { p.iconData = picture; p.iconExtension = "jpg"; }
+    tv().request("ssap://system.notifications/createToast", p).catch(function (e) { ssap.note("notification: " + e.message); });
+}
+var music = service.register("phoneMusic", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (p.msg) { phoneMusic.fromPage(p.msg); message.respond({ returnValue: true }); return; }
+    if (typeof p.over === "boolean") musicOver = p.over;
+    if (typeof p.on === "boolean") {
+        musicWas.name = p.name || musicWas.name;
+        if (!phoneMusic.phones().length) phoneMusic.setPhones(p.phones);
+        if (p.on) { stayAwake(); phoneMusic.start(musicWas.name); } else phoneMusic.stop();
+        keepMusic();
+    }
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription });
+    if (message.isSubscription) {
+        var send = function (m) { try { message.respond({ returnValue: true, event: m }); } catch (e) { endMusic(t); } };
+        listeners[t] = message;
+        stayAwake();
+        musicPages[t] = { send: send, own: caller(message).indexOf(CC_HOST) !== 0, end: phoneMusic.attach(send) };
+    } else maybeSleep();
+}));
+function endMusic(t) {
+    if (musicPages[t]) musicPages[t].end();
+    delete musicPages[t];
+    delete listeners[t];
+    maybeSleep();
+}
+music.on("cancel", function (message) { endMusic(message.uniqueToken); });
+if (musicWas.on) { musicOver = musicWas.over !== false; stayAwake(); phoneMusic.start(musicWas.name); }     // the service alone was restarted
+
+/* ---------- Home Alerts (2.0): homealerts.js ----------
+   The page says what to listen to in Home Assistant, and holds the subscription while it is on screen: it shows the
+   alerts itself then. When an app comes in front, this service opens its own link and each alert is a notification of
+   the TV. The token stays in memory: after a restart of the TV, the page says it again. */
+var homeAlerts = require("./homealerts.js").create({ log: ssap.note, toast: toastOver }), alertPages = {};
+function followAlerts() {
+    if (homeAlerts.on()) stayAwake();
+    homeAlerts.listen(!Object.keys(alertPages).length);
+    if (!homeAlerts.on()) maybeSleep();
+}
+var alerts = service.register("homeAlerts", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (p.config !== undefined) homeAlerts.configure(p.config);
+    if (message.isSubscription) { alertPages[t] = true; listeners[t] = message; stayAwake(); }
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription });
+    followAlerts();
+}));
+alerts.on("cancel", function (message) { delete alertPages[message.uniqueToken]; delete listeners[message.uniqueToken]; followAlerts(); maybeSleep(); });
 
 /* (2.0) Today: a calendar or a news feed the page may not read itself, text.js */
 var webText = require("./text.js");
