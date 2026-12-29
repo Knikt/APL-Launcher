@@ -77,7 +77,8 @@
         pauseKey: "controlcenter",  // ⏯ in an app: "controlcenter" | "playpause", the app's own (overlay/Program.cs)
         startApp: "launcher",       // at power-on: "launcher" | "apltv" (APL Boot on Samsung, LG's Home page, MainActivity on Android)
         apltvHome: true,            // Home in APL TV: APL TV's Home page first, then the launcher (overlay/Program.cs, KeyService.kt, LG's Home page)
-        ecoShare: "",               // (2.0, eco.js) the same profiles in APL TV: "" not asked yet | "on" | "off"
+        ecoShare: false,            // (2.0, eco.js) the same profiles in APL TV
+        ecoAsked: false,            //   and whether that was asked, or chosen in Settings
         ecoAlerts: true,            //   APL TV's reminders, matches and invitations over the Home Screen (alerts.js)
         ecoPins: [],                //   APL TV's channels on the Home Screen: { id, name, logo }
         vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)

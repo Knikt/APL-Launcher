@@ -963,7 +963,6 @@ window.APL_LANG_FR = function () { return {
     "Alerts From APL TV": "Alertes d'APL TV",
     "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Sur l'écran d'accueil : un programme que tu as demandé qu'on te rappelle, un match de tes équipes qui va commencer, une invitation à regarder ensemble. Quelques-unes par jour au plus, aucune avec Ne pas déranger.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Scanne ce code avec ton téléphone pour voir ce que fait APL TV et comment l'installer. Avec lui, Rechercher trouve tes chaînes et tes films, et l'écran d'accueil montre ce qui passe en ce moment.",
-    "OK to open": "OK pour ouvrir",
     "Watch Together": "Regarder ensemble",
     "At {time}": "À {time}",
     "alert|Now": "Maintenant"

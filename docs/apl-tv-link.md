@@ -32,12 +32,13 @@ The launcher reads them as root through Vetro on Samsung, through its own servic
 - `eco: 2`: this APL TV knows this contract.
 - `who: { id, name, launcher, kid }`: the profile the lists belong to. `launcher` is the launcher's profile it goes with (`"p1"`…), `kid` the age 7, 12 or 15, or 0.
 - `channels[].prog: [[start, end, title], …]`: up to 6 programs from now on (milliseconds), so the program on now is right hours later. `now`, `start` and `end` stay.
+- `channels[].image`: for the first favorites, the picture of the program in `now`: good until `end`, then it is dropped.
 - `continueWatching[].from`: the name of the other device of the same APL account where it was last watched ("iPhone", "Samsung S95C"). Absent when it was watched here, or by an APL TV that did not say.
 
 ### link
 
 ```json
-{ "v": 2, "app": "APLTVMedia.TV", "ver": "3.8.8", "at": 0, "lang": "fr",
+{ "v": 2, "app": "APLTVMedia.TV", "ver": "3.8.8", "at": 0, "lang": "fr", "front": false, "profiles": 2,
   "who": { "id": "main", "name": "Alex", "launcher": "p1", "kid": 0 },
   "people": [ { "id": "p2", "name": "Mia", "color": "#ff375f", "kid": 7, "pic": "e:🦊", "launcher": "p3", "t": 0 } ],
   "playing": { "kind": "channel", "title": "Le Journal", "sub": "TF1", "logo": "", "image": "", "live": true,
@@ -48,10 +49,11 @@ The launcher reads them as root through Vetro on Samsung, through its own servic
   "find": { "at": 0, "chans": 0, "titles": 0 } }
 ```
 
+- `front`: whether APL TV was on the screen when it wrote this. `profiles`: how many people it has, so that the launcher knows whether sharing them is worth asking.
 - `people`: only when profiles are shared; `t` is when the profile was last changed.
 - `playing`: null when nothing plays. `state` is `playing` or `paused`, `at` when it was said: the launcher moves the bar by itself. Nothing for adults, and nothing in a Private Session.
 - `sleepAt`: when APL TV's sleep timer stops the picture (0: off); `sleepSet`: when that was chosen. The last choice made in either app is the one that counts.
-- `alerts`: at most 12, for the next 36 hours, for the profile in `who`. `kind` is `program` (Remind Me), `match` (a team of your Favorites) or `party` (an invitation to watch together, known while APL TV is open behind the launcher). `id` begins with `r:`, `m:` or `p:`; the same alert always has the same one. `at` is when to show it, `until` when it is no longer worth it, `open` the data of section 2.
+- `alerts`: at most 12, for the next 36 hours, for the profile in `who`. `kind` is `program` (Remind Me), `match` (a team of your Favorites), `party` (an invitation to watch together, known while APL TV is open behind the launcher) or `handoff` (the movie or episode left on another screen of the same APL account in the last 3 hours, that screen's name in `from`). `id` begins with `r:`, `m:`, `p:` or `h:`; a `kind` the launcher does not know is not shown; the same alert always has the same one. `at` is when to show it, `until` when it is no longer worth it, `open` the data of section 2.
 
 ### find
 
@@ -107,7 +109,7 @@ On Android the launcher can also act without opening APL TV, through the provide
 
 ## 3. Who decides
 
-- **Profiles.** Matched by the launcher's id, then by the same name; the launcher's first profile and APL TV's first one are the same person. Shared, a profile made in one app appears in the other with its name, color, picture and kids age. The latest change wins. A profile deleted in one app stays in the other, no longer linked, and does not come back by itself. APL TV's limits stay (three profiles without Supporter). Codes and PINs are never shared, history and favorites neither.
+- **Profiles.** Matched by the launcher's id, then by the same name; the launcher's first profile and APL TV's first one are the same person. Shared, a profile made in one app appears in the other with its name, color, picture and kids age. The latest change wins, except a kids age: the other app can make it stricter, never take it off or raise it (that is done in the app where the profile was made a kids one, or in the launcher). A profile deleted in one app stays in the other, no longer linked, and does not come back by itself. APL TV's limits stay (three profiles without Supporter). Codes and PINs are never shared, history and favorites neither.
 - **Look.** With Follow APL Launcher on in APL TV, the launcher's language (when APL TV has it), 24-hour clock and Reduce Motion are used. Turned off, APL TV's own come back.
 - **Sleep.** One timer. The launcher's turns the TV off, APL TV's stops the picture; what was chosen last counts for both. Before the launcher's timer turns the TV off, it looks at `sleepAt` and `sleepSet` once more.
 - **Kids.** On a kids profile, the launcher shows only what APL TV wrote for a kids profile of that age or younger.

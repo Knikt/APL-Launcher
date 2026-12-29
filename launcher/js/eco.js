@@ -143,13 +143,13 @@
             look: { lang: APL.langKey || APL.lang, clock24: !!sys.pref("clock24"), reduceMotion: !!sys.pref("reduceMotion"), appearance: document.body && document.body.classList.contains("theme-light") ? "light" : "dark" },
             sleepAt: at > Date.now() ? at : 0, sleepSet: st.sleepSet || 0
         };
-        if (sys.pref("ecoShare")) o.share = shares() ? 1 : 0;
+        if (sys.pref("ecoAsked")) o.share = shares() ? 1 : 0;
         if (shares()) { o.picked = picked() ? 1 : 0; o.people = P.list().slice(0, 12).map(person); }
         return JSON.stringify(o).replace(/[^\u0020-\u007e]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); }).slice(0, 8000);
     }
 
     /* ---------- one household ---------- */
-    function shares() { return sys.pref("ecoShare") === "on"; }
+    function shares() { return !!sys.pref("ecoShare"); }
     // somebody said who they are here: a profile chosen in the last half hour, or Who's Watching asks by itself
     var chosenAt = 0;
     P.onChange(function () { chosenAt = Date.now(); });
@@ -212,19 +212,19 @@
     var askLater = 0;
     function ask() {
         clearTimeout(askLater);
-        if (CC || sys.pref("ecoShare") || !on() || !link || age(P.current()) || (P.list().length < 2 && !(link.profiles > 1))) return;
+        if (CC || sys.pref("ecoAsked") || !on() || !link || age(P.current()) || (P.list().length < 2 && !(link.profiles > 1))) return;
         if (!calm()) { askLater = setTimeout(ask, 20000); return; }
         APL.alert({
             title: T("Same Profiles in APL TV?"),
             message: T("The people of the Home Screen and those of APL TV become the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are. You can change this in Settings › Apps › APL TV."),
-            buttons: [{ label: T("Share Profiles"), run: function () { share(true); } }, { label: T("Not Now"), run: function () { share(false); } }],
-            onClose: function () { if (!sys.pref("ecoShare")) sys.setPref("ecoShare", "off"); }
+            buttons: [{ label: T("Share Profiles"), run: function () { sys.setPref("ecoShare", true); } }, { label: T("Not Now"), run: function () {} }],
+            onClose: function () { sys.setPref("ecoAsked", true); }
         });
     }
-    function share(yes) {
-        sys.setPref("ecoShare", yes ? "on" : "off");
-        if (yes) APL.toast(T("Profiles are shared the next time APL TV opens"), true);
-    }
+    sys.onPref("ecoShare", function () {
+        if (!sys.pref("ecoAsked")) sys.setPref("ecoAsked", true);
+        if (shares()) APL.toast(T("Profiles are shared the next time APL TV opens"), true);
+    });
     // the Home Screen, nothing over it, the remote left alone for a few seconds
     var keyAt = Date.now();
     global.addEventListener("keydown", function () { keyAt = Date.now(); }, true);
@@ -311,15 +311,15 @@
             });
             out.push(c);
         });
+        // Continue Watching and the last channel stay as they always were; the favorites follow, one heading for them all
         favs.slice(0, 16).forEach(function (x) {
-            var id = okId(x && x.data && x.data.channel), name = txt(x && x.name, 80), c;
-            if (!id || !name || live.length >= LIVE) return;
-            c = { kind: "channel", live: 1, label: name, title: name, image: "", logo: picture(x.logo), launch: { key: "channel", value: id }, prog: (x.prog || []).slice(0, 6), n: { title: name, who: p.id } };
-            var n = nowOf(c.prog);
+            var id = okId(x && x.data && x.data.channel), name = txt(x && x.name, 80), c, n;
+            if (!id || !name || live.length >= LIVE || (last && last.launch && last.launch.value === id)) return;
+            c = { kind: "channel", live: 1, label: live.length ? "" : T("Live"), title: name, name: name, image: picture(x.image), imageOf: +x.start || 0, logo: picture(x.logo), launch: { key: "channel", value: id }, prog: (x.prog || []).slice(0, 6), n: { title: name, who: p.id } };
+            n = nowOf(c.prog);
             c.sub = n ? n.title : ""; if (n) c.progress = n.part;
-            if (last && last.launch && last.launch.value === id) { last = null; live.unshift(c); } else live.push(c);
+            live.push(c);
         });
-        // the last channel keeps its card when it is not one of the favorites
         var first = out.shift(), all = (first ? [first] : []).concat(last ? [last] : [], live).slice(0, 6).concat(out);
         kept.own[p.id] = { at: Date.now(), cards: all.slice(0, 6) };
         Object.keys(kept.own).sort(function (a, b) { return kept.own[b].at - kept.own[a].at; }).slice(3).forEach(function (k) { delete kept.own[k]; });
@@ -329,27 +329,40 @@
         pinsFrom(shelf.channels || []);
         return all;
     }
-    /* A channel's card: its logo in the middle, what is on now and how far it is. Drawn again every minute while shown. */
+    /* A favorite channel's card, as the Live row of the Apple TV app: the picture of the program (or the channel's logo in
+       the middle), LIVE and the channel's name, the program and how far it is. Drawn again every minute while shown. */
     function cardEl(c) {
-        var card = el("div", "wdg__card wdg__card--channel eco-live"), pic = el("div", "eco-live__logo"), words = el("div", "wdg__txt"), bar = el("div", "wdg__bar"), fill = el("i");
+        var card = el("div", "wdg__card wdg__card--channel eco-live"), logo = el("div", "eco-live__logo"), words = el("div", "wdg__txt"), on = el("div", "eco-live__on"), bar = el("div", "wdg__bar");
         card._live = c;
-        logoIn(pic, c.logo, c.title, "eco-live__name");
-        card.appendChild(pic);
-        words.appendChild(el("div", "wdg__label", c.label));
+        card.appendChild(el("div", "eco-live__pic"));
+        logoIn(logo, c.logo, c.name, "eco-live__name");
+        card.appendChild(logo);
+        on.appendChild(el("b", "eco-live__badge", T("Live")));
+        on.appendChild(el("span", "", c.name));
+        words.appendChild(on);
         words.appendChild(el("div", "wdg__title"));
         words.appendChild(el("div", "wdg__sub"));
         card.appendChild(words);
-        bar.appendChild(fill);
+        bar.appendChild(el("i"));
         card.appendChild(bar);
         words2(card);
         return card;
     }
     function words2(card) {
-        var n = nowOf(card._live.prog), left = n ? Math.max(1, Math.round((n.end - Date.now()) / 60000)) : 0;
-        card.querySelector(".wdg__title").textContent = n ? n.title : T("Live");
+        var c = card._live, n = nowOf(c.prog), left = n ? Math.max(1, Math.round((n.end - Date.now()) / 60000)) : 0, pic = card.querySelector(".eco-live__pic"), src = n && c.image && n.start === c.imageOf ? c.image : "";
+        card.querySelector(".wdg__title").textContent = n ? n.title : c.name;
         card.querySelector(".wdg__sub").textContent = n ? timesOf(n) + " · " + T("{n} min left", { n: left }) : "";
         card.querySelector(".wdg__bar").style.display = n ? "" : "none";
         card.querySelector(".wdg__bar i").style.width = n ? Math.round(n.part * 100) + "%" : "0";
+        if (pic._src === src) return;
+        // the picture is the one of a program: over, the logo comes back in the middle
+        pic._src = src;
+        card.classList.remove("is-pic");
+        pic.style.backgroundImage = "";
+        if (!src) return;
+        var img = new global.Image();
+        img.onload = function () { if (pic._src === src) { pic.style.backgroundImage = 'url("' + src + '")'; card.classList.add("is-pic"); } };
+        img.src = src;
     }
     function logoIn(box, src, name, cls) {
         var word = el("div", cls, name), img;
@@ -365,7 +378,7 @@
         var can = nav.canHold, hold = nav.onLongPress;
         function live(i) { var c = (list() || [])[i]; return c && c.live && c.launch ? c : null; }
         nav.canHold = function (i) { return !!live(i) || !!(can && can(i)); };
-        nav.onLongPress = function (i, t) { var c = live(i); if (c) menuOf({ id: c.launch.value, name: c.title, logo: c.logo }, t); else if (hold) hold(i, t); };
+        nav.onLongPress = function (i, t) { var c = live(i); if (c) menuOf({ id: c.launch.value, name: c.name, logo: c.logo }, t); else if (hold) hold(i, t); };
     }
 
     /* ---------- a channel on the Home Screen, a tile of its own ---------- */
@@ -567,9 +580,8 @@
         if (!a) return !((APL.allApps && APL.allApps()) || []).length ? null : {
             type: "action", label: "APL TV", icon: "display", desc: T("The TV app by the makers of APL Launcher: your channels, movies and series, with their programs on this Home Screen."), run: present };
         return { type: "menu", label: "APL TV", icon: "display", desc: T("What APL TV and this Home Screen do together."), children: [
-            { type: "choice", label: T("Same Profiles"), key: "ecoShare", options: function () { return [["on", T("On")], [sys.pref("ecoShare") === "" ? "" : "off", T("Off")]]; },
-              desc: T("The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are."),
-              apply: function (v) { if (v === "on") APL.toast(T("Profiles are shared the next time APL TV opens"), true); else sys.setPref("ecoShare", "off"); } },
+            { type: "toggle", label: T("Same Profiles"), key: "ecoShare",
+              desc: T("The people of the Home Screen and those of APL TV are the same: names, pictures, colors and kids ages. PINs, history and favorites stay where they are.") },
             { type: "toggle", label: T("Alerts From APL TV"), key: "ecoAlerts",
               desc: T("On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.") }
         ] };
@@ -600,6 +612,6 @@
         app: app, on: on, open: open, refresh: refresh, onChange: onChange, link: function () { return link; }, mine: mine, picture: picture, calm: calm, keyAt: function () { return keyAt; }, clock: clock,
         alerts: function () { return on() && mine(kept.who) ? kept.alerts || [] : []; },
         cards: cards, cardEl: cardEl, holdable: holdable, homeTiles: homeTiles, results: results, find: find,
-        playing: playing, ccTile: ccTile, ccOpen: ccOpen, sleepShell: sleepShell, timers: timers, settings: settings, share: share
+        playing: playing, ccTile: ccTile, ccOpen: ccOpen, sleepShell: sleepShell, timers: timers, settings: settings
     };
 })(window);

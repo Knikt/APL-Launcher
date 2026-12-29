@@ -969,7 +969,6 @@ window.APL_LANG_PT = function () { return {
     "Alerts From APL TV": "Alertas do APL TV",
     "On the Home Screen: a program you asked to be reminded of, a match of your teams about to start, an invitation to watch together. A few a day at most, none with Do Not Disturb.": "Na Tela de Início: um programa do qual você pediu um lembrete, um jogo dos seus times prestes a começar, um convite para assistir junto. Poucos por dia, nenhum com Não Perturbe.",
     "Scan this code with your phone to see what APL TV does and how to install it. With it, Search finds your channels and movies, and the Home Screen shows what is on now.": "Escaneie este código com o celular para ver o que o APL TV faz e como instalá-lo. Com ele, Buscar encontra seus canais e filmes, e a Tela de Início mostra o que está passando agora.",
-    "OK to open": "OK para abrir",
     "Watch Together": "Assistir junto",
     "At {time}": "Às {time}",
     "alert|Now": "Agora"
