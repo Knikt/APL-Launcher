@@ -154,13 +154,14 @@ An icon chosen with *Change Icon* always stays as it is. *Default* brings back t
 
 The same Home Screen on every TV with your APL account, whatever its make: *Settings › Users and Accounts › One Home Screen*.
 
-- **What follows**: the order of the apps, the folders, the hidden apps, the names and icons you chose, the style and the launcher's own wallpapers, the screen saver, and each profile's look, Top Shelf and Today View.
+- **What follows**: the order of the apps, the folders, the hidden apps, the names and icons you chose, the style and the launcher's own wallpapers, the screen saver, and each profile's look, Top Shelf and Today View (your teams and the address of your news feed with them).
+- **What goes with it**, so that the TVs understand each other: the name you gave each TV, its list of apps, the names of the profiles and whether one is for a child.
 - **What stays on each TV**: your photos, videos and own icons, PINs, locked apps and kids limits, the addresses and keys of your home's servers, inputs, picture, sound, network and the remote's buttons.
 - **On a second TV**, the launcher asks which Home Screen to use before it changes anything. An app that TV doesn't have keeps its place, and appears there once installed.
 - **Earlier Home Screens** keeps the last three that were replaced on this TV. *Go Back* brings one back, on your other TVs too.
 - **When**: a change leaves a few seconds after you make it, and another TV takes it when it comes on. *Check Now* asks right away. What leaves the TV is encrypted, and the server can't read it.
 
-An app hidden on a kids profile stays hidden on that TV, whatever is changed on another one. When Supporter ends, each TV keeps the Home Screen it has, and they no longer follow each other.
+An app hidden on a kids profile stays hidden on that TV, whatever is changed on another one. When Supporter ends, each TV keeps the Home Screen it has, and they no longer follow each other. Turning One Home Screen off takes this TV out of the list. The encrypted text stays with your account until you delete the account.
 
 ## Scenes (Supporter)
 
