@@ -281,7 +281,8 @@ def make(app, listed, version):
     js, n = re.subn(r"    var artN = 0;[\s\S]*?(?=    global\.APL = global\.APL)", '    function settingsArt(size) { return icon("gear", size, 1.3); }\n', read(p))
     if n != 1:
         sys.exit("js/icons.js: the drawing of the Settings icon was not found, update tools/store_play.py")
-    write(p, js)
+    # AirPlay's two signs: nothing shows them here (the Audio tile has headphones, android.js)
+    write(p, re.sub(r"\n[ \t]*airplay(Audio)?:[^\n]*", "", js))
     # Apple's search, asked as a script when it refuses the page (js/autoart.js): a store's package never asks it, and
     # has no way to load a script from elsewhere
     p = os.path.join(app, "js", "autoart.js")
