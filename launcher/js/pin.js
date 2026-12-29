@@ -173,18 +173,50 @@
         if (text !== undefined) e.textContent = text;
         return e;
     }
-    var open = [];
-    /* A full screen above everything the launcher shows, with its own Nav, held on top of the others.
-       solid: nothing under it is drawn any more. at once: no fade, so that nothing shows before it. */
-    function screen(cls, navOpts, solid, atOnce) {
-        var node = el("section", "fam " + cls + (solid ? " fam--solid" : "")), nav = new APL.Nav(navOpts), s;
-        nav.held = true;
-        // What the Home Screen was doing stops: a name being typed, a trailer
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-        if (solid && APL.trailer && APL.trailer.stop) APL.trailer.stop();
+    var open = [], back = null;
+    /* Behind them all, as behind tvOS's own: what the Home Screen shows, else its wallpaper, blurred. Drawn once
+       in a small canvas that the screen stretches: nothing is blurred live. */
+    function backdrop(atOnce) {
+        var node = el("div", "fambg"), art = sys.pref("shelfArt"), pic = APL.homePicture && APL.homePicture(), W = APL.wallpapers, w = null;
+        back = node;
         document.body.appendChild(node);
         if (!atOnce) void node.offsetWidth;
         node.classList.add("is-open");
+        if (art === "black") return;                              // chosen for an OLED panel: dark here too
+        if (pic) { draw(node, pic); return; }
+        w = W && W.current();
+        if (w && w.stops) { node.style.background = "linear-gradient(" + TINT + ", " + TINT + "), " + w.css; return; }
+        if (w && !w.url) w = W.list().filter(function (x) { return x.url && !x.user; })[0];       // the Aerial video, a picture not read yet
+        if (!w) return;
+        var img = new global.Image();
+        img.onload = function () { if (back === node) draw(node, img); };
+        img.src = global.APL_ASSET ? global.APL_ASSET(w.url) : w.url;
+    }
+    var TINT = "rgba(14, 16, 28, 0.46)";                          // white text stays easy to read on a white picture
+    function draw(node, img) {
+        var c = document.createElement("canvas"), ctx = c.getContext("2d"), soft = ctx && "filter" in ctx, m = soft ? 14 : 0;
+        if (!ctx) return;
+        c.width = soft ? 192 : 48; c.height = soft ? 108 : 27;    // without filters: smaller is softer
+        if (soft) ctx.filter = "blur(7px) saturate(180%)";
+        var r = Math.max((c.width + 2 * m) / img.naturalWidth, (c.height + 2 * m) / img.naturalHeight), dw = img.naturalWidth * r, dh = img.naturalHeight * r;
+        try { ctx.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh); } catch (e) { return; }
+        if (soft) ctx.filter = "none";
+        ctx.fillStyle = TINT;
+        ctx.fillRect(0, 0, c.width, c.height);
+        node.appendChild(c);
+    }
+
+    /* A full screen above everything the launcher shows, with its own Nav, held on top of the others. One shows at
+       a time, over the same backdrop. at once: no fade, so that nothing of the Home Screen shows before it. */
+    function screen(cls, navOpts, atOnce) {
+        var node = el("section", "fam " + cls), nav = new APL.Nav(navOpts), s;
+        nav.held = true;
+        // What the Home Screen was doing stops: a name being typed, a trailer
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        if (APL.trailer && APL.trailer.stop) APL.trailer.stop();
+        if (!back) backdrop(atOnce);
+        document.body.appendChild(node);
+        if (!atOnce) void node.offsetWidth;
         APL.pushNav(nav);
         s = {
             node: node, nav: nav, closed: false,
@@ -193,19 +225,25 @@
                 s.closed = true;
                 APL.popNav(nav);
                 open.splice(open.indexOf(s), 1);
-                under();
                 node.classList.remove("is-open");
-                setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 260);
+                top();
+                under();
+                gone(node);
+                if (!open.length && back) { back.classList.remove("is-open"); gone(back); back = null; }
             }
         };
         open.push(s);
+        top();
         document.body.classList.add("has-fam");
         setTimeout(under, atOnce ? 0 : 240);
         return s;
     }
+    function gone(node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 260); }
+    function top() { open.forEach(function (s, i) { s.node.classList.toggle("is-open", i === open.length - 1); }); }
+    /* Once the fade is over, nothing of the Home Screen is drawn under them */
     function under() {
         document.body.classList.toggle("has-fam", open.length > 0);
-        document.body.classList.toggle("has-fam-solid", open.some(function (s) { return s.node.classList.contains("fam--solid"); }));
+        document.body.classList.toggle("has-fam-solid", open.length > 0);
     }
     /* The Control Center, the App Switcher and the rest have nothing to do over these screens. Blue (Home on
        some screens) goes on to the launcher, whose Home closes them the way Back does. */
@@ -218,7 +256,6 @@
     function sheet(spec) {
         var s, box = el("div", "fam__sheet"), btns = el("div", "fam__btns"), done = false;
         function shut() { if (done) return; done = true; s.close(); if (spec.onClose) spec.onClose(); }
-        if (spec.profile) { var av = el("span", "fam__avatar"); APL.profilesUI.paint(av, spec.profile); box.appendChild(av); }
         box.appendChild(el("h2", "fam__title", spec.title || ""));
         if (spec.message) box.appendChild(el("p", "fam__text", spec.message));
         if (spec.node) box.appendChild(spec.node);
@@ -244,20 +281,20 @@
         for (var i = 0; d && i < 10; i++) try { if (on) d.registerKey(String(i)); else d.unregisterKey(String(i)); } catch (e) {}
     }
 
-    var BACKSPACE = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    var BACKSPACE = '<svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
                     '<path d="M9 5.5h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9L3 12z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/></svg>';
     var IDLE_MS = 60000;
-    /* The pad: the remote's number keys, or the arrows and OK. No digit is ever written on the screen.
-       o: { profile, title, text, check(pin): true | a sentence to show, penalty, forgot(close), done(), cancel() } */
+    /* The pad, as tvOS asks for a passcode: four boxes and one row of digits. The remote's number keys, or the
+       arrows and OK. No digit is ever written on the screen.
+       o: { title, text, check(pin): true | a sentence to show, penalty, forgot(close), done(), cancel() } */
     function pad(o) {
         var typed = "", busy = false, clock = 0, idle = 0, ended = false, s;
         var box = el("div", "pin"), dots = el("div", "pin__dots"), text = el("p", "pin__text", o.text || ""), keys = el("div", "pin__keys");
-        if (o.profile) { var av = el("span", "fam__avatar"); APL.profilesUI.paint(av, o.profile); box.appendChild(av); }
         box.appendChild(el("h2", "fam__title", o.title));
         for (var i = 0; i < 4; i++) dots.appendChild(el("i"));
-        box.appendChild(dots); box.appendChild(text); box.appendChild(keys);
+        box.appendChild(text); box.appendChild(dots); box.appendChild(keys);
         var tiles = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "back"].map(function (k) {
-            var e = el("div", "pin__key" + (k === "0" ? " pin__key--zero" : ""), k === "back" ? "" : k);
+            var e = el("div", "pin__key", k === "back" ? "" : k);
             if (k === "back") e.innerHTML = BACKSPACE;
             e._key = k;
             keys.appendChild(e);
@@ -346,7 +383,7 @@
         });
         s.node.appendChild(box);
         s.nav.setTiles(tiles);
-        s.nav.focus(4);
+        s.nav.focus(0);
         digitKeys(true);
         offer();
         hold();
@@ -358,7 +395,7 @@
     function ask(who, o) {
         var g = grownUps(), one = who === "grown" ? (g.length === 1 ? g[0] : null) : byId(who);
         pad({
-            profile: one, penalty: true, text: o.why || APL.t("Use the number keys or the pad."),
+            penalty: true, text: o.why || APL.t("Use the number keys or the pad."),
             title: one ? APL.t("Enter {name}'s PIN", { name: one.name }) : APL.t("Enter a Grown-Up's PIN"),
             check: function (pin) { return matches(who, pin) || { bad: APL.t("Wrong PIN") }; },
             forgot: function (done) { forgotten(who, one, done); },
@@ -397,7 +434,7 @@
     function choose(p, then) {
         var first = "";
         pad({
-            profile: p, title: APL.t("New PIN for {name}", { name: p.name }), text: APL.t("Choose 4 digits."),
+            title: APL.t("New PIN for {name}", { name: p.name }), text: APL.t("Choose 4 digits."),
             check: function (pin) {
                 if (!first) { first = pin; return { next: APL.t("Enter it again.") }; }
                 if (pin === first) return true;

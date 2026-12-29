@@ -183,12 +183,10 @@
             { label: APL.t("Switch Profile"), run: function () { hide(); APL.who.open({ atOnce: true, back: check, then: check }); } }
         ];
         if (sys.canSleep ? sys.canSleep() : !sys.PREVIEW && !sys.noVetro()) buttons.push({ label: APL.t("Turn Off the Screen"), run: function () { sys.sleepNow().catch(function (e) { APL.toast(e.message); }); } });
-        var box = el("div", "fam__sheet"), btns = el("div", "fam__btns"), art = el("div", "timeup__art"), av = el("span", "fam__avatar");
+        var box = el("div", "fam__sheet"), btns = el("div", "fam__btns"), av = el("span", "fam__avatar");
         APL.profilesUI.paint(av, p);
-        art.appendChild(av);
-        art.insertAdjacentHTML("beforeend", '<span class="timeup__badge">' + APL.icon(why === "bed" ? "moon" : "timer", 44, 2) + "</span>");
-        box.appendChild(art);
-        box.appendChild(el("h1", "fam__title fam__title--big", why === "bed" ? APL.t("Good Night, {name}", { name: p.name }) : APL.t("That's All for Today, {name}", { name: p.name })));
+        box.appendChild(av);
+        box.appendChild(el("h1", "fam__title", why === "bed" ? APL.t("Good Night, {name}", { name: p.name }) : APL.t("That's All for Today, {name}", { name: p.name })));
         box.appendChild(el("p", "fam__text", why === "bed" ? APL.t("It's bedtime. The screen is back at {time}.", { time: clock(bedEnd(p)) })
                                                            : APL.t("You've had your {time} of screen time. See you tomorrow!", { time: dur(+p.limit) })));
         var tiles = buttons.map(function (b) { var t = el("div", "fam__btn", b.label); btns.appendChild(t); return t; });
@@ -196,7 +194,7 @@
         var s = pin.screen("fam--timeup", {
             onSelect: function (i) { buttons[i].run(); },
             onBack: function () { if (APL.sound) APL.sound.edge(); }           // only a grown-up opens it again
-        }, true, true);
+        }, true);
         s.node.appendChild(box);
         s.nav.setTiles(tiles);
         s.why = why; s.who = p.id;

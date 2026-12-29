@@ -483,6 +483,11 @@
         var p = l && l.querySelector ? l.querySelector("img:not(.brandcard__icon)") : null;
         return (p && p.src) || "";
     }
+    /* (2.0) The picture on the screen, for the backdrop of the household's full screens (pin.js); null when it has none */
+    APL.homePicture = function () {
+        var p = bgActive && bgActive.querySelector("img:not(.brandcard__icon)");
+        return p && p.complete && p.naturalWidth ? p : null;
+    };
     /* Crossfade without a dip to black (two half-faded pictures over black): of the two layers, the
        upper one in the page does the fading and the lower one stays whole underneath. The new one fades
        in over the old one, or appears at once under it while the old one fades out. Nothing moves and

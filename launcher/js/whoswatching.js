@@ -1,6 +1,7 @@
 /* ============================================================
    whoswatching.js: "Who's Watching?": the household's avatars, in full
-   screen, as on Apple TV and Netflix.
+   screen, as tvOS 26 asks when an Apple TV wakes: a row of avatars over the
+   blurred wallpaper, nothing else.
 
    Off unless chosen (Settings › Users and Accounts, or the question asked
    once when a second profile is made). Shown when the launcher starts and
@@ -60,13 +61,12 @@
         if (s) return;
         o = o || {};
         var list = P.list(), cur = P.current(), at = 0, tiles = [];
-        var title = el("h1", "who__title"), row = el("div", "who__row" + (list.length > 12 ? " who__row--many who__row--crowd" : list.length > 5 ? " who__row--many" : ""));
-        title.textContent = APL.t("Who's Watching?");
+        var row = el("div", "who__row" + (list.length > 14 ? " who__row--crowd" : ""));
         list.forEach(function (p, i) {
             var t = el("div", "who__item"), av = el("span", "who__avatar"), name = el("span", "who__name");
             APL.profilesUI.paint(av, p);
-            name.textContent = p.name;
-            if (pin.has(p.id)) name.insertAdjacentHTML("afterbegin", APL.icon("lock", 26, 2));
+            if (pin.has(p.id)) name.innerHTML = APL.icon("lock", 22, 2);
+            name.appendChild(document.createElement("span")).textContent = p.name;
             t.appendChild(av); t.appendChild(name);
             t._profile = p;
             if (p.id === cur.id) at = i;
@@ -110,8 +110,9 @@
                 if (APL.sound) APL.sound.edge();
                 s.nav.focus(at);
             }
-        }, true, o.atOnce);
-        s.node.appendChild(title); s.node.appendChild(row);
+        }, o.atOnce);
+        s.node.setAttribute("aria-label", APL.t("Who's Watching?"));
+        s.node.appendChild(row);
         s.nav.setTiles(tiles);
         s.nav.focus(at);
         void s.node.offsetWidth;
