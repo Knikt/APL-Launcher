@@ -432,7 +432,7 @@
             hide(c);
             APL.toast(c.section === "channel" ? APL.t("Removed from Up Next.") : APL.t("Removed from Up Next. It comes back when you watch it again."), true);
         } });
-        APL.contextMenu.open(anchor, items);
+        APL.contextMenu.open(anchor.parentNode, items);              // under the title, which stays readable
     }
 
     /* ---------- when ---------- */
