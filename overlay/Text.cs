@@ -175,6 +175,14 @@ namespace APL
             { "“{0}” is not responding: open the case or turn on the headphones.", "“{0}” não responde: abra a caixa ou ligue os auscultadores." },
             { "Console, PC, set-top box", "Consola, PC, box" },
             { "Laptop, Mac, tablet", "Portátil, Mac, tablet" },
+            // The remote's buttons and Screen Off
+            { "Screen Off", "Apagar a imagem" },
+            { "The sound goes on", "O som continua" },
+            { "The picture goes off, the sound stays. Any button brings it back.", "A imagem apaga-se, o som continua. Qualquer botão a traz de volta." },
+            { "This screen refused to turn its picture off.", "Este ecrã recusou apagar a imagem." },
+            { "This input isn't there any more.", "Esta entrada já não existe." },
+            { "Home Assistant isn't connected any more.", "O Home Assistant já não está ligado." },
+            { "Home Assistant did not answer.", "O Home Assistant não respondeu." },
             // Alexa (the panel's messages only)
             { "{0} (off)", "{0} (desligado)" },
         };
