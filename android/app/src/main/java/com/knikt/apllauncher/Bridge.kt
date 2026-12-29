@@ -1,8 +1,6 @@
 package com.knikt.apllauncher
 
 import android.app.ActivityManager
-import android.app.AppOpsManager
-import android.app.usage.UsageStatsManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -17,7 +15,6 @@ import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
-import android.os.Process
 import android.os.StatFs
 import android.provider.Settings
 import android.util.Log
@@ -78,9 +75,10 @@ class Bridge(private val ctx: Context, private val host: Host) {
         o.put("moduleButtons", RemoteButtons.known(app))       // (2.0) the module can take the remote's other buttons
         o.put("oldService", HomeButton.oldServiceWasOn(app))   // 1.1.3 and before: the service was in the launcher itself
         o.put("overlayAllowed", if (Build.VERSION.SDK_INT >= 23) Settings.canDrawOverlays(app) else true)
-        o.put("usageAccess", usageAccess())
+        o.put("usageAccess", Variant.usageAccess(app))
+        o.put("store", Variant.STORE)
         o.put("root", hasSu())
-        o.put("canClose", Build.VERSION.SDK_INT < 34)     // Android 14: killBackgroundProcesses only for the app's own processes
+        o.put("canClose", Variant.canClose)
         return o.toString()
     }
 
@@ -156,7 +154,7 @@ class Bridge(private val ctx: Context, private val host: Host) {
        checks this app's signing certificate). "" without APL TV, with an older APL TV, or before it wrote one. */
     @JavascriptInterface
     fun appShelf(): String = try {
-        app.contentResolver.query(Uri.parse("content://com.knikt.apltv.shelf/shelf"), null, null, null, null)?.use { c ->
+        app.contentResolver.query(Uri.parse(AplTv.base(app) + "/shelf"), null, null, null, null)?.use { c ->
             if (c.moveToFirst()) (c.getString(0) ?: "").take(60000) else ""
         } ?: ""
     } catch (e: Exception) { Log.w(Web.TAG, "APL TV shelf: $e"); "" }
@@ -188,16 +186,7 @@ class Bridge(private val ctx: Context, private val host: Host) {
     fun running(): String {
         val out = LinkedHashSet<String>()
         HomeButton.recent().forEach { out.add(it) }
-        if (usageAccess()) {
-            try {
-                val um = app.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-                val now = System.currentTimeMillis()
-                um.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 4 * 3600 * 1000L, now)
-                    .filter { it.lastTimeUsed > now - 4 * 3600 * 1000L && it.packageName != app.packageName }
-                    .sortedByDescending { it.lastTimeUsed }
-                    .forEach { out.add(it.packageName) }
-            } catch (e: Exception) {}
-        }
+        out.addAll(Variant.usedLately(app))
         out.remove(app.packageName)
         return JSONArray(out.toList()).toString()
     }
@@ -214,7 +203,7 @@ class Bridge(private val ctx: Context, private val host: Host) {
         for (i in 0 until arr.length()) {
             val pkg = arr.optString(i)
             if (pkg.isEmpty() || pkg == app.packageName || pkg == front) continue
-            try { am.killBackgroundProcesses(pkg); n++ } catch (e: Exception) {}
+            if (Variant.close(am, pkg)) n++
         }
         try { Thread.sleep(800) } catch (e: InterruptedException) {}
         val after = memAvail(am)
@@ -461,6 +450,9 @@ class Bridge(private val ctx: Context, private val host: Host) {
     @JavascriptInterface fun timeCan(): Boolean = ScreenTime.can(app)
     @JavascriptInterface fun sleptMs(since: Double): Double = ScreenTime.sleptMs(app, since.toLong())
 
+    /* What only a store's package has (src/store, HomeButton.kt): the consent to the Home button, turning it off */
+    @JavascriptInterface fun variant(what: String): Boolean = Variant.ask(app, what)
+
     @JavascriptInterface
     fun globalAction(name: String): Boolean {
         if (name !in listOf("home", "back", "recents", "notifications", "power")) return false
@@ -516,17 +508,10 @@ class Bridge(private val ctx: Context, private val host: Host) {
         .any { try { java.io.File(it).exists() } catch (e: Exception) { false } }
 
     private fun start(i: Intent): Boolean = try {
-        app.startActivity(i); true
+        app.startActivity(i)
+        HomeButton.opened(app, i)
+        true
     } catch (e: ActivityNotFoundException) { false } catch (e: SecurityException) { Log.w(Web.TAG, "start: $e"); false }
-
-    private fun usageAccess(): Boolean {
-        return try {
-            val ops = app.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-            @Suppress("DEPRECATION")
-            val mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName)
-            mode == AppOpsManager.MODE_ALLOWED
-        } catch (e: Exception) { false }
-    }
 
     companion object {
         fun prefs(ctx: Context): SharedPreferences = ctx.getSharedPreferences("apl", Context.MODE_PRIVATE)

@@ -1,7 +1,6 @@
 package com.knikt.apllauncher
 
 import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -31,7 +30,7 @@ object ScreenTime {
     /* Android 10 lets an app open its screen over another one only with "draw over other apps"; else Home does it, pressed
        by APL Launcher Home Button, when Home opens APL Launcher */
     private fun mayOpen(c: Context) = Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(c)
-    fun can(c: Context) = mayOpen(c) || (HomeButton.isOn(c) && AppList.isDefaultHome(c))
+    fun can(c: Context) = (mayOpen(c) && Variant.onTime(c)) || (HomeButton.isOn(c) && AppList.isDefaultHome(c))
 
     fun arm(c: Context, json: String) {
         val o = JSONObject(json)
@@ -83,21 +82,10 @@ object ScreenTime {
         alarm(c, maxOf(1000L, if (rest > warn && !s.getBoolean("warned", false)) rest - warn else rest))
     }
     private fun alarm(c: Context, ms: Long) {
-        val app = c.applicationContext
-        val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
-        val pi = PendingIntent.getBroadcast(app, 2, Intent(app, ScreenTimeReceiver::class.java), flags)
-        am.cancel(pi)
-        if (ms <= 0) return
-        val at = SystemClock.elapsedRealtime() + ms
-        try {
-            when {
-                Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms() -> am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
-                Build.VERSION.SDK_INT >= 23 -> am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
-                else -> am.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi)
-            }
-        } catch (e: SecurityException) { am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, at, pi) }
+        Variant.wake(c.applicationContext, AlarmManager.ELAPSED_REALTIME_WAKEUP, if (ms <= 0) 0L else SystemClock.elapsedRealtime() + ms, 2, ScreenTimeReceiver::class.java)
     }
+    /* The process started again with an app in front: Android is asked again (src/store) */
+    fun again(c: Context) { if (store(c).getBoolean("away", false) && !MainActivity.resumed) plan(c) }
 
     fun ring(c: Context) {
         val s = store(c)

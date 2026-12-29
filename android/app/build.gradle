@@ -1,7 +1,9 @@
 /* APL Launcher for Android TV and Google TV.
    The launcher itself is the same web app as on Samsung (../../launcher), copied into the assets by
    tools/make-android.py with the Android layer (../web), which then runs this build.
-   Version: launcher/config.xml (passed as -PaplVersion). */
+   Version: launcher/config.xml (passed as -PaplVersion).
+   -PaplStore=play: the package of Google Play, another app (com.aplsuite.apllauncher) with what that store allows
+   (src/store instead of src/github). Without it, everything below is the package of GitHub. */
 plugins {
     id "com.android.application"
     id "org.jetbrains.kotlin.android"
@@ -9,17 +11,31 @@ plugins {
 
 def aplVersion = project.findProperty("aplVersion") ?: "1.0.0"
 def parts = aplVersion.tokenize(".").collect { it as int } + [0, 0, 0]
+def aplCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+def aplStore = project.findProperty("aplStore") ?: ""
+// Google Play takes a version code once only: a second try of the same version (-PaplTry=1) has another one
+def aplTry = (project.findProperty("aplTry") ?: "0") as int
 
 android {
     namespace "com.knikt.apllauncher"
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.knikt.apllauncher"
-        minSdk 21
+        applicationId aplStore ? "com.aplsuite.apllauncher" : "com.knikt.apllauncher"
+        minSdk aplStore ? 24 : 21
         targetSdk 35
-        versionCode parts[0] * 10000 + parts[1] * 100 + parts[2]
+        // A store's are above a hundred million: never one of GitHub's (20100 for 2.1.0)
+        versionCode aplStore ? 100000000 + aplCode * 10 + aplTry : aplCode
         versionName aplVersion
+    }
+
+    // What only one of the two packages has: HomeButton.kt, Variant.kt, AerialRelay.kt, the network rules
+    sourceSets {
+        main {
+            java.srcDir aplStore ? "src/store/java" : "src/github/java"
+            res.srcDir aplStore ? "src/store/res" : "src/github/res"
+        }
+        if (aplStore) release.manifest.srcFile "src/store/AndroidManifest.xml"
     }
 
     signingConfigs {

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Play build (make-android.py, store play), merged over src/main/AndroidManifest.xml: what a store
+     does not take is removed, and the Home button's service is in the launcher itself.
+     tools/make-android.py checks the permissions of the finished package against its own list: one added to
+     src/main for the package of GitHub does not slip in here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The second app of the GitHub package: not used here, and a permission of that name can have one owner only -->
+    <permission android:name="com.knikt.apllauncher.permission.HOME_BUTTON" tools:node="remove" />
+    <uses-permission android:name="com.knikt.apllauncher.permission.HOME_BUTTON" tools:node="remove" />
+    <!-- Clocks and calendars only (Play policy). Variant.kt wakes the launcher on time without it. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Other apps are neither closed nor watched -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" tools:node="remove" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" />
+
+    <!-- Televisions and boxes only -->
+    <uses-feature android:name="android.software.leanback" android:required="true" tools:replace="android:required" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" tools:replace="android:required" />
+
+    <!-- Asked for by itself for ACCESS_WIFI_STATE and the landscape screen: a box on Ethernet can have APL Launcher too -->
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
+
+    <queries>
+        <package android:name="com.knikt.apllauncher.home" tools:node="remove" />
+        <!-- APL TV of a store, and its ShelfProvider -->
+        <package android:name="com.aplsuite.apltv" />
+    </queries>
+
+    <!-- The settings hold the tokens of the household's own servers: no copy leaves the device, by the cloud or from
+         one device to another -->
+    <application
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+
+        <provider android:name=".HomeButtonProvider" tools:node="remove" />
+        <receiver android:name=".KeysReceiver" tools:node="remove" />
+
+        <!-- HomeKeyService.kt. Only Android can bind it. -->
+        <service
+            android:name=".HomeKeyService"
+            android:label="@string/home_service_name"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/home_key_service" />
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">Botó Inici d\'APL Launcher</string>
+    <string name="home_service_summary">Inici obre APL Launcher</string>
+    <string name="home_service_description">Fa que el botó Inici del comandament obri APL Launcher, i el seu Centre de control si es manté premut. El repòs i el temporitzador de repòs també el fan servir per apagar el dispositiu. Només mira el botó Inici i no toca els altres. No llegeix el que hi ha a la pantalla, no desa res i no envia res.</string>
+</resources>

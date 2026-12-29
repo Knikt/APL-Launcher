@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_service_name">APL Launcher Ana Ekran düğmesi</string>
+    <string name="home_service_summary">Ana Ekran düğmesi APL Launcher\'ı açar</string>
+    <string name="home_service_description">Kumandanın Ana Ekran düğmesi APL Launcher\'ı, basılı tutulunca da Denetim Merkezi\'ni açar. Uyku ve uyku zamanlayıcısı da cihazı kapatmak için bunu kullanır. Yalnızca Ana Ekran düğmesine bakar, diğer düğmelere dokunmaz. Ekrandakileri okumaz, hiçbir şey saklamaz ve göndermez.</string>
+</resources>

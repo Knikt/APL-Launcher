@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- http stays possible for the servers of the house: Home Assistant, Jellyfin and Emby are at an address like
+     http://192.168.1.20:8123, typed by the person, and Android has no way to name a home network here. The services
+     that get a key or a token of the person are https only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">aplsuite.com</domain>
+        <domain includeSubdomains="true">apl-tv.workers.dev</domain>
+        <domain includeSubdomains="true">themoviedb.org</domain>
+        <domain includeSubdomains="true">tmdb.org</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">fanart.tv</domain>
+        <domain includeSubdomains="true">open-meteo.com</domain>
+    </domain-config>
+</network-security-config>
