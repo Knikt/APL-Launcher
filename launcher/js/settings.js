@@ -74,6 +74,7 @@
                 return got && typeof got.then === "function" ? got.then(plain) : plain(got);
             case "toggle": return onOff(sys.pref(item.key));
             case "pick":
+                if (item.shown) return plain(item.shown());                                    // (2.1) more than the choice's name: which albums (familyalbum.js)
                 var now = item.get();
                 return plain((item.options.filter(function (o) { return o[0] === now; })[0] || ["", now])[1]);
             case "choice":

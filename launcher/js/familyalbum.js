@@ -230,17 +230,22 @@
     }
 
     /* ---------- the last ones seen, for when the server is off ---------- */
-    var shelf = null, offBag = [];
+    var shelf = [], shelving = null, offBag = [];
     function shelfOf() {
-        return shelf ? Promise.resolve(shelf) : W.keep.get("kv", "shelf").then(function (l) { return (shelf = shelf || (Array.isArray(l) ? l : [])); }, function () { return (shelf = shelf || []); });
+        if (!shelving) shelving = Promise.all([W.keep.get("kv", "shelf"), W.keep.keys("pics")]).then(function (r) {
+            shelf = (Array.isArray(r[0]) ? r[0] : []).filter(function (p) { return r[1].indexOf(p.id) !== -1; });
+            // Pictures whose list was not written in time (the screen was unplugged): nothing would ever take them away
+            r[1].forEach(function (id) { if (!shelf.some(function (p) { return p.id === id; })) W.keep.del("pics", id).catch(function () {}); });
+        }).catch(function () { shelf = []; });
+        return shelving;
     }
     function toShelf(id, blob) {
         return shelfOf().then(function () {
-            var bytes = 0, gone = [], kept = [];
+            var bytes = 0, gone = [], kept = [], had = shelf.some(function (p) { return p.id === id; });
             shelf = [{ id: id, size: blob.size }].concat(shelf.filter(function (p) { return p.id !== id; }));
             shelf.forEach(function (p, i) { bytes += p.size; (i < SHELF && bytes <= SHELF_BYTES ? kept : gone).push(p); });
             shelf = kept;
-            return W.keep.put("pics", id, blob).then(function () {
+            return (had ? Promise.resolve() : W.keep.put("pics", id, blob)).then(function () {
                 gone.forEach(function (p) { W.keep.del("pics", p.id).catch(function () {}); });
                 return W.keep.put("kv", "shelf", shelf);
             });
@@ -490,8 +495,7 @@
     function forget() {
         var id = W.get("album").instead();
         conn = null; server = null; deck = null; syncing = null; loaded = null; trouble = ""; shelf = []; offBag = [];
-        try { global.localStorage.removeItem(CONN); } catch (e) {}
-        sys.save(CONN, null);
+        sys.save(CONN, null);                                          // its second copy too (system.js)
         sys.setPref("albumShow", { what: "all", albums: [] });
         W.keep.clear("pics").catch(function () {});
         ["deck", "pos", "wall", "shelf"].forEach(function (k) { W.keep.del("kv", k).catch(function () {}); });
@@ -510,7 +514,7 @@
     }
     function state() {
         if (!conn) return T("Not connected");
-        return trouble === "key" ? T("Key refused") : trouble === "may" ? T("Key too limited") : trouble ? T("Not answering") : deck && deck.n && !deck.part ? T("{n} pictures", { n: deck.n.toLocaleString(APL.locale || undefined) }) : T("Connected");
+        return trouble === "key" ? T("Key refused") : trouble === "may" ? T("Key too limited") : trouble ? T("Not answering") : deck && !deck.part ? (deck.n === 1 ? T("1 picture") : T("{n} pictures", { n: deck.n.toLocaleString(APL.locale || undefined) })) : T("Connected");
     }
     function rechoose(s) {
         sys.setPref("albumShow", s);
@@ -549,7 +553,7 @@
         return load().then(function () {
             out.push({ type: "info", label: conn.url.replace(/^https?:\/\//, ""), get: state, desc: trouble ? why(trouble, /^https:/.test(conn.url) && !sys.albumHelped) : T("Your Immich server. OK asks it again."),
                 run: function () { APL.toast(T("One moment…")); sync(true).then(function () { APL.toast(state(), true); APL.settings.reload("album"); }, function (e) { APL.toast(why(e)); APL.settings.reload("album"); }); } });
-            out.push({ type: "pick", label: T("What It Shows"), options: [["all", T("Everything")], ["fav", T("Favorites")], ["albums", T("Albums")]].map(function (o) { return o[0] === show().what ? [o[0], chosen()] : o; }), get: function () { return show().what; },
+            out.push({ type: "pick", label: T("What It Shows"), options: [["all", T("Everything")], ["fav", T("Favorites")], ["albums", T("Albums")]], get: function () { return show().what; }, shown: chosen,
                 set: function (v, done) {
                     if (v !== "albums") { if (v !== show().what) rechoose({ what: v, albums: [] }); done(); APL.settings.reload("album"); return; }
                     done();

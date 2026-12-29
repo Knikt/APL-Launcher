@@ -207,6 +207,7 @@
 
     W.add("video", {
         name: name, ready: ready, css: "#07080c",
+        here: function () { return !!conf || usb() || phone(); },
         url: function () { wantStill(); return still.url; },
         ask: function (then) { need(function () { if (conf) then(); else offer(then); }); },
         // Another video behind the Home Screen, free; a screen that shouldn't play any keeps to a picture
@@ -266,7 +267,7 @@
     function copy(path) {
         if (copying) return Promise.reject(new Error(T("One moment…")));
         copying = true;
-        var size = 0;
+        var size = 0, replaced = false;
         return sys.exec("stat -c %s " + quote(path) + "; df -k /opt/usr | tail -1 | awk '{print $4}'").then(function (r) {
             var l = String(r.output || "").split("\n").map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x >= 0; });
             size = l[0] || 0;
@@ -275,6 +276,7 @@
             if (l.length > 1 && l[1] * 1024 < size + FREE) throw new Error(T("There isn't enough room left on the screen for this video."));
             return sys.wallVideo("new");
         }).then(function (v) {
+            replaced = true;
             if (!v.path) throw new Error(T("The video could not be kept on this screen."));
             if (on || shutting) stop(true);
             return sys.exec("cat " + quote(path) + " > " + quote(v.path) + "; echo done");
@@ -287,9 +289,11 @@
             return keep({ from: "usb", name: path.split("/").pop().replace(/[.][^.]+$/, "") }, r);
         }).then(function (t) { copying = false; return t; }, function (e) {
             copying = false;
-            // The last video was replaced by one that doesn't play: nothing is left of either
-            if (size && !/MB|1080p/.test(e.message)) { usbUrl = ""; sys.wallVideo("gone").catch(function () {}); }
-            if (conf && conf.from === "usb") forget();
+            // The last copy was replaced by one that doesn't play: nothing is left of either
+            if (replaced) {
+                usbUrl = "";
+                if (conf && conf.from === "usb") forget(); else sys.wallVideo("gone").catch(function () {});
+            }
             throw e;
         });
     }
@@ -308,8 +312,7 @@
         var was = conf;
         if (video && (on || shutting)) stop(true);
         conf = null; usbUrl = "";
-        try { global.localStorage.removeItem(KEY); } catch (e) {}
-        sys.save(KEY, null);
+        sys.save(KEY, null);                                          // its second copy too (system.js)
         W.keep.del("kv", "still").catch(function () {});
         if (was && was.from === "usb") sys.wallVideo("gone").catch(function () {});
         if (sys.pref("shelfWall") === "video") { sys.setPref("shelfWall", "pic:dusk"); if (APL.restyleArt) APL.restyleArt(); }
@@ -358,7 +361,7 @@
             if (!usb() && !phone()) return null;                                            // no way to give it one on this screen
             return { type: "action", label: name(), icon: "photo", next: true, get: function () { return A.supporter() ? (conf ? conf.name : "") : T("Supporter"); },
                 run: function () { need(function () { rows().then(function (l) { APL.settings.push({ label: name(), icon: "photo", id: "video", children: l, load: rows }); }); }); },
-                desc: T("A video of your own behind the Home Screen. It stops, and leaves the screen's decoder, whenever something else plays.") };
+                desc: T("A video of your own behind the Home Screen. It stops by itself whenever something else plays.") };
         },
         // For the tests
         web: web, copy: copy, playing: function () { return on; }, conf: function () { return conf; }, check: check

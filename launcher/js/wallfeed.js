@@ -9,6 +9,7 @@
      settled()   the picture before is off the screen: its memory can go
      caption()   { text } or { logo, text } at the bottom left, or null
      ask(then)   says what is missing, or offers Supporter; then() once it is ready
+     here()      absent: everywhere; else whether this screen can have it at all
      instead()   the free wallpaper that takes its place while it isn't ready
    wallchange.js gives the pace, genart.js current() what is behind the Home Screen.
 
@@ -29,7 +30,7 @@
     function now() { return sys.pref("shelfArt") === "wall" ? get(real(sys.pref("shelfWall"))) : null; }
     function add(id, f) { feeds[id] = f; order.push(id); }
     function list() {
-        return order.map(function (id) { return { id: id, name: feeds[id].name(), css: feeds[id].css || "#07080c", supporter: true }; });
+        return order.filter(function (id) { return !feeds[id].here || feeds[id].here(); }).map(function (id) { return { id: id, name: feeds[id].name(), css: feeds[id].css || "#07080c", supporter: true }; });
     }
 
     /* ---------- the words at the bottom left ----------
@@ -117,6 +118,7 @@
         get: function (store, key) { return run(store, "readonly", function (s) { return s.get(key); }); },
         put: function (store, key, v) { return run(store, "readwrite", function (s) { return s.put(v, key); }); },
         del: function (store, key) { return run(store, "readwrite", function (s) { return s["delete"](key); }); },
+        keys: function (store) { return run(store, "readonly", function (s) { return s.getAllKeys(); }); },
         clear: function (store) { return run(store, "readwrite", function (s) { return s.clear(); }); }
     };
 

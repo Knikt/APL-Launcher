@@ -70,6 +70,15 @@
             return b;
         }, function (e) { global.clearTimeout(timer); throw e; });
     }
+    /* A server that doesn't let its pictures be read: shown from its address then, and read again at the next start */
+    function shown(url) {
+        return new Promise(function (ok, no) {
+            var im = new global.Image(), timer = global.setTimeout(function () { im.src = ""; no(new Error("timeout")); }, WAIT);
+            im.onload = function () { global.clearTimeout(timer); ok(url); };
+            im.onerror = function () { global.clearTimeout(timer); no(new Error("not a picture")); };
+            im.src = url;
+        });
+    }
     function next(tries) {
         tries = tries || 0;
         return deckOf().then(function (d) {
@@ -80,7 +89,7 @@
             return art.then(function (a) {
                 var url = (a && a.image) || one.spare;
                 if (!url) throw new Error("no picture");
-                return picture(url).then(function (b) {
+                return picture(url).catch(function () { return shown(url); }).then(function (b) {
                     var logo = (a && a.logo) || "";
                     put(d.key, b, one.title, logo);
                     saveDeck();
@@ -91,7 +100,7 @@
     }
     function put(k, blob, title, logo) {
         if (up.url) up.old.push(up.url);
-        up.url = global.URL.createObjectURL(blob);
+        up.url = typeof blob === "string" ? blob : global.URL.createObjectURL(blob);
         up.key = k; up.title = title; up.logo = logo; up.bad = false;
     }
     function draws() { return sys.pref("shelfWall") === "posters" && sys.pref("shelfArt") === "wall"; }
@@ -147,7 +156,8 @@
             var s = server() ? APL.mediaServer.name() : "", l = [];
             if (s) l.push(["library", T("{server}: Everything", { server: s })], ["favorites", T("{server}: Favorites", { server: s })]);
             l.push(["next", T("Up Next")]);
-            return l.length < 2 ? null : { type: "pick", label: name(), options: l, get: from, set: function (v, done) {
+            return l.length < 2 ? null : { type: "pick", label: name(), options: l, get: from,
+                shown: function () { var f = from(); return A.supporter() ? l.filter(function (o) { return o[0] === f; })[0][1] : T("Supporter"); }, set: function (v, done) {
                 sys.setPref("filmsFrom", v);
                 done();
                 if (sys.pref("shelfWall") === "posters") changed(); else APL.wallChange.choose("posters");
