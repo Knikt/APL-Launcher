@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0
+## Next version
 APL Launcher and APL TV now share one plan. **Supporter in APL TV is Supporter in APL Launcher, at the same price**, with one account: whoever already has it has nothing to pay. Nothing that was free in 2.0 becomes paid, and everything new is off until you turn it on.
 
 **Samsung: run APL Launcher Setup once.** Quiet Hours, the live doorbell and Live Activities over the apps, and the family album live in the parts Setup installs. On LG and Android, install the new package as usual.
