@@ -617,7 +617,19 @@
     }
     /* (2.0) Pages made elsewhere (buttons.js), whose rows change with what is chosen: node.children is read at each showing.
        here(): a function that says whether the page shown now is still shown, for an answer that comes later. */
-    function push(node, index) { levels.push({ node: node, index: index || 0 }); render("fwd"); }
+    /* (2.1) A list of values opened from outside this file starts on the one already chosen, as the choices above do.
+       Not a page that also leads elsewhere (a button's own page: Press, Hold, Original Function). */
+    function chosen(node) {
+        var n = 0, at = 0, leads = false;
+        (node.children || []).forEach(function (c) {
+            if (c.type === "section" || (c.when && !c.when())) return;
+            if (c.next) leads = true;
+            if (c.selected && !at) at = n;
+            n++;
+        });
+        return leads ? 0 : at;
+    }
+    function push(node, index) { levels.push({ node: node, index: index === undefined ? chosen(node) : index }); render("fwd"); }
     function goBack(n) { while (n-- > 0 && levels.length > 1) levels.pop(); render("back"); }
     function replace(node) { levels[levels.length - 1].node = node; levels[levels.length - 1].index = 0; render(); }
 
