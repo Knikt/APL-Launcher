@@ -326,20 +326,19 @@
                 var sel = sys.pref(item.key), selIndex = 0;
                 var opts = optionsOf(item).map(function (o, k) {
                     if (o[0] === sel) selIndex = k;
-                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc };
+                    return { type: "option", label: o[1], v: o[0], key: item.key, apply: item.apply, selected: o[0] === sel, desc: item.desc, asks: item.asks };
                 });
                 levels.push({ node: { label: item.label, icon: L.node.icon, children: opts }, index: selIndex });
                 render("fwd");
                 break;
             case "option":
-                sys.setPref(item.key, item.v);
+                if (!item.asks) sys.setPref(item.key, item.v);            // 2.0: My Photos as the wallpaper, with none yet, is refused
                 if (item.apply) item.apply(item.v);
                 back();
                 break;
             case "toggle":
                 sys.setPref(item.key, !sys.pref(item.key));
                 refreshRow(row);
-                if (item.apply) item.apply(sys.pref(item.key));
                 break;
             case "flag":
                 var off = sys.pref("aerialHidden").slice(), at = off.indexOf(item.token);
@@ -465,8 +464,8 @@
     }
 
     /* ---------- open / close ---------- */
-    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not; pageLabel: a menu in it. */
-    function open(sectionLabel, pageLabel) {
+    /* sectionLabel: the English name of a top-level menu ("Connection"), translated or not. */
+    function open(sectionLabel) {
         if (!root) buildDom();
         levels = [{ node: APL.settingsTree(), index: 0 }];
         if (sectionLabel) {
@@ -477,9 +476,6 @@
                     levels.push({ node: kids[i], index: 0 });
                     break;
                 }
-            }
-            for (i = 0, kids = pageLabel && levels[1] ? levels[1].node.children : []; i < kids.length; i++) {
-                if (kids[i].type === "menu" && kids[i].label === pageLabel) { levels[1].index = i; levels.push({ node: kids[i], index: 0 }); break; }
             }
         }
         render();
@@ -500,6 +496,7 @@
         document.body.classList.remove("has-settings");
         APL.popNav(nav);
         isOpen = false;
+        if (APL.backdropBack) APL.backdropBack();
     }
 
     /* The values on screen read again (weather.js after a city is picked: City and Show the Weather changed

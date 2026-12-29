@@ -29,7 +29,6 @@ head = """<title>APL Launcher</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/launcher.css">
-<link rel="stylesheet" href="css/simple.css">
 <style>
   /* Police : SF Pro si présente, sinon Inter (proche de SF Pro). */
   html body { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", Roboto, sans-serif; }
@@ -39,7 +38,7 @@ head = """<title>APL Launcher</title>
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, "apl-launcher.html"), "w", encoding="utf-8").write(head + body.strip() + "\n")
 
-files = ["css/launcher.css", "css/simple.css"] + scripts
+files = ["css/launcher.css"] + scripts
 for root, _, names in os.walk(os.path.join(L, "images")):
     for n in names:
         if n.startswith("."):
