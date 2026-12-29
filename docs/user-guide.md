@@ -152,7 +152,7 @@ An icon chosen with *Change Icon* always stays as it is. *Default* brings back t
 
 ## One Home Screen (Supporter)
 
-The same Home Screen on every TV with your APL account, whatever its make: *Settings › Users and Accounts › One Home Screen*. The row is there once the account's server offers it.
+The same Home Screen on every TV with your APL account, whatever its make: *Settings › Users and Accounts › One Home Screen*.
 
 - **What follows**: the order of the apps, the folders, the hidden apps, the names and icons you chose, the style and the launcher's own wallpapers, the screen saver, and each profile's look, Top Shelf and Today View.
 - **What stays on each TV**: your photos, videos and own icons, PINs, locked apps and kids limits, the addresses and keys of your home's servers, inputs, picture, sound, network and the remote's buttons.

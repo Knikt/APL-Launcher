@@ -165,6 +165,7 @@ S'il te plaît, tu peux devenir [Supporter](https://aplsuite.com/supporter). Une
 - **Horloges StandBy** et **Musée**, deux économiseurs d'écran.
 - **Ce soir** : trois titres qui tiennent dans le temps que tu as. **Scènes** : les lumières, l'image, le son et une app en un appui.
 - **Sonnette en direct** et **Activités en direct** : la caméra bouge, et un match ou un minuteur reste dans une petite capsule en haut.
+- **Un seul écran d'accueil** : le même sur chaque télé avec ton compte, chiffré avant de partir.
 
 | Styles | Horloges En veille | Musée |
 |---|---|---|

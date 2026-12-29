@@ -59,7 +59,7 @@
                           names, the scenes, Quiet Hours, the remote's buttons, start-up, Samsung's and LG's services, updates, the language, the town of the
                           weather, Do Not Disturb, the sleep timer, Home Assistant's accessories, APL TV's channels */
 
-    var LIVE = false;                 // true once the server has /v1/home: the row then shows signed out too (nobody is asked anything before)
+    var LIVE = true;                  // the server has /v1/home since December 29, 2026: the row shows signed out too, before anything is asked
     var FORMAT = 1, KEEP = "apl.home.sync", AT = "apl.home.at", UNDO = "apl.home.undo", THERE = "apl.home.there";
     var MAX = 96 * 1024;              // of text before it is encrypted. A full Home Screen of four people is 15 to 25 KB
     var AFTER = 6000, FIRST = 14000, WAKE = 5 * 60000, DAY = 86400000, HOUR = 3600000, TRIES = [5000, 20000, 60000, 180000];

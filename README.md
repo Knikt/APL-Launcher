@@ -168,6 +168,7 @@ If you like it, you can become a [Supporter](https://aplsuite.com/supporter). On
 - **StandBy Clocks** and **Museum**, two screen savers.
 - **Tonight**: three titles that fit in the time you have. **Scenes**: the lights, the picture, the sound and an app in one press.
 - **Live Doorbell** and **Live Activities**: the camera moves, and a match or a timer stays in a small capsule at the top.
+- **One Home Screen**: the same Home Screen on every TV with your account, encrypted before it leaves.
 
 | Styles | StandBy Clocks | Museum |
 |---|---|---|
