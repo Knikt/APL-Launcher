@@ -25,6 +25,12 @@ function isPrivate(a) {
     a = String(a || "").replace(/^::ffff:/, "");
     return /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(a) || a === "::1";
 }
+/* APL Remote is not a web page and names no site. A page of any site open on the same network could try this address:
+   its browser says which site it comes from, and only this TV's own address, by its numbers, is let in. */
+function ownOrigin(headers) {
+    var o = headers.origin, m = /^(?:https?|wss?):\/\/([0-9.]+(?::\d+)?)\/?$/.exec(String(o));
+    return o === undefined || !!(m && m[1].replace(/:\d+$/, "") === String(headers.host).replace(/:\d+$/, ""));
+}
 function lanAddress() {
     var nets = {}, out = "";
     try { nets = os.networkInterfaces(); } catch (e) {}
@@ -222,7 +228,7 @@ function create(o) {
     function onUpgrade(req, socket, head) {
         var from = socket.remoteAddress, path = String(req.url).split("?")[0];
         socket.on("error", function () {});
-        if (path !== "/phone" || !isPrivate(from) || conns.filter(function (c) { return c.ws.open; }).length >= MAX_CONNS ||
+        if (path !== "/phone" || !isPrivate(from) || !ownOrigin(req.headers) || conns.filter(function (c) { return c.ws.open; }).length >= MAX_CONNS ||
             conns.filter(function (c) { return c.ws.open && c.from === from; }).length >= PER_ADDRESS) { socket.destroy(); return; }
         var c = { from: from, challenge: crypto.randomBytes(16).toString("hex"), phone: null, now: null, nowAt: 0, since: 0, count: 0, timer: null };
         // How long it may stay without having proved who it is

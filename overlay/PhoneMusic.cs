@@ -566,6 +566,17 @@ namespace APL
         {
             using (HMACSHA256 h = new HMACSHA256(Encoding.UTF8.GetBytes(key))) return Hex(h.ComputeHash(Encoding.UTF8.GetBytes(challenge)));
         }
+        /// <summary>
+        /// APL Remote is not a web page and names no site. A page of any site open on the same network could try this
+        /// address: its browser says which site it comes from, and only this TV's own address, by its numbers, is let in.
+        /// The launcher's own page (/ui) comes from a file.
+        /// </summary>
+        private static bool OwnOrigin(string origin, string host, bool ui)
+        {
+            if (origin == null || (ui && !origin.StartsWith("http", StringComparison.OrdinalIgnoreCase))) return true;
+            if (!Uri.TryCreate(origin, UriKind.Absolute, out Uri u) || u.HostNameType != UriHostNameType.IPv4) return false;
+            return u.Host == host.Split(':')[0];
+        }
         private static byte[] Random(int n)
         {
             byte[] b = new byte[n];
@@ -656,12 +667,16 @@ namespace APL
             public bool Handshake()
             {
                 int left = 8192;
-                string key = null, line = Line(ref left);
+                string key = null, origin = null, host = "", line = Line(ref left);
                 string[] parts = line.Split(' ');
                 if (parts.Length > 1) Path = parts[1];
                 while ((line = Line(ref left)).Length > 0)
+                {
                     if (line.StartsWith("Sec-WebSocket-Key:", StringComparison.OrdinalIgnoreCase)) key = line.Substring(18).Trim();
-                if (key == null)
+                    else if (line.StartsWith("Origin:", StringComparison.OrdinalIgnoreCase)) origin = line.Substring(7).Trim();
+                    else if (line.StartsWith("Host:", StringComparison.OrdinalIgnoreCase)) host = line.Substring(5).Trim();
+                }
+                if (key == null || !OwnOrigin(origin, host, Path.StartsWith("/ui", StringComparison.Ordinal)))
                 {
                     // APL Remote looking for TVs on the network: this TV's name, nothing else
                     byte[] body = parts[0] == "GET" && Path == "/info" ? Encoding.UTF8.GetBytes("{\"app\":\"apl-launcher\",\"v\":1,\"platform\":\"samsung\",\"name\":" + Q(TvName()) + "}") : new byte[0];

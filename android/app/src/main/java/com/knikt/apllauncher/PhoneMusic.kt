@@ -463,6 +463,13 @@ object PhoneMusic {
         mac.init(SecretKeySpec(key.toByteArray(), "HmacSHA256"))
         return hex(mac.doFinal(challenge.toByteArray()))
     }
+    /** APL Remote is not a web page and names no site. A page of any site open on the same network could try this address:
+     *  its browser says which site it comes from, and only this device's own address, by its numbers, is let in. */
+    private fun ownOrigin(origin: String?, host: String): Boolean {
+        if (origin == null) return true
+        val m = Regex("^(?:https?|wss?)://([0-9.]+)(?::\\d+)?/?$").find(origin) ?: return false
+        return m.groupValues[1] == host.substringBefore(':')
+    }
     private fun bytes(n: Int) = ByteArray(n).also { random.nextBytes(it) }
     private fun newKey(n: Int): String {
         val letters = "abcdefghijkmnpqrstuvwxyz23456789"           // 32 of them, none that reads like another
@@ -533,13 +540,15 @@ object PhoneMusic {
             }
             val first = line().split(" ")
             val path = first.getOrElse(1) { "" }
-            var key = ""
+            var key = ""; var origin: String? = null; var host = ""
             while (true) {
                 val l = line()
                 if (l.isEmpty()) break
                 if (l.startsWith("Sec-WebSocket-Key:", ignoreCase = true)) key = l.substring(18).trim()
+                else if (l.startsWith("Origin:", ignoreCase = true)) origin = l.substring(7).trim()
+                else if (l.startsWith("Host:", ignoreCase = true)) host = l.substring(5).trim()
             }
-            if (key.isEmpty() || path != "/phone") {
+            if (key.isEmpty() || path != "/phone" || !ownOrigin(origin, host)) {
                 // APL Remote looking for TVs on the network: this device's name, nothing else
                 val body = (if (first[0] == "GET" && path == "/info") JSONObject().put("app", "apl-launcher").put("v", 1).put("platform", "android").put("name", name).toString() else "").toByteArray()
                 output.write(("HTTP/1.1 " + (if (body.isNotEmpty()) "200 OK" else "404 Not Found") + "\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray() + body)
