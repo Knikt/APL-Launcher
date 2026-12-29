@@ -824,6 +824,7 @@ namespace APL
 
         public void Key(string name)
         {
+            if (LiveShown) { LiveKey(name); return; }              // (2.1) LiveCard.cs
             if (!IsOpen) return;
             int dx = name == "Left" ? -1 : name == "Right" ? 1 : 0;
             int dy = name == "Up" ? -1 : name == "Down" ? 1 : 0;

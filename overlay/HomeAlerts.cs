@@ -25,7 +25,7 @@ namespace APL
     /// </summary>
     internal static class HomeAlerts
     {
-        internal sealed class Alert { public string Title = "", Text = "", Icon = "home", Tint = "", Picture = "", Camera = ""; public int Ms = 8000; }
+        internal sealed class Alert { public string Title = "", Text = "", Icon = "home", Tint = "", Picture = "", Camera = "", Bell = ""; public int Ms = 8000; }
         private sealed class Item { public string Id, Kind, Name, State; public double Busy, Since, Told; }
         private sealed class Settings
         {
@@ -67,6 +67,13 @@ namespace APL
             ForgetPictures();
             try { if (File.Exists(file)) Take(File.ReadAllText(file)); } catch (Exception ex) { Program.Note("home alerts: " + ex.Message); }
             Follow();
+        }
+
+        /// <summary>(2.1) Home Assistant's address and token, for the live doorbell (LiveDoor.cs). They stay in this app.</summary>
+        internal static bool Access(out string url, out string token)
+        {
+            lock (sync) { url = conf?.Url ?? ""; token = conf?.Token ?? ""; }
+            return url.Length > 0;
         }
 
         /// <summary>What the launcher says: "0" (off), or { url, token, text, minutes, camera, items, words }.</summary>
@@ -254,7 +261,7 @@ namespace APL
                     if (!DateTimeOffset.TryParse(state, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset ring) || changed - ring.ToUnixTimeMilliseconds() > FreshMs) return;
                 }
                 else if (!state.Equals("on", StringComparison.OrdinalIgnoreCase)) return;
-                Tell(s, new Alert { Title = i.Name, Text = s.Bell, Icon = "bell", Tint = "#0a84ff", Ms = 12000, Camera = s.Camera }, stop);
+                Tell(s, new Alert { Title = i.Name, Text = s.Bell, Icon = "bell", Tint = "#0a84ff", Ms = 12000, Camera = s.Camera, Bell = i.Id }, stop);
             }
             else if (i.Kind == "done")
             {
@@ -306,7 +313,7 @@ namespace APL
         {
             try
             {
-                if (a.Camera.Length > 0) a.Picture = await Picture(s, a.Camera, stop).ConfigureAwait(false);
+                if (a.Camera.Length > 0 && LiveDoor.Chosen(a.Bell) == null) a.Picture = await Picture(s, a.Camera, stop).ConfigureAwait(false);
                 if (stop.IsCancellationRequested) return;                           // the launcher is back: it shows it
                 if (main != null) main.Post(delegate { onAlert(a); }, null); else onAlert(a);
             }

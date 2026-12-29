@@ -21,6 +21,7 @@ namespace APL
             public bool Alert, Wide;                                         // Alert: the card. Wide: a camera's 16:9 picture
             public int Ms = 5000;
             public PhoneMusic.Song Song;                                     // its progress bar
+            public LiveDoor.Ring Live;                                       // (2.1) a doorbell shown live (LiveCard.cs)
         }
 
         private const int BubbleW = 860, BubbleH = 196, MiniW = 330, MiniH = 74, WordsEnd = 34;
@@ -34,7 +35,7 @@ namespace APL
         private int wordsW, trackW;
 
         private bool VoiceShown { get { return voice != null && voice.Visibility; } }
-        private bool BubbleShown { get { return (bubble != null && bubble.Visibility) || (card != null && card.Visibility); } }
+        private bool BubbleShown { get { return (bubble != null && bubble.Visibility) || (card != null && card.Visibility) || LiveShown; } }
 
         // The card of an alert
         private const int CardW = 560, ShotH = 299;
@@ -141,11 +142,13 @@ namespace APL
         public void ShowBubble(Notice b)
         {
             // The Control Center is open: an alert waits for it to close, the music is in it already
-            bool busy = IsOpen || (BubbleShown && bubbleShown != null && bubbleShown.Alert);
+            bool busy = IsOpen || LiveShown || (BubbleShown && bubbleShown != null && bubbleShown.Alert);
+            if (LiveAgain(b)) return;
             if (busy) { if (b.Alert && bubbleQueue.Count < 5) bubbleQueue.Enqueue(b); return; }
             try
             {
                 BuildBubble();
+                if (b.Live != null) { ShowLive(b.Live); return; }
                 if (b.Alert) { ShowCard(b); return; }
                 bubbleShown = b;
                 Color tint = Tinted(b.Tint);
@@ -319,6 +322,7 @@ namespace APL
         /// <summary>The Control Center opens: the bubble goes at once.</summary>
         private void BubbleOff()
         {
+            LiveOff();
             if (!BubbleShown) return;
             bubbleTimer.Stop();
             bubbleTick.Stop();
