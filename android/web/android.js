@@ -63,7 +63,7 @@
             "This device has no setting for it: see docs/android.md (adb).": "Cet appareil n'a pas ce réglage : voir docs/android.md (adb).",
             "Remote Buttons": "Touches de la télécommande",
             // 2.0: remote buttons
-            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "L'APL Launcher Home Button de cet appareil date d'avant la 2.0 et ne connaît que Home et ⏯. Installe le nouveau par-dessus, depuis la même adresse : il reste activé.",
+            "APL Launcher Home Button on this device is from before 2.0 and only knows Home and ⏯. Install the new one over it, from the same address: it stays turned on.": "L'APL Launcher Home Button de cet appareil date d'avant la 2.0 et ne connaît que Home et ⏯. Installez le nouveau par-dessus, depuis la même adresse : il reste activé.",
             "How to Install It": "Comment l'installer",
             "Home Assistant isn't connected any more.": "Home Assistant n'est plus connecté.",
             "Home Assistant did not answer.": "Home Assistant n'a pas répondu.",
