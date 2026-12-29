@@ -481,13 +481,19 @@
 
     /* ================= writing on this screen ================= */
     var mineNow = false;
+    /* launcher.js moves AquaPlay and Stremio up into the dock, once, the first time an order is saved on a TV. An order
+       written here is arranged already: without this each new TV moved them again, then sent that to all the others. */
+    function placeAll(id, o) {
+        if (o.appOrder) ["aquaInDock", "stremioInDock"].forEach(function (k) { if (!sys.pref(k)) sys.setPref(k, true); });
+        sys.poke(id, o);
+    }
     function write(from, to, only) {
         var changed = {}, any = false;
         mineNow = true;                                                    // not a change made by somebody
         Object.keys(to).forEach(function (id) {
             var o = {}, some = false;
             Object.keys(to[id]).forEach(function (k) { if (from[id] && !same(from[id][k], to[id][k]) && to[id][k] !== undefined) { o[k] = to[id][k]; some = true; if (!id || id === P.current().id) changed[k] = 1; } });
-            if (some) { sys.poke(id, o); any = true; }
+            if (some) { placeAll(id, o); any = true; }
         });
         mineNow = false;
         if (only) return null;                                             // the Home Screen is being made: it shows them
@@ -620,7 +626,7 @@
         var from = st.doc || blank(), kept, m, raw, l = meet(from), d = blank(), k;
         if (Object.keys(l.fresh).length) { settle(from, st.ver || 0, ""); l = meet(from); }      // a profile made here since, that the others have
         kept = readAll(); m = appMap(from.apps); raw = unfold(copy(kept), m);
-        if (!same(kept, raw)) { mineNow = true; people().forEach(function (p) { if (!same(kept[p.id].appOrder, raw[p.id].appOrder)) sys.poke(p.id, { appOrder: raw[p.id].appOrder }); }); mineNow = false; }
+        if (!same(kept, raw)) { mineNow = true; people().forEach(function (p) { if (!same(kept[p.id].appOrder, raw[p.id].appOrder)) placeAll(p.id, { appOrder: raw[p.id].appOrder }); }); mineNow = false; }
         d.by = st.id;
         d.people = l.people;
         d.tvs = copy(from.tvs); d.tvs[st.id] = { n: tvName() };
