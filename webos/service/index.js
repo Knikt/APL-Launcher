@@ -22,6 +22,7 @@
      luna      {uri, payload}    -> {payload}           on a rooted TV only, a short list of LG's own calls
      memory    {}                -> {kb}                memory available, swap included
      home      {apl?}            -> state, or Home to APL Launcher / LG's Home (rooted TV)
+     homeAlerts {config, subscribe} -> {}               Home Assistant's alerts over the app in front (2.0)
      phoneMusic {on, subscribe}  -> {event}…            the phone's music, with a server on 8770 while it is on (2.0)
    and the apps' icons and backgrounds on http://127.0.0.1:8767 (below).
    ============================================================ */
@@ -54,7 +55,7 @@ function stayAwake() {
     try { service.activityManager.create("keepAlive", function (activity) { keep = activity; }); } catch (e) {}
 }
 function maybeSleep() {
-    if (Object.keys(listeners).length || sleepTimer || !keep || ROOT || (phoneMusic && phoneMusic.on())) return;     // rooted: it watches for the Guide button
+    if (Object.keys(listeners).length || sleepTimer || !keep || ROOT || (phoneMusic && phoneMusic.on()) || (homeAlerts && homeAlerts.on())) return;     // rooted: it watches for the Guide button
     try { service.activityManager.complete(keep, function () {}); } catch (e) {}
     keep = null;
 }
@@ -628,6 +629,25 @@ function endMusic(t) {
 }
 music.on("cancel", function (message) { endMusic(message.uniqueToken); });
 if (musicWas.on) { musicOver = musicWas.over !== false; stayAwake(); phoneMusic.start(musicWas.name); }     // the service alone was restarted
+
+/* ---------- Home Alerts (2.0): homealerts.js ----------
+   The page says what to listen to in Home Assistant, and holds the subscription while it is on screen: it shows the
+   alerts itself then. When an app comes in front, this service opens its own link and each alert is a notification of
+   the TV. The token stays in memory: after a restart of the TV, the page says it again. */
+var homeAlerts = require("./homealerts.js").create({ log: ssap.note, toast: toastOver }), alertPages = {};
+function followAlerts() {
+    if (homeAlerts.on()) stayAwake();
+    homeAlerts.listen(!Object.keys(alertPages).length);
+    if (!homeAlerts.on()) maybeSleep();
+}
+var alerts = service.register("homeAlerts", guard(function (message) {
+    var p = message.payload || {}, t = message.uniqueToken;
+    if (p.config !== undefined) homeAlerts.configure(p.config);
+    if (message.isSubscription) { alertPages[t] = true; listeners[t] = message; stayAwake(); }
+    message.respond({ returnValue: true, subscribed: !!message.isSubscription });
+    followAlerts();
+}));
+alerts.on("cancel", function (message) { delete alertPages[message.uniqueToken]; delete listeners[message.uniqueToken]; followAlerts(); maybeSleep(); });
 
 service.register("idle", guard(function (message) {
     var p = message.payload || {};

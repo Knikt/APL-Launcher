@@ -60,6 +60,8 @@
                         new T.ApplicationControlData("apl_game_inputs", [sys.pref("gameInputs") !== false ? "1" : "0"]),
                         // (2.0) Phone Music, on or off, over the apps or not, and what lets this page listen to it (nowplaying.js)
                         new T.ApplicationControlData("apl_phone_music", [APL.phoneMusic ? APL.phoneMusic.overlayExtra() : ""]),
+                        // (2.0) Home Alerts: what APL Overlay listens to in Home Assistant with an app in front (homealerts.js)
+                        new T.ApplicationControlData("apl_home_alerts", [APL.homeAlerts ? APL.homeAlerts.overlayExtra() : ""]),
                         new T.ApplicationControlData("apl_apps", [homeApps()]),
                         new T.ApplicationControlData("apl_lang", [APL.langKey || APL.lang || "en"])];
             var ctl = new T.ApplicationControl("http://tizen.org/appcontrol/operation/default", null, null, null, data);

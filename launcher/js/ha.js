@@ -68,6 +68,7 @@
       else root.localStorage.removeItem(STORE);
     } catch (e) {}
     root.CleanFrameHA.enabled = !!(dashboardUrl() && token());
+    if (root.APL && root.APL.homeAlerts) root.APL.homeAlerts.changed();      // (2.0) another address or token
   }
 
   /* "http://host:8123/tv" -> "http://host:8123": the API sits at the root of
@@ -744,6 +745,8 @@
     enabled: !!(originOf(dashboardUrl()) && token()),
     preview: PREVIEW && !token(),
     connected: function () { return !!(originOf(dashboardUrl()) && token()); },
+    /* (2.0) homealerts.js: where Home Assistant is and what opens it, or null */
+    access: function () { var b = originOf(dashboardUrl()), k = token(); return b && k ? { base: b, token: k } : null; },
     dashboardUrl: dashboardUrl,
     dashboard: dashboardUrl(),
     socket: function () { return !!WS.ready; },

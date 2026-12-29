@@ -91,6 +91,7 @@
             case "service": return APL.services.isCut(item.group) ? APL.t("Blocked") : APL.t("Active");
             case "native":
                 return sys.native.get(item.id).then(function (n) { return nativeText(item, n); }, function () { return APL.t("Unavailable"); });
+            case "dynamic": return item.get ? plain(item.get()) : "";                 // (2.0) how many were chosen in it
             default: return "";
         }
     }
@@ -365,12 +366,12 @@
                 var slot = row.querySelector(".srow__value"), asked = samePage();
                 if (slot) slot.textContent = "…";
                 item.load().then(function (children) {
-                    if (slot) slot.textContent = "";
+                    if (slot) refreshRow(row);
                     if (!asked()) return;
                     levels.push({ node: { label: item.label, icon: L.node.icon, children: children, id: item.id, load: item.load }, index: 0 });
                     render("fwd");
                 }, function (e) {
-                    if (slot) slot.textContent = "";
+                    if (slot) refreshRow(row);
                     APL.toast((e && e.message) || APL.t("Unavailable"));
                 });
                 break;

@@ -162,7 +162,7 @@
         if (!APL.phoneMusic.playing()) return null;
         return { cls: "music", icon: now.playing ? "pause" : "play", title: now.title || t("Now Playing"), sub: subtitle, art: art, select: open };
     }
-    var card = null;
+    var card = null, barTimer = 0;
     function drawCard() {
         var src = art(), pic;
         if (card.__src !== src || !card.firstChild) {
@@ -173,11 +173,27 @@
             card.appendChild(pic);
             card.appendChild(document.createElement("b"));
             card.appendChild(document.createElement("span"));
-            card.appendChild(document.createElement("span"));
+            // The song's line, as in the Apple TV's Music: the time played on the left, what is left on the right
+            pic = document.createElement("div");
+            pic.className = "cc__npbar";
+            pic.appendChild(document.createElement("em"));
+            pic.appendChild(document.createElement("div")).appendChild(document.createElement("i"));
+            pic.appendChild(document.createElement("em"));
+            card.appendChild(pic);
         }
         card.children[1].textContent = now ? now.title : "";
         card.children[2].textContent = now ? now.artist : "";
-        card.children[3].textContent = now ? now.appName : "";
+        drawBar();
+        clearInterval(barTimer);
+        barTimer = setInterval(function () { if (document.body.contains(card) && !document.hidden && APL.controlCenter && APL.controlCenter.isOpen()) drawBar(); else clearInterval(barTimer); }, 1000);
+    }
+    function drawBar() {
+        var bar = card.children[3], p = now && now.dur > 0 && APL.bubble ? APL.bubble.position(now) : -1;
+        bar.style.visibility = p < 0 ? "hidden" : "";                       // the phone's app does not say how long it is
+        if (p < 0) return;
+        bar.children[0].textContent = APL.bubble.clock(p);
+        bar.children[1].firstChild.style.transform = "scaleX(" + Math.round(1000 * p / now.dur) / 1000 + ")";
+        bar.children[2].textContent = "-" + APL.bubble.clock(now.dur - p);
     }
     function ccItems() {
         function key(icon, title, what) { return { cls: "round", icon: icon, title: title, what: what, select: function () { APL.phoneMusic.command(what); } }; }

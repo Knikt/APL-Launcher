@@ -107,8 +107,8 @@ function accept(req, socket, head, o) {
     return c;
 }
 
-/* The client's side: url is http(s)://host[:port]/path. done(error, conn) once. Home Assistant at home often has a
-   certificate of its own making: accepted, as the launcher's page does not have a better way to check it either. */
+/* The client's side: url is http(s)://host[:port]/path. done(error, conn) once. A certificate is checked as
+   the launcher's page checks it: Home Assistant's token goes through here. */
 function connect(url, o, done) {
     var secure = /^https:/i.test(url), key = crypto.randomBytes(16).toString("base64"), over = false, req;
     function end(err, c) { if (over) return; over = true; clearTimeout(timer); done(err, c); }
@@ -116,7 +116,7 @@ function connect(url, o, done) {
     try {
         var u = new URL(url);
         req = (secure ? https : http).request({
-            hostname: u.hostname, port: u.port || (secure ? 443 : 80), path: u.pathname + u.search, rejectUnauthorized: false, agent: false,
+            hostname: u.hostname, port: u.port || (secure ? 443 : 80), path: u.pathname + u.search, agent: false,
             headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": key }
         });
     } catch (e) { end(e); return; }

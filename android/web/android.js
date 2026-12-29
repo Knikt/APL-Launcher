@@ -1297,6 +1297,13 @@
             askOver: function () { B.openSettings("overlay"); }
         });
     }
+    /* (2.0) Home Alerts (homealerts.js): with an app in front this page goes on listening to Home Assistant, and the
+       alert is drawn over the app by Island.kt */
+    if (APL.homeAlerts && B.bubble && !OVERLAY) APL.homeAlerts.attach({
+        over: function (a) { B.bubble(JSON.stringify(a)); },
+        allowed: function () { return !!fresh().overlayAllowed; },
+        ask: function () { B.openSettings("overlay"); }
+    });
 
     /* ---------- the Control Center over the apps (cc.html) ---------- */
     if (OVERLAY) {

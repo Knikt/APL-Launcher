@@ -1653,4 +1653,13 @@ html.is-litegpu, .is-litegpu body { background: transparent; }
 .cc__np b, .cc__np span { max-width: 454px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cc__np b { margin-top: 24px; font-size: 32px; font-weight: 700; line-height: 40px; }
 .cc__np span { font-size: 24px; line-height: 32px; color: rgba(255,255,255,0.66); }
+.cc__npbar { display: flex; align-items: center; width: 100%; margin-top: 18px; }
+.cc__npbar em { width: 74px; font-style: normal; font-size: 20px; line-height: 24px; text-align: left; color: rgba(255,255,255,0.6); }
+.cc__npbar em:last-child { text-align: right; }
+.cc__npbar div { flex: 1; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.2); }
+.cc__npbar i { display: block; height: 100%; border-radius: 4px; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+.theme-light .cc__np { color: #1d1d1f; }
+.theme-light .cc__np span, .theme-light .cc__npbar em { color: rgba(60,60,67,0.72); }
+.theme-light .cc__npbar div { background: rgba(60,60,67,0.18); }
+.theme-light .cc__npbar i { background: #1d1d1f; }
 .phone__code { padding: 34px 60px; font-size: 130px; line-height: 150px; font-weight: 700; letter-spacing: 6px; }
