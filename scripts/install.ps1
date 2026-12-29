@@ -184,29 +184,9 @@ foreach ($f in $avFiles) {
 if ($avFiles.Count) { Write-Host (Tr "        $($avFiles.Count) personal avatar(s) added from $avDir" "        $($avFiles.Count) avatar(s) perso ajouté(s) depuis $avDir") -ForegroundColor Green }
 
 # Apple Memoji (58 faces) for the profiles: downloaded once from
-# github.com/wimell/tapback-memojis (MIT license), kept on this PC, resized to
-# 200 px and put in the screen's package. They are never published in this repository.
-function Resize-Png([string]$src, [string]$dst, [int]$size) {
-    try {
-        Add-Type -AssemblyName System.Drawing -ErrorAction Stop
-        $img = [System.Drawing.Image]::FromFile($src)
-        try {
-            $k = [Math]::Min($size / $img.Width, $size / $img.Height)
-            $w = [int][Math]::Round($img.Width * $k); $h = [int][Math]::Round($img.Height * $k)
-            $bmp = New-Object System.Drawing.Bitmap $size, $size, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-            $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-            $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-            $g.Clear([System.Drawing.Color]::Transparent)
-            $g.DrawImage($img, [int](($size - $w) / 2), [int](($size - $h) / 2), $w, $h)
-            $g.Dispose()
-            $bmp.Save($dst, [System.Drawing.Imaging.ImageFormat]::Png)
-            $bmp.Dispose()
-        } finally { $img.Dispose() }
-        return $true
-    } catch { return $false }
-}
+# github.com/wimell/tapback-memojis (MIT license), kept on this PC, and put in the
+# screen's package at their own size, as in the package of the GitHub release
+# (they came out smaller than those until 2.1.0). They are never published in this repository.
 $mjUrl = "https://raw.githubusercontent.com/wimell/tapback-memojis/2044fef695febaf43ddcf58932e39da7f5fe6b60/src/public/images/avatars/v1/"
 $mjCache = Join-Path $env:APPDATA "APL-Launcher\memoji"
 $mjOut = Join-Path $Root "launcher\images\avatars\memoji"
@@ -227,7 +207,7 @@ foreach ($n in 1..58) {
     $src = Join-Path $mjCache "$n.png"
     if (-not (Test-Path $src) -or (Get-Item $src).Length -lt 1000) { continue }
     $dst = Join-Path $mjOut "$n.png"
-    if (-not (Resize-Png $src $dst 200)) { Copy-Item -LiteralPath $src -Destination $dst -Force }
+    Copy-Item -LiteralPath $src -Destination $dst -Force
     $mjNames += ('"memoji/' + $n + '.png"')
 }
 if ($mjNames.Count) { Write-Host (Tr "        $($mjNames.Count) Memoji ready for the profiles." "        $($mjNames.Count) Memoji prêts pour les profils.") -ForegroundColor Green }
