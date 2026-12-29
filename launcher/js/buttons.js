@@ -242,6 +242,8 @@
             if (rule && BUILT_IN[code] && toOverlay(rule)) return code === "497" ? APL.t(LABEL.controlcenter) : BUILT_IN[code][0];
             return rule ? APL.t("Set in Vetro") : labelOf(shortOf(code));
         }
+        // Chosen, but Vetro no longer has it (given back after crashes, CrashGuard.cs, or changed on Vetro's own page): what the button really does
+        if (mode() === "vetro" && !rule) return labelOf("original");
         return labelOf(shortOf(code)) + (c.l ? " / " + labelOf(c.l) : "");
     }
     function codes() {

@@ -63,6 +63,7 @@ namespace APL
             { "The picture goes off, the sound stays. Any button brings it back.", "L'image s'éteint, le son reste. N'importe quelle touche la rallume." },
             { "This screen refused to turn its picture off.", "Cet écran a refusé d'éteindre son image." },
             { "This input isn't there any more.", "Cette entrée n'est plus là." },
+            { "APL Overlay stopped three times: the remote's buttons are back to their own functions.", "APL Overlay s'est arrêté trois fois : les touches de la télécommande ont repris leur fonction d'origine." },
             { "Home Assistant isn't connected any more.", "Home Assistant n'est plus connecté." },
             { "Home Assistant did not answer.", "Home Assistant n'a pas répondu." },
             // Alexa
@@ -124,6 +125,7 @@ namespace APL
             { "The picture goes off, the sound stays. Any button brings it back.", "Obraz zgaśnie, dźwięk zostanie. Dowolny przycisk przywraca obraz." },
             { "This screen refused to turn its picture off.", "Ten ekran odmówił wyłączenia obrazu." },
             { "This input isn't there any more.", "Tego wejścia już nie ma." },
+            { "APL Overlay stopped three times: the remote's buttons are back to their own functions.", "APL Overlay zatrzymał się trzy razy: przyciski pilota odzyskały swoje funkcje." },
             { "Home Assistant isn't connected any more.", "Home Assistant nie jest już połączony." },
             { "Home Assistant did not answer.", "Home Assistant nie odpowiedział." },
             // Alexa (the panel's messages only)
@@ -181,6 +183,7 @@ namespace APL
             { "The picture goes off, the sound stays. Any button brings it back.", "A imagem apaga-se, o som continua. Qualquer botão a traz de volta." },
             { "This screen refused to turn its picture off.", "Este ecrã recusou apagar a imagem." },
             { "This input isn't there any more.", "Esta entrada já não existe." },
+            { "APL Overlay stopped three times: the remote's buttons are back to their own functions.", "O APL Overlay parou três vezes: os botões do comando voltaram às suas próprias funções." },
             { "Home Assistant isn't connected any more.", "O Home Assistant já não está ligado." },
             { "Home Assistant did not answer.", "O Home Assistant não respondeu." },
             // Alexa (the panel's messages only)

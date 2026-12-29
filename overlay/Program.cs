@@ -75,9 +75,10 @@ namespace APL
             base.OnCreate();
             VetroPort.Log = Note;
             // Why this app stops, for the log: it was gone after a wake, with nothing said (30/11)
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => Note("crash: " + e.ExceptionObject);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => { Note("crash: " + e.ExceptionObject); CrashGuard.Crashed(DateTime.UtcNow); };
             TaskScheduler.UnobservedTaskException += (s, e) => { Note("lost task: " + e.Exception?.GetBaseException().Message); e.SetObserved(); };
             AppDomain.CurrentDomain.ProcessExit += (s, e) => Note("exiting");
+            bool givenBack = StartGuarded();                    // (2.0) too many crashes: the chosen buttons are the screen's again (Buttons.cs)
             Window win = Window.Instance;
             win.BackgroundColor = new Color(0f, 0f, 0f, 0f);
 #if TIZEN6
@@ -100,7 +101,7 @@ namespace APL
             string fonts = System.IO.Path.Combine(res, "fonts");
             if (Directory.Exists(fonts)) FontClient.Instance.AddCustomFontDirectory(fonts);
             panel = new Panel(win, res);
-            StartButtons();                                     // (2.0) the remote's buttons, the inputs' names, the picture off (Buttons.cs)
+            StartButtons(givenBack);                            // (2.0) the remote's buttons, the inputs' names, the picture off (Buttons.cs)
             win.KeyEvent += OnKey;
             MicButton.Watch(panel.Listen);
             WatchFullscreenApp();

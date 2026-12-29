@@ -220,6 +220,14 @@ namespace APL
             return list;
         }
 
+        /// <summary>(2.0) These buttons are no longer sent to this app (CrashGuard.cs). False: none was.</summary>
+        public static async Task<bool> GiveBack(ICollection<int> codes, string app)
+        {
+            string rules = CrashGuard.Without(await Request("GET", "/remap", null, 2000), codes, app);
+            if (rules != null) await Request("POST", "/remap", rules, 2500);
+            return rules != null;
+        }
+
         /// <summary>
         /// Gives the screen the release of a key it still believes is down. Posting the same rules stops
         /// the input helper, and Vetro starts it again within 5 s. Until then the remote's device is free:

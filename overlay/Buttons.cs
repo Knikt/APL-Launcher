@@ -25,11 +25,32 @@ namespace APL
         private Dictionary<int, ButtonMap.Choice> buttons = new Dictionary<int, ButtonMap.Choice>();
         private List<ButtonMap.Input> inputs = new List<ButtonMap.Input>();
         private readonly ScreenOff screenOff = new ScreenOff();
-        private Timer lastWatch;
+        private Timer lastWatch, startDone;
         private DateTime learnUntil = DateTime.MinValue;
         private string lastSaved = "", lastFront = "";
 
-        private void StartButtons()
+        /// <summary>
+        /// Before anything else of the start: when this app keeps crashing, the buttons that go through it are given back
+        /// to the screen (CrashGuard.cs). Waited for a few seconds at most, since what comes next may be what crashes.
+        /// </summary>
+        private static bool StartGuarded()
+        {
+            try
+            {
+                if (!CrashGuard.Start(Current.DirectoryInfo.Data, DateTime.UtcNow)) return false;
+                ICollection<int> codes = ButtonMap.Buttons(ReadData(ButtonsFile)).Keys;
+                if (codes.Count == 0) return false;
+                string app = Current.ApplicationInfo.ApplicationId;
+                Task<bool> asked = Task.Run(() => Vetro.GiveBack(codes, app));
+                if (!asked.Wait(5000)) { Note("buttons: Vetro did not take them back in time"); return false; }
+                CrashGuard.Forget();
+                Note("buttons: given back to the screen after " + CrashGuard.Limit + " crashes: " + asked.Result);
+                return asked.Result;
+            }
+            catch (Exception ex) { Note("buttons: not given back: " + ex.GetBaseException().Message); return false; }
+        }
+
+        private void StartButtons(bool givenBack)
         {
             buttons = ButtonMap.Buttons(ReadData(ButtonsFile));
             inputs = ButtonMap.Inputs(ReadData(InputsFile));
@@ -37,6 +58,12 @@ namespace APL
             panel.Inputs = inputs;
             panel.TurnScreenOff = delegate { PictureOff(); };
             WriteData(FeaturesFile, Features);
+            // Started again while the picture is off (closed or crashed meanwhile): the next press is still only for the picture
+            if (ScreenOff.IsDark) screenOff.Follow();
+            if (givenBack) panel.ShowNote(Text.T("APL Overlay stopped three times: the remote's buttons are back to their own functions."));
+            startDone = new Timer(4000);
+            startDone.Tick += delegate { CrashGuard.Busy(""); return false; };
+            startDone.Start();
         }
 
         /// <summary>What the launcher says with each launch: the buttons, the inputs, and Home Assistant while a button uses it.</summary>
@@ -69,8 +96,10 @@ namespace APL
             if (!string.IsNullOrEmpty(choice.Long) && choice.Long != choice.Short) held = await Classify(key.Time, key.Code) == Press.Long;
             string action = ButtonMap.Pick(choice, held);
             Note("button " + key.Code + (held ? " held: " : ": ") + action);
+            CrashGuard.Busy("button " + key.Code);
             try { await Do(key, action); }
             catch (Exception ex) { Note("button: " + ex.Message); }      // never the launcher over what plays, as for a lost Home
+            finally { CrashGuard.Busy(""); }
             return true;
         }
 
