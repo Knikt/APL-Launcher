@@ -235,11 +235,18 @@ namespace APL
         public void ShowVoice(string text)
         {
             if (IsOpen) { Say(Text.T("Alexa: {0}", text)); return; }
+            Notice(text, VoiceMs);
+        }
+
+        /// <summary>(2.0) A line over the app in front, in the same light, without taking the remote (ScreenTime.cs).</summary>
+        public void Notice(string text, int ms = AnswerMs)
+        {
+            if (IsOpen) { Say(text); return; }
             BuildVoice();
             voiceText.Text = text;
             voicePill.Show();
             listenOrb.Hide();
-            RevealVoice(VoiceMs);
+            RevealVoice(ms);
             voicePulse.Play();
         }
 
