@@ -86,6 +86,7 @@ class MainActivity : Activity(), Bridge.Host {
         pendingAction = intent?.getStringExtra(EXTRA_ACTION)
         this.stage = stage
         setContentView(root)
+        ScreenTime.watch(this)
         makePage()
         watchPackages()
         startAppAtPowerOn()
@@ -203,6 +204,7 @@ class MainActivity : Activity(), Bridge.Host {
     override fun onResume() {
         super.onResume()
         resumed = true
+        ScreenTime.back(this)
         Overlay.hide()
         if (web == null) makePage()
         web?.onResume()
@@ -211,6 +213,7 @@ class MainActivity : Activity(), Bridge.Host {
     override fun onPause() {
         super.onPause()
         resumed = false
+        ScreenTime.left(this)
         web?.onPause()
     }
 
