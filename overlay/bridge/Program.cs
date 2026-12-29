@@ -181,6 +181,8 @@ namespace APL.Bridge
                 Answer(id, st, answer);
                 return;
             }
+            // (2.0) Today: a calendar or a news feed the page may not read itself (WebText.cs)
+            if (Regex.IsMatch(path, @"^/fetch-text(\?|$)")) { ReadText(id, body); return; }
             // Apple's Aerial videos: the relay below is opened, and its port given back
             if (Regex.IsMatch(path, @"^/aerial-relay(\?|$)"))
             {
@@ -578,6 +580,12 @@ namespace APL.Bridge
         private async void Relay(string id, string method, string path, string body)
         {
             var (status, text) = await Vetro(method, path, body, RelayTimeout);
+            Answer(id, status, text);
+        }
+
+        private async void ReadText(string id, string body)
+        {
+            var (status, text) = await WebText.Fetch(body);
             Answer(id, status, text);
         }
 

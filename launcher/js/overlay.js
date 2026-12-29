@@ -164,7 +164,7 @@
         }, function () { return null; });
     }
     function interceptionHelp() {
-        var ip = (sys.network().ip || "").replace(/^—$/, "");
+        var ip = (sys.network().ip || "").replace(/^\u2014$/, "");
         return APL.t("One step left, in Vetro: on a phone or a computer, open {url}, then Remapper. Choose your remote (Smart Control when it is paired over Bluetooth, rc device by infrared) and turn on Remote interception.",
             { url: "http://" + (ip || APL.t("the screen's address")) + ":" + sys.vetroPort() });
     }

@@ -247,8 +247,10 @@
         var style = sys.pref("screensaverStyle");
         root.classList.toggle("is-dark", style === "dark");
         root.classList.toggle("is-clock", style === "clock");
+        root.classList.toggle("is-today", style === "today");
         startMoving();
         if (style === "dark") return;
+        if (style === "today" && APL.today) { APL.today.ambient(root); return; }      // (2.0) the widgets of Today View, as StandBy
         /* 2.0: a scene with something to show; none (every photo was deleted), or it fails: the artwork */
         var wants = APL.saverScenes && APL.saverScenes[style];
         if (wants && wants.start && wants.ready()) {
@@ -271,6 +273,7 @@
         clearInterval(slideTimer);
         stopMoving();
         stopVideos();
+        if (APL.today) APL.today.ambientStop();
         if (scene) { var gone = scene; scene = null; setTimeout(function () { if (!scene) gone.stop(); }, 1300); }      // once the screen saver has faded out
         layers.forEach(function (l) { l.classList.remove("is-on"); });
         root.classList.remove("is-active", "is-video");

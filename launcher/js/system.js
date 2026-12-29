@@ -56,6 +56,11 @@
         shelfWall: "pic:dusk",      //   with "wall": the wallpaper behind every app (genart.js APL.wallpapers)
         wallChange: "off",          //   2.0: it changes on its own: "off" | "show" (each time the Home Screen shows) | "hour" | "day" (wallchange.js)
         smartHubTileSet: false,     // the Smart Hub tile was hidden once in this profile (it starts hidden)
+        todayView: false,           // (2.0) Today View (today.js): Left from the first app of the dock opens it
+        todayCards: null,           //   its widgets in order, null: the first choice
+        todayTeams: null,           //   { leagues: [id], teams: [{ l, i, n }] }
+        todayFeed: "",              //   the headlines' address, "own": the one sent from the phone, "": the country's first
+        todayHome: null,            //   Home Assistant's accessories shown there
         hubShelf: true,             // Top Shelf: the apps' own Smart Hub rows first (liveshelf.js)
         liveShelf: true,            //   then the content of the moment (TMDB / YouTube…), then shelfArt
         shelfFamily: true,          //   with nothing for adults in it (liveshelf.js family())
@@ -96,7 +101,8 @@
        Home Screen layout, hidden apps, preferences, recent apps. */
     var PROFILE_KEYS = { hiddenApps: 1, appOrder: 1, clock24: 1, showHint: 1, reduceMotion: 1, dnd: 1,
                          uiSounds: 1, screensaverStyle: 1, screensaverDelay: 1, screensaverClockMove: 1, liveShelf: 1, shelfFamily: 1, hubShelf: 1, recentApps: 1,
-                         appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1 };
+                         appearance: 1, folders: 1, aerialHidden: 1, smartHubTileSet: 1,
+                         todayCards: 1, todayTeams: 1, todayFeed: 1, todayHome: 1, todayView: 1 };
     DEFAULTS.recentApps = [];
     var COLORS = ["#ff9f0a", "#30d158", "#0a84ff", "#bf5af2", "#ff375f", "#64d2ff", "#ffd60a", "#ac8e68"];
     function load(k, fallback) {
@@ -107,7 +113,7 @@
        first, in this order and only as much as needed (all the drawn artwork gone, every app was painted again at
        the next start): the Top Shelf's lists, the addresses of pictures, the drawn artwork, then small facts about
        titles. Never here: anything somebody chose, nor the kept app list, which the Home Screen starts from. */
-    var REMADE = [/^apl\.live\./, /^apl\.art\./, /^apl\.gen\./, /^apl\.(facts$|trailer\.|wdg\.)/];
+    var REMADE = [/^apl\.live\./, /^apl\.art\./, /^apl\.gen\./, /^apl\.(facts$|trailer\.|wdg\.|today\.c\.)/];
     function remade(k) { return REMADE.some(function (re) { return re.test(k); }); }
     function keep(k, text) {
         function put() { try { global.localStorage.setItem(k, text); return true; } catch (e) { return false; } }
@@ -152,12 +158,12 @@
        Control Center has been seen (apl.ccSeen), when the copy last put itself
        back (apl.copyRestored*). Those say nothing about a setting and are written
        on every window change. */
-    var COPY_SKIP = /^apl\.(bundle$|live\.|webos\.|ccSeen$|copyRestored)/;
+    var COPY_SKIP = /^apl\.(bundle$|live\.|webos\.|ccSeen$|copyRestored|today\.c\.)/;
     var COPY_MAX = 262144;                     // 256 KB per value: a restore stays quick
     /* (1.3.16) A copy of the settings to keep off the screen, from the phone page (js/phone.js, #71): the same
        settings as the copy above, without what is secret (Home Assistant's token, the keys typed on the screen,
        a remote's pairing, LG's key) nor what is found again by itself (artwork, trailers, the apps' cards). */
-    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$)/;
+    var EXPORT_SKIP = /^apl\.(ha\.conn$|keysTyped$|remoteToken$|vetroPortTold$|supportSeen$|appsKept$|art\.|gen\.|trailer\.|wdg\.|litegpu$|keysSeen$|wallNow$|rev$|today\.secret$)/;
     function settingsCopy() {
         var out = {};
         try {
