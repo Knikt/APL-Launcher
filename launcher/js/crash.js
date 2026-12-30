@@ -428,6 +428,35 @@
     }
 
     /* Once the Home Screen is up (launcher.js) */
+    /* A TV unplugged and plugged in again within ten minutes looks like a stop: how long it has been on tells them apart.
+       Samsung through Vetro, which needs up to 90 s after a start: asked again until it answers; LG through the launcher's
+       service. No answer (no Vetro): the stop stands. Android says it by itself (Crash.kt) */
+    function upSince() {
+        var pf = APL.platform;
+        if (pf && pf.name === "webos") return pf.service("time", { action: "uptime" }).then(function (u) { return u && u.sec > 0 ? Date.now() - u.sec * 1000 : 0; });
+        return APL.sys.exec("cat /proc/uptime").then(function (u) {
+            if (!u || u.ok === false) throw new Error("not ready");
+            var sec = parseFloat(String(u.output || "").trim());
+            return sec > 0 ? Date.now() - sec * 1000 : 0;
+        });
+    }
+    function unlessRestarted(r, at, then) {
+        if (r.kind !== "closed" || platform() === "android" || platform() === "preview") { then(); return; }
+        var tries = 0;
+        (function ask() {
+            var over = false;
+            function next(since) {
+                if (over) return;
+                over = true;
+                if (since > at + 5000) { log("the last session: the TV itself started again, nothing to report"); done(); return; }
+                if (since > 0 || ++tries > (platform() === "webos" ? 0 : 6)) { then(); return; }
+                setTimeout(ask, APL.crash.test.again);
+            }
+            setTimeout(function () { next(0); }, 5000);
+            try { upSince().then(next, function () { next(0); }); } catch (e) { next(0); }
+        })();
+    }
+
     function check() {
         if (ALONE) return;
         log("the Home Screen is up, " + span(Date.now() - started) + " after the page");
@@ -435,20 +464,24 @@
         if (off) APL.sys.sleepNow = function () { APL.crash.leaving("Sleep Now"); return off.apply(this, arguments); };
         ready(function () {
             var r = null;
+            var at = prev ? prev.at : 0;
             try { r = last(); } catch (e) { log("crash check: " + e.message); }
             prev = null;
             if (!r) { done(); return; }
-            log("the last session stopped (" + r.kind + ", " + r.why + ", " + Math.round(r.upFor / 60) + " min after its start)");
-            var how = APL.sys.pref("crashReports");
-            if (how === "never") { done(); return; }
-            if (how === "always") {
-                done();
-                send(r, 2).then(function () { whenQuiet(function () { toast(t("A report about the last stop was sent to the developer.")); }, 20); }, function () {});
-                return;
-            }
-            if (Date.now() - (read(ASKED) || 0) < DAY) { log("already asked today"); done(); return; }
-            setTimeout(function () { whenQuiet(function () { ask(r); }, 200); }, 4000);
+            unlessRestarted(r, at, function () { tell(r); });
         });
+    }
+    function tell(r) {
+        log("the last session stopped (" + r.kind + ", " + r.why + ", " + Math.round(r.upFor / 60) + " min after its start)");
+        var how = APL.sys.pref("crashReports");
+        if (how === "never") { done(); return; }
+        if (how === "always") {
+            done();
+            send(r, 2).then(function () { whenQuiet(function () { toast(t("A report about the last stop was sent to the developer.")); }, 20); }, function () {});
+            return;
+        }
+        if (Date.now() - (read(ASKED) || 0) < DAY) { log("already asked today"); done(); return; }
+        setTimeout(function () { whenQuiet(function () { ask(r); }, 200); }, 4000);
     }
 
     /* Settings > Support > Send a Report: something does not work. A short code comes back, to give with the problem */
@@ -481,7 +514,7 @@
         /* The TV goes off on purpose (Sleep Now, a restart): the end that follows is no stop */
         leaving: function (why) { if (ALONE) return; expect = { why: String(why || ""), at: Date.now() }; log("leaving: " + why); save(); },
         lines: function () { return logs.slice(); },
-        test: { last: last, now: now, mask: function (s) { return masker()(s); }, ready: ready, save: save }
+        test: { again: 15000, last: last, now: now, mask: function (s) { return masker()(s); }, ready: ready, save: save }
     };
     log("APL Launcher " + running() + (installed() !== running() ? " (installed " + installed() + ")" : "") + " starting, " + platform());
 })(window);

@@ -438,7 +438,7 @@
                     action(APL.t("Go Back to the Installed Version"), function () { if (APL.updater) APL.updater.reset(); },
                         APL.t("Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup."), "reset")
                 ], APL.t("Automatic updates from GitHub.")),
-                // (2.2) crash.js: after a stop without warning, and when something does not work
+                // (2.1.2) crash.js: after a stop without warning, and when something does not work
                 APL.crash ? choice(APL.t("Crash Reports"), "crashReports", [["ask", APL.t("Ask")], ["always", APL.t("Always Send")], ["never", APL.t("Never")]],
                     APL.t("When the launcher stopped unexpectedly, the next start offers to send a report to the developer: the last lines of its log, your TV's model and the launcher's version. Never a password or one of your addresses.")) : null,
                 APL.crash ? action(APL.t("Send a Report"), function () { APL.crash.manual(); },

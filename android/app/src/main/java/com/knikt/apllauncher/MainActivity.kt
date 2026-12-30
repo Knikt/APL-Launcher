@@ -114,7 +114,7 @@ class MainActivity : Activity(), Bridge.Host {
        it comes back, so the memory stays with the app in front. One that stops again at once waits 5 s. */
     private fun pageGone(w: WebView) {
         if (web === w) {
-            if (resumed) Crash.pageStopped(Web.crashed)       // (2.2) seen by the person: the new page tells (js/crash.js)
+            if (resumed) Crash.pageStopped(Web.crashed)       // (2.1.2) seen by the person: the new page tells (js/crash.js)
             web = null
             editing = false
             stage?.removeView(w)

@@ -1963,7 +1963,7 @@ window.APL_LANG_FR = function () { return {
     /* 2.1.1: a new style every day (styles.js) */
     "New Style Every Day": "Nouveau style chaque jour",
     "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "L'écran d'accueil change de style chaque jour : les nôtres et les tiens, chacun leur tour. Celui que tu choisis toi-même reste jusqu'au lendemain, et Par défaut désactive ce réglage.",
-    /* 2.2: crash reports (crash.js, diag.js, Settings > Support) */
+    /* 2.1.2: crash reports (crash.js, diag.js, Settings > Support) */
     "Oops! APL Launcher stopped": "Oups ! APL Launcher s'est arrêté",
     "APL Launcher stopped unexpectedly last time.": "APL Launcher s'est arrêté sans prévenir la dernière fois.",
     "The last update didn't start, so the version before it is back.": "La dernière mise à jour n'a pas démarré : la version d'avant est de retour.",

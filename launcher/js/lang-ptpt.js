@@ -911,7 +911,7 @@ window.APL_LANG_PTPT = function () { return {
     "$29.99": "29,99 $",
     "New Style Every Day": "Novo estilo todos os dias",
     "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "O ecrã principal muda de estilo todos os dias: os nossos e os seus vão-se alternando. O que escolher fica até ao dia seguinte, e Padrão desativa esta opção.",
-    /* 2.2: crash reports (crash.js) */
+    /* 2.1.2: crash reports (crash.js) */
     "APL Launcher stopped unexpectedly last time.": "Da última vez, o APL Launcher parou inesperadamente.",
     "The last update didn't start, so the version before it is back.": "A última atualização não arrancou, por isso a versão anterior voltou.",
     "It ran out of memory.": "Ficou sem memória.",

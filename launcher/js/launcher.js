@@ -1851,7 +1851,7 @@
             // (never in the way of the Home Screen: something damaged in what they keep must not hold the start)
             [APL.who, APL.screenTime].forEach(function (m) { try { if (m) m.start(asked); } catch (e) { global.console.error("2.0 start: " + e.message); } });
             hideBoot();
-            if (APL.crash) APL.crash.check();   // (2.2) did the last session stop without warning?
+            if (APL.crash) APL.crash.check();   // (2.1.2) did the last session stop without warning?
         });
     }
 

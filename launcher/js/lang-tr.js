@@ -1948,7 +1948,7 @@ window.APL_LANG_TR = function () { return {
     /* 2.1.1: a new style every day (styles.js) */
     "New Style Every Day": "Her Gün Yeni Stil",
     "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "Ana Ekran her gün stilini değiştirir: bizimkiler ve seninkiler sırayla gelir. Kendi seçtiğin ertesi güne kadar kalır, Varsayılan ise bunu kapatır.",
-    /* 2.2: crash reports (crash.js, diag.js, Settings > Support) */
+    /* 2.1.2: crash reports (crash.js, diag.js, Settings > Support) */
     "Oops! APL Launcher stopped": "Hay aksi! APL Launcher durdu",
     "APL Launcher stopped unexpectedly last time.": "APL Launcher geçen sefer beklenmedik şekilde durdu.",
     "The last update didn't start, so the version before it is back.": "Son güncelleme başlamadı, bu yüzden önceki sürüme dönüldü.",

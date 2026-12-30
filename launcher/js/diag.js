@@ -45,7 +45,7 @@
         title.style.cssText = "font-size:40px;font-weight:700;margin-bottom:18px";
         title.textContent = t("APL Launcher couldn't start");
         var body = document.createElement("div");
-        // (2.2) OK sends the report (crash.js); a photo of the screen only when that part did not load either
+        // (2.1.2) OK sends the report (crash.js); a photo of the screen only when that part did not load either
         var can = !!(global.APL && global.APL.crash);
         body.textContent = can ? t("Press OK to send a report to the developer so it can be fixed, or Back to close this.")
                                : t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");

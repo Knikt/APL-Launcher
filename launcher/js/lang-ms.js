@@ -1957,7 +1957,7 @@ window.APL_LANG_MS = function () { return {
     /* 2.1.1: a new style every day (styles.js) */
     "New Style Every Day": "Gaya Baharu Setiap Hari",
     "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "Skrin Utama bertukar gaya setiap hari: gaya kami dan gaya anda bergilir-gilir. Gaya yang anda pilih sendiri kekal hingga hari esok, dan Lalai mematikan tetapan ini.",
-    /* 2.2: crash reports (crash.js, diag.js, Settings > Support) */
+    /* 2.1.2: crash reports (crash.js, diag.js, Settings > Support) */
     "Oops! APL Launcher stopped": "Alamak! APL Launcher terhenti",
     "APL Launcher stopped unexpectedly last time.": "APL Launcher terhenti tanpa diduga pada kali terakhir.",
     "The last update didn't start, so the version before it is back.": "Kemas kini terakhir tidak bermula, jadi versi sebelumnya digunakan semula.",

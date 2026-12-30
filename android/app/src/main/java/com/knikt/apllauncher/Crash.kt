@@ -18,7 +18,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
-/* (2.2) What the app knows after it stopped without warning, for the page's box (js/crash.js), as in APL TV:
+/* (2.1.2) What the app knows after it stopped without warning, for the page's box (js/crash.js), as in APL TV:
    - an error no part of the app caught: written to crash.json as it happens, then Android closes the app as it always did;
    - the Home Screen's page stopped by Android, or crashed, while in front (MainActivity.pageGone);
    - Android 11 and later: why Android ended the app last time (memory, a crash in a system part, no answer).

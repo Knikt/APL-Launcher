@@ -112,7 +112,7 @@
         vetroPort: 0,               // (1.3.16) Vetro's port chosen in Settings, 0 = found on its own (#75)
         whoWatching: 0,             // (2.0, whoswatching.js) minutes away after which the launcher asks who is watching, 0 = never
         whoOffered: false,          //   offered once, when a second profile is made
-        crashReports: "ask",        // (2.2) after a stop without warning: "ask" | "always" | "never" (crash.js)
+        crashReports: "ask",        // (2.1.2) after a stop without warning: "ask" | "always" | "never" (crash.js)
         language: "auto"            // "auto" (screen language) | "en" | "fr" | "ms" | "pl" | "tr" | "pt" | "pt-pt" | "de" | "es": read at start-up by i18n.js
     };
     /* OLED panels, told by the model the screen reports: the S8x / S9x TVs from 2022 on, whatever the

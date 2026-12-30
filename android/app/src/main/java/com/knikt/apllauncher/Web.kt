@@ -65,7 +65,7 @@ object Web {
 
     private val PNG = Regex("^[A-Za-z0-9._-]+[.]png$")
 
-    @Volatile var crashed = false                    // (2.2) the last page that went: a crash, or closed for its memory (Crash.kt)
+    @Volatile var crashed = false                    // (2.1.2) the last page that went: a crash, or closed for its memory (Crash.kt)
 
     fun isDebuggable(ctx: Context) = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 

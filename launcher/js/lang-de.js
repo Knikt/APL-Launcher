@@ -1967,7 +1967,7 @@ window.APL_LANG_DE = function () { return {
     /* 2.1.1: a new style every day (styles.js) */
     "New Style Every Day": "Jeden Tag ein neuer Stil",
     "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "Der Home-Bildschirm wechselt jeden Tag seinen Stil: unsere und deine sind abwechselnd dran. Ein selbst gewählter bleibt bis zum nächsten Tag, und Standard schaltet dies aus.",
-    /* 2.2: crash reports (crash.js, diag.js, Settings > Support) */
+    /* 2.1.2: crash reports (crash.js, diag.js, Settings > Support) */
     "Oops! APL Launcher stopped": "Hoppla! APL Launcher wurde beendet",
     "APL Launcher stopped unexpectedly last time.": "APL Launcher wurde beim letzten Mal unerwartet beendet.",
     "The last update didn't start, so the version before it is back.": "Das letzte Update ist nicht gestartet, daher läuft wieder die Version davor.",
