@@ -209,13 +209,15 @@
     function privateWords() {
         var words = [];
         function take(v) { v = String(v == null ? "" : v); var h = /^[a-z][a-z0-9+.-]*:\/\/([^\/:?#]+)/i.exec(v); if (h) words.push(h[1]); if (v.length > 2 && !/^(true|false|null)$/.test(v)) words.push(v); }
+        // The name of a person or of a folder, however short ("Jo"): but a lone sign would cut the report to pieces
+        function name(v) { v = String(v == null ? "" : v).trim(); if (/[a-z0-9]|[^\x00-\x7f]/i.test(v)) words.push(v); }
         function leaves(o) { if (o && typeof o === "object") Object.keys(o).forEach(function (k) { leaves(o[k]); }); else if (typeof o === "string" && o.length > 4) take(o); }
         try {
-            ((read("apl.profiles") || {}).list || []).forEach(function (p) { if (p) take(p.name); });
+            ((read("apl.profiles") || {}).list || []).forEach(function (p) { if (p) name(p.name); });
             for (var i = 0; i < global.localStorage.length; i++) {
                 var k = global.localStorage.key(i);
                 if (/^apl\.(ha\.conn|media\.conn|album\.conn|account|plan|keysTyped|remoteToken|today\.secret)/.test(k)) leaves(read(k));
-                if (/^apl\.prefs(\.|$)/.test(k)) ((read(k) || {}).folders || []).forEach(function (f) { if (f) take(f.name); });
+                if (/^apl\.prefs(\.|$)/.test(k)) ((read(k) || {}).folders || []).forEach(function (f) { if (f) name(f.name); });
             }
         } catch (e) {}
         return words.sort(function (a, b) { return b.length - a.length; });        // the longest first: an address before its server
@@ -261,6 +263,8 @@
 
     function span(ms) { var s = Math.max(0, Math.round(ms / 1000)); return s < 120 ? s + " s" : Math.round(s / 60) + " min"; }
     function newId() { var s = ""; while (s.length < 16) s += Math.random().toString(36).slice(2); return s.slice(0, 16); }
+    /* Six letters and numbers to give with the problem, or to have the report erased. (2.1.3) Every report has one, written in it */
+    function newCode() { var c = ""; while (c.length < 6) c += "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random() * 32)); return c; }
     function report(p, mask, more) {
         var r = { app: "APL Launcher", id: newId(), version: (p && p.version) || running(), installed: (p && p.shell) || installed(), apk: apk(),
                   platform: platform(), model: model(), os: os(), lang: String(APL.lang || APL.locale || "").slice(0, 8),
@@ -268,8 +272,9 @@
                   when: p ? new Date(p.at).toISOString() : "", screen: p ? p.screen || "" : "", playing: "",
                   lines: ((p && p.lines) || []).map(mask), serviceLines: [] };
         Object.keys(more).forEach(function (k) { r[k] = more[k]; });
+        r.code = r.code || newCode();
         r.reason = mask(r.reason).slice(0, 6000);
-        r.memory = mask(r.memory).slice(0, 300);
+        r.memory = ("code " + r.code + (r.memory ? " · " + mask(r.memory) : "")).slice(0, 300);        // the relay shows it whole
         return r;
     }
 
@@ -368,7 +373,15 @@
         });
     }
     /* At start-up the network is often not there yet: again half a minute later, then five minutes later */
+    /* (2.1.3) A kids profile is asked nothing and sends nothing: a grown-up decides, from a profile of their own */
+    function kid() {
+        var p = null;
+        try { p = APL.sys.profiles.current(); } catch (e) {}
+        if (!p) { var o = read("apl.profiles") || {}; p = (o.list || []).filter(function (x) { return x && x.id === o.current; })[0]; }
+        return !!(p && +p.kid);
+    }
     function send(r, tries) {
+        if (kid()) return Promise.reject(new Error("a kids profile"));
         return post(r).then(function () { log("report " + (r.code || r.id) + " sent"); }, function (e) {
             if (e.told || !tries) { log("report not sent: " + e.message); throw e; }
             return new Promise(function (k) { setTimeout(k, tries > 1 ? 30000 : 5 * MIN); }).then(function () { return send(r, tries - 1); });
@@ -376,8 +389,10 @@
     }
     function toast(m) { if (APL.toast) APL.toast(m); }
     function sendAsked(r) {
-        return send(r, r.code ? 0 : 2).then(function () {
-            if (r.code) thanks(r); else toast(t("Report sent. Thank you!"));
+        var t0 = Date.now();
+        return send(r, r.kind === "report" ? 0 : 2).then(function () {
+            // Sent at a second or third try, minutes later: the code waits for a quiet Home Screen
+            if (r.kind === "report" || Date.now() - t0 < 25000) thanks(r); else whenQuiet(function () { thanks(r); }, 40);
         }, function (e) { toast(t("The report couldn't be sent: {error}", { error: e.message })); });
     }
     function thanks(r) {
@@ -392,12 +407,37 @@
     /* ---------- the boxes ---------- */
     var CAUSES = { memory: "It ran out of memory.", error: "An error in the launcher.", page: "Its page crashed.", freed: "The TV closed it to free memory.", frozen: "It stopped answering." };
     // What the box shows is what is sent: the end of the log, the lines that count
+    /* Every field of the report that means something to a person: the number that keeps two copies apart is the only one left out */
+    function whole(r) {
+        return [r.app + " " + r.version + (r.installed && r.installed !== r.version ? " (installed " + r.installed + ")" : "") + (r.apk ? ", package " + r.apk : "") + " · " + r.platform +
+                    (r.model ? " · " + r.model : "") + (r.os ? " · " + r.os : "") + (r.lang ? " · " + r.lang : ""),
+                r.kind + (r.why ? ": " + r.why : ""),
+                (r.when || "?") + ", " + Math.round(r.upFor / 60) + " min after its start" + (r.screen ? ", on screen: " + r.screen : ""),
+                r.memory].join("\n") +
+            (r.reason ? "\n\n" + r.reason : "") + "\n\n" + (r.lines.join("\n") || "(empty log)") +
+            (r.serviceLines.length ? "\n\nAndroid:\n" + r.serviceLines.join("\n") : "");
+    }
     function show(r) {
-        var pre = document.createElement("pre");
-        pre.className = "aplalert__report";
-        pre.textContent = "APL Launcher " + r.version + " · " + r.platform + (r.model ? " · " + r.model : "") + (r.memory ? "\n" + r.memory : "") +
-            (r.reason ? "\n\n" + r.reason.split("\n").slice(0, 5).join("\n") : "") + "\n\n" + r.lines.slice(-10).join("\n");
-        APL.alert({ title: t("The Report"), node: pre, cls: "is-report",
+        // (2.1.3) All of it, as it leaves: Left and Right turn its pages
+        var box = document.createElement("div"), pre = document.createElement("pre"), at = document.createElement("div"), page = 0;
+        box.className = "aplalert__report"; at.className = "aplalert__page";
+        pre.textContent = whole(r);
+        box.appendChild(pre); box.appendChild(at);
+        function pages() { return Math.max(1, Math.ceil(pre.scrollHeight / (pre.clientHeight || 1) - 0.02)); }
+        function turn(d) {
+            page = Math.max(0, Math.min(pages() - 1, page + d));
+            pre.scrollTop = page * pre.clientHeight;
+            at.textContent = pages() > 1 ? (page ? "\u2039  " : "   ") + (page + 1) + " / " + pages() + (page < pages() - 1 ? "  \u203a" : "   ") : "";
+        }
+        function keys(e) {
+            if (e.keyCode !== 37 && e.keyCode !== 39) return;
+            e.preventDefault(); e.stopImmediatePropagation();
+            keyAt = Date.now();
+            turn(e.keyCode === 39 ? 1 : -1);
+        }
+        global.addEventListener("keydown", keys, true);
+        setTimeout(function () { turn(0); }, 0);
+        APL.alert({ title: t("The Report"), node: box, cls: "is-report", onClose: function () { global.removeEventListener("keydown", keys, true); },
                     buttons: [{ label: t("Send"), run: function () { sendAsked(r); } }, { label: t("Don't Send") }] });
     }
     function ask(r) {
@@ -419,7 +459,7 @@
     }
     /* The Home Screen at rest, nothing open, and nobody pressing keys */
     function quiet() {
-        return !document.hidden && screen() === "Home Screen" && Date.now() - keyAt > 2500 && !(APL.alert.isOpen && APL.alert.isOpen()) &&
+        return !document.hidden && !kid() && screen() === "Home Screen" && Date.now() - keyAt > 2500 && !(APL.alert.isOpen && APL.alert.isOpen()) &&
                !(APL.screenTime && APL.screenTime.isOver && APL.screenTime.isOver()) && !document.body.classList.contains("is-editing");
     }
     function whenQuiet(fn, tries) {
@@ -475,6 +515,7 @@
         log("the last session stopped (" + r.kind + ", " + r.why + ", " + Math.round(r.upFor / 60) + " min after its start)");
         var how = APL.sys.pref("crashReports");
         if (how === "never") { done(); return; }
+        if (kid()) { log("a kids profile: nothing asked, nothing sent"); done(); return; }
         if (how === "always") {
             done();
             send(r, 2).then(function () { whenQuiet(function () { toast(t("A report about the last stop was sent to the developer.")); }, 20); }, function () {});
@@ -486,13 +527,13 @@
 
     /* Settings > Support > Send a Report: something does not work. A short code comes back, to give with the problem */
     function now(kind) {
-        var code = "", mask = masker();
-        while (code.length < 6) code += "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".charAt(Math.floor(Math.random() * 32));
+        var code = newCode(), mask = masker();
         var a = native();
         return report({ version: running(), shell: installed(), at: Date.now(), started: started, screen: screen(), lines: logs }, mask,
             { kind: kind || "report", code: code, reason: kind ? "" : "Report sent from Settings, code " + code, memory: [a.memory || "", memory()].filter(Boolean).join(" · "), serviceLines: nativeLog().map(mask) });
     }
     function manual() {
+        if (kid()) return;
         var r = now();
         APL.alert({
             title: t("Send a Report"),
@@ -510,7 +551,7 @@
     }
 
     APL.crash = {
-        relay: RELAY, log: log, check: check, manual: manual, noStart: noStart,
+        relay: RELAY, log: log, check: check, manual: manual, noStart: noStart, kid: kid,
         /* The TV goes off on purpose (Sleep Now, a restart): the end that follows is no stop */
         leaving: function (why) { if (ALONE) return; expect = { why: String(why || ""), at: Date.now() }; log("leaving: " + why); save(); },
         lines: function () { return logs.slice(); },

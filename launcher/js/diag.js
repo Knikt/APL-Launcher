@@ -46,7 +46,7 @@
         title.textContent = t("APL Launcher couldn't start");
         var body = document.createElement("div");
         // (2.1.2) OK sends the report (crash.js); a photo of the screen only when that part did not load either
-        var can = !!(global.APL && global.APL.crash);
+        var can = !!(global.APL && global.APL.crash) && !global.APL.crash.kid();      // (2.1.3) never from a kids profile
         body.textContent = can ? t("Press OK to send a report to the developer so it can be fixed, or Back to close this.")
                                : t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");
         var details = document.createElement("pre");

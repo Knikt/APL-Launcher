@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.3
+A small one for the crash reports of 2.1.2. On Samsung the launcher updates itself, nothing to install again. On LG and Android, install the new package as usual: your settings stay.
+
+**Better**
+- **Crash reports on a kids profile:** the launcher asks nothing and sends nothing there, and the two settings are hidden. A grown-up decides, from their own profile.
+- **Very short names** (one or two letters) of profiles and folders are taken out of the reports too.
+- **Show the Report** shows all of it, not only its end: Left and Right turn its pages.
+- A report sent after a stop gives you a code too, to follow it or to have it erased. The code of a launcher that couldn't start is now written in its report.
+
 ## 2.1.2
 On Samsung the launcher updates itself, nothing to install again. On LG and Android, install the new package as usual: your settings stay.
 

@@ -121,13 +121,13 @@ Rows marked with an arrow-out icon open the matching Samsung page.
 
 ### When something goes wrong
 
-If the launcher stopped unexpectedly, its next start asks whether to send a report to the developer: *Send*, *Always Send*, *Show the Report* (you read it before it leaves) or *Don't Send*. It asks once a day at most, and never for a TV you turned off, an app you closed or an update.
+If the launcher stopped unexpectedly, its next start asks whether to send a report to the developer: *Send*, *Always Send*, *Show the Report* (all of it, before it leaves: Left and Right turn its pages) or *Don't Send*. It asks once a day at most, and never for a TV you turned off, an app you closed or an update. On a kids profile it asks nothing and sends nothing.
 
 - *Settings › Support › Crash Reports*: *Ask*, *Always Send* or *Never*.
-- *Settings › Support › Send a Report*: something doesn't work, but nothing stopped? Send it right after the problem. You get a code of six letters and numbers: give it when you open an issue, and the report is found.
+- *Settings › Support › Send a Report*: something doesn't work, but nothing stopped? Send it right after the problem. You get a code of six letters and numbers, as after a stop: give it when you open an issue, and the report is found. With it you can also ask for the report to be erased.
 - If the launcher can't start, or an update didn't, the message on screen offers to send a report too.
 
-**What is in it**: the last lines of the launcher's own log (which page was open, which errors), the TV's model and system version, the launcher's version and its language, the memory left. **What is not**: your passwords and keys, your addresses (home server, photos, calendar), the names of your profiles, what you watch. They are taken out on the TV, and once more on the server. Reports go to a private place only the developer reads, and are used to fix the launcher.
+**What is in it**: the last lines of the launcher's own log (which page was open, which errors), the TV's model and system version, the launcher's version and its language, the memory left. **What is not**: your passwords and keys, your addresses (home server, photos, calendar), the names of your profiles and folders, what you watch. They are taken out on the TV, and once more on the server. Reports go to a private place only the developer reads, and are used to fix the launcher.
 
 ## Wallpaper, Up Next and Today View
 
