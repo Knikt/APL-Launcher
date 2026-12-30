@@ -122,7 +122,7 @@
                 })).then(function () {
                     save({ version: v.version, ref: m.base === U.RAW ? null : v.ref, loader: v.loader || 1, scripts: v.scripts,
                            styles: v.styles, body: v.body || null, files: files, at: Date.now() });
-                    APL.toast(APL.t("Update {v} installed — {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
+                    APL.toast(APL.t("Update {v} installed: {notes}", { v: v.version, notes: v.notes || APL.t("new launcher features") }));
                     waiting = v.version;
                     restartWhenIdle();
                 });

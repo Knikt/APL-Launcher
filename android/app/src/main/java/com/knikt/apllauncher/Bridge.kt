@@ -498,6 +498,11 @@ class Bridge(private val ctx: Context, private val host: Host) {
     @JavascriptInterface fun keys(): String = Keys.json(app)
     @JavascriptInterface fun setKey(name: String, value: String): Boolean = Keys.set(app, name, value)
 
+    /* ---------- a stop without warning (2.2, Crash.kt, js/crash.js): the Home Screen's page only ---------- */
+    @JavascriptInterface fun crashReport(): String = if (host is MainActivity) Crash.report(app) else "{}"
+    @JavascriptInterface fun crashDone() { if (host is MainActivity) Crash.done(app) }
+    @JavascriptInterface fun crashLog(): String = if (host is MainActivity) Crash.log() else "[]"
+
     /* ---------- typing ---------- */
     @JavascriptInterface fun editing(on: Boolean) { host.setEditing(on) }
 

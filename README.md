@@ -155,6 +155,8 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 **Can it play Android apps on Samsung or LG?** No: Tizen and webOS can't run them, root or not.
 
+**Something doesn't work?** *Settings › Support › Send a Report* sends what the launcher did just now and gives you a code: put it in your [issue](https://github.com/Knikt/APL-Launcher/issues). After a crash, the launcher asks before it sends anything. [What a report holds](docs/user-guide.md#when-something-goes-wrong)
+
 For anything private (press, partnerships, licensing), write to [contact@aplsuite.com](mailto:contact@aplsuite.com).
 
 ## Free and Supporter

@@ -26,7 +26,7 @@ L = os.path.join(ROOT, "launcher")
 # Load order (boot.js loads them one by one, in this order). js/webos*.js are LG's (webOS) platform layer:
 # they do nothing on Samsung, and must come before the files they adapt.
 SCRIPTS = [
-    "js/clock.js", "js/diag.js", "js/webos.js", "js/lang-fr.js", "js/lang-ms.js", "js/lang-pl.js", "js/lang-tr.js", "js/lang-pt.js", "js/lang-ptpt.js", "js/lang-de.js", "js/lang-es.js", "js/lang-ca.js", "js/i18n.js", "js/catalog.js", "js/webos-system.js", "js/system.js", "js/keys.local.js", "js/liveshelf.js", "js/icons.js", "js/qr.js",
+    "js/clock.js", "js/diag.js", "js/webos.js", "js/crash.js", "js/lang-fr.js", "js/lang-ms.js", "js/lang-pl.js", "js/lang-tr.js", "js/lang-pt.js", "js/lang-ptpt.js", "js/lang-de.js", "js/lang-es.js", "js/lang-ca.js", "js/i18n.js", "js/catalog.js", "js/webos-system.js", "js/system.js", "js/keys.local.js", "js/liveshelf.js", "js/icons.js", "js/qr.js",
     "js/apps.js", "js/autoart.js", "js/photos.js", "js/wallchange.js", "js/sky.js", "js/genart.js", "js/navigation.js", "js/services.js", "js/settings-tree.js", "js/webos-settings.js", "js/settings.js",
     "js/controlcenter.js", "js/avatars.local.js", "js/profiles.js", "js/devices.js", "js/sources.js", "js/search.js", "js/appmenu.js", "js/aerials.js", "js/screensaver.js", "js/photosaver.js", "js/skysaver.js", "js/standby.js", "js/museumsaver.js", "js/saverchoice.js", "js/folders.js", "js/switcher.js", "js/widgets.js", "js/mediaserver.js", "js/upnext.js", "js/weather.js", "js/overlay.js", "js/screenoff.js", "js/buttons.js",
     "js/eco.js", "js/alerts.js",

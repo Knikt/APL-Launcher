@@ -62,6 +62,7 @@
     </queries>
 
     <application
+        android:name=".App"
         android:label="APL Launcher"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"

@@ -438,6 +438,11 @@
                     action(APL.t("Go Back to the Installed Version"), function () { if (APL.updater) APL.updater.reset(); },
                         APL.t("Forgets the downloaded updates and goes back to the version installed by APL Launcher Setup."), "reset")
                 ], APL.t("Automatic updates from GitHub.")),
+                // (2.2) crash.js: after a stop without warning, and when something does not work
+                APL.crash ? choice(APL.t("Crash Reports"), "crashReports", [["ask", APL.t("Ask")], ["always", APL.t("Always Send")], ["never", APL.t("Never")]],
+                    APL.t("When the launcher stopped unexpectedly, the next start offers to send a report to the developer: the last lines of its log, your TV's model and the launcher's version. Never a password or one of your addresses.")) : null,
+                APL.crash ? action(APL.t("Send a Report"), function () { APL.crash.manual(); },
+                    APL.t("Something doesn't work? OK sends the developer what the launcher did just now, and gives you a code to tell about it."), "help") : null,
                 global.APL_STORE ? null : action(APL.t("Support APL Launcher"), function () { APL.showSupport(); },
                     APL.t("APL Launcher is free and made by one person. If you like it, you can become a Supporter on aplsuite.com: OK shows a code to scan with your phone."), "sparkle"),
                 menu(APL.t("About This Screen"), "info", [

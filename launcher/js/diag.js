@@ -45,7 +45,10 @@
         title.style.cssText = "font-size:40px;font-weight:700;margin-bottom:18px";
         title.textContent = t("APL Launcher couldn't start");
         var body = document.createElement("div");
-        body.textContent = t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");
+        // (2.2) OK sends the report (crash.js); a photo of the screen only when that part did not load either
+        var can = !!(global.APL && global.APL.crash);
+        body.textContent = can ? t("Press OK to send a report to the developer so it can be fixed, or Back to close this.")
+                               : t("Please send a photo of this screen in a GitHub issue, so it can be fixed.");
         var details = document.createElement("pre");
         details.style.cssText = "margin:24px 0 0;white-space:pre-wrap;font:22px/1.4 monospace;color:#c7c7cc";
         details.textContent = "APL Launcher " + version + (screen() ? " · " + screen() : "") + "\n" +
@@ -55,7 +58,13 @@
         box.appendChild(details);
         document.body.appendChild(box);
         document.addEventListener("keydown", function close(e) {
-            if (e.keyCode === 10009 || e.keyCode === 27) { box.remove(); document.removeEventListener("keydown", close); }
+            if (e.keyCode === 10009 || e.keyCode === 461 || e.keyCode === 27) { box.remove(); document.removeEventListener("keydown", close); return; }
+            if (e.keyCode !== 13 || !can) return;
+            can = false;
+            body.textContent = t("Sending…");
+            global.APL.crash.noStart(errors).then(function (code) {
+                body.textContent = t("Report sent. Thank you!") + " " + t("Give this code when you tell the developer about the problem.") + " " + code;
+            }, function (x) { can = true; body.textContent = t("The report couldn't be sent: {error}", { error: x.message }); });
         });
     }
 })(window);

@@ -910,5 +910,18 @@ window.APL_LANG_PTPT = function () { return {
     "$14.99": "14,99 $",
     "$29.99": "29,99 $",
     "New Style Every Day": "Novo estilo todos os dias",
-    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "O ecrã principal muda de estilo todos os dias: os nossos e os seus vão-se alternando. O que escolher fica até ao dia seguinte, e Padrão desativa esta opção."
+    "The Home Screen changes its style each day: ours and yours take turns. One you choose yourself stays until the next day, and Default turns this off.": "O ecrã principal muda de estilo todos os dias: os nossos e os seus vão-se alternando. O que escolher fica até ao dia seguinte, e Padrão desativa esta opção.",
+    /* 2.2: crash reports (crash.js) */
+    "APL Launcher stopped unexpectedly last time.": "Da última vez, o APL Launcher parou inesperadamente.",
+    "The last update didn't start, so the version before it is back.": "A última atualização não arrancou, por isso a versão anterior voltou.",
+    "It ran out of memory.": "Ficou sem memória.",
+    "Send a report to the developer so it can be fixed? It holds the last lines of the launcher's log, your TV's model and the launcher's version. No passwords, none of your addresses.": "Enviar um relatório ao programador para que seja corrigido? Contém as últimas linhas do registo do launcher, o modelo da sua TV e a versão do launcher. Sem palavras-passe, sem nenhum endereço seu.",
+    "When the launcher stopped unexpectedly, the next start offers to send a report to the developer: the last lines of its log, your TV's model and the launcher's version. Never a password or one of your addresses.": "Quando o launcher para inesperadamente, o arranque seguinte propõe enviar um relatório ao programador: as últimas linhas do registo, o modelo da sua TV e a versão do launcher. Nunca uma palavra-passe nem um endereço seu.",
+    "Something doesn't work? OK sends the developer what the launcher did just now, and gives you a code to tell about it.": "Algo não funciona? OK envia ao programador o que o launcher acabou de fazer e dá-lhe um código para contar o problema.",
+    "Something doesn't work? This sends the developer what the launcher did just now: the last lines of its log, your TV's model and the launcher's version. No passwords, none of your addresses.": "Algo não funciona? O programador recebe o que o launcher acabou de fazer: as últimas linhas do registo, o modelo da sua TV e a versão do launcher. Sem palavras-passe, sem nenhum endereço seu.",
+    "Send it right after the problem. You then get a code to give when you tell the developer about it.": "Envie-o logo a seguir ao problema. Recebe depois um código para indicar quando falar dele ao programador.",
+    "Give this code when you tell the developer about the problem.": "Indique este código quando falar do problema ao programador.",
+    "A report about the last stop was sent to the developer.": "Foi enviado ao programador um relatório sobre a última paragem.",
+    "Press OK to send a report to the developer so it can be fixed, or Back to close this.": "Prima OK para enviar um relatório ao programador, para que seja corrigido, ou Voltar para fechar.",
+    "Sending…": "A enviar…"
 }; };

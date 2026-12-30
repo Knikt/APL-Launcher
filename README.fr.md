@@ -152,6 +152,8 @@ Les nouveautés : [CHANGELOG.md](CHANGELOG.md).
 
 **Ça lance des apps Android sur Samsung ou LG ?** Non : Tizen et webOS ne peuvent pas les faire tourner, root ou pas.
 
+**Quelque chose ne marche pas ?** *Réglages › Assistance › Envoyer un rapport* envoie ce que le launcher vient de faire et te donne un code : mets-le dans ton [issue](https://github.com/Knikt/APL-Launcher/issues). Après un plantage, le launcher demande avant d'envoyer quoi que ce soit. [Ce que contient un rapport](docs/user-guide.md#when-something-goes-wrong)
+
 Pour tout ce qui est privé (presse, partenariats, licences), écris à [contact@aplsuite.com](mailto:contact@aplsuite.com).
 
 ## Gratuit et Supporter

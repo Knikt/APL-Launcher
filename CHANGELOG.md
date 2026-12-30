@@ -1,5 +1,16 @@
 # Changelog
 
+## Next version
+**New, free**
+- **Crash reports.** When the launcher stopped unexpectedly, its next start asks whether to send a report to the developer. Nothing leaves the TV before you say yes, and *Show the Report* lets you read it first. Ask, Always Send or Never: *Settings > Support > Crash Reports*.
+- **Send a Report.** Something doesn't work, but nothing stopped? *Settings > Support > Send a Report* sends what the launcher did just now and gives you a code to put in your issue.
+- An update that didn't start, or a launcher that can't start at all, offers the same report instead of asking for a photo of the screen.
+
+No passwords, none of your addresses, no profile names, nothing about what you watch: [what a report holds](docs/user-guide.md#when-something-goes-wrong).
+
+**Better**
+- The messages over a page are easier to read on LG and Android: the page behind them no longer shows through.
+
 ## 2.1.1
 A small one, a day after 2.1. On Samsung the launcher updates itself, nothing to install again. On LG and Android, install the new package as usual: your settings stay.
 

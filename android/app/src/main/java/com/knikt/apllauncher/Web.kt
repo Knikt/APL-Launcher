@@ -65,6 +65,8 @@ object Web {
 
     private val PNG = Regex("^[A-Za-z0-9._-]+[.]png$")
 
+    @Volatile var crashed = false                    // (2.2) the last page that went: a crash, or closed for its memory (Crash.kt)
+
     fun isDebuggable(ctx: Context) = (ctx.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -114,6 +116,7 @@ object Web {
                needs the memory. Without an answer here, Android then closes the whole launcher as if it had crashed. */
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 Log.w(TAG, "page: its process is gone (" + (if (Build.VERSION.SDK_INT >= 26 && detail.didCrash()) "crash" else "memory") + "), " + view.url)
+                crashed = Build.VERSION.SDK_INT >= 26 && detail.didCrash()
                 gone(view)
                 return true
             }

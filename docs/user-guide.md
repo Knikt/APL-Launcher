@@ -115,9 +115,19 @@ Apple TV–style split view: a big icon and a description on the left, the list 
 - Gaming, Sound, Screen Saver, Connection;
 - Apps: artwork found online, apps left open, memory;
 - General & Privacy: language, clock, starting on the launcher, closing what Samsung opens at start-up;
-- Support: about, and launcher updates.
+- Support: about, launcher updates, and [reports](#when-something-goes-wrong).
 
 Rows marked with an arrow-out icon open the matching Samsung page.
+
+### When something goes wrong
+
+If the launcher stopped unexpectedly, its next start asks whether to send a report to the developer: *Send*, *Always Send*, *Show the Report* (you read it before it leaves) or *Don't Send*. It asks once a day at most, and never for a TV you turned off, an app you closed or an update.
+
+- *Settings › Support › Crash Reports*: *Ask*, *Always Send* or *Never*.
+- *Settings › Support › Send a Report*: something doesn't work, but nothing stopped? Send it right after the problem. You get a code of six letters and numbers: give it when you open an issue, and the report is found.
+- If the launcher can't start, or an update didn't, the message on screen offers to send a report too.
+
+**What is in it**: the last lines of the launcher's own log (which page was open, which errors), the TV's model and system version, the launcher's version and its language, the memory left. **What is not**: your passwords and keys, your addresses (home server, photos, calendar), the names of your profiles, what you watch. They are taken out on the TV, and once more on the server. Reports go to a private place only the developer reads, and are used to fix the launcher.
 
 ## Wallpaper, Up Next and Today View
 
