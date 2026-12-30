@@ -1,6 +1,6 @@
 {
- "version": "2.1.1",
- "ref": "v2.1.1",
+ "version": "2.1.2",
+ "ref": "v2.1.2",
  "loader": 1,
  "reinstall": "1.0.0",
  "notes": "Crash reports: when the launcher stopped unexpectedly, it asks whether to send a report to the developer. Nothing leaves the TV before you say yes. Send a Report in Settings, Support gives you a code for your issue.",

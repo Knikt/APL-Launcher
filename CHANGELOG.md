@@ -1,6 +1,8 @@
 # Changelog
 
-## Next version
+## 2.1.2
+On Samsung the launcher updates itself, nothing to install again. On LG and Android, install the new package as usual: your settings stay.
+
 **New, free**
 - **Crash reports.** When the launcher stopped unexpectedly, its next start asks whether to send a report to the developer. Nothing leaves the TV before you say yes, and *Show the Report* lets you read it first. Ask, Always Send or Never: *Settings > Support > Crash Reports*.
 - **Send a Report.** Something doesn't work, but nothing stopped? *Settings > Support > Send a Report* sends what the launcher did just now and gives you a code to put in your issue.
